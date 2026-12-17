@@ -1,72 +1,53 @@
-import { createClient } from "@/lib/supabase/server"
-import { NextResponse } from "next/server"
-
-export async function POST(request: Request) {
-  const supabase = await createClient()
-
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
-
-  if (!user) {
-    return NextResponse.json({ error: "Login required" }, { status: 401 })
-  }
-
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("plan")
-    .eq("id", user.id)
-    .single()
-
-  const currentPlan = profile?.plan ?? "free"
-
-  if (currentPlan !== "premium") {
-    const today = new Date()
-    today.setHours(0, 0, 0, 0)
-
-    const { count, error: countError } = await supabase
-      .from("question_attempts")
-      .select("*", { count: "exact", head: true })
-      .eq("user_id", user.id)
-      .gte("completed_at", today.toISOString())
-
-    if (countError) {
-      return NextResponse.json({ error: countError.message }, { status: 500 })
+import { published } from "@/lib/content";
+import { randomInt, randomUUID } from "node:crypto";
+import { build, respond, view } from "@/lib/assessment";
+import {
+  body,
+  change,
+  failure,
+  identity,
+  Issue,
+  read,
+  local,
+} from "@/lib/store";
+import { createGame, finishGame } from "@/lib/gameEngine";
+export async function POST(req: Request) {
+  try {
+    const data = await body(req),
+      v = await identity(),
+      now = Date.now();
+    if (data.action === "start" || data.action === "play") {
+      const id = randomUUID(),
+        seed = randomInt(1, 2147483647);
+      const s =
+        data.action === "play"
+          ? createGame(data.game, id, seed, now, v.premium || local)
+          : build(data, seed, id, now, await published());
+      if (!s) throw new Issue("Choose an available set and length.");
+      await change(v, s, "create", s.questions.length);
+      return Response.json(view(s, now));
     }
-
-    if ((count ?? 0) >= 7) {
-      return NextResponse.json(
-        { error: "Daily free limit reached" },
-        { status: 403 }
-      )
+    if (typeof data.id !== "string")
+      throw new Issue("A session ID is required.");
+    const s = await read(v.owner, data.id);
+    if (!s) throw new Issue("Session not found.", 404);
+    if (s.end && ["submit", "finish"].includes(data.action))
+      return Response.json(view(s, now));
+    if (data.rev !== s.rev)
+      throw new Issue("Session changed. Refresh before continuing.", 409);
+    if (data.action === "delete") {
+      await change(v, s, "delete");
+      return Response.json({ ok: true });
     }
+    if (
+      !(data.action === "finish"
+        ? finishGame(s, data.events, now)
+        : respond(s, data, now))
+    )
+      throw new Issue("Check your answer and try again.");
+    await change(v, s, "save");
+    return Response.json(view(s, now));
+  } catch (e) {
+    return failure(e);
   }
-
-  const body = await request.json()
-
-const { error } = await supabase.from("question_attempts").insert({
-  user_id: user.id,
-  question_id: body.question_id,
-  section_slug: body.section_slug,
-  subsection_slug: body.subsection_slug,
-  correct: body.correct,
-  selected_answer: body.selected_answer,
-  correct_answer: body.correct_answer,
-  timed_mode: body.timed_mode ?? false,
-  seconds_taken: body.seconds_taken ?? null,
-  flagged: body.flagged ?? false,
-  completed_at: new Date().toISOString(),
-})
-
-  if (error) {
-  return NextResponse.json(
-    {
-      error: error.message,
-      details: error,
-    },
-    { status: 500 }
-  )
-}
-
-  return NextResponse.json({ success: true })
 }

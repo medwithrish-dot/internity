@@ -7,6 +7,9 @@ const eslintConfig = defineConfig([
   ...nextTs,
   // Override default ignores of eslint-config-next.
   globalIgnores([
+    "medwithrish-site-local/**",
+    "interview-audit/**",
+    "interview-reliability/**",
     // Default ignores of eslint-config-next:
     ".next/**",
     "out/**",

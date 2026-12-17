@@ -1,8 +1,65 @@
-export default function AccountPage() {
+import Link from "next/link";
+import { viewer, local } from "@/lib/store";
+import UpgradeButton from "@/components/UpgradeButton";
+export default async function Page() {
+  const v = await viewer();
   return (
-    <main className="container-page">
-      <h1 className="text-3xl font-extrabold mb-4">Account</h1>
-      <p className="text-white/70">Your account page is coming soon.</p>
+    <main className="page narrow stack">
+      <h1>Account & privacy</h1>
+      <section className="panel stack">
+        <h3>{v.user?.email || "Guest practice"}</h3>
+        <p>
+          {v.premium
+            ? "Premium"
+            : v.user
+              ? "Free plan"
+              : "Your reports use a browser cookie that lasts 30 days. Anyone with access to this browser may see them."}{" "}
+          {local ? "Local preview stores sessions on this computer." : ""}
+        </p>
+        <div className="row">
+          {v.user ? (
+            <form method="post" action="/auth/signout">
+              <button className="btn alt">Log out</button>
+            </form>
+          ) : (
+            <Link href="/login" className="btn">
+              Log in
+            </Link>
+          )}
+          {v.premium ? (
+            <UpgradeButton portal />
+          ) : (
+            <Link href="/pricing" className="link">
+              View plans
+            </Link>
+          )}
+        </div>
+      </section>
+      <section className="panel stack">
+        <h3>Your practice data</h3>
+        <p>
+          Internity saves questions, responses, timestamps and game inputs to
+          show your progress. Practice is for personal learning. No employer
+          access or hiring decisions. You can delete sessions in your dashboard.
+          Usage totals are retained separately for limits. Delete guest sessions
+          before clearing cookies.
+        </p>
+        <p>
+          Interview recordings and drafts stay in your tab. Only an explicit
+          coaching request sends the typed answer, question and role to OpenAI.
+          Avoid personal or confidential details. AI feedback can be wrong. The
+          app retains request counts and token usage. Provider retention
+          policies may apply.
+        </p>
+        <div className="row">
+          <Link className="link" href="/dashboard">
+            Manage sessions
+          </Link>
+          <a href="/api/export" className="btn alt" download>
+            Download session data
+          </a>
+        </div>
+      </section>
     </main>
-  )
+  );
 }

@@ -1,29 +1,71 @@
-import Link from "next/link"
-
-export default function Navbar() {
+"use client";
+import Link from "next/link";
+import { Menu, X, ArrowUpRight } from "lucide-react";
+import { usePathname } from "next/navigation";
+import { useState } from "react";
+export default function Navbar({ signedIn }: { signedIn: boolean }) {
+  const current = usePathname(),
+    [open, toggle] = useState(false);
   return (
-    <nav className="flex items-center justify-between px-8 py-5 bg-[#07143a]/90 backdrop-blur border-b border-white/10">
-      <Link href="/" className="flex items-center">
-        <img
-          src="/internity-logo.png"
-          alt="Internity"
-          className="h-18 w-auto"
-        />
-      </Link>
-
-      <div className="flex gap-8 text-sm text-white/80 items-center">
-        <a
-          href="/#my-internship-journey"
-          className="text-cyan-300 font-semibold hover:text-cyan-200 transition"
-        >
-          Journey
-        </a>
-        <Link href="/practice">Practice</Link>
-        <Link href="/video-interview">Video Interview</Link>
-        <Link href="/tutors">Tutors</Link>
-        <Link href="/guides">Guides</Link>
-        <Link href="/dashboard">Dashboard</Link>
-      </div>
-    </nav>
-  )
+    <header
+      onKeyDown={(e) => {
+        if (e.key === "Escape") toggle(false);
+      }}
+    >
+      <nav
+        className="wrap row"
+        onClick={(e) => {
+          if ((e.target as Element).closest("a")) toggle(false);
+        }}
+      >
+        <Link className="brand" href="/">
+          Internity
+        </Link>
+        <div className={"navlinks " + (open ? "open" : "")} id="menu">
+          {[
+            "Learn",
+            "Practice",
+            "Assessments",
+            "Games",
+            "Interviews",
+            "Dashboard",
+          ].map((label) => (
+            <Link
+              key={label}
+              aria-current={
+                current.startsWith("/" + label.toLowerCase())
+                  ? "page"
+                  : undefined
+              }
+              href={"/" + label.toLowerCase()}
+            >
+              {label}
+            </Link>
+          ))}
+        </div>
+        <div className="row actions">
+          {signedIn ? (
+            <Link href="/account" className="btn">
+              My account
+            </Link>
+          ) : (
+            <>
+              <Link href="/login">Log in</Link>
+              <Link className="btn" href="/signup">
+                Get started <ArrowUpRight size={17} />
+              </Link>
+            </>
+          )}
+          <button
+            aria-label="Menu"
+            aria-expanded={open}
+            aria-controls="menu"
+            onClick={() => toggle(!open)}
+          >
+            {open ? <X /> : <Menu />}
+          </button>
+        </div>
+      </nav>
+    </header>
+  );
 }

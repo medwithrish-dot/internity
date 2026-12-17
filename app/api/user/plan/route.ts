@@ -1,24 +1,10 @@
-import { createClient } from "@/lib/supabase/server"
-import { NextResponse } from "next/server"
-
+import { viewer, failure } from "@/lib/store";
 export async function GET() {
-  const supabase = await createClient()
-
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
-
-  if (!user) {
-    return NextResponse.json({ plan: "free" })
+  try {
+    return Response.json({
+      plan: (await viewer()).premium ? "premium" : "free",
+    });
+  } catch (e) {
+    return failure(e);
   }
-
-  const { data } = await supabase
-    .from("profiles")
-    .select("plan")
-    .eq("id", user.id)
-    .single()
-
-  return NextResponse.json({
-    plan: data?.plan ?? "free",
-  })
 }

@@ -1,7 +1,27 @@
-import Link from "next/link"
-import { notFound } from "next/navigation"
+import Link from "next/link";
+import { notFound } from "next/navigation";
 
 const guides = {
+  "online-assessments": {
+    stage: "Online assessments",
+    title: "Approach your first assessment",
+    intro:
+      "Check the invitation for the deadline, permitted tools and any adjustment process. Use practice materials before starting your real test.",
+    sections: [
+      {
+        heading: "Numerical reasoning",
+        text: "Identify the base and the units. If applications rise from 80 to 100, divide the change of 20 by the starting 80 to get 25%. Try the same calculation with the numbers reversed.",
+      },
+      {
+        heading: "Verbal and critical reasoning",
+        text: "Use only what the passage establishes. If a report says some teams work remotely, you cannot conclude that every team does. Look for an explicit contradiction before choosing false.",
+      },
+      {
+        heading: "Patterns and judgement",
+        text: "Track one visual property at a time. In a workplace scenario, identify the risk, who needs to know and what you have authority to do. Practise untimed before increasing speed.",
+      },
+    ],
+  },
   "finding-opportunities": {
     stage: "Finding Opportunities",
     title: "Finding Opportunities Guide",
@@ -10,7 +30,7 @@ const guides = {
     sections: [
       {
         heading: "Where to look",
-        text: "Use company career pages, LinkedIn, Handshake, university portals, spring week trackers, student societies, and networking channels. Build a shortlist of firms by sector and application opening month.",
+        text: "Use company career pages, LinkedIn, Handshake, university portals, spring week trackers, student societies, and networking channels. Try Trackr, targetjobs and your university careers service. Confirm details on the employer’s own website. Build a shortlist of firms by sector and application opening month.",
       },
       {
         heading: "How to stay organised",
@@ -26,7 +46,7 @@ const guides = {
     stage: "CV & ATS",
     title: "CV & ATS Guide",
     intro:
-      "Learn how to build a clear, high-conviction CV that passes screening and presents your experience properly.",
+      "Learn how to build a clear, tailored CV that is easy to read and presents your experience properly.",
     sections: [
       {
         heading: "What recruiters want",
@@ -34,7 +54,7 @@ const guides = {
       },
       {
         heading: "How ATS screening works",
-        text: "Applicant tracking systems scan for structure, keywords, and role relevance. Match language to the job description naturally and keep formatting clean and simple.",
+        text: "An applicant tracking system (ATS) helps recruiters organise applications. Use clear headings like Education and Experience. Match language to the job description naturally and keep formatting clean and simple.",
       },
       {
         heading: "How to improve weak experience",
@@ -50,7 +70,7 @@ const guides = {
     sections: [
       {
         heading: "Question types",
-        text: "Expect behavioural, motivational, commercial awareness, and situational questions. Build a bank of flexible STAR stories you can adapt quickly.",
+        text: "Expect behavioural, motivational, commercial awareness, and situational questions. Use the STAR structure to describe the situation, task, action and result. Include what you learned.",
       },
       {
         heading: "Answer structure",
@@ -102,70 +122,39 @@ const guides = {
       },
     ],
   },
-} as const
+} as const;
 
-type GuideSlug = keyof typeof guides
-
-export default async function GuideDetailPage({
+export default async function Page({
   params,
 }: {
-  params: Promise<{ slug: string }>
+  params: Promise<{ slug: string }>;
 }) {
-  const { slug } = await params
-  const guide = guides[slug as GuideSlug]
-
-  if (!guide) {
-    notFound()
-  }
-
+  const { slug } = await params;
+  if (!Object.hasOwn(guides, slug)) notFound();
+  const guide = guides[slug as keyof typeof guides];
   return (
-    <main className="container-page">
-      <div className="max-w-4xl mx-auto">
-        <Link href="/guides" className="text-cyan-300 inline-block mb-8">
-          ← Back to Guides
-        </Link>
-
-        <div className="panel-soft p-8 md:p-10 text-sm md:text-base">
-          <div className="inline-flex rounded-full bg-[#1b274b] px-4 py-2 text-sm text-white/70 mb-6">
-            {guide.stage}
-          </div>
-
-         <h1 className="text-3xl md:text-4xl font-extrabold leading-tight mb-6">
-            {guide.title}
-          </h1>
-
-          <p className="muted text-xl leading-8 mb-10">
-            {guide.intro}
-          </p>
-
-          <div className="space-y-10">
-            {guide.sections.map((section) => (
-              <div key={section.heading}>
-                <h2 className="text-xl font-bold mb-3">
-                  {section.heading}
-                </h2>
-               <p className="text-white/75 text-base leading-7">
-                  {section.text}
-                </p>
-              </div>
-            ))}
-          </div>
-
-          <div className="panel mt-12 p-8 text-center border border-cyan-400/40">
-            <div className="text-5xl mb-4">🔒</div>
-            <h3 className="text-3xl font-extrabold mb-4">
-              Create a free account to continue
-            </h3>
-            <p className="muted text-lg max-w-2xl mx-auto">
-              Sign up for free to unlock the rest of this guide, deeper examples,
-              full walkthroughs, and future Internity member content.
-            </p>
-            <button className="btn-primary mt-8 text-lg">
-              Create Free Account
-            </button>
-          </div>
-        </div>
-      </div>
+    <main className="page narrow stack">
+      <Link href="/learn" className="link">
+        ← All guides
+      </Link>
+      <h1>{guide.title}</h1>
+      <p>{guide.intro}</p>
+      {guide.sections.map((s) => (
+        <article key={s.heading} className="panel">
+          <h3>{s.heading}</h3>
+          <p>{s.text}</p>
+        </article>
+      ))}
+      <Link
+        className="btn"
+        href={
+          slug.includes("interview") || slug.includes("video")
+            ? "/interviews"
+            : "/practice"
+        }
+      >
+        Try a practice session
+      </Link>
     </main>
-  )
+  );
 }

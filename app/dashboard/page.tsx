@@ -1,190 +1,171 @@
-import { createClient } from "@/lib/supabase/server"
-import { redirect } from "next/navigation"
-
-export default async function DashboardPage() {
-  const supabase = await createClient()
-
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
-
-  if (!user) {
-    redirect("/login")
-  }
-
-    const { data: profile } = await supabase
-    .from("profiles")
-    .select("plan")
-    .eq("id", user.id)
-    .single()
-
-  const currentPlan = profile?.plan ?? "free"
-
-  const { data: attempts } = await supabase
-    .from("question_attempts")
-    .select("*")
-    .eq("user_id", user.id)
-
-  const totalCompleted = attempts?.length ?? 0
-  const totalCorrect = attempts?.filter((a) => a.correct).length ?? 0
-
-  const accuracy =
-    totalCompleted > 0
-      ? Math.round((totalCorrect / totalCompleted) * 100)
-      : 0
-
-  const sectionStats = [
-    { slug: "numerical-reasoning", label: "Numerical Reasoning" },
-    { slug: "logical-abstract-reasoning", label: "Logical / Abstract Reasoning" },
-    { slug: "verbal-reasoning", label: "Verbal Reasoning" },
-    { slug: "situational-judgement", label: "Situational Judgement" },
-    { slug: "financial-commercial-knowledge", label: "Financial / Commercial Knowledge" },
-  ].map((section) => {
-    const related = attempts?.filter((a) => a.section_slug === section.slug) ?? []
-    const correct = related.filter((a) => a.correct).length
-    const value =
-      related.length > 0
-        ? Math.round((correct / related.length) * 100)
-        : 0
-
-    return { label: section.label, value }
-  })
-
+import Link from "next/link";
+import { viewer, history, local } from "@/lib/store";
+import { stats } from "@/lib/stats";
+import { score } from "@/lib/gameEngine";
+import SessionActions from "@/components/SessionActions";
+import { createClient } from "@/lib/supabase/server";
+export default async function Page() {
+  const v = await viewer(),
+    rows = await history(v.owner),
+    completed = rows.filter((s) => s.end),
+    tests = completed.filter((s) => !s.game);
+  const { skills, attempted, accuracy } = stats(tests);
+  const next = skills[0],
+    saved = tests.flatMap((s) =>
+      s.saved.map((i) => ({
+        q: s.questions[i],
+        url: "/reports/" + s.id + "#q" + i,
+      })),
+    );
+  const legacy =
+    v.user && !local
+      ? (
+          await (
+            await createClient()
+          )
+            .from("question_attempts")
+            .select("id", { count: "exact", head: true })
+            .eq("user_id", v.user.id)
+        ).count
+      : 0;
   return (
-    <main className="container-page space-y-6">
-      <div className="flex items-center justify-between gap-4">
+    <main className="page stack">
+      <div className="row spread">
+        <span className="eyebrow">
+          {v.user ? (v.premium ? "Premium" : "Free account") : "Guest practice"}{" "}
+          {local ? " · Local preview" : ""}
+        </span>
+        <Link className="link" href="/account">
+          Account & privacy
+        </Link>
+      </div>
+      <h1>Your dashboard</h1>
+      {!v.user && (
+        <p>
+          Guest sessions are linked to this browser for 30 days. Signing in
+          opens a separate history.
+        </p>
+      )}
+      <div className="cards four">
+        {[
+          ["Questions tried", attempted],
+          ["Accuracy", accuracy],
+          ["Tests finished", tests.length],
+          ["Games played", completed.length - tests.length],
+        ].map(([label, n]) => (
+          <div key={label} className="panel">
+            {label}
+            <strong className="stat">{n}</strong>
+          </div>
+        ))}
+      </div>
+      <div className="panel banner row spread">
         <div>
-          <h1 className="text-3xl font-extrabold">Dashboard</h1>
-          <p className="text-white/60 mt-2">
-            Track your progress and manage your account.
+          <h3>
+            {next
+              ? "Next up · " + next.skill
+              : "Start with a short practice set"}
+          </h3>
+          <p>
+            {next
+              ? next.hits +
+                " of " +
+                next.total +
+                " correct. " +
+                (next.total < 3
+                  ? "Try a few more to build evidence."
+                  : "Review the working, then repeat this skill under time pressure.")
+              : "Answer a few questions to get a suggested drill."}
           </p>
         </div>
+        <Link className="btn" href={next?.href || "/practice"}>
+          Start practice
+        </Link>
       </div>
-
-      <div className="grid lg:grid-cols-3 gap-4">
-        <div className="rounded-2xl border border-white/10 bg-[#0d1733] p-4">
-          <p className="text-white/50 text-sm">Questions Completed</p>
-          <p className="text-2xl font-extrabold">{totalCompleted}</p>
-        </div>
-
-        <div className="rounded-2xl border border-white/10 bg-[#0d1733] p-4">
-          <p className="text-white/50 text-sm">Correct Answers</p>
-          <p className="text-2xl font-extrabold">{totalCorrect}</p>
-        </div>
-
-        <div className="rounded-2xl border border-white/10 bg-[#0d1733] p-4">
-          <p className="text-white/60 text-sm mb-1">Accuracy</p>
-          <p className="text-2xl font-extrabold">{accuracy}%</p>
-        </div>
+      <div className="grid2">
+        <section className="panel stack">
+          <h3>Skill coverage</h3>
+          {!skills.length && <p>Your attempted skills will appear here.</p>}
+          {skills.map((x) => (
+            <Link href={x.href} key={x.skill}>
+              <div className="row spread">
+                {x.skill}
+                <b>
+                  {x.hits} / {x.total}
+                </b>
+              </div>
+              <div className="progress">
+                <div style={{ width: x.accuracy + "%" }} />
+              </div>
+            </Link>
+          ))}
+        </section>
+        <section className="panel stack">
+          <h3>Saved questions</h3>
+          {!saved.length && (
+            <p>
+              Bookmark a question during practice. It will appear here once you
+              submit.
+            </p>
+          )}
+          {saved.map((r) => (
+            <Link
+              className="link"
+              style={{ justifyContent: "start" }}
+              key={r.url}
+              href={r.url}
+            >
+              {r.q.text}
+            </Link>
+          ))}
+        </section>
       </div>
-
-      <div className="grid lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2 rounded-2xl border border-white/10 bg-[#0d1733] p-5">
-          <h2 className="text-lg font-extrabold mb-4">Performance by Section</h2>
-
-          <div className="space-y-4">
-            {sectionStats.map((section) => (
-              <div key={section.label}>
-                <div className="flex justify-between text-sm mb-1">
-                  <span>{section.label}</span>
-                  <span>{section.value}%</span>
-                </div>
-
-                <div className="h-2 rounded-full bg-white/10 overflow-hidden">
-                  <div
-                    className="h-full bg-cyan-400"
-                    style={{ width: `${section.value}%` }}
-                  />
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div className="space-y-6">
-          <details className="rounded-2xl border border-white/10 bg-[#0d1733] p-5" open>
-            <summary className="cursor-pointer list-none font-extrabold text-lg flex items-center justify-between">
-              Account
-              <span className="text-white/40 text-sm">Open</span>
-            </summary>
-
-            <div className="mt-4 space-y-4">
-              <div>
-                <p className="text-white/50 text-sm">Email</p>
-                <p className="font-bold break-all">{user.email}</p>
-              </div>
-
-              <div>
-  <p className="text-white/50 text-sm">Plan</p>
-  <p className="font-bold">
-    {currentPlan === "premium" ? "Premium" : "Free"}
-  </p>
-</div>
-
-              <form action="/auth/signout" method="post">
-  <button
-    type="submit"
-    className="w-full rounded-xl bg-red-500 text-white px-5 py-3 font-bold cursor-pointer hover:bg-red-400 transition"
-  >
-    Log out
-  </button>
-</form>
+      <h2>Recent sessions</h2>
+      {!!legacy && (
+        <p>
+          {legacy} earlier question attempts retained separately from
+          server-marked results.
+        </p>
+      )}
+      {!rows.length && (
+        <p>No sessions yet. Your tests and games will appear here.</p>
+      )}
+      {rows.map((s) => {
+        const g = s.game && s.end ? score(s).groups[0] : null;
+        return (
+          <article className="panel row spread" key={s.id}>
+            <div>
+              <h3>{s.title}</h3>
+              <small>
+                {new Date(s.start).toLocaleDateString("en-GB")} · {s.mode} ·{" "}
+                {s.end
+                  ? (g
+                      ? g.correct + " / " + g.n + " correct"
+                      : stats([s]).accuracy + " accuracy") +
+                    " · " +
+                    Math.round((s.end - s.start) / 1000) +
+                    "s"
+                  : s.game
+                    ? "Interrupted"
+                    : "In progress"}
+              </small>
             </div>
-          </details>
-
-                    <div className="rounded-2xl border border-white/10 bg-[#0d1733] p-5">
-            <div className="flex items-start justify-between gap-3 mb-4">
-              <div>
-                <h2 className="font-extrabold text-lg">Subscription</h2>
-                <p className="text-white/50 text-sm mt-1">
-                  Manage your current plan and unlock premium features.
-                </p>
-              </div>
-
-              <span className="rounded-full bg-[#111d3d] border border-white/10 px-3 py-1 text-xs font-bold text-cyan-300">
-                {currentPlan === "premium" ? "Premium Plan" : "Free Plan"}
-              </span>
-            </div>
-
-            <div className="space-y-3">
-              <div className="rounded-xl border border-white/10 bg-[#111d3d] p-4">
-                <p className="text-white/70 text-sm">
-                  You’re currently on the {currentPlan} plan.
-                </p>
-              </div>
-
-              {currentPlan !== "premium" ? (
-  <a
-    href="/pricing"
-    className="block w-full rounded-xl bg-cyan-400 text-black px-5 py-3 font-extrabold cursor-pointer hover:opacity-90 transition text-center"
-  >
-    Upgrade to Premium
-  </a>
-) : (
-  <div className="block w-full rounded-xl bg-green-500 text-white px-5 py-3 font-extrabold text-center">
-    You are on Premium ✅
-  </div>
-)}
-            </div>
-          </div>
-
-          <details className="rounded-2xl border border-white/10 bg-[#0d1733] p-5">
-            <summary className="cursor-pointer list-none font-extrabold text-lg flex items-center justify-between">
-              Support
-              <span className="text-white/40 text-sm">Open</span>
-            </summary>
-
-            <div className="mt-4 space-y-3">
-              <p className="text-white/70 text-sm break-all">
-                support@internity.co.uk
-              </p>
-              <p className="text-white/50 text-sm">
-                Reach out for account help, bugs, or feedback.
-              </p>
-            </div>
-          </details>
-        </div>
-      </div>
+            <Link
+              className="link"
+              href={
+                s.end
+                  ? "/reports/" + s.id
+                  : s.game
+                    ? "/games"
+                    : "/session/" + s.id
+              }
+            >
+              {s.end ? "Open report" : s.game ? "Play again" : "Resume"}
+            </Link>
+            <SessionActions id={s.id} rev={s.rev} />
+          </article>
+        );
+      })}
     </main>
-  )
+  );
 }

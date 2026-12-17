@@ -1,7 +1,12 @@
 import { NextResponse } from "next/server"
-import { supabaseAdmin } from "@/lib/supabase/admin"
+import { admin } from "@/lib/supabase/admin"
+
+// Keep the existing implementation dormant until a staffed workflow is ready.
+function reviewAvailable() { return false }
 
 export async function POST(request: Request) {
+  if (!reviewAvailable()) return NextResponse.json({ error: "CV review is unavailable." }, { status: 410 })
+  const supabaseAdmin = admin()
   try {
     const formData = await request.formData()
 
@@ -20,8 +25,8 @@ export async function POST(request: Request) {
 
     const safeFileName = file.name.replace(/\s+/g, "-")
     const filePath = `${Date.now()}-${Math.random()
-  .toString(36)
-  .substring(2)}-${safeFileName}`
+      .toString(36)
+      .slice(2)}-${safeFileName}`
 
     const { error: uploadError } = await supabaseAdmin.storage
       .from("cv-uploads")
@@ -33,6 +38,22 @@ export async function POST(request: Request) {
     if (uploadError) {
       return NextResponse.json(
         { error: uploadError.message },
+        { status: 500 }
+      )
+    }
+
+    const { error: insertError } = await supabaseAdmin
+      .from("cv_submissions")
+      .insert({
+        email,
+        file_path: filePath,
+        file_name: file.name,
+        payment_status: "pending",
+      })
+
+    if (insertError) {
+      return NextResponse.json(
+        { error: insertError.message },
         { status: 500 }
       )
     }

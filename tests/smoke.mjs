@@ -1,0 +1,143 @@
+import { chromium } from "playwright-core";
+import assert from "node:assert/strict";
+const baseURL = "http://127.0.0.1:3210";
+const browser = await chromium.launch({ channel: "chrome" });
+try {
+  const page = await browser.newPage({
+    baseURL,
+    viewport: { width: 1280, height: 900 },
+  });
+  const problems = [];
+  page.on("pageerror", (e) => problems.push(e.message));
+  page.setDefaultTimeout(15000);
+  const btn = (name) => page.getByRole("button", { name, exact: true });
+  const open = async (path) => {
+    const r = await page.goto(path);
+    assert.ok(r.ok(), path + " " + r.status());
+    await page.locator("main").waitFor();
+    assert.equal(
+      await page.evaluate(() => document.body.scrollWidth > innerWidth),
+      false,
+      path,
+    );
+  };
+  await open("/");
+  await page.getByText("Start practising").click();
+  await page.getByLabel("Category").selectOption("2");
+  await page.getByRole("combobox", { name: "Questions" }).selectOption("2");
+  await btn("Start practice").click();
+  await page.waitForURL("**/session/*");
+  await btn("Save question").click();
+  await btn("Saved").waitFor();
+  await page.locator(".option").first().click();
+  await btn("Check answer").click();
+  await page.getByRole("status").first().waitFor();
+  await page.reload();
+  await btn("Saved").waitFor();
+  await btn("Next").click();
+  await btn("Finish").click();
+  await btn("Confirm submission").click();
+  await page.waitForURL("**/reports/*");
+  await page.getByText(/1 attempted/).waitFor();
+  const stranger = await browser.newContext({ baseURL });
+  const id = page.url().split("/").at(-1);
+  const r = await stranger.request.post("/api/attempts", {
+    data: { id, action: "delete", rev: 4 },
+  });
+  assert.equal(r.status(), 404);
+  assert.equal((await stranger.request.get("/api/export")).status(), 200);
+  assert.equal(
+    (await (await stranger.request.get("/api/export")).json()).sessions.length,
+    0,
+  );
+  console.log(
+    "Practice, bookmark, resume, feedback, report and guest isolation OK",
+  );
+  const start = {
+    action: "start",
+    role: 0,
+    mode: "Exam",
+    cat: 0,
+    level: -1,
+    count: 3,
+    seconds: 30,
+    calculator: true,
+    skill: "",
+  };
+  const res = await page.request.post("/api/attempts", { data: start });
+  const s = await res.json();
+  assert.ok(s.id, JSON.stringify(s));
+  assert.equal(
+    s.questions.some((q) => q.key || q.why || q.hint),
+    false,
+  );
+  assert.equal(
+    (await page.request.post("/attempts", { data: start })).status(),
+    429,
+  );
+  assert.equal(
+    (await page.request.post("/api/cv/upload", { data: {} })).status(),
+    410,
+  );
+  assert.equal(
+    (await page.request.post("/api/interview", { data: {} })).status(),
+    403,
+  );
+  await open("/session/" + s.id);
+  await btn("Submit session").click();
+  await btn("Confirm submission").click();
+  await page.waitForURL("**/reports/*");
+  await page.getByText(/0 attempted/).waitFor();
+  console.log("Exam, guest cap, private keys, disabled CV and AI gates OK");
+  assert.equal(
+    (await page.request.post("/api/content", { data: {} })).status(),
+    403,
+  );
+  await open("/interviews");
+  await btn("Start interview").click();
+  await page
+    .locator("textarea")
+    .fill("I checked the totals against the raw entries.");
+  await btn("Self-review").click();
+  await btn("Next").click();
+  await btn("Skip question").click();
+  await btn("Skip question").click();
+  await page.getByText("Rehearsal complete").waitFor();
+  await open("/games");
+  await page.getByRole("button", { name: /Signal Dock/ }).click();
+  await btn("Try 3 practice rounds").click();
+  for (let j = 0; j < 3; j++) {
+    await page.keyboard.press("1");
+    await btn("Continue").click();
+  }
+  await btn("Start 40 scored rounds").click();
+  for (let j = 0; j < 40; j++) {
+    await page
+      .getByText("Scored · " + (j + 1) + " of 40", { exact: true })
+      .waitFor();
+    await page.keyboard.press("1");
+  }
+  await page.waitForURL("**/reports/*");
+  await page.getByText("Round results").waitFor();
+  console.log("Interview rehearsal and keyboard game submission OK");
+  await page.setViewportSize({ width: 375, height: 820 });
+  for (const url of [
+    "/",
+    "/learn",
+    "/guides/cv-ats",
+    "/account",
+    "/dashboard",
+    "/games",
+    "/interviews",
+    "/login",
+    "/signup",
+    "/pricing",
+    "/assessments",
+    "/practice",
+  ])
+    await open(url);
+  assert.deepEqual(problems, []);
+  console.log("Mobile widths and browser runtime OK");
+} finally {
+  await browser.close();
+}

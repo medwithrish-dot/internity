@@ -1,92 +1,56 @@
-import { headers } from "next/headers"
-import { NextResponse } from "next/server"
-import Stripe from "stripe"
-import { createClient } from "@supabase/supabase-js"
-
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!)
-
-const supabaseAdmin = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.SUPABASE_SERVICE_ROLE_KEY!
-)
-
-export async function POST(request: Request) {
-  const body = await request.text()
-  const signature = (await headers()).get("stripe-signature")
-
-  if (!signature) {
-    return NextResponse.json({ error: "Missing signature" }, { status: 400 })
-  }
-
-  let event: Stripe.Event
-
+import { stripe } from "@/lib/billing";
+import { admin } from "@/lib/supabase/admin";
+import { failure } from "@/lib/store";
+export async function POST(req: Request) {
+  const sig = req.headers.get("stripe-signature"),
+    secret = process.env.STRIPE_WEBHOOK_SECRET,
+    price = process.env.STRIPE_PRICE_ID;
+  if (!sig || !secret || !price) return new Response(null, { status: 400 });
   try {
-    event = stripe.webhooks.constructEvent(
-      body,
-      signature,
-      process.env.STRIPE_WEBHOOK_SECRET!
-    )
-  } catch (err) {
-    console.error("Webhook signature error:", err)
-    return NextResponse.json({ error: "Invalid signature" }, { status: 400 })
-  }
-
-  try {
-    if (event.type === "checkout.session.completed") {
-      const session = event.data.object as Stripe.Checkout.Session
-
-      const userId = session.metadata?.supabase_user_id
-      const customerId =
-        typeof session.customer === "string" ? session.customer : null
-      const subscriptionId =
-        typeof session.subscription === "string" ? session.subscription : null
-
-      if (!userId) {
-        console.error("Missing supabase_user_id in checkout session metadata")
-        return NextResponse.json({ error: "Missing user metadata" }, { status: 400 })
-      }
-
-      const { error } = await supabaseAdmin
-        .from("profiles")
-        .update({
-          plan: "premium",
-          stripe_customer_id: customerId,
-          stripe_subscription_id: subscriptionId,
-        })
-        .eq("id", userId)
-
-      if (error) {
-        console.error("Supabase update error on checkout.session.completed:", error)
-        return NextResponse.json({ error: error.message }, { status: 500 })
+    const client = stripe();
+    let event;
+    try {
+      event = client.webhooks.constructEvent(await req.text(), sig, secret);
+    } catch {
+      return new Response(null, { status: 400 });
+    }
+    if (
+      [
+        "customer.subscription.created",
+        "customer.subscription.updated",
+        "customer.subscription.deleted",
+        "checkout.session.completed",
+      ].includes(event.type)
+    ) {
+      const item = event.data.object;
+      if (
+        "customer" in item &&
+        typeof item.customer === "string" &&
+        (!("mode" in item) || item.mode === "subscription")
+      ) {
+        const customer = item.customer;
+        // Read the current state so delayed and duplicate events converge.
+        const subs = await client.subscriptions.list({
+          customer,
+          price,
+          status: "all",
+          limit: 100,
+        });
+        const active = subs.data.find((s) =>
+          ["active", "trialing"].includes(s.status),
+        );
+        const { error } = await admin()
+          .from("profiles")
+          .update({
+            plan: active ? "premium" : "free",
+            stripe_subscription_id: active?.id ?? null,
+          })
+          .eq("stripe_customer_id", customer);
+        if (error) throw error;
       }
     }
-
-    if (event.type === "customer.subscription.deleted") {
-      const subscription = event.data.object as Stripe.Subscription
-      const customerId =
-        typeof subscription.customer === "string" ? subscription.customer : null
-
-      if (!customerId) {
-        return NextResponse.json({ received: true })
-      }
-
-      const { error } = await supabaseAdmin
-        .from("profiles")
-        .update({
-          plan: "free",
-          stripe_subscription_id: null,
-        })
-        .eq("stripe_customer_id", customerId)
-
-      if (error) {
-        console.error("Supabase update error on customer.subscription.deleted:", error)
-        return NextResponse.json({ error: error.message }, { status: 500 })
-      }
-    }
-
-    return NextResponse.json({ received: true })
-  } catch (err) {
-    console.error("Webhook handler error:", err)
-    return NextResponse.json({ error: "Webhook handler failed" }, { status: 500 })
+    return Response.json({ received: true });
+  } catch (e) {
+    return failure(e);
   }
 }

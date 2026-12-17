@@ -1,0 +1,346 @@
+"use client";
+import { useEffect, useState, useRef, useCallback } from "react";
+import { useRouter } from "next/navigation";
+import { Bookmark, Calculator } from "lucide-react";
+import { format, levels, type View } from "@/lib/types";
+import { post } from "@/lib/post";
+import Question from "./Question";
+function Calc() {
+  const [a, A] = useState(""),
+    [b, B] = useState(""),
+    [op, O] = useState("+");
+  const x = Number(a),
+    y = Number(b);
+  return (
+    <details>
+      <summary>
+        <Calculator size={17} className="inline" /> Calculator
+      </summary>
+      <div className="fields">
+        <input
+          aria-label="First number"
+          type="number"
+          value={a}
+          onChange={(e) => A(e.target.value)}
+        />
+        <select
+          aria-label="Operation"
+          value={op}
+          onChange={(e) => O(e.target.value)}
+        >
+          {["+", "−", "×", "÷"].map((o) => (
+            <option key={o}>{o}</option>
+          ))}
+        </select>
+        <input
+          aria-label="Second number"
+          type="number"
+          value={b}
+          onChange={(e) => B(e.target.value)}
+        />
+        <output>
+          {a && b
+            ? op === "+"
+              ? x + y
+              : op === "−"
+                ? x - y
+                : op === "×"
+                  ? x * y
+                  : y
+                    ? x / y
+                    : "Undefined"
+            : "—"}
+        </output>
+      </div>
+    </details>
+  );
+}
+export default function Player({ initial }: { initial: View }) {
+  const [s, set] = useState(initial),
+    [i, go] = useState(0),
+    [draft, edit] = useState(initial.answers[0]),
+    [left, tick] = useState(
+      Math.max(0, Math.ceil((initial.deadline - initial.now) / 1000)),
+    ),
+    [error, err] = useState(""),
+    [busy, wait] = useState(false),
+    [confirm, ask] = useState(false);
+  const router = useRouter(),
+    lock = useRef(false);
+  const q = s.questions[i],
+    total = s.questions.length,
+    expired = !!s.deadline && !left;
+  const send = useCallback(
+    async (action: string, next?: number) => {
+      if (lock.current) return;
+      lock.current = true;
+      wait(true);
+      err("");
+      try {
+        let result = s;
+        if (
+          action !== "bookmark" &&
+          action !== "check" &&
+          draft.trim() !== s.answers[i] &&
+          !expired &&
+          !q.key
+        )
+          result = await post({
+            id: s.id,
+            rev: s.rev,
+            action: "answer",
+            i,
+            answer: draft.trim(),
+          });
+        set(result);
+        if (!result.end && action !== "move")
+          result = await post({
+            id: s.id,
+            rev: result.rev,
+            action,
+            i,
+            answer: draft.trim(),
+          });
+        set(result);
+        if (result.end) {
+          router.replace("/reports/" + s.id);
+          return;
+        }
+        if (next !== undefined) {
+          go(next);
+          edit(result.answers[next]);
+          ask(false);
+        }
+      } catch (e) {
+        err((e as Error).message);
+      } finally {
+        lock.current = false;
+        wait(false);
+      }
+    },
+    [draft, expired, i, router, s, q.key],
+  );
+  useEffect(() => {
+    if (!initial.deadline) return;
+    const start = performance.now(),
+      update = () =>
+        tick(
+          Math.max(
+            0,
+            Math.ceil(
+              (initial.deadline - initial.now - performance.now() + start) /
+                1000,
+            ),
+          ),
+        );
+    const timer = setInterval(update, 250);
+    return () => clearInterval(timer);
+  }, [initial]);
+  useEffect(() => {
+    if (expired && !busy && !error && !s.end) {
+      const id = setTimeout(() => void send("submit"), 0);
+      return () => clearTimeout(id);
+    }
+  }, [expired, busy, error, send, s.end]);
+  const choose = useCallback(
+    async (answer: string) => {
+      if (lock.current) return;
+      lock.current = true;
+      wait(true);
+      err("");
+      try {
+        const result = await post({
+          id: s.id,
+          rev: s.rev,
+          action: "answer",
+          i,
+          answer,
+        });
+        set(result);
+        edit(result.answers[i]);
+        if (result.end) router.replace("/reports/" + s.id);
+      } catch (e) {
+        err((e as Error).message);
+      } finally {
+        lock.current = false;
+        wait(false);
+      }
+    },
+    [i, router, s],
+  );
+  useEffect(() => {
+    if (
+      !s.deadline ||
+      busy ||
+      q.choices ||
+      q.key ||
+      error ||
+      expired ||
+      draft.trim() === s.answers[i] ||
+      !/^-?(?:\d+\.?\d*|\.\d+)$/.test(draft.trim())
+    )
+      return;
+    const id = setTimeout(() => void choose(draft.trim()), 600);
+    return () => clearTimeout(id);
+  }, [s, busy, q, error, expired, draft, i, choose]);
+  return (
+    <main className="page narrow stack">
+      <div className="row spread">
+        <h2>{s.title}</h2>
+        <b className="timer">{s.deadline ? format(left) : "Untimed"}</b>
+      </div>
+      <div className="progress">
+        <div
+          style={{
+            width: (100 * s.answers.filter(Boolean).length) / total + "%",
+          }}
+        />
+      </div>
+      <section className="panel stack">
+        <div className="row spread">
+          <b>
+            {i + 1} / {total} · {q.skill} · {levels[q.level]}
+          </b>
+          <button
+            disabled={busy}
+            onClick={() => send("bookmark")}
+            className="link"
+          >
+            <Bookmark size={17} />
+            {s.saved.includes(i) ? "Saved" : "Save question"}
+          </button>
+        </div>
+        <Question q={q} />
+        <fieldset className="stack" disabled={busy || !!q.key || expired}>
+          {q.choices ? (
+            q.choices.map((a, j) => (
+              <button
+                className={"btn alt option " + (draft === a ? "selected" : "")}
+                aria-pressed={draft === a}
+                onClick={() => choose(a)}
+                key={a}
+              >
+                <b>{"ABCDE"[j]}</b>
+                {a}
+              </button>
+            ))
+          ) : (
+            <label>
+              Answer ({q.unit}) · round to two decimal places if needed
+              <input
+                inputMode="decimal"
+                value={draft}
+                onChange={(e) => edit(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") choose(draft.trim());
+                }}
+              />
+            </label>
+          )}
+          {!q.choices && (
+            <button
+              className="link"
+              disabled={draft === s.answers[i]}
+              onClick={() => choose(draft.trim())}
+            >
+              {draft === s.answers[i]
+                ? "Answers save on navigation"
+                : "Save answer"}
+            </button>
+          )}
+        </fieldset>
+        {q.hint && !q.key && (
+          <details key={i}>
+            <summary>Show hint</summary>
+            {q.hint}
+          </details>
+        )}
+        {s.calculator && <Calc />}
+        {q.key && (
+          <div className="notice" role="status">
+            <b>
+              {(
+                q.choices
+                  ? q.key === s.answers[i]
+                  : Number(q.key) === Number(s.answers[i])
+              )
+                ? "Correct"
+                : "Incorrect"}{" "}
+              · {q.key} {q.unit}
+            </b>
+            <p>{q.why}</p>
+          </div>
+        )}
+        <div className="row spread">
+          <button
+            className="btn alt"
+            disabled={!i || busy}
+            onClick={() => send("move", i - 1)}
+          >
+            Previous
+          </button>
+          {s.mode === "Learn" && !q.key && (
+            <button
+              className="btn"
+              disabled={!draft || busy}
+              onClick={() => send("check")}
+            >
+              Check answer
+            </button>
+          )}
+          {i < total - 1 ? (
+            <button
+              className="btn alt"
+              disabled={busy}
+              onClick={() => send("move", i + 1)}
+            >
+              {draft ? "Next" : "Skip"}
+            </button>
+          ) : (
+            <button className="btn" onClick={() => ask(true)}>
+              Finish
+            </button>
+          )}
+        </div>
+      </section>
+      <div className="row">
+        {s.answers.map((a, j) => (
+          <button
+            className={"btn alt " + (i === j ? "selected" : "")}
+            key={j}
+            onClick={() => send("move", j)}
+            disabled={busy}
+          >
+            {j + 1}
+            {a ? " ✓" : ""}
+            {s.saved.includes(j) ? " ★" : ""}
+          </button>
+        ))}
+        <button className="link" onClick={() => ask(true)}>
+          Submit session
+        </button>
+      </div>
+      {(confirm || expired) && (
+        <div className="notice row spread">
+          {expired
+            ? "Time is up. Only saved responses count."
+            : "Submit now? " +
+              s.answers.filter((a, j) => !(j === i ? draft.trim() : a)).length +
+              " unanswered."}
+          <button
+            className="btn"
+            disabled={busy}
+            onClick={() => send("submit")}
+          >
+            Confirm submission
+          </button>
+        </div>
+      )}
+      {error && (
+        <p className="error" role="alert">
+          {error}
+        </p>
+      )}
+    </main>
+  );
+}
