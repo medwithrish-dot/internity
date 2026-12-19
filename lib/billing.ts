@@ -1,3 +1,4 @@
+import { matchesPlan } from "./plans";
 import Stripe from "stripe";
 import { viewer, local, Issue, failure } from "./store";
 import { admin } from "./supabase/admin";
@@ -26,6 +27,11 @@ export async function billing(req: Request, checkout: boolean) {
     if (checkout) {
       if (process.env.INTERNITY_CHECKOUT !== "enabled" || !price || premium)
         throw new Issue("Checkout is unavailable.", 409);
+      if (!matchesPlan(await client.prices.retrieve(price)))
+        throw new Issue(
+          "This monthly plan is unavailable. No payment was taken.",
+          409,
+        );
       if (!customer) {
         customer = (
           await client.customers.create(
@@ -54,7 +60,12 @@ export async function billing(req: Request, checkout: boolean) {
         },
         {
           idempotencyKey:
-            "plan-" + user.id + "-" + Math.floor(Date.now() / 1800000),
+            "plan-" +
+            price +
+            "-" +
+            user.id +
+            "-" +
+            Math.floor(Date.now() / 1800000),
         },
       );
       return Response.json({ url: session.url });

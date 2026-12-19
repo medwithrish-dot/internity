@@ -3,8 +3,10 @@ import { post } from "@/lib/post";
 import { useState } from "react";
 export default function UpgradeButton({
   portal = false,
+  label = "Continue to Stripe",
 }: {
   portal?: boolean;
+  label?: string;
 }) {
   const [error, err] = useState(""),
     [busy, wait] = useState(false);
@@ -27,7 +29,7 @@ export default function UpgradeButton({
           }
         }}
       >
-        {portal ? "Manage subscription" : "Continue to Stripe"}
+        {busy ? "Connecting…" : portal ? "Manage subscription" : label}
       </button>
       {error && <p role="alert">{error}</p>}
     </>

@@ -67,7 +67,12 @@ export async function identity() {
 }
 export type Viewer = Awaited<ReturnType<typeof viewer>>;
 export const allowance = (v: Viewer) => (v.premium ? Infinity : v.user ? 7 : 5);
-type Journal = { entries: Session[]; usage: Record<string, number> };
+import type { Notebook } from "./notebook";
+type Journal = {
+  notebook?: Notebook;
+  entries: Session[];
+  usage: Record<string, number>;
+};
 function file(owner: string) {
   return (
     ".internity/" + createHash("sha256").update(owner).digest("hex") + ".json"
@@ -226,4 +231,42 @@ export function failure(e: unknown) {
     },
     { status: e instanceof Issue ? e.status : 503 },
   );
+}
+const emptyBook: Notebook = { rev: 0, items: [] };
+export async function notebook(owner: string): Promise<Notebook> {
+  if (!owner) return emptyBook;
+  if (local) return journal(owner).notebook ?? emptyBook;
+  const { data, error } = await db()
+    .from("prep_notebooks")
+    .select("payload")
+    .eq("owner", owner)
+    .maybeSingle();
+  if (error) throw unavailable();
+  return data?.payload ?? emptyBook;
+}
+export async function putBook(owner: string, book: Notebook) {
+  if (!owner) throw new Issue("Session expired", 401);
+  const conflict = new Issue("Workspace changed. Reload to continue.", 409);
+  if (local) {
+    const j = journal(owner);
+    if ((j.notebook?.rev ?? 0) !== book.rev - 1) throw conflict;
+    save(owner, { ...j, notebook: book });
+    return;
+  }
+  const t = db().from("prep_notebooks");
+  const patch = {
+    payload: book,
+    revision: book.rev,
+    updated_at: new Date().toISOString(),
+  };
+  const q =
+    book.rev === 1
+      ? t.insert({ ...patch, owner })
+      : t
+          .update(patch)
+          .eq("owner", owner)
+          .eq("revision", book.rev - 1);
+  const { error, data } = await q.select("revision");
+  if (error?.code === "23505" || (!error && !data?.length)) throw conflict;
+  if (error) throw unavailable();
 }

@@ -1,3 +1,5 @@
+import GuideProgress from "@/components/GuideProgress";
+import { viewer, notebook } from "@/lib/store";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -64,13 +66,13 @@ const guides = {
   },
   "video-hirevue": {
     stage: "Video / HireVue Interviews",
-    title: "Video / HireVue Interviews Guide",
+    title: "Prepare for a recorded interview",
     intro:
       "Prepare for recorded interviews with stronger structure, better delivery, and more confidence on camera.",
     sections: [
       {
         heading: "Question types",
-        text: "Expect behavioural, motivational, commercial awareness, and situational questions. Use the STAR structure to describe the situation, task, action and result. Include what you learned.",
+        text: "Expect behavioural, motivational, commercial awareness, and situational questions. Use the STAR structure to describe the situation, task, action and result. Include what you learnt.",
       },
       {
         heading: "Answer structure",
@@ -124,6 +126,16 @@ const guides = {
   },
 } as const;
 
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
+  if (!Object.hasOwn(guides, slug)) return {};
+  const g = guides[slug as keyof typeof guides];
+  return { title: g.title + " | Internity", description: g.intro };
+}
 export default async function Page({
   params,
 }: {
@@ -132,6 +144,19 @@ export default async function Page({
   const { slug } = await params;
   if (!Object.hasOwn(guides, slug)) notFound();
   const guide = guides[slug as keyof typeof guides];
+  const [href, action] = (
+    {
+      "finding-opportunities": ["/applications", "Start a shortlist"],
+      "cv-ats": ["/interviews/stories", "Outline an example for your CV"],
+      "video-hirevue": ["/interviews/studio", "Rehearse on camera"],
+      "assessment-centres": [
+        "/interviews/studio?topic=Case",
+        "Practise a case",
+      ],
+      "online-assessments": ["/assessments", "Set up an assessment"],
+      "final-interviews": ["/interviews/paths", "Choose a sector pack"],
+    } as Record<string, string[]>
+  )[slug];
   return (
     <main className="page narrow stack">
       <Link href="/learn" className="link">
@@ -145,16 +170,13 @@ export default async function Page({
           <p>{s.text}</p>
         </article>
       ))}
-      <Link
-        className="btn"
-        href={
-          slug.includes("interview") || slug.includes("video")
-            ? "/interviews"
-            : "/practice"
-        }
-      >
-        Try a practice session
+      <Link className="btn" href={href}>
+        {action}
       </Link>
+      <GuideProgress
+        slug={slug}
+        initial={await notebook((await viewer()).owner)}
+      />
     </main>
   );
 }

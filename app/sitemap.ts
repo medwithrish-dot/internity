@@ -1,0 +1,35 @@
+import type { MetadataRoute } from "next";
+import { publicOrigin } from "@/lib/site";
+import { challenges } from "@/lib/challenges";
+import { projects } from "@/lib/projects";
+export default function sitemap(): MetadataRoute.Sitemap {
+  const root = publicOrigin();
+  if (!root) return [];
+  return [
+    "/",
+    "/learn",
+    "/pricing",
+    "/practice",
+    "/practice/library",
+    "/assessments",
+    "/games",
+    "/coding",
+    "/coding/lessons",
+    "/coding/challenges",
+    "/coding/hackathons",
+    "/interviews",
+    "/interviews/questions",
+    "/interviews/paths",
+    "/interviews/stories",
+    ...[
+      "finding-opportunities",
+      "cv-ats",
+      "online-assessments",
+      "video-hirevue",
+      "assessment-centres",
+      "final-interviews",
+    ].map((slug) => "/guides/" + slug),
+    ...challenges.map((t) => "/coding/challenges/" + t.id),
+    ...projects.map((p) => "/coding/hackathons/" + p.slug),
+  ].map((path) => ({ url: root + path }));
+}

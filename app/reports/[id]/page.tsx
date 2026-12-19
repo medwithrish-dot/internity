@@ -33,9 +33,23 @@ export default async function Page({
     : [];
   return (
     <main className="page narrow stack">
-      <Link className="link" href="/dashboard">
-        ← My dashboard
-      </Link>
+      <div className="row spread">
+        <Link className="link" href="/dashboard">
+          ← My dashboard
+        </Link>
+        {!game && (
+          <>
+            <Link href="/practice" className="link">
+              Practice topics
+            </Link>
+            {attempted > correct && (
+              <Link className="link" href="/practice/library?filter=review">
+                My mistakes →
+              </Link>
+            )}
+          </>
+        )}
+      </div>
       <span className="eyebrow">
         Private report · {s.mode} ·{" "}
         {s.game ? "Standard" : s.deadline ? "Timed" : "Untimed"} ·{" "}
@@ -129,7 +143,7 @@ export default async function Page({
                 {s.saved.includes(i) ? "★" : ""}
               </b>
               <Question q={q} />
-              <div>Your answer · {s.answers[i] || "—"}</div>
+              <div>Your answer · {s.answers[i] || "-"}</div>
               <div className="notice">
                 <b>
                   Answer · {q.key} {q.unit}

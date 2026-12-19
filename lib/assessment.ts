@@ -1,5 +1,6 @@
 import {
   categories,
+  right,
   roles,
   levels,
   focus,
@@ -8,13 +9,40 @@ import {
   type Session,
   type View,
 } from "./types.ts";
-import { sample } from "./bank.ts";
+import { bank, exerciseId, sample } from "./bank.ts";
+export function focusSkills(sessions: Session[]) {
+  const tally = new Map<
+    string,
+    { cat: number; skill: string; total: number; misses: number }
+  >();
+  for (const session of sessions) {
+    if (!session.end || session.game) continue;
+    session.questions.forEach((q, i) => {
+      if (!session.answers[i]) return;
+      const key = q.cat + "|" + q.skill;
+      const item = tally.get(key) ?? {
+        cat: q.cat,
+        skill: q.skill,
+        total: 0,
+        misses: 0,
+      };
+      item.total++;
+      if (!right(q, session.answers[i])) item.misses++;
+      tally.set(key, item);
+    });
+  }
+  // Compare error rates with a small sample adjustment. Only use observed misses.
+  return Array.from(tally.values())
+    .filter((x) => x.misses > 0)
+    .sort((a, b) => b.misses / (b.total + 2) - a.misses / (a.total + 2));
+}
 export function build(
   data: Record<string, unknown>,
   seed: number,
   id: string,
   now: number,
   extra: Question[] = [],
+  recent: Session[] = [],
 ): Session | null {
   const { cat, role, level, count, seconds, mode, skill, calculator } = data;
   if (
@@ -35,23 +63,92 @@ export function build(
     typeof skill !== "string"
   )
     return null;
+  const manual = data.selection;
+  if (
+    manual !== undefined &&
+    (mode !== "Learn" ||
+      !Array.isArray(manual) ||
+      manual.length !== count ||
+      new Set(manual).size !== count ||
+      manual.some((k) => typeof k !== "string"))
+  )
+    return null;
   const pool = shuffle(
-    [...sample(seed % 12), ...extra].filter(
+    [...(manual ? bank : sample(seed % 12)), ...extra].filter(
       (q) =>
-        (cat < 0 ? focus[role].includes(q.cat) : q.cat === cat) &&
+        (manual
+          ? manual.includes(q.id)
+          : cat < 0
+            ? focus[role].includes(q.cat)
+            : q.cat === cat) &&
         (level < 0 || q.level === level) &&
         (!skill || q.skill === skill),
     ),
     seed,
   );
+  // Prefer exercises that have not recently appeared. Preserve shuffled order for ties.
+  if (!manual && recent.length) {
+    const seen = new Map<string, number>();
+    recent.forEach((s, i) =>
+      s.questions.forEach((q) => {
+        const k = exerciseId(q.id);
+        if (!seen.has(k)) seen.set(k, recent.length - i);
+      }),
+    );
+    pool.sort(
+      (a, b) =>
+        (seen.get(exerciseId(a.id)) ?? 0) - (seen.get(exerciseId(b.id)) ?? 0),
+    );
+  }
   // Mix the selected subjects before filling the remaining places.
   const chosen = new Set<Question>();
-  if (cat < 0)
+  if (data.targeted === true) {
+    if (mode !== "Exam" || manual || skill) return null;
+    const weak = focusSkills(recent)
+      .filter((row) =>
+        pool.some((q) => q.cat === row.cat && q.skill === row.skill),
+      )
+      .slice(0, 3);
+    if (!weak.length) return null;
+    const groups = weak.map((row) =>
+      pool.filter((q) => q.cat === row.cat && q.skill === row.skill),
+    );
+    for (let j = 0; j < count && chosen.size < Math.ceil(count / 2); j++) {
+      for (const group of groups) {
+        if (group[j]) chosen.add(group[j]);
+        if (chosen.size === Math.ceil(count / 2)) break;
+      }
+    }
+  }
+  if (!manual && cat < 0)
     for (const c of shuffle(focus[role], seed)) {
       const candidate = pool.find((q) => q.cat === c);
       if (candidate) chosen.add(candidate);
     }
-  const questions = [...new Set([...chosen, ...pool])].slice(0, count);
+  // Avoid giving away a later inference by repeating a passage in one set.
+  const ordered = [...new Set([...chosen, ...pool])];
+  const passages = new Set<string>(),
+    deferred: Question[] = [];
+  const fresh = ordered.filter((q) => {
+    if (manual || !q.context) return true;
+    if (passages.has(q.context)) {
+      deferred.push(q);
+      return false;
+    }
+    passages.add(q.context);
+    return true;
+  });
+  // Vary option positions on retries. The stored session keeps that order on resume.
+  const questions = [...fresh, ...deferred]
+    .slice(0, count)
+    .map((q, i) =>
+      q.choices
+        ? {
+            ...q,
+            choices: shuffle(q.choices, Math.imul(seed + i, 2654435761) >>> 0),
+          }
+        : q,
+    );
   if (questions.length !== count) return null;
   return {
     id,
@@ -61,7 +158,14 @@ export function build(
     start: now,
     end: 0,
     deadline: seconds ? now + 1000 * seconds * count : 0,
-    title: skill || categories[cat] || roles[role],
+    title:
+      data.targeted === true
+        ? "Focus mock · " + (categories[cat] || roles[role])
+        : manual
+          ? count === 1
+            ? questions[0].skill
+            : "Custom practice set"
+          : skill || categories[cat] || roles[role],
     role,
     calculator,
     mode,

@@ -13,7 +13,7 @@ export default async function Page() {
             ? "Premium"
             : v.user
               ? "Free plan"
-              : "Your reports use a browser cookie that lasts 30 days. Anyone with access to this browser may see them."}{" "}
+              : "Your reports and workspace use a browser cookie that lasts 30 days. Anyone with access to this browser may see them."}{" "}
           {local ? "Local preview stores sessions on this computer." : ""}
         </p>
         <div className="row">
@@ -42,21 +42,34 @@ export default async function Page() {
           show your progress. Practice is for personal learning. No employer
           access or hiring decisions. You can delete sessions in your dashboard.
           Usage totals are retained separately for limits. Delete guest sessions
-          before clearing cookies.
+          before clearing cookies. Cookie expiry alone does not erase guest data
+          on the server.
+        </p>
+        <p>
+          Your workspace saves your preferences, application details, bookmarks,
+          coding progress, project pitches and any interview summaries you
+          choose to keep. Your account and guest history are separate. You can
+          remove entries on the relevant pages.
         </p>
         <p>
           Interview recordings and drafts stay in your tab. Only an explicit
-          coaching request sends the typed answer, question and role to OpenAI.
-          Avoid personal or confidential details. AI feedback can be wrong. The
-          app retains request counts and token usage. Provider retention
-          policies may apply.
+          coaching request sends the typed answer, question, role and optional
+          job context to OpenAI. Avoid personal or confidential details. AI
+          feedback can be wrong. The app retains request counts and token usage.
+          Provider retention policies may apply.
         </p>
         <div className="row">
+          <Link className="link" href="/onboarding">
+            Preferences
+          </Link>
+          <Link className="link" href="/applications">
+            Applications
+          </Link>
           <Link className="link" href="/dashboard">
             Manage sessions
           </Link>
           <a href="/api/export" className="btn alt" download>
-            Download session data
+            Download my data
           </a>
         </div>
       </section>

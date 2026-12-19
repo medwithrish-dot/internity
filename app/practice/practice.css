@@ -1,0 +1,378 @@
+.prepNav {
+  display: flex;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 26px;
+  height: 52px;
+  border-bottom: 1px solid #cbd7ee;
+  font-size: 14px;
+  color: #465777;
+}
+.prepNav a {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  border-bottom: 2px solid transparent;
+  padding: 2px 2px 0;
+}
+.prepNav a[aria-current] {
+  border-color: var(--blue);
+}
+.prepHome,
+.workspace.libraryPage,
+.page.setupPage {
+  padding: 24px 0 56px;
+  max-width: 1100px;
+}
+.prepHome h1,
+.libraryPage h1,
+.setupPage h1 {
+  font-size: 32px;
+}
+.prepHome h2,
+.setupPage h2 {
+  font-size: 21px;
+  letter-spacing: -0.65px;
+}
+.prepHome p {
+  font-size: 14px;
+}
+.prepIntro,
+.prepDetail {
+  display: grid;
+  grid-template-columns: minmax(0, 2.25fr) minmax(275px, 1fr);
+  gap: 16px;
+}
+.prepResume.panel {
+  padding: 12px 18px;
+  font-size: 14px;
+  color: var(--blue);
+  font-weight: 650;
+}
+.prepMix {
+  background:
+    radial-gradient(ellipse at 95% 130%, #1a999e, transparent 55%),
+    linear-gradient(111deg, #102750, #244bba);
+  border-radius: 17px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  color: white;
+  padding: 21px 24px;
+}
+.prepMix .row {
+  font-weight: 650;
+  color: #b5e8ff;
+  font-size: 13px;
+  gap: 8px;
+}
+.prepMix h2 {
+  margin: 8px 0 4px;
+  color: white;
+  font-size: 24px;
+}
+.prepMix p {
+  color: #dae5ff;
+}
+.prepMix .btn {
+  background: white;
+  color: #173da8;
+  flex: none;
+  font-size: 14px;
+}
+.prepMix .btn:hover {
+  background: #dcf5ff;
+}
+.prepReview.panel {
+  display: grid;
+  padding: 4px 17px;
+}
+.prepReview a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 650;
+  padding: 11px 0;
+}
+.prepReview a:hover,
+.prepReview svg {
+  color: var(--blue);
+}
+.prepReview a + a {
+  border-top: 1px solid var(--line);
+}
+.prepReview b {
+  margin-left: auto;
+  background: #eff4ff;
+  padding: 2px 9px;
+  border-radius: 8px;
+}
+.prepFind {
+  margin-top: 8px;
+}
+.prepFind label {
+  display: flex;
+  align-items: center;
+  position: relative;
+}
+.prepFind svg {
+  position: absolute;
+  left: 12px;
+  color: var(--muted);
+}
+.prepFind input[type="search"] {
+  width: 245px;
+  padding: 8px 10px 8px 37px;
+  font-size: 14px;
+  margin: 0;
+  min-height: 38px;
+}
+.prepTopics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+.prepTopics .panel {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+.prepTopics .panel:hover,
+.prepResume:hover {
+  border-color: #95acf5;
+  box-shadow: 0 6px 18px #26357211;
+}
+.prepTopics .row span {
+  display: grid;
+  place-items: center;
+  width: 37px;
+  height: 37px;
+  border-radius: 11px;
+}
+.prepTopics .row > svg {
+  color: #6b81a5;
+}
+.prepTopics h3 {
+  margin: 11px 0 5px;
+  font-size: 16px;
+  letter-spacing: -0.35px;
+}
+.prepTopics p {
+  line-height: 1.42;
+  margin-bottom: 15px;
+  font-size: 13px;
+}
+.prepTopics small {
+  margin-top: auto;
+  font-size: 12px;
+  display: flex;
+  justify-content: space-between;
+  font-weight: 550;
+}
+.prepTrack {
+  height: 4px;
+  background: #edf1fa;
+  border-radius: 6px;
+  margin-top: 7px;
+  overflow: hidden;
+}
+.prepTrack div {
+  height: 100%;
+}
+.prepBack {
+  justify-self: start;
+}
+.prepSkills {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.prepSkills button {
+  font-size: 14px;
+  font-weight: 650;
+  text-align: left;
+  border: 1px solid var(--line);
+  padding: 11px 15px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.prepSkills button[aria-pressed="true"],
+.prepSkills button:hover {
+  border-color: var(--blue);
+  background: #f2f6ff;
+  color: #2143d3;
+}
+.prepSkills small {
+  display: block;
+  font-weight: 450;
+  font-size: 12px;
+}
+.prepDetail {
+  grid-template-columns: minmax(0, 1.8fr) minmax(310px, 1fr);
+  align-items: start;
+}
+.prepPlan {
+  position: sticky;
+  top: 14px;
+}
+.prepPlan fieldset .row {
+  gap: 7px;
+  margin-top: 8px;
+}
+.prepPlan fieldset button {
+  flex: 1;
+  padding: 6px;
+}
+.prepPlan legend {
+  font-weight: 650;
+  font-size: 14px;
+}
+.prepPlan .link {
+  font-size: 14px;
+  justify-self: start;
+}
+.setupPage summary {
+  color: var(--blue);
+  font-weight: 600;
+}
+@media (max-width: 1050px) {
+  .prepTopics {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .prepMix {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 860px) {
+  .prepTopics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .prepIntro,
+  .prepDetail {
+    grid-template-columns: 1fr;
+  }
+  .prepReview.panel {
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+  .prepReview a + a {
+    border: 0;
+  }
+  .prepSkills {
+    max-height: 285px;
+    overflow: auto;
+  }
+  .prepPlan {
+    position: static;
+  }
+}
+@media (max-width: 620px) {
+  .prepNav {
+    justify-content: space-between;
+    gap: 4px;
+    font-size: 12px;
+    height: 60px;
+  }
+  .prepNav a {
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+    padding: 0;
+  }
+  .prepHome,
+  .workspace.libraryPage,
+  .page.setupPage {
+    padding-top: 16px;
+    gap: 12px;
+  }
+  .prepMix {
+    padding: 17px;
+    gap: 12px;
+  }
+  .prepMix h2 {
+    font-size: 20px;
+  }
+  .prepMix .btn {
+    width: 100%;
+  }
+  .prepMix p {
+    font-size: 13px;
+  }
+  .prepReview.panel {
+    padding: 3px 10px;
+    gap: 10px;
+  }
+  .prepReview a {
+    font-size: 12px;
+    gap: 5px;
+  }
+  .prepReview b {
+    padding: 1px 6px;
+  }
+  .prepReview a svg:last-child {
+    display: none;
+  }
+  .prepTitle small {
+    font-size: 11px;
+  }
+  .prepTitle h1 {
+    font-size: 26px;
+  }
+  .prepFind label,
+  .prepFind input[type="search"] {
+    width: 100%;
+  }
+  .prepTopics {
+    gap: 10px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .prepTopics .panel {
+    display: grid;
+    grid-template-columns: 38px minmax(0, 1fr);
+    column-gap: 12px;
+    padding: 14px;
+    position: relative;
+  }
+  .prepTopics .row {
+    grid-row: 1/4;
+    align-self: start;
+  }
+  .prepTopics .row > svg {
+    position: absolute;
+    right: 10px;
+    top: 15px;
+  }
+  .prepTopics h3 {
+    font-size: 15px;
+    margin: 0 14px 4px 0;
+  }
+  .prepTopics small,
+  .prepTopics p {
+    grid-column: 2;
+  }
+  .prepTopics p {
+    margin-bottom: 8px;
+  }
+  .prepTrack {
+    grid-column: 2;
+  }
+  .prepSkills {
+    grid-template-columns: 1fr;
+  }
+  .prepDetail .panel {
+    padding: 14px;
+  }
+  .prepDetail h2 {
+    font-size: 18px;
+  }
+  .prepHome .prepDetail {
+    gap: 10px;
+  }
+}

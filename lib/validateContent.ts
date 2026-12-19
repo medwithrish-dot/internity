@@ -15,7 +15,7 @@ export function validateItem(q: Question, id: string): Question | null {
     !Array.isArray(q.choices) ||
     q.choices.length < 2 ||
     q.choices.length > 5 ||
-    !q.choices.every(ok) ||
+    !q.choices.every((option) => ok(option) && option.length <= 100) ||
     new Set(q.choices.map((s) => s.toLowerCase().trim())).size !==
       q.choices.length ||
     !q.choices.includes(q.key)

@@ -1,12 +1,16 @@
 import "@fontsource-variable/dm-sans/index.css";
 import "./globals.css";
+import "./showcase.css";
+import "./workspace.css";
+import "./studio.css";
+import "./scale.css";
 import Navbar from "@/components/Navbar";
 import Link from "next/link";
 import { viewer } from "@/lib/store";
 export const metadata = {
   title: "Internity | UK internship preparation",
   description:
-    "Practise aptitude tests, play cognitive games and rehearse interviews for UK internships and graduate schemes.",
+    "Track UK internship applications, practise aptitude tests, play cognitive games, learn to code and rehearse interviews.",
   icons: { icon: "/mark.svg" },
 };
 export default async function RootLayout({
@@ -27,8 +31,10 @@ export default async function RootLayout({
           <div className="wrap row">
             <b>© Internity</b>
             <Link href="/learn">Student guides</Link>
+            <Link href="/applications">Applications</Link>
             <Link href="/pricing">Plans</Link>
             <Link href="/account">Account & privacy</Link>
+            <a href="/library-notices.txt">Library licences</a>
           </div>
         </footer>
       </body>

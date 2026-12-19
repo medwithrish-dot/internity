@@ -6,6 +6,7 @@ import {
   change,
   failure,
   identity,
+  history,
   Issue,
   read,
   local,
@@ -19,10 +20,19 @@ export async function POST(req: Request) {
     if (data.action === "start" || data.action === "play") {
       const id = randomUUID(),
         seed = randomInt(1, 2147483647);
+      if (data.targeted === true && !local && !v.premium)
+        throw new Issue("Focus mocks require Premium.", 403);
+      const [extra, recent] =
+        data.action === "start"
+          ? await Promise.all([
+              published(),
+              data.selection ? [] : history(v.owner),
+            ])
+          : [[], []];
       const s =
         data.action === "play"
           ? createGame(data.game, id, seed, now, v.premium || local)
-          : build(data, seed, id, now, await published());
+          : build(data, seed, id, now, extra, recent);
       if (!s) throw new Issue("Choose an available set and length.");
       await change(v, s, "create", s.questions.length);
       return Response.json(view(s, now));

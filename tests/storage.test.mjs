@@ -36,7 +36,24 @@ test("migration, ownership boundary, profile protection and atomic quotas", asyn
     db.query("select reserve_coaching($1,$2,1)", [id, crypto.randomUUID()]),
     /quota/,
   );
+  await db.query(
+    "insert into prep_notebooks(owner,revision,payload) values($1,1,$2)",
+    [id, { rev: 1, items: [] }],
+  );
+  assert.equal(
+    (
+      await db.query(
+        "update prep_notebooks set revision=2 where owner=$1 and revision=0 returning revision",
+        [id],
+      )
+    ).rows.length,
+    0,
+  );
   await db.exec("set role authenticated");
+  await assert.rejects(
+    db.query("select * from prep_notebooks"),
+    /permission denied/,
+  );
   for (const user of [id, other]) {
     await db.query("select set_config('test.uid',$1,false)", [user]);
     assert.deepEqual((await db.query("select id from profiles")).rows, [
@@ -61,4 +78,24 @@ test("migration, ownership boundary, profile protection and atomic quotas", asyn
   );
   await assert.rejects(start, /permission denied/);
   await db.close();
+});
+test("new Supabase schema and repeat migration create free accounts", async () => {
+  const db = new PGlite();
+  try {
+    await db.exec(
+      "create role anon;create role authenticated;create role service_role bypassrls;create schema auth;create table auth.users(id uuid primary key);create function auth.uid() returns uuid language sql as $$ select null::uuid $$;",
+    );
+    const migration = readFileSync("supabase/internity.sql", "utf8");
+    await db.exec(migration);
+    await db.exec(migration);
+    const id = crypto.randomUUID();
+    await db.query("insert into auth.users values($1)", [id]);
+    assert.equal(
+      (await db.query("select plan from profiles where id=$1", [id])).rows[0]
+        .plan,
+      "free",
+    );
+  } finally {
+    await db.close();
+  }
 });

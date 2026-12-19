@@ -1,5 +1,15 @@
 import Auth from "@/components/Auth";
 import { enabled } from "@/lib/store";
-export default function Page() {
-  return <Auth mode={2} enabled={enabled} />;
+export default async function Page({
+  searchParams,
+}: {
+  searchParams: Promise<{ expired?: string }>;
+}) {
+  return (
+    <Auth
+      mode={2}
+      expired={(await searchParams).expired === "1"}
+      enabled={enabled}
+    />
+  );
 }

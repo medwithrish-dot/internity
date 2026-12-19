@@ -1,0 +1,229 @@
+.pricePage {
+  width: min(92%, 934px);
+  margin: auto;
+  padding: 38px 0 62px;
+}
+.priceIntro {
+  text-align: center;
+  position: relative;
+}
+.priceIntro h1 {
+  margin: 14px 0 8px;
+  letter-spacing: -0.055em;
+}
+.priceIntro em {
+  background: linear-gradient(110deg, #235dec, #8246d9);
+  background-clip: text;
+  color: transparent;
+}
+.priceIntro p {
+  font-size: 16px;
+  margin: auto;
+}
+.offers {
+  max-width: 832px;
+  margin: 29px auto 0;
+  gap: 20px;
+}
+.offer.panel {
+  position: relative;
+  padding: 26px 29px;
+  box-shadow: 0 10px 30px #143a890b;
+  border-radius: 21px;
+}
+.offer h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 23px;
+}
+.offer h2 svg {
+  width: 21px;
+  color: var(--blue);
+}
+.offer p {
+  font-size: 14px;
+  margin-top: 6px;
+}
+.offer .btn {
+  width: 100%;
+  font-size: 15px;
+}
+.planTag {
+  display: inline-block;
+  font-size: 12px;
+  line-height: 1.25;
+  background: #eaf1ff;
+  color: #2446bc;
+  font-weight: 700;
+  padding: 6px 10px;
+  border-radius: 25px;
+}
+.amount {
+  margin: 14px 0;
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.amount strong {
+  font-size: 45px;
+  letter-spacing: -0.065em;
+  line-height: 1.17;
+  color: var(--ink);
+}
+.offer small {
+  display: block;
+  text-align: center;
+  margin-top: 8px;
+}
+.offer ul {
+  display: grid;
+  gap: 11px;
+  margin: 19px 0 0;
+  border-top: 1px solid var(--line);
+  padding-top: 18px;
+}
+.offer li {
+  display: flex;
+  gap: 9px;
+  align-items: flex-start;
+  font-size: 14px;
+}
+.offer li svg {
+  margin-top: 3px;
+  color: #09765e;
+  stroke-width: 2.5;
+  flex: none;
+}
+.premiumOffer.panel {
+  background:
+    radial-gradient(ellipse at right top, #5941bc, transparent 62%),
+    linear-gradient(135deg, #162c63, #132348);
+  border-color: #243578;
+  color: white;
+  box-shadow: 0 14px 32px #17378a28;
+}
+.premiumOffer p,
+.premiumOffer small,
+.premiumOffer .amount {
+  color: #dae5ff;
+}
+.premiumOffer strong {
+  color: white;
+}
+.premiumOffer h2 svg,
+.premiumOffer li svg {
+  color: #86efdb;
+}
+.premiumOffer ul {
+  border-color: #ffffff30;
+}
+.premiumOffer li:first-child {
+  font-weight: 730;
+}
+.premiumOffer .planTag {
+  background: #ffffff19;
+  color: white;
+  border: 1px solid #fff4;
+}
+.premiumOffer .btn {
+  background: #92f4da;
+  color: #0e3142;
+}
+.premiumOffer .btn:hover {
+  background: #c1ffed;
+}
+.priceGuide,
+.priceQuestions {
+  margin-top: 52px;
+}
+.priceGuide h2,
+.priceQuestions h2 {
+  text-align: center;
+  margin-bottom: 23px;
+}
+.studySteps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.studySteps article {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  font-size: 14px;
+}
+.studySteps article > svg {
+  color: var(--blue);
+  margin-bottom: 16px;
+}
+.studySteps p {
+  margin: 8px 0 16px;
+}
+.studySteps .link {
+  margin-top: auto;
+}
+.priceQuestions {
+  max-width: 695px;
+  margin-inline: auto;
+}
+.priceQuestions details {
+  border-bottom: 1px solid #cddbed;
+  padding-block: 17px;
+}
+.priceQuestions summary {
+  list-style: none;
+  display: flex;
+  gap: 15px;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 16px;
+}
+.priceQuestions details[open] svg {
+  transform: rotate(45deg);
+}
+@media (max-width: 740px) {
+  .pricePage {
+    max-width: 475px;
+    padding-top: 25px;
+  }
+  .offer.panel {
+    padding: 22px;
+  }
+  .offer .row {
+    gap: 7px;
+  }
+  .studySteps {
+    grid-template-columns: 1fr;
+  }
+  .priceIntro p {
+    font-size: 15px;
+  }
+  .priceGuide,
+  .priceQuestions {
+    margin-top: 32px;
+  }
+  .priceIntro h1 {
+    font-size: 32px;
+  }
+}
+.mobileOffer {
+  display: none;
+}
+.offer .row {
+  min-height: 30px;
+}
+#premium {
+  scroll-margin: 16px;
+}
+@media (max-width: 740px) {
+  .mobileOffer {
+    display: inline-flex;
+    margin-top: 12px;
+  }
+  .offer .planTag {
+    font-size: 11px;
+  }
+}

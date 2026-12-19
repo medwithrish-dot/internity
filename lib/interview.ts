@@ -136,5 +136,15 @@ export function validateFeedback(f: Coaching, answer: string) {
   )
     throw Error("Unsupported evidence");
   const start = answer.indexOf(f.quote);
-  return { ...f, start, end: start + f.quote.length };
+  // Keep the evidence verbatim so its offsets still match the student's answer.
+  const tidy = (text: string) =>
+    text.replaceAll(String.fromCharCode(0x2014), "-");
+  return {
+    ...f,
+    rationale: tidy(f.rationale),
+    nextStep: tidy(f.nextStep),
+    followUp: tidy(f.followUp),
+    start,
+    end: start + f.quote.length,
+  };
 }

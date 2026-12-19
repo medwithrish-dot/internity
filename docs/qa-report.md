@@ -1,14 +1,17 @@
-# Local QA · 17 December 2026
+# Local QA · 19 December 2026
 
-Windows, Node 24.22.1, npm, Chrome and isolated guest mode. No hosted migrations, customer purchases, external AI requests or deployment.
+Windows, Node 24.22.1, npm, Chrome and isolated guest and account fixtures. No hosted migrations, customer purchases, external AI requests or deployment.
 
 | Check | Outcome |
 | --- | --- |
 | npm run typecheck | Passed |
 | npm run lint | Passed without warnings |
-| npm test | 20 passed, 0 failed |
+| npm test | 36 passed, 0 failed |
 | npm run build | Next.js production build passed |
 | npm run smoke | Chrome passed with two isolated browser contexts |
+| npm run test:library | Passed. Checked compact onboarding, navigation, manual exercise selection, review history, focus mocks and mobile pricing. |
+| npm run test:flows | Passed including synthetic camera and 360px checks |
+| npm run test:auth | Passed against production build with simulated Supabase and AI services |
 
 The initial scoped lint baseline had four errors and two warnings. Early validation found the wrong local font import, hook dependency and recording ref problems, an overly strict browser locator, a SQL test-fixture quoting error and a mobile illustration overlap. These were corrected. Node may emit a module-detection warning in tests.
 
@@ -18,6 +21,19 @@ The initial scoped lint baseline had four errors and two warnings. Early validat
 - The interview smoke test covers typed rehearsal and self-review. Evidence fixtures reject absent quotes, invalid ratings and blank text. Live AI, device recording permissions, failure recovery and prompt-injection resistance still need manual validation.
 - PGlite ran the migration against a synthetic baseline with mocked auth.uid(), permissive earlier read policies and two user IDs. It checked restrictive read policies, blocked writes and direct session/content access, quota and cooldown. This cannot establish the grants or data integrity of the deployed project.
 - Desktop and mobile homepage and desktop practice screenshots reviewed locally. Mobile horizontal overflow checked on 12 routes at 375px. Screen reader, high contrast, zoom, tablet and browser matrix remain.
+
+## Question library and pricing
+
+The 520 exercises give 2,038 distinct prompt strings across the twelve variants. Tests check option lengths, answer availability, all manually selected batches, review prioritisation, alternative draws and selected independent numeric derivations. Practice tests cover all 32 new table questions, 12 shape matrices, four constraint scenarios, answer variation, retired IDs and progress across resumed sessions. The shape sequences and reading claims still need external subject review. Avoid treating variants as independent evidence.
+
+The checkout guard accepts a GBP 799 pence recurring monthly price and rejects mismatched amounts, intervals, billing models and currencies in fixtures. Verify the actual test price, customer portal and end-to-end webhook delivery before selling. No conversion figures are available.
+
+## Additional checks
+
+- The notebook tests reject unexpected fields, unsafe application links, impossible dates, repeated summaries and malformed progress. A second guest could not export the first guest's workspace. An outdated revision returned 409. PGlite applied the migration twice against a clean fixture and verified default free profiles and server-only notebook access.
+- Tests execute all 19 JavaScript reference solutions, verify at least one failing case per starter, check runtime isolation and interrupt an infinite loop. Browser checks exercise CodeMirror, a solved challenge, custom input and a hackathon checklist across reloads. The production bundler changed the embedded runtime's binary string. The worker now resolves a standalone WebAssembly file against the application origin.
+- Chrome exercised role selection, application creation, editing and deletion, interview practice, a synthetic camera, answer retry, bookmarking, a follow-up, saving an answer-free summary, guide completion and local STAR drafting. Small-screen checks include new routes at 360px.
+- The signup fixture uses the installed Supabase SDK with a temporary loopback service for signup, PKCE callback, login, logout and recovery. It uncovered an absolute redirect that changed the loopback hostname. Callback and logout use relative redirects. A fixed inference response also tested consent, credit reservation, quoted evidence and the follow-up field. The production browser test executes the first coding challenge through the worker.
 
 ## Before releasing
 

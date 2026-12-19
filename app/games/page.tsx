@@ -2,6 +2,9 @@ import Arcade from "@/components/Arcade";
 import { viewer, local } from "@/lib/store";
 import { answer } from "@/lib/gameEngine";
 import { games } from "@/lib/games";
+export const metadata = {
+  title: "Cognitive games for internship assessments | Internity",
+};
 export default async function Page() {
   const v = await viewer();
   return (

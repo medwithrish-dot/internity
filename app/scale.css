@@ -1,0 +1,9 @@
+:root {
+  --site-scale: 1;
+}
+@media screen {
+  :root {
+    --site-scale: 0.9;
+    zoom: var(--site-scale);
+  }
+}

@@ -1,12 +1,13 @@
 import Link from "next/link";
-import { viewer, history, local } from "@/lib/store";
+import { viewer, history, local, notebook } from "@/lib/store";
 import { stats } from "@/lib/stats";
 import { score } from "@/lib/gameEngine";
+import Plan from "@/components/Plan";
 import SessionActions from "@/components/SessionActions";
 import { createClient } from "@/lib/supabase/server";
 export default async function Page() {
   const v = await viewer(),
-    rows = await history(v.owner),
+    [rows, book] = await Promise.all([history(v.owner), notebook(v.owner)]),
     completed = rows.filter((s) => s.end),
     tests = completed.filter((s) => !s.game);
   const { skills, attempted, accuracy } = stats(tests);
@@ -29,7 +30,7 @@ export default async function Page() {
         ).count
       : 0;
   return (
-    <main className="page stack">
+    <main className="wrap workspace stack">
       <div className="row spread">
         <span className="eyebrow">
           {v.user ? (v.premium ? "Premium" : "Free account") : "Guest practice"}{" "}
@@ -39,14 +40,15 @@ export default async function Page() {
           Account & privacy
         </Link>
       </div>
-      <h1>Your dashboard</h1>
+      <Plan book={book} sessions={rows} weak={next} />
       {!v.user && (
         <p>
           Guest sessions are linked to this browser for 30 days. Signing in
           opens a separate history.
         </p>
       )}
-      <div className="cards four">
+      <h2>Assessment progress</h2>
+      <div className="cards four hubCards">
         {[
           ["Questions tried", attempted],
           ["Accuracy", accuracy],
@@ -58,29 +60,6 @@ export default async function Page() {
             <strong className="stat">{n}</strong>
           </div>
         ))}
-      </div>
-      <div className="panel banner row spread">
-        <div>
-          <h3>
-            {next
-              ? "Next up · " + next.skill
-              : "Start with a short practice set"}
-          </h3>
-          <p>
-            {next
-              ? next.hits +
-                " of " +
-                next.total +
-                " correct. " +
-                (next.total < 3
-                  ? "Try a few more to build evidence."
-                  : "Review the working, then repeat this skill under time pressure.")
-              : "Answer a few questions to get a suggested drill."}
-          </p>
-        </div>
-        <Link className="btn" href={next?.href || "/practice"}>
-          Start practice
-        </Link>
       </div>
       <div className="grid2">
         <section className="panel stack">

@@ -32,7 +32,7 @@ export function stats(sessions: Session[]) {
     correct,
     accuracy: answered.length
       ? Math.round((100 * correct) / answered.length) + "%"
-      : "—",
+      : "-",
     skills,
   };
 }

@@ -1,0 +1,843 @@
+.interviewArea {
+  min-height: calc(100svh / var(--site-scale) - 150px);
+  background:
+    url("/studio-waves.svg") center top/100%
+      max(730px, 100svh / var(--site-scale)) no-repeat,
+    radial-gradient(ellipse at 5% 15%, #d3e4ff, transparent 54%),
+    radial-gradient(ellipse at 98% 17%, #e3ddff, transparent 54%),
+    linear-gradient(155deg, #eef5ff, #f6f8ff 63%, #dcf5f3) fixed;
+}
+.interviewShell {
+  margin: auto;
+  width: min(1130px, 92%);
+  display: grid;
+  grid-template-columns: 196px minmax(0, 1fr);
+  align-items: start;
+  gap: 27px;
+  padding: 30px 0 55px;
+}
+.interviewShell:has(.mockScene) {
+  display: block;
+  width: 100%;
+  padding: 0;
+}
+.interviewRail:has(+ .mockScene) {
+  display: none;
+}
+.interviewRail {
+  position: sticky;
+  top: 18px;
+  background: #ffffffdf;
+  border: 1px solid #fff;
+  border-radius: 17px;
+  box-shadow: 0 5px 22px #192e650c;
+  padding: 11px;
+}
+.railInner a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 610;
+  font-size: 14px;
+  padding: 12px;
+  border-radius: 10px;
+  color: #465874;
+}
+.railInner .hubBrand {
+  font-size: 16px;
+  font-weight: 760;
+  color: var(--ink);
+  padding: 8px 10px 17px;
+}
+.railInner .hubBrand svg {
+  color: var(--blue);
+}
+.railInner [role="navigation"] {
+  display: grid;
+  gap: 3px;
+}
+.railInner [role="navigation"] a:hover {
+  background: #f3f6fe;
+  color: #234ad0;
+}
+.railInner [role="navigation"] a[aria-current] {
+  color: #2145cf;
+  background: #e6edff;
+  font-weight: 730;
+}
+.railInner .shortTitle {
+  display: none;
+}
+.interviewShell > main.workspace {
+  width: 100%;
+  padding: 0;
+  max-width: none;
+  margin: 0;
+  gap: 17px;
+  min-width: 0;
+}
+.interviewShell > .workspace h1 {
+  font-size: clamp(26px, 2.5vw, 32px);
+  letter-spacing: -0.045em;
+}
+.interviewShell > .workspace h2 {
+  font-size: 20px;
+}
+.interviewShell > .workspace h3 {
+  font-size: 17px;
+}
+.interviewShell > .workspace p {
+  font-size: 14px;
+  line-height: 1.55;
+}
+.interviewShell > .workspace .panel {
+  padding: 20px;
+}
+.interviewIntro {
+  display: grid;
+  gap: 5px;
+}
+.interviewShell > .workspace .studioGrid {
+  grid-template-columns: minmax(0, 1.5fr) minmax(265px, 1fr);
+  gap: 16px;
+}
+.interviewShell .filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  overflow: visible;
+}
+.interviewShell .filters button {
+  font-size: 13px;
+  padding: 8px 12px;
+}
+@media (max-width: 1010px) {
+  .interviewShell {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+    padding-top: 16px;
+  }
+  .interviewRail {
+    position: static;
+    padding: 5px;
+    border-radius: 13px;
+  }
+  .railInner .hubBrand {
+    display: none;
+  }
+  .railInner [role="navigation"] {
+    display: flex;
+    justify-content: space-between;
+  }
+  .railInner a {
+    padding: 10px 8px;
+    font-size: 13px;
+    gap: 6px;
+    justify-content: center;
+    flex: auto;
+  }
+}
+@media (max-width: 850px) {
+  .railInner a span:first-of-type {
+    display: none;
+  }
+  .railInner .shortTitle {
+    display: inline;
+  }
+}
+@media (max-width: 710px) {
+  .interviewShell > .workspace .studioGrid,
+  .interviewShell > .workspace .cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .interviewShell > .workspace .panel {
+    padding: 16px;
+  }
+  .railInner a {
+    flex-direction: column;
+    font-size: 12px;
+    gap: 4px;
+    padding: 8px 3px;
+  }
+}
+@media (max-width: 460px) {
+  .interviewShell {
+    width: 93%;
+    padding-top: 10px;
+    gap: 15px;
+  }
+  .railInner [role="navigation"] {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .railInner a {
+    flex-direction: row;
+    font-size: 12px;
+    padding: 8px 2px;
+    gap: 5px;
+  }
+  .railInner svg {
+    width: 15px;
+  }
+}
+.interviewShell .mockSetup .setupSheet {
+  border-radius: 19px;
+  padding: 0;
+  overflow: hidden;
+}
+.setupSheet > section,
+.mockExtras,
+.mockLaunch {
+  padding: 22px 26px;
+}
+.setupSheet > :is(section, details) + * {
+  border-top: 1px solid #e1e8f2;
+}
+.mockSetup .setupSheet h2 {
+  font-size: 17px;
+  letter-spacing: -0.025em;
+}
+.mockModes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 11px;
+  margin: 14px 0 20px;
+}
+.mockModes button {
+  position: relative;
+  text-align: left;
+  padding: 15px;
+  border: 1px solid #d6deed;
+  border-radius: 13px;
+  display: grid;
+  gap: 10px;
+  transition:
+    background-color 0.16s,
+    border-color 0.16s;
+}
+.mockModes button:hover {
+  border-color: #94a6fb;
+}
+.mockModes button[aria-pressed="true"],
+.mockCounts button[aria-pressed="true"] {
+  background: #eef3ff;
+  color: #2047d5;
+  border-color: #4769ff;
+  box-shadow: inset 0 0 0 1px #4769ff;
+}
+.mockModes svg {
+  color: #365be4;
+}
+.mockModes button:nth-child(2) > svg:first-child {
+  color: #8653c6;
+}
+.mockModes button:nth-child(3) > svg:first-child {
+  color: #008575;
+}
+.mockModes small {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+}
+.modeCheck {
+  position: absolute;
+  top: 13px;
+  right: 13px;
+}
+.mockSpecific {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+.mockSpecific label {
+  flex: 1;
+  min-width: 0;
+}
+.mockSpecific .mockExample {
+  flex: 1.55;
+  padding-left: 18px;
+  border-left: 2px solid #b3c8ff;
+}
+.mockSpecific label + label + .mockExample {
+  flex: 1.3;
+}
+.mockExample b {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  color: #3153ca;
+  margin-bottom: 3px;
+}
+.mockLength,
+.mockLaunch,
+.mockExtras summary,
+.mockCounts {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.mockLength,
+.mockLaunch {
+  justify-content: space-between;
+}
+.mockLength h2 {
+  margin-bottom: 4px;
+}
+.mockCounts {
+  gap: 8px;
+}
+.mockCounts button {
+  border-radius: 10px;
+  width: 46px;
+  height: 40px;
+  border: 1px solid #d8e0ef;
+  font-weight: 640;
+  font-size: 14px;
+}
+.mockCounts button:hover {
+  border-color: var(--blue);
+}
+.mockExtras {
+  padding-block: 0;
+}
+.mockExtras summary {
+  padding: 17px 0;
+  list-style: none;
+  gap: 8px;
+}
+.mockExtras summary::-webkit-details-marker {
+  display: none;
+}
+.mockExtras summary svg:first-child {
+  color: #395ce0;
+}
+.mockExtras summary small {
+  font-weight: 500;
+  margin-left: auto;
+}
+.mockExtras summary svg:last-child {
+  margin-left: auto;
+}
+.mockExtras summary small + svg {
+  margin-left: 0;
+}
+.mockExtras[open] summary svg:last-child {
+  transform: rotate(180deg);
+}
+.mockExtras .stack {
+  padding: 0 2px 18px;
+}
+.mockLaunch {
+  background: #f7faff;
+  padding-block: 18px;
+}
+.mockLaunch small {
+  max-width: 425px;
+}
+.mockLaunch .btn {
+  flex: none;
+  padding-inline: 24px;
+}
+.singleInterview {
+  justify-self: center;
+  font-size: 13px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mockSpecific {
+    animation: mockSlide 0.2s ease-out;
+  }
+}
+@media (max-width: 740px) {
+  .mockModes {
+    gap: 7px;
+  }
+  .mockModes button {
+    padding: 12px;
+  }
+  .mockModes small {
+    font-size: 12px;
+  }
+  .mockSpecific {
+    align-items: start;
+    flex-wrap: wrap;
+    gap: 13px;
+  }
+  .mockSpecific label {
+    flex: 1 0 42%;
+  }
+  .mockSpecific .mockExample,
+  .mockSpecific label + label + .mockExample {
+    flex: 1 0 100%;
+    padding-left: 12px;
+  }
+  .setupSheet > section,
+  .mockLaunch {
+    padding: 16px 18px;
+  }
+  .mockExtras {
+    padding-inline: 18px;
+  }
+}
+@media (max-width: 560px) {
+  .mockModes {
+    margin: 10px 0 12px;
+    gap: 6px;
+  }
+  .mockModes button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 10px 2px;
+    font-size: 12px;
+    gap: 6px;
+  }
+  .mockModes button small,
+  .mockModes b span,
+  .mockModes .modeCheck {
+    display: none;
+  }
+  .setupSheet > section,
+  .mockLaunch {
+    padding: 14px 15px;
+  }
+  .mockExtras summary {
+    padding-block: 13px;
+  }
+  .mockSpecific {
+    gap: 10px;
+  }
+  .mockSetup .setupSheet h2 {
+    font-size: 16px;
+  }
+  .interviewShell .mockSetup p {
+    font-size: 13px;
+  }
+  .interviewShell .mockSetup .interviewIntro p {
+    display: none;
+  }
+  .mockSpecific select {
+    margin-top: 3px;
+  }
+  .mockLaunch,
+  .mockLength {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .mockCounts button {
+    flex: 1;
+  }
+  .mockExtras summary small {
+    display: none;
+  }
+  .mockExtras summary small + svg {
+    margin-left: auto;
+  }
+  .mockLength {
+    gap: 8px;
+  }
+  .mockLength h2 {
+    margin: 0;
+  }
+  .mockLaunch small {
+    font-size: 12px;
+  }
+  .mockLaunch .btn {
+    order: -1;
+  }
+  .mockSpecific label {
+    flex-basis: 100%;
+  }
+}
+.interviewHome .voiceHero {
+  padding: 27px 31px;
+  border-radius: 19px;
+  gap: 10px;
+}
+.interviewHome .voiceHero h1 {
+  margin: 8px 0 10px;
+}
+.interviewHome .voiceHero p {
+  margin: 0 0 18px;
+}
+.interviewHome .voiceHero .micArt {
+  width: 32%;
+  max-height: 195px;
+}
+.interviewHome .voiceHero .ghost {
+  font-size: 14px;
+}
+.interviewHome .voiceHero .kicker {
+  font-size: 12px;
+}
+.interviewHome > .row.spread {
+  margin-top: 4px;
+}
+.interviewHome .link {
+  font-size: 13px;
+}
+.interviewOptions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.interviewOptions .prepOption.panel {
+  padding: 17px;
+  transition:
+    border-color 0.18s,
+    box-shadow 0.18s;
+}
+.interviewOptions .prepOption:hover {
+  border-color: #92a6ef;
+  box-shadow: 0 5px 16px #30459512;
+}
+.prepOption h3 {
+  margin: 12px 0 6px;
+  font-size: 16px;
+}
+.prepOption .row > svg {
+  color: #6681af;
+}
+.interviewHome .prepOption p {
+  font-size: 13px;
+}
+.prepOption .icon,
+.careerPacks .icon {
+  padding: 10px;
+  border-radius: 12px;
+}
+.interviewHome .interviewNext.panel {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 18px;
+  padding: 17px 20px;
+}
+.interviewNext .hubRow {
+  padding: 0;
+  font-size: 14px;
+}
+.interviewNext .hubRow small {
+  font-size: 12px;
+  margin-bottom: 5px;
+}
+.interviewNext .hubRow svg {
+  color: var(--blue);
+  flex: none;
+}
+.interviewNext .hubRow + .hubRow {
+  border: 0;
+  border-left: 1px solid var(--line);
+  padding-left: 18px;
+}
+.interviewFoot .link {
+  color: #40567b;
+}
+.interviewFoot .link:hover {
+  color: var(--blue);
+}
+.interviewShell .interviewQuestions .bankToolbar {
+  padding: 14px 17px;
+  display: grid;
+  gap: 12px;
+}
+.bankToolbar label {
+  flex: 1;
+  gap: 8px;
+}
+.bankToolbar input.hubSearch {
+  margin: 0;
+  flex: 1;
+  max-width: none;
+  border: none;
+  background: transparent;
+  padding: 6px;
+  font-size: 14px;
+}
+.bankToolbar .filters button,
+.interviewShell .filters button {
+  background: #f2f5fc;
+  color: #425478;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 630;
+  padding: 7px 12px;
+}
+.interviewShell .filters button[aria-pressed="true"] {
+  background: #eaf0ff;
+  border-color: #a7bcff;
+  color: #2143c7;
+}
+.bankToolbar .filters button:hover,
+.interviewShell .filters button:hover {
+  border-color: #9bb4ff;
+}
+.interviewShell .interviewQuestions .questionRows {
+  padding: 0 20px;
+}
+.questionRows:empty {
+  display: none;
+}
+.questionRows .promptCard {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 9px 15px;
+  padding: 17px 0;
+}
+.promptCard + .promptCard {
+  border-top: 1px solid var(--line);
+}
+.promptCard > .row,
+.promptCard h3 {
+  grid-column: 1/-1;
+}
+.promptCard .row {
+  gap: 7px;
+}
+.questionRows .promptCard h3 {
+  font-size: 16px;
+  line-height: 1.44;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+}
+.topicBadge {
+  padding: 4px 9px;
+  font-size: 12px;
+  border-radius: 7px;
+  background: #eef3ff;
+  color: #244cc9;
+  font-weight: 660;
+}
+.topicTechnical {
+  background: #e1f7f1;
+  color: #006955;
+}
+.topicCase {
+  background: #fff1e3;
+  color: #894213;
+}
+.topicMotivation {
+  background: #f4eeff;
+  color: #713bbc;
+}
+.topicStrengths {
+  background: #ffedf4;
+  color: #a02b5e;
+}
+.interviewShell details summary {
+  color: #395279;
+}
+.interviewShell details summary::-webkit-details-marker {
+  display: none;
+}
+.interviewShell :is(.promptCard, .careerPacks) summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  font-size: 13px;
+  list-style: none;
+}
+.interviewShell :is(.promptCard, .careerPacks) details[open] summary svg {
+  transform: rotate(180deg);
+}
+.promptCard .answerLink {
+  align-self: start;
+  margin: 0;
+  font-size: 13px;
+}
+.careerPacks {
+  align-items: start;
+}
+.careerPacks article {
+  gap: 11px;
+}
+.careerPacks .link {
+  justify-self: start;
+  font-size: 14px;
+}
+.careerPacks .hubRow {
+  font-size: 14px;
+  padding: 12px 0;
+  gap: 10px;
+}
+.careerPacks .hubRow svg {
+  color: var(--blue);
+  flex: none;
+}
+.careerPacks .hubRow:hover {
+  color: var(--blue);
+}
+.careerPacks article > .row {
+  flex-wrap: nowrap;
+}
+.careerPacks article > p {
+  min-height: 3.1em;
+}
+.storyStep {
+  display: inline-grid;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  font-size: 13px;
+  border-radius: 7px;
+  background: #e8eeff;
+  color: #3152df;
+  margin-right: 5px;
+}
+.storyForm textarea {
+  resize: vertical;
+}
+.topicReview {
+  color: #284bbd;
+  font-weight: 620;
+  padding: 6px 0;
+  gap: 4px;
+  font-size: 14px;
+}
+.topicReview strong {
+  font-size: 13px;
+  color: #536687;
+  font-weight: 520;
+}
+.topicReview:hover {
+  text-decoration: underline;
+}
+.interviewReports .hubRow {
+  font-size: 14px;
+  padding-block: 10px;
+}
+.historyStart .btn,
+.interviewReports .error {
+  justify-self: start;
+}
+@media (max-width: 710px) {
+  .interviewOptions {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 9px;
+  }
+  .interviewOptions .prepOption.panel {
+    padding: 14px;
+    display: grid;
+    grid-template-columns: 40px 1fr;
+    gap: 4px 12px;
+    position: relative;
+  }
+  .prepOption .row {
+    grid-row: span 2;
+    align-self: start;
+  }
+  .prepOption .row > svg {
+    position: absolute;
+    right: 13px;
+    top: 16px;
+  }
+  .prepOption h3 {
+    margin: 0 19px 0 0;
+  }
+  .interviewHome .interviewNext.panel {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .interviewNext .hubRow + .hubRow {
+    border: 0;
+    border-top: 1px solid var(--line);
+    padding: 12px 0 0;
+  }
+  .interviewHome .voiceHero {
+    padding: 22px;
+  }
+  .interviewHome .voiceHero .micArt {
+    width: 46%;
+    opacity: 0.16;
+    right: -35px;
+  }
+  .interviewHome .voiceHero .ghost {
+    font-size: 13px;
+    gap: 4px;
+  }
+  .interviewHome .voiceHero .btn {
+    padding: 9px 12px;
+    font-size: 13px;
+  }
+  .interviewHome .voiceHero .row {
+    gap: 10px;
+  }
+  .interviewHome .voiceHero .kicker {
+    font-size: 11px;
+  }
+  .interviewShell .interviewQuestions .questionRows {
+    padding-inline: 14px;
+  }
+  .interviewShell .filters button {
+    padding: 7px 10px;
+    font-size: 12px;
+  }
+  .interviewShell .interviewQuestions .bankToolbar {
+    padding: 12px;
+  }
+  .questionRows .promptCard {
+    gap: 9px;
+  }
+  .promptCard .answerLink {
+    gap: 4px;
+  }
+  .questionRows .promptCard h3 {
+    font-size: 15px;
+  }
+  .promptCard details[open] {
+    grid-column: 1/-1;
+  }
+  .promptCard details[open] + .answerLink {
+    grid-column: 1/-1;
+    justify-self: end;
+  }
+  .careerPacks article > p {
+    min-height: 0;
+  }
+}
+@media (max-width: 390px) {
+  .interviewHome .voiceHero .ghost svg,
+  .promptCard .answerLink svg {
+    display: none;
+  }
+  .interviewHome .voiceHero {
+    padding: 19px;
+  }
+  .interviewShell :is(.promptCard, .careerPacks) summary,
+  .promptCard .answerLink {
+    font-size: 12px;
+  }
+}
+.interviewShell .rehearsalDone .panel > .link {
+  justify-self: start;
+}
+.rehearsalDone .eyebrow {
+  margin-bottom: -8px;
+}
+@media (min-width: 1011px) and (max-height: 700px) {
+  .interviewShell:not(:has(.mockScene)) {
+    padding-top: 18px;
+  }
+  .mockSetup .setupSheet > section {
+    padding-block: 16px;
+  }
+  .mockModes {
+    margin-block: 10px 14px;
+  }
+  .mockModes button {
+    gap: 6px;
+    padding: 12px;
+  }
+  .mockLaunch {
+    padding-block: 13px;
+  }
+}
+@media (max-width: 560px) {
+  .interviewShell .mockSetup .singleInterview {
+    font-size: 12px;
+  }
+}

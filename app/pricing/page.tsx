@@ -1,42 +1,222 @@
 import Link from "next/link";
-import UpgradeButton from "@/components/UpgradeButton";
+import {
+  ArrowRight,
+  Check,
+  GraduationCap,
+  Layers3,
+  Sparkles,
+  Plus,
+  Timer,
+  Gamepad2,
+  MessagesSquare,
+} from "lucide-react";
 import { viewer, local } from "@/lib/store";
-export default async function Page() {
-  const v = await viewer();
+import { games, freeGames } from "@/lib/games";
+import { monthlyPrice } from "@/lib/plans";
+import { bank } from "@/lib/bank";
+import UpgradeButton from "@/components/UpgradeButton";
+import "./pricing.css";
+export const metadata = { title: "Free and Premium plans | Internity" };
+function List({ items }: { items: string[] }) {
   return (
-    <main className="page stack">
-      <h1>Choose your plan</h1>
-      <div className="cards">
-        <section className="panel stack">
-          <h2>Free</h2>
-          <p>
-            Practise five questions daily as a guest or seven with an account.
-            Includes beginner guides, three games, mock interviews with
-            self-review and private reports.
-          </p>
+    <ul>
+      {items.map((item) => (
+        <li key={item}>
+          <Check size={16} />
+          {item}
+        </li>
+      ))}
+    </ul>
+  );
+}
+export default async function Page() {
+  const v = await viewer(),
+    limit = Number(process.env.INTERNITY_AI_MONTHLY_LIMIT);
+  const ai =
+    !local &&
+    process.env.OPENAI_API_KEY &&
+    process.env.INTERNITY_AI_MODEL &&
+    Number.isSafeInteger(limit) &&
+    limit > 0;
+  const open =
+    !local &&
+    process.env.INTERNITY_CHECKOUT === "enabled" &&
+    process.env.STRIPE_PRICE_ID &&
+    process.env.STRIPE_SECRET_KEY &&
+    process.env.STRIPE_WEBHOOK_SECRET &&
+    process.env.NEXT_PUBLIC_SITE_URL;
+  return (
+    <main className="pricePage">
+      <section className="priceIntro">
+        <span className="flag">
+          <GraduationCap size={17} />
+          Student plans
+        </span>
+        <h1>
+          How soon is your <em>next test?</em>
+        </h1>
+        <p>
+          Build a routine for free. Go Premium when you need a full mock before
+          a deadline.
+        </p>
+        <a className="mobileOffer link" href="#premium">
+          See Premium · {monthlyPrice}/month <ArrowRight size={14} />
+        </a>
+      </section>
+      <div className="cards offers">
+        <article className="panel offer">
+          <div className="row spread">
+            <h2>
+              <Layers3 />
+              Free
+            </h2>
+            {v.user && !v.premium && (
+              <span className="planTag">Current plan</span>
+            )}
+          </div>
+          <p>For a quick session between lectures.</p>
+          <div className="amount">
+            <strong>£0</strong> / month
+          </div>
           <Link className="btn alt" href="/practice">
-            Practise free
+            Start practising <ArrowRight size={16} />
           </Link>
-        </section>
-        <section className="panel stack">
-          <h2>Premium</h2>
-          <p>
-            Unlimited practice questions, longer tests and the full game
-            collection. Human CV reviews are unavailable.
-          </p>
+          <small>No card needed</small>
+          <List
+            items={[
+              "7 daily questions with an account, 5 as a guest",
+              bank.length + " exercises with worked solutions",
+              "All game warm-ups and scores in " + freeGames,
+              "Video mock interviews with self-review",
+              "Coding challenges and hackathon projects",
+              "Personal plan and application tracker",
+            ]}
+          />
+        </article>
+        <article id="premium" className="panel offer premiumOffer">
+          <div className="row spread">
+            <h2>
+              <Sparkles />
+              Premium
+            </h2>
+            <span className="planTag">
+              {v.premium ? "Current plan" : "For assessment week"}
+            </span>
+          </div>
+          <p>For timed mocks and back-to-back practice.</p>
+          <div className="amount">
+            <strong>{monthlyPrice}</strong> / month
+          </div>
           {v.premium ? (
             <UpgradeButton portal />
-          ) : local || process.env.INTERNITY_CHECKOUT !== "enabled" ? (
-            <p>New subscriptions are currently closed.</p>
+          ) : !open ? (
+            <Link className="btn" href="/assessments">
+              Try a free mini mock <ArrowRight size={16} />
+            </Link>
           ) : v.user ? (
-            <UpgradeButton />
+            <UpgradeButton label="Get Premium" />
           ) : (
-            <Link href="/login?next=/pricing" className="link">
-              Log in to continue
+            <Link className="btn" href="/login?next=/pricing">
+              Log in to upgrade <ArrowRight size={16} />
             </Link>
           )}
-        </section>
+          <small>
+            {!open && !v.premium
+              ? "Preview price · Paid signups are closed"
+              : "Monthly subscription · Renews until cancelled"}
+          </small>
+          <List
+            items={[
+              "Everything in Free, plus",
+              "No daily question cap",
+              "Up to 40 questions per mock",
+              "Focus mocks tailored to past mistakes",
+              "Up to 100 test and game starts a day",
+              "Scores and round reports in all " + games.length + " games",
+              ...(ai ? [limit + " opt-in AI answer reviews per month"] : []),
+            ]}
+          />
+        </article>
       </div>
+      <section className="priceGuide">
+        <h2>Make the most of one month</h2>
+        <div className="studySteps">
+          {(
+            [
+              [
+                Timer,
+                "Run a timed mock",
+                "Choose your target role. Review the questions you missed and check the working.",
+                "/assessments",
+                "Set up a mock",
+              ],
+              [
+                Gamepad2,
+                "Drill one skill",
+                "Replay a memory or reasoning game and compare your results on the same device.",
+                "/games",
+                "Explore games",
+              ],
+              [
+                MessagesSquare,
+                "Practise out loud",
+                "Record a short introduction and listen for one thing to improve on your next take.",
+                "/interviews",
+                "Try an interview",
+              ],
+            ] as const
+          ).map(([Icon, title, description, url, label]) => (
+            <article className="panel" key={url}>
+              <Icon size={21} />
+              <h3>{title}</h3>
+              <p>{description}</p>
+              <Link className="link" href={url}>
+                {label}
+                <ArrowRight size={14} />
+              </Link>
+            </article>
+          ))}
+        </div>
+      </section>
+      <section className="priceQuestions">
+        <h2>Before you choose</h2>
+        {[
+          [
+            "Can I try Internity without paying?",
+            "Yes. Open Practice as a guest for five assessment questions each day. A free account gives you seven. Guest progress stays separate from account history.",
+          ],
+          [
+            "How does a focus mock work?",
+            "After you submit an assessment, Internity checks your recent mistakes. It can reserve places in your next mock for up to three weaker skills that match your chosen subjects and difficulty.",
+          ],
+          [
+            "How many mocks can I take?",
+            "Premium includes up to 100 assessment and game session starts per UTC day. Each test can include up to 40 different questions depending on your filters. Free and guest plans reserve your question allowance when you start. Resume unfinished sessions from your dashboard.",
+          ],
+          [
+            "What happens after a month?",
+            "A paid subscription renews monthly at " +
+              monthlyPrice +
+              " until cancelled. Use Manage subscription in your account to open the billing portal. Check your renewal date and cancellation details there.",
+          ],
+          [
+            "Does interview practice cost extra?",
+            ai
+              ? "Both plans include self-review. Premium includes " +
+                limit +
+                " optional AI reviews per month. Each request uses one credit, including unsuccessful requests."
+              : "Recording, playback and self-review are free. AI feedback is currently unavailable.",
+          ],
+        ].map(([q, a]) => (
+          <details key={q}>
+            <summary>
+              {q}
+              <Plus size={17} />
+            </summary>
+            <p>{a}</p>
+          </details>
+        ))}
+      </section>
     </main>
   );
 }

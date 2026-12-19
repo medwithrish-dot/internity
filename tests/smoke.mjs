@@ -16,13 +16,22 @@ try {
     assert.ok(r.ok(), path + " " + r.status());
     await page.locator("main").waitFor();
     assert.equal(
-      await page.evaluate(() => document.body.scrollWidth > innerWidth),
+      await page.evaluate(
+        () => document.documentElement.scrollWidth > innerWidth,
+      ),
       false,
       path,
     );
   };
   await open("/");
+  const sample = page.locator(".sampler");
+  await sample.getByText("20%", { exact: true }).click();
+  await sample.getByText("Answer · 25%").waitFor();
+  await sample.getByText("Try again").click();
+  await sample.getByText("25%", { exact: true }).click();
+  await sample.getByText("Correct", { exact: true }).waitFor();
   await page.getByText("Start practising").click();
+  await page.getByRole("link", { name: "Custom set", exact: true }).click();
   await page.getByLabel("Category").selectOption("2");
   await page.getByRole("combobox", { name: "Questions" }).selectOption("2");
   await btn("Start practice").click();
@@ -94,7 +103,7 @@ try {
     403,
   );
   await open("/interviews");
-  await btn("Start interview").click();
+  await page.getByRole("link", { name: "Start interview" }).click();
   await page
     .locator("textarea")
     .fill("I checked the totals against the raw entries.");
@@ -104,6 +113,11 @@ try {
   await btn("Skip question").click();
   await page.getByText("Rehearsal complete").waitFor();
   await open("/games");
+  assert.equal(await page.locator(".gameCard .gameArt").count(), 13);
+  await btn("Memory").click();
+  assert.equal(await page.locator(".gameCard").count(), 3);
+  await page.getByRole("button", { name: /Beacon Trail/ }).click();
+  await btn("Leave game").click();
   await page.getByRole("button", { name: /Signal Dock/ }).click();
   await btn("Try 3 practice rounds").click();
   for (let j = 0; j < 3; j++) {

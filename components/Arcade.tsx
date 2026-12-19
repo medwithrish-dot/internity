@@ -2,7 +2,7 @@
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Gamepad2, ArrowUpRight } from "lucide-react";
+import GameShelf, { GamePreview } from "./GameShelf";
 import { games, stimulus, freeGames } from "@/lib/games";
 import { post } from "@/lib/post";
 import type { View, Trial } from "@/lib/types";
@@ -50,56 +50,21 @@ export default function Arcade({
       setPhase("failed");
     }
   }
+  const locked = !premium && k >= freeGames;
   if (phase === "menu")
     return (
-      <main className="page stack">
-        <span className="eyebrow">Practice arcade</span>
-        <h1>Cognitive games</h1>
-        <p>
-          Start with three warm-up rounds. Keyboard, mouse and touch supported.{" "}
-          {local && "All games unlocked for local testing."}
-        </p>
-        <div className="cards">
-          {games.map(([name, skill, desc, n], j) => {
-            const locked = !premium && j >= freeGames;
-            const content = (
-              <>
-                <div className="row spread">
-                  <span className={"icon c" + (j % 4)}>
-                    <Gamepad2 />
-                  </span>
-                  <small>
-                    {locked ? "Premium · " : ""}
-                    {skill} · {n} rounds
-                  </small>
-                  <ArrowUpRight />
-                </div>
-                <h3>{name}</h3>
-                <p>{desc}</p>
-              </>
-            );
-            return locked ? (
-              <Link key={name} href="/pricing" className="panel tile">
-                {content}
-              </Link>
-            ) : (
-              <button
-                key={name}
-                className="panel tile"
-                onClick={() => {
-                  pick(j);
-                  record([]);
-                  set(undefined);
-                  err("");
-                  setPhase("tutorial");
-                }}
-              >
-                {content}
-              </button>
-            );
-          })}
-        </div>
-      </main>
+      <GameShelf
+        premium={premium}
+        local={local}
+        onSelect={(j) => {
+          pick(j);
+          record([]);
+          set(undefined);
+          err("");
+          setPhase("tutorial");
+          window.scrollTo(0, 0);
+        }}
+      />
     );
   return (
     <main className="page narrow stack">
@@ -110,6 +75,7 @@ export default function Arcade({
         </button>
       </div>
       <section className="panel stack">
+        {phase === "tutorial" && <GamePreview name={game[0]} />}
         <p>{game[2]}</p>
         {phase === "tutorial" && (
           <>
@@ -168,6 +134,40 @@ export default function Arcade({
           </>
         )}
         {phase === "ready" && (
+          <>
+            <h3>Warm-up complete</h3>
+            <p>
+              {
+                events.filter(
+                  (e, j) =>
+                    !e.blur && e.ms >= 100 && e.action === examples[k][j],
+                ).length
+              }{" "}
+              of 3 correct. Warm-ups stay out of your report.
+            </p>
+            {locked && (
+              <>
+                <p>
+                  Premium includes all {game[3]} scored rounds and a personal
+                  report.
+                </p>
+                <Link className="btn" href="/pricing">
+                  Explore plans
+                </Link>
+              </>
+            )}
+            <button
+              className="link"
+              onClick={() => {
+                record([]);
+                setPhase("playing");
+              }}
+            >
+              Repeat warm-up
+            </button>
+          </>
+        )}
+        {phase === "ready" && !locked && (
           <button disabled={busy} className="btn" onClick={start}>
             Start {game[3]} scored rounds
           </button>
@@ -274,11 +274,29 @@ function Round({
     );
   return (
     <>
-      <div className="stimulus" aria-live="polite">
+      <div className="stimulus liveBoard" aria-live="polite">
         {step < 0 ? (
           "·"
         ) : step === length ? (
-          stim.label
+          game === "Signal Dock" ? (
+            <span className="keycap lit">{stim.label}</span>
+          ) : game === "Dispatch Filter" ? (
+            <span className="stack" style={{ justifyItems: "center" }}>
+              <span className="keycap" aria-hidden>
+                <i
+                  className={stim.label.startsWith("△") ? "striped" : "disc"}
+                  style={{
+                    background: stim.label.includes("Plain")
+                      ? "var(--tone)"
+                      : "repeating-linear-gradient(50deg,var(--tone) 0 6px,#d7e1ff 6px 10px)",
+                  }}
+                />
+              </span>
+              <span>{stim.label}</span>
+            </span>
+          ) : (
+            stim.label
+          )
         ) : stim.grid ? (
           <div
             style={{
@@ -308,7 +326,7 @@ function Round({
           stim.options.map((o, j) => (
             <button
               key={o}
-              className="btn"
+              className="btn responseKey"
               onClick={(e) =>
                 ref.current(
                   j,

@@ -1,3 +1,9 @@
+import { dataCases } from "./dataCases.ts";
+import { readingCases } from "./readingCases.ts";
+import { workCases } from "./workCases.ts";
+import { reasoningCases } from "./reasoningCases.ts";
+import { calculations } from "./calculations.ts";
+import { caseBank } from "./caseBank.ts";
 import { shuffle, type Question } from "./types.ts";
 export function walk(i: number, n: number, p: number): number {
   if (i === 0 || i === n || p === 0.5) return i / n;
@@ -37,15 +43,21 @@ export function generate(seed: number) {
       table,
     });
   }
+  const spent = n * (n + 9),
+    budget = n * 80,
+    printerTarget = a * (n + 37),
+    deviceCost = a * (7 - ((n - 3) % 5)),
+    deviceSale = a * 10,
+    factor = 11 * n + 4;
   num(
     0,
     "Proportions",
     0,
-    `A society spends £${n * 12} of its £${n * 80} budget. What percentage remains?`,
-    85,
+    `A society spends £${spent} of its £${budget} budget. What percentage remains?`,
+    (100 * (budget - spent)) / budget,
     "%",
     `Start with what was spent.`,
-    `Divide ${n * 12} by ${n * 80} to get 15%. Subtract from 100 to leave 85%.`,
+    `Subtract £${spent} from £${budget}, then divide the £${budget - spent} remaining by £${budget} and multiply by 100.`,
   );
   num(
     0,
@@ -91,11 +103,11 @@ export function generate(seed: number) {
     0,
     "Rates",
     1,
-    `${n} identical printers produce ${n * 30} brochures in 6 minutes. How many minutes would ${a} printers need for ${a * 40} brochures?`,
-    8,
+    `${n} identical printers produce ${n * 30} brochures in 6 minutes. How many minutes would ${a} printers need for ${printerTarget} brochures?`,
+    printerTarget / (5 * a),
     "minutes",
     `Work per printer per minute.`,
-    `Each makes five per minute. Divide ${a * 40} by ${5 * a}.`,
+    `Each makes five per minute. Divide ${printerTarget} by ${5 * a}.`,
   );
   num(
     0,
@@ -105,17 +117,17 @@ export function generate(seed: number) {
     (n * n) / 100,
     "%",
     `Multiply the two growth factors.`,
-    `(1 + r)(1 − r) = 1 − r². The loss is ${n}² / 100 percent.`,
+    `(1 + r)(1 − r) = 1 − r². The loss is ${n}² / 100 per cent.`,
   );
   num(
     0,
     "Profit & growth",
     1,
-    `A retailer buys a device for £${a * 7} and sells it for £${a * 10}. What is its gross margin?`,
-    30,
+    `A retailer buys a device for £${deviceCost} and sells it for £${deviceSale}. What is its gross margin?`,
+    (100 * (deviceSale - deviceCost)) / deviceSale,
     "%",
     `Margin uses sales as denominator.`,
-    `Gross profit £${3 * a} divided by revenue £${10 * a} gives 30%. Dividing by cost gives mark-up.`,
+    `Gross profit £${deviceSale - deviceCost} divided by revenue £${deviceSale} gives ${round((100 * (deviceSale - deviceCost)) / deviceSale)}%. Dividing by cost gives mark-up.`,
   );
   num(
     0,
@@ -145,7 +157,7 @@ export function generate(seed: number) {
     100 * (3 ** (1 / n) - 1),
     "%",
     `Solve for the annual multiplier.`,
-    `(1 + r)^${n} = 3. Take the ${n}th root, subtract one and convert to percent. The rule of 72 estimates doubling only.`,
+    `(1 + r)^${n} = 3. Take the ${n}th root, subtract one and convert to a percentage. The rule of 72 estimates doubling only.`,
   );
   num(
     0,
@@ -214,8 +226,8 @@ export function generate(seed: number) {
     `Find ${n}.5% of 240.`,
     (n + 0.5) * 2.4,
     "units",
-    `Half a percent is 1.2.`,
-    `One percent is 2.4. Multiply by ${n} then add 1.2.`,
+    `Half of one per cent is 1.2.`,
+    `One per cent is 2.4. Multiply by ${n} then add 1.2.`,
   );
   num(
     0,
@@ -231,11 +243,11 @@ export function generate(seed: number) {
     0,
     "Mental maths",
     2,
-    `What is the final digit after the decimal point of ${n * 10 + 7} × 0.63 × 0.49 written with exactly four decimal places?`,
-    9,
+    `What is the final digit after the decimal point of ${factor} × 0.63 × 0.49 written with exactly four decimal places?`,
+    (factor * 63 * 49) % 10,
     "digit",
     `Ignore decimal points and track the units digit.`,
-    `7 × 3 × 9 = 189, ending in 9. The decimal shift is exactly four places. Rounding would break this shortcut.`,
+    `${factor % 10} × 3 × 9 = ${(factor % 10) * 27}, ending in ${(factor * 27) % 10}. The decimal shift is exactly four places. Rounding would break this shortcut.`,
   );
   num(
     1,
@@ -405,9 +417,10 @@ export function generate(seed: number) {
     `Only the slower branch constrains the finish.`,
     `Add ${n}, the larger of ${a} and ${b}, and 5. Adding both parallel times would overstate the delay.`,
   );
-  return out;
+  return [...out, ...calculations(n)];
 }
 const fixed: Question[] = [];
+let nextFixed = 0;
 function choice(
   cat: number,
   skill: string,
@@ -419,7 +432,7 @@ function choice(
   diagram?: number[],
   correct = 0,
 ) {
-  const id = "v1-fixed-" + fixed.length;
+  const id = "v1-fixed-" + nextFixed++;
   fixed.push({
     id,
     cat,
@@ -620,10 +633,10 @@ choice(
   "“Moving inductions online will save travel costs because recruits can join from home.” Which assumption connects the reason to the claim?",
   [
     "Some recruits would otherwise incur travel costs",
-    "Everyone prefers online meetings",
-    "Recruitment will grow",
+    "Online attendance would be higher than in person",
+    "Some recruits live further away than others",
   ],
-  "If nobody incurs travel costs there is nothing to save. Preference and growth are irrelevant.",
+  "If nobody incurs travel costs there is nothing to save. Neither higher turnout nor different travel distances are required.",
 );
 choice(
   3,
@@ -652,10 +665,10 @@ choice(
   "Should a library add Sunday hours to meet unmet demand? Which is the strongest supporting evidence?",
   [
     "Repeated capacity turnaways during a Sunday pilot",
-    "A neighbouring site has new desks",
-    "One tutor likes Sundays",
+    "Full study rooms on the last three Saturdays",
+    "Strong interest in a survey of current users",
   ],
-  "Turnaways directly measure local unmet demand. One preference cannot establish scale.",
+  "Turnaways directly measure local unmet demand. Survey intentions and Saturday use are less direct tests of Sunday demand.",
 );
 choice(
   3,
@@ -681,11 +694,11 @@ choice(
   3,
   "Sampling",
   1,
-  "An app surveys only daily users. Which conclusion is least defensible?",
+  "An app surveys 200 daily users. Of these, 170 rate it easy to use. Which conclusion goes beyond the data?",
   [
-    "All residents find it easy to use",
-    "The survey reached regular users",
-    "Occasional users were excluded",
+    "Most users of the app find it easy to use",
+    "85% of respondents rated it easy to use",
+    "30 respondents did not rate it easy to use",
   ],
   "The sample omits people who rarely use the app, potentially including those struggling with it.",
 );
@@ -701,7 +714,7 @@ choice(
   5,
   "Scheduling",
   1,
-  "A meeting lasts 45 minutes. The first desk is free 10.00–11.15, the second 10.30–12.00. When must it start to use both?",
+  "A meeting lasts 45 minutes. The first adviser is free 10.00–11.15, the second 10.30–12.00. When must it start for both to attend?",
   ["10.30", "10.00", "10.45", "11.15"],
   "The overlap is exactly 45 minutes from 10.30. Any later start overruns.",
 );
@@ -709,7 +722,7 @@ choice(
   5,
   "Assignment",
   1,
-  "Each team takes one distinct room. X cannot take 1 or 3. Y cannot take 3. Who takes room 1?",
+  "Teams X, Y and Z are each assigned a different room from rooms 1, 2 and 3. X cannot take 1 or 3. Y cannot take 3. Who takes room 1?",
   ["Y", "X", "Z", "Impossible"],
   "X takes 2. That leaves 1 and 3. Y can only take 1.",
 );
@@ -721,102 +734,8 @@ choice(
   ["Day 3", "Day 2", "Day 4", "Day 1"],
   "Data and design finish together on day 1. Audit follows on day 2. Launch finishes on day 3.",
 );
-choice(
-  6,
-  "Confidentiality",
-  0,
-  "A teammate asks you to send a client file to their personal inbox because their work laptop is offline. What should you do first?",
-  [
-    "Decline and help arrange approved access",
-    "Send only the first page",
-    "Ignore the message",
-  ],
-  "Protect access while helping resolve the blocker. Even an extract may be sensitive and silence leaves the problem unresolved.",
-);
-choice(
-  6,
-  "Quality control",
-  1,
-  "You find duplicate rows just before a client update. You cannot yet tell if the headline figure changes. What is the best first step?",
-  [
-    "Flag the uncertainty to the lead and check the affected total",
-    "Quietly delete similar rows",
-    "Send the figure and investigate later",
-  ],
-  "The lead needs timely information. Similar rows may be legitimate and sending an unchecked figure spreads the risk.",
-);
-choice(
-  6,
-  "AI verification",
-  1,
-  "A drafting assistant cites a report you cannot locate. Your manager wants a briefing today. What should you do?",
-  [
-    "Verify from an approved source or remove the claim and flag the gap",
-    "Keep the precise-looking citation",
-    "Ask the assistant to confirm its own citation",
-  ],
-  "Independent verification matters. Confidence or repeated generation cannot establish that a report exists.",
-);
-choice(
-  6,
-  "Prioritisation",
-  1,
-  "Two managers assign work due tonight. Each job needs the remaining afternoon. Your supervisor is available. What is most useful?",
-  [
-    "Explain both estimates now and agree priorities with the owners",
-    "Choose the more interesting task silently",
-    "Promise both jobs and rush them",
-  ],
-  "Make the capacity conflict visible early. Silent choices surprise stakeholders and rushing risks quality.",
-);
-choice(
-  6,
-  "Inclusion",
-  0,
-  "A remote teammate keeps being talked over during a decision. You are chairing. What is most constructive?",
-  [
-    "Pause and invite them to finish before the decision",
-    "Ask privately after the decision",
-    "Assume they agree",
-  ],
-  "An invitation restores a genuine opportunity to influence the decision. Later comments may arrive too late and silence does not signal agreement.",
-);
-choice(
-  6,
-  "Client service",
-  1,
-  "A client asks you to promise an earlier delivery date. Scheduling is outside your authority. What should you say?",
-  [
-    "Clarify their need and agree when you will confirm with scheduling",
-    "Promise the date immediately",
-    "Say no without checking",
-  ],
-  "A specific follow-up manages expectations while respecting authority. The alternatives either overpromise or miss a possible solution.",
-);
-choice(
-  6,
-  "Feedback",
-  0,
-  "A reviewer says your summary is hard to follow. You have time for one rewrite. What is the best response?",
-  [
-    "Ask which decision was unclear and test a revised opening",
-    "Add all your background research",
-    "Defend the original order",
-  ],
-  "Clarifying the reader’s need guides revision. More volume can obscure the decision and defensiveness misses useful input.",
-);
-choice(
-  6,
-  "Accountability",
-  1,
-  "You sent an outdated internal slide to a group preparing for a meeting. The correct version is approved. What next?",
-  [
-    "Notify recipients promptly, identify the error and share the correct version",
-    "Only replace your own copy",
-    "Wait for a question",
-  ],
-  "Recipients may act on the previous version. Explicit correction prevents confusion better than a silent edit or delay.",
-);
+// Retired duplicate scenarios 26–33. Never reuse their progress keys.
+nextFixed = 34;
 choice(
   7,
   "Accounting",
@@ -868,8 +787,8 @@ choice(
   "Two proposals have the same fee. One includes unlimited revisions. What information best helps estimate the difference in delivery costs?",
   [
     "Expected revision volume and hours per change",
-    "The proposal font",
-    "The date of the first enquiry alone",
+    "Average fees for similar contracts last year",
+    "Total sales hours spent securing each contract",
   ],
   "Estimate extra labour from likely scope and effort. Equal fees do not guarantee equal margins.",
 );
@@ -881,36 +800,14 @@ choice(
   ["Average realised selling price", "Fixed costs", "Production capacity"],
   "Revenue equals units sold times realised price. Costs and unused capacity do not enter this identity.",
 );
-const shapes = ["Circle", "Triangle", "Square", "Diamond"];
-for (const [name, seq, k, why] of [
-  ["Sequence", [0, 1, 2, 0, 1], 2, "Repeat the three shapes in order."],
-  ["Mirror", [1, 2, 0, 3, 0, 2], 1, "Reflect around the central diamond."],
-  ["Alternating", [2, 1, 2, 0, 2, 3], 2, "All odd positions are squares."],
-  ["Pairs", [3, 3, 1, 1, 0], 0, "Each shape appears twice consecutively."],
-  [
-    "Growing groups",
-    [0, 1, 1, 2, 2, 2, 3, 3, 3],
-    3,
-    "Group sizes grow from one to four.",
-  ],
-  [
-    "Rotation",
-    [0, 1, 2, 3, 0, 1, 2],
-    3,
-    "After the square comes a diamond in this repeating four-shape cycle.",
-  ],
-] as const)
-  choice(
-    4,
-    name,
-    0,
-    "Which shape comes next using the stated rule? " + name,
-    shapes,
-    why,
-    undefined,
-    [...seq],
-    k,
-  );
+// Retired the original six one-step sequences (41–46).
+fixed.push(
+  ...caseBank,
+  ...dataCases,
+  ...readingCases,
+  ...workCases,
+  ...reasoningCases,
+);
 export const bank = [...generate(0), ...fixed];
 export function sample(seed: number) {
   return [...generate(seed), ...fixed];
@@ -921,3 +818,5 @@ export const catalogue = bank.map(({ cat, level, skill, id }) => ({
   skill,
   id,
 }));
+export const exerciseId = (id: string) => id.replace(/^(v[12]-\d+)-\d+$/, "$1");
+export const promptCount = bank.length + 11 * generate(0).length;

@@ -1,5 +1,14 @@
 -- Apply in staging first, after checking compatibility with existing policies.
 begin;
+-- Minimal bootstrap for a fresh Supabase project. Preserve the existing relations on upgrade.
+create table if not exists public.profiles(id uuid primary key references auth.users on delete cascade,plan text not null default 'free',stripe_customer_id text unique,stripe_subscription_id text unique);
+create table if not exists public.question_attempts(id uuid primary key default gen_random_uuid(),user_id uuid references auth.users on delete cascade);
+create table if not exists public.prep_notebooks(
+owner text primary key, revision int not null check(revision>0),updated_at timestamptz not null default now(),
+payload jsonb not null check(jsonb_typeof(payload->'items')='array' and (payload->>'rev')::integer=revision));
+alter table public.prep_notebooks enable row level security;
+revoke all on public.prep_notebooks from public,anon,authenticated;
+grant select,insert,update,delete on public.prep_notebooks to service_role;
 create table if not exists public.prep_sessions(
  id uuid primary key, owner text not null, revision integer not null default 0,
  created_at timestamptz not null default now(),payload jsonb not null,
@@ -38,6 +47,10 @@ end $$;
 revoke execute on function public.start_prep(text,uuid,jsonb,int,int),public.reserve_coaching(uuid,uuid,int) from public,anon,authenticated;
 grant execute on function public.start_prep(text,uuid,jsonb,int,int),public.reserve_coaching(uuid,uuid,int) to service_role;
 -- Existing browser writes replaced by server-only operations. Inspect existing column grants too.
+grant select,insert,update on public.profiles to service_role;
+grant select on public.question_attempts to authenticated;
+drop policy if exists internity_read_legacy on public.question_attempts;
+create policy internity_read_legacy on public.question_attempts for select to authenticated using(user_id=auth.uid());
 alter table public.profiles enable row level security;
 alter table public.question_attempts enable row level security;
 revoke insert,update,delete on public.profiles,public.question_attempts from anon,authenticated,public;

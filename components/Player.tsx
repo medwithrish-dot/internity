@@ -49,7 +49,7 @@ function Calc() {
                   : y
                     ? x / y
                     : "Undefined"
-            : "—"}
+            : "-"}
         </output>
       </div>
     </details>
@@ -93,6 +93,10 @@ export default function Player({ initial }: { initial: View }) {
             answer: draft.trim(),
           });
         set(result);
+        if (!result.end && action === "leave") {
+          router.push("/practice");
+          return;
+        }
         if (!result.end && action !== "move")
           result = await post({
             id: s.id,
@@ -170,7 +174,6 @@ export default function Player({ initial }: { initial: View }) {
   );
   useEffect(() => {
     if (
-      !s.deadline ||
       busy ||
       q.choices ||
       q.key ||
@@ -189,6 +192,23 @@ export default function Player({ initial }: { initial: View }) {
         <h2>{s.title}</h2>
         <b className="timer">{s.deadline ? format(left) : "Untimed"}</b>
       </div>
+      <div className="row spread">
+        <small>
+          {s.answers.filter(Boolean).length} of {total} answered ·{" "}
+          {s.mode === "Learn"
+            ? "Check answers as you go"
+            : "Feedback after submission"}
+        </small>
+        {!s.deadline && (
+          <button
+            className="link"
+            disabled={busy}
+            onClick={() => send("leave")}
+          >
+            Save and exit
+          </button>
+        )}
+      </div>
       <div className="progress">
         <div
           style={{
@@ -199,7 +219,7 @@ export default function Player({ initial }: { initial: View }) {
       <section className="panel stack">
         <div className="row spread">
           <b>
-            {i + 1} / {total} · {q.skill} · {levels[q.level]}
+            Question {i + 1} / {total} · {q.skill} · {levels[q.level]}
           </b>
           <button
             disabled={busy}
@@ -244,7 +264,9 @@ export default function Player({ initial }: { initial: View }) {
               onClick={() => choose(draft.trim())}
             >
               {draft === s.answers[i]
-                ? "Answers save on navigation"
+                ? draft
+                  ? "Answer saved"
+                  : "Answers save automatically"
                 : "Save answer"}
             </button>
           )}
@@ -308,6 +330,13 @@ export default function Player({ initial }: { initial: View }) {
           <button
             className={"btn alt " + (i === j ? "selected" : "")}
             key={j}
+            aria-current={i === j ? "step" : undefined}
+            aria-label={
+              "Question " +
+              (j + 1) +
+              (a ? ", answered" : ", unanswered") +
+              (s.saved.includes(j) ? ", saved" : "")
+            }
             onClick={() => send("move", j)}
             disabled={busy}
           >
@@ -327,6 +356,11 @@ export default function Player({ initial }: { initial: View }) {
             : "Submit now? " +
               s.answers.filter((a, j) => !(j === i ? draft.trim() : a)).length +
               " unanswered."}
+          {!expired && (
+            <button className="link" onClick={() => ask(false)}>
+              Keep practising
+            </button>
+          )}
           <button
             className="btn"
             disabled={busy}

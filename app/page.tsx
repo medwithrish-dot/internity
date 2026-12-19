@@ -8,14 +8,17 @@ import {
   Gamepad2,
   MessagesSquare,
   Timer,
+  Code2,
+  CalendarDays,
   GraduationCap,
 } from "lucide-react";
 import London from "@/components/London";
+import Sampler from "@/components/Sampler";
 const tools = [
   [
     "Question bank",
-    "Practise individual skills with hints and worked answers.",
-    "practice",
+    "Choose exercises across eight subjects, with hints and worked answers.",
+    "practice/library",
     ChartNoAxesColumn,
   ],
   [
@@ -100,12 +103,43 @@ export default function Home() {
             </Link>
           ))}
         </div>
+        <div className="cards homeFeatures">
+          <Link className="feature codeHero" href="/coding">
+            <div>
+              <span className="kicker">Code lab</span>
+              <h2>Run your first function</h2>
+              <p>
+                Work through JavaScript challenges, test your code and try a
+                hackathon brief.
+              </p>
+              <b className="row">
+                Start coding <ArrowRight size={18} />
+              </b>
+            </div>
+            <Code2 size={74} />
+          </Link>
+          <Link className="feature voiceHero" href="/applications">
+            <div>
+              <span className="kicker">Application tracker</span>
+              <h2>Stay ahead of deadlines</h2>
+              <p>
+                Save roles, track each stage and jump straight into practice for
+                your next interview.
+              </p>
+              <b className="row">
+                Build a shortlist <ArrowRight size={18} />
+              </b>
+            </div>
+            <CalendarDays size={64} />
+          </Link>
+        </div>
+        <Sampler />
         <div className="panel row spread banner">
           <div>
             <h3>New to applications?</h3>
-            <p>Start with spring weeks, CVs and where to find opportunities.</p>
+            <p>Set a career goal and get a personalised practice plan.</p>
           </div>
-          <Link href="/learn" className="btn alt">
+          <Link href="/onboarding" className="btn alt">
             Plan your first steps <ArrowRight size={18} />
           </Link>
         </div>

@@ -1,3 +1,5 @@
+import { viewer, notebook } from "@/lib/store";
+import { rows } from "@/lib/notebook";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 const stages = [
@@ -32,7 +34,14 @@ const stages = [
     "Explain your motivation and ask good questions.",
   ],
 ];
-export default function Page() {
+export const metadata = {
+  title: "UK internship and spring week guides | Internity",
+};
+export default async function Page() {
+  const read = new Set(
+    rows(await notebook((await viewer()).owner), "guide").map((x) => x.id),
+  );
+  const count = stages.filter(([slug]) => read.has(slug)).length;
   return (
     <main className="page stack">
       <span className="eyebrow">Student guides</span>
@@ -79,7 +88,15 @@ export default function Page() {
           </p>
         </div>
       </section>
-      <h2>From search to final round</h2>
+      <div className="row spread">
+        <h2>From search to final round</h2>
+        <b>
+          {count} / {stages.length} guides read
+        </b>
+      </div>
+      <div className="progress">
+        <div style={{ width: (100 * count) / stages.length + "%" }} />
+      </div>
       <p>
         Employers use these stages in different orders. Keep a broad shortlist
         and make time to tailor each application.
@@ -89,12 +106,28 @@ export default function Page() {
           <Link key={slug} href={"/guides/" + slug} className="panel tile">
             <span className="row spread eyebrow">
               Stage 0{i + 1}
+              {read.has(slug) ? " · Read" : ""}
               <ArrowRight />
             </span>
             <h3>{name}</h3>
             <p>{copy}</p>
           </Link>
         ))}
+      </div>
+      <div className="cards">
+        <Link href="/interviews/stories" className="panel tile">
+          <span className="eyebrow">Story workshop</span>
+          <h3>Build a STAR answer</h3>
+          <p>Turn a university experience into a timed interview answer.</p>
+        </Link>
+        <Link href="/coding/lessons" className="panel tile">
+          <span className="eyebrow">Code lab</span>
+          <h3>Learn to code</h3>
+          <p>
+            Start with your first function, then work up to interview
+            challenges.
+          </p>
+        </Link>
       </div>
     </main>
   );

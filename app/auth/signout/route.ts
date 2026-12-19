@@ -1,12 +1,20 @@
+import { enabled } from "@/lib/store";
 import { createClient } from "@/lib/supabase/server";
 import { NextResponse } from "next/server";
 
-export async function POST(request: Request) {
-  const supabase = await createClient();
-  await supabase.auth.signOut();
+export async function POST() {
+  if (enabled) {
+    const supabase = await createClient();
+    const { error } = await supabase.auth.signOut({ scope: "local" });
+    if (error)
+      return NextResponse.json(
+        { error: "Could not log out. Please retry." },
+        { status: 503 },
+      );
+  }
 
-  const origin = new URL(request.url).origin;
-  return NextResponse.redirect(new URL("/login", origin), {
+  return new Response(null, {
     status: 303,
+    headers: { Location: "/login", "Cache-Control": "no-store" },
   });
 }
