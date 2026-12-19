@@ -1,7 +1,8 @@
 import { viewer, history, allowance, used } from "@/lib/store";
 import { published } from "@/lib/content";
 import { bank, promptCount } from "@/lib/bank";
-import { practiceProgress } from "@/lib/practice";
+import { resumable, practiceProgress, bankSummary, resumeLinks } from "@/lib/practice";
+import BankOverview, { RefreshBank } from "@/components/BankOverview";
 import PracticeNav from "@/components/PracticeNav";
 import { categories, shuffle } from "@/lib/types";
 import QuestionLibrary from "@/components/QuestionLibrary";
@@ -17,11 +18,15 @@ export default async function Page({
     cat = categories[Number(p.cat)] ? Number(p.cat) : -1;
   const v = await viewer();
   const [sessions, extra, units] = await Promise.all([
-    history(v.owner),
+    history(v.owner, true),
     published(),
     used(v),
   ]);
   const progress = practiceProgress(sessions);
+  const resume = resumeLinks(sessions);
+  const current = resumable(sessions.filter((s) => s.mode === "Learn"));
+  const next =
+    current?.questions.findIndex((_, i) => !current.checked.includes(i)) ?? -1;
   const list = shuffle([...bank, ...extra], 25423).map(
     ({ id, cat, level, skill, text, table, context, diagram, unit }) => {
       return {
@@ -34,6 +39,7 @@ export default async function Page({
         context,
         diagram,
         unit,
+        resume: resume(id),
         ...progress(id),
       };
     },
@@ -41,23 +47,38 @@ export default async function Page({
   return (
     <>
       <PracticeNav active={2} />
-      <QuestionLibrary
-        key={JSON.stringify(p)}
-        initialCat={cat}
-        initialSkill={
-          list.find((q) => q.cat === cat && q.skill === p.skill)?.skill ?? ""
-        }
-        initialState={
-          p.filter === "review"
-            ? "To review"
-            : p.filter === "saved"
-              ? "Bookmarked"
-              : "All progress"
-        }
-        questions={list}
-        variants={promptCount - bank.length}
-        remaining={Math.max(0, allowance(v) - units)}
-      />
+      <RefreshBank />
+      {cat < 0 &&
+      p.cat !== "-1" &&
+      p.filter !== "saved" &&
+      p.filter !== "review" ? (
+        <BankOverview
+          summary={bankSummary(list)}
+          resume={
+            current
+              ? "/session/" + current.id + "?question=" + Math.max(0, next)
+              : undefined
+          }
+        />
+      ) : (
+        <QuestionLibrary
+          key={JSON.stringify(p)}
+          initialCat={cat}
+          initialSkill={
+            list.find((q) => q.cat === cat && q.skill === p.skill)?.skill ?? ""
+          }
+          initialState={
+            p.filter === "review"
+              ? "To review"
+              : p.filter === "saved"
+                ? "Bookmarked"
+                : "All progress"
+          }
+          questions={list}
+          variants={promptCount - bank.length}
+          remaining={Math.max(0, allowance(v) - units)}
+        />
+      )}
     </>
   );
 }

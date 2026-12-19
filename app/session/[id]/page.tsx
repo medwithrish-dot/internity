@@ -4,12 +4,25 @@ import { view } from "@/lib/assessment";
 import Player from "@/components/Player";
 export default async function Page({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ question?: string }>;
 }) {
   const s = await read((await viewer()).owner, (await params).id);
   if (!s) notFound();
   if (s.end) redirect("/reports/" + s.id);
   if (s.game) redirect("/games");
-  return <Player initial={view(s, new Date().getTime())} />;
+  const index = Number((await searchParams).question);
+  const startIndex =
+    s.mode === "Learn" && Number.isInteger(index) && s.questions[index]
+      ? index
+      : 0;
+  return (
+    <Player
+      key={s.id + "-" + startIndex}
+      initial={view(s, new Date().getTime())}
+      startIndex={startIndex}
+    />
+  );
 }

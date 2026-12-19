@@ -2,10 +2,11 @@ import { bank } from "../lib/bank.ts";
 import { chromium } from "playwright-core";
 import assert from "node:assert/strict";
 const browser = await chromium.launch({ channel: "chrome" });
-const p = await browser.newPage({
+const context = await browser.newContext({
   baseURL: "http://127.0.0.1:3210",
   viewport: { width: 1260, height: 650 },
 });
+const p = await context.newPage();
 p.setDefaultTimeout(15000);
 const errors = [];
 p.on("pageerror", (e) => errors.push(e.message));
@@ -24,18 +25,58 @@ try {
   await button("Practice").click();
   await p.getByRole("link", { name: /Question bank/ }).click();
   await p.waitForURL("**/practice/library");
+  const overall = p.getByRole("progressbar", { name: "Overall progress" });
+  const done = async (n) => {
+    await p.locator('.bankOverall [aria-valuenow="' + n + '"]').waitFor();
+  };
+  const browse = () =>
+    p.getByRole("link", { name: "Browse all questions" }).click();
+  await done(0);
+  assert.equal(
+    await overall.getAttribute("aria-valuemax"),
+    String(bank.length),
+  );
+  await button("Not started").click();
+  assert.equal(await p.locator(".bankEntry").count(), 8);
+  await button("Completed").click();
+  await p.getByText("No completed categories yet.").waitFor();
+  await browse();
   await p.getByText(bank.length + " matches").waitFor();
   await p.getByLabel("Search exercises").fill("society spends");
   await button("Add").first().click();
   await button("Start my set").click();
   await p.waitForURL("**/session/*");
+  const other = await p.context().newPage();
+  await other.goto("/practice/library");
+  await other.locator('.bankOverall [aria-valuenow="0"]').waitFor();
   await p.locator("input[inputmode=decimal]").fill("1");
   await button("Check answer").click();
   await p.getByRole("status").first().waitFor();
+  await other
+    .locator('.bankOverall [aria-valuenow="1"]')
+    .waitFor({ timeout: 10000 });
+  await other.getByRole("button", { name: "In progress" }).click();
+  assert.equal(await other.locator(".bankEntry").count(), 1);
+  assert.equal(
+    await other.locator(".bankTitle").innerText(),
+    "Numerical reasoning",
+  );
+  await other.locator(".bankEntry").click();
+  await other.getByRole("heading", { name: "Numerical reasoning" }).waitFor();
+  await other.getByLabel("Search exercises").fill("society spends");
+  await other
+    .getByRole("link", { name: "Resume", exact: true })
+    .first()
+    .click();
+  await other.waitForURL("**/session/*");
+  assert.equal(new URL(other.url()).pathname, new URL(p.url()).pathname);
+  await other.close();
   await button("Finish").click();
   await button("Confirm submission").click();
   await p.waitForURL("**/reports/*");
   await open("/practice/library");
+  await done(1);
+  await browse();
   await button("My mistakes 1").click();
   await p.getByText("1 match", { exact: true }).waitFor();
   await open("/practice");
@@ -52,6 +93,7 @@ try {
   await p.setViewportSize({ width: 360, height: 800 });
   for (const url of ["/practice", "/pricing", "/practice/library"])
     await open(url);
+  await p.locator(".bankEntry").nth(4).click();
   await p.getByLabel("Subject", { exact: true }).selectOption("4");
   await p
     .getByText(bank.filter((q) => q.cat === 4).length + " matches")

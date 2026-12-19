@@ -369,7 +369,8 @@ export default function PracticeHome({
           )}
           <div className="row spread">
             <small>
-              Progress reflects submitted answers in your last 100 sessions.
+              Progress includes checked and submitted answers across your
+              sessions.
             </small>
             <Link href="/practice/library" className="link">
               Browse all {items.length} exercises <ArrowRight size={15} />

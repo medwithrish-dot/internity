@@ -55,10 +55,25 @@ function Calc() {
     </details>
   );
 }
-export default function Player({ initial }: { initial: View }) {
+function notifyBank() {
+  try {
+    const key = "internity:bank-change";
+    sessionStorage.setItem(key, "1");
+    localStorage.setItem(key, String(Date.now()));
+  } catch {
+    /* Restricted browser storage does not affect saved answers. */
+  }
+}
+export default function Player({
+  initial,
+  startIndex = 0,
+}: {
+  initial: View;
+  startIndex?: number;
+}) {
   const [s, set] = useState(initial),
-    [i, go] = useState(0),
-    [draft, edit] = useState(initial.answers[0]),
+    [i, go] = useState(startIndex),
+    [draft, edit] = useState(initial.answers[startIndex]),
     [left, tick] = useState(
       Math.max(0, Math.ceil((initial.deadline - initial.now) / 1000)),
     ),
@@ -94,6 +109,7 @@ export default function Player({ initial }: { initial: View }) {
           });
         set(result);
         if (!result.end && action === "leave") {
+          notifyBank();
           router.push("/practice");
           return;
         }
@@ -106,6 +122,7 @@ export default function Player({ initial }: { initial: View }) {
             answer: draft.trim(),
           });
         set(result);
+        if (result.end || action === "check") notifyBank();
         if (result.end) {
           router.replace("/reports/" + s.id);
           return;
@@ -162,7 +179,10 @@ export default function Player({ initial }: { initial: View }) {
         });
         set(result);
         edit(result.answers[i]);
-        if (result.end) router.replace("/reports/" + s.id);
+        if (result.end) {
+          notifyBank();
+          router.replace("/reports/" + s.id);
+        }
       } catch (e) {
         err((e as Error).message);
       } finally {

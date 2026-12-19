@@ -14,7 +14,7 @@ import {
 import { categories, levels, type Prompt } from "@/lib/types";
 import { post } from "@/lib/post";
 import Question from "./Question";
-type Preview = Prompt & { saved: boolean; result?: boolean };
+type Preview = Prompt & { saved: boolean; result?: boolean; resume?: string };
 export default function QuestionLibrary({
   questions,
   initialCat,
@@ -115,11 +115,14 @@ export default function QuestionLibrary({
   return (
     <main className="wrap workspace stack libraryPage">
       <div className="row spread">
-        <h1>Question bank</h1>
+        <Link className="link" href="/practice/library">
+          ← All categories
+        </Link>
         <Link href="/practice?custom=1" className="link">
           Customise a random set <ArrowRight size={15} />
         </Link>
       </div>
+      <h1>{categories[cat] ?? "All questions"}</h1>
       <p>
         Start one exercise with <b>Practise</b> or use <b>Add</b> to build an
         untimed set.{" "}
@@ -175,9 +178,8 @@ export default function QuestionLibrary({
           <small>
             {questions.length} exercises ·{" "}
             {(variants + questions.length).toLocaleString("en-GB")} prompts
-            including number variations. Progress uses submitted answers from
-            your last 100 sessions. Number variations count towards the same
-            exercise.
+            including number variations. Checked and submitted answers count
+            across sessions. Number variations count towards the same exercise.
           </small>
         </aside>
         <div className="stack">
@@ -293,6 +295,11 @@ export default function QuestionLibrary({
                     )}
                   </div>
                   <div className="row">
+                    {q.resume && (
+                      <Link className="link" href={q.resume}>
+                        Resume
+                      </Link>
+                    )}
                     <button
                       disabled={busy || !cap}
                       title="Start just this question"

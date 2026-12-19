@@ -30,7 +30,7 @@ export default async function Practice({
     library(),
     used(v),
     notebook(v.owner),
-    custom ? [] : history(v.owner),
+    custom ? [] : history(v.owner, true),
   ]);
   const role = roles[Number(p.role)] ? Number(p.role) : goalOf(book).role,
     remaining = Math.max(0, allowance(v) - units);

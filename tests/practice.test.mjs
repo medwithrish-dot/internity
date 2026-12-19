@@ -2,8 +2,66 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { bank, generate } from "../lib/bank.ts";
 import { build } from "../lib/assessment.ts";
-import { practiceProgress, resumable } from "../lib/practice.ts";
+import {
+  practiceProgress,
+  resumable,
+  bankSummary,
+  resumeLinks,
+} from "../lib/practice.ts";
 import { dataCases } from "../lib/dataCases.ts";
+
+test("bank progress counts checked or submitted exercises once per category, across variants and old sessions", () => {
+  const q = generate(2)[0],
+    variant = generate(3)[0],
+    other = bank.find((item) => item.cat !== q.cat);
+  const first = {
+    id: "old",
+    mode: "Learn",
+    questions: [q],
+    answers: [q.key],
+    start: 1,
+    end: 2,
+    checked: [],
+    saved: [],
+  };
+  const live = {
+    ...first,
+    id: "new",
+    questions: [variant, other],
+    answers: ["1", other.key],
+    end: 0,
+    start: 202,
+    checked: [0],
+  };
+  const history = [
+    live,
+    ...Array.from({ length: 105 }, (_, i) => ({
+      ...first,
+      answers: [""],
+      end: i + 3,
+    })),
+    first,
+  ];
+  const progress = practiceProgress(history);
+  const summary = bankSummary(
+    [q, variant, other].map((item) => ({ ...item, ...progress(item.id) })),
+  );
+  assert.equal(summary.completed, 1);
+  assert.equal(summary.total, 2);
+  assert.equal(summary.rows[q.cat].completed, 1);
+  assert.equal(summary.rows[other.cat].completed, 0);
+  assert.equal(resumeLinks(history)(q.id), "/session/new?question=0");
+  assert.equal(practiceProgress(history.slice(1))(variant.id).result, true);
+  assert.equal(
+    practiceProgress([{ ...live, mode: "Exam" }])(q.id).result,
+    undefined,
+  );
+  const all = bankSummary(bank.map((item) => ({ ...item, result: false })));
+  assert.ok(
+    all.rows.every((row) => row.completed === row.total && row.total > 0),
+  );
+  assert.equal(all.completed, bank.length);
+});
 
 test("retired items cannot reuse bookmarks and results reflect completion order", () => {
   const ids = new Set(bank.map((q) => q.id));
