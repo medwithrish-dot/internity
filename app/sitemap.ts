@@ -14,6 +14,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/assessments",
     "/games",
     "/coding",
+    "/coding/course",
+    "/coding/course/functions",
     "/coding/lessons",
     "/coding/challenges",
     "/coding/hackathons",

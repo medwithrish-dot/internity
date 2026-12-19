@@ -25,6 +25,8 @@ const user = {
   created_at: new Date().toISOString(),
 };
 const events = [];
+let profilePlan = "premium";
+let notebookRow;
 const server = createServer(async (req, res) => {
   res.setHeader("Access-Control-Allow-Origin", baseURL);
   res.setHeader(
@@ -56,13 +58,21 @@ const server = createServer(async (req, res) => {
     });
   if (path === "signup" || path === "user") return reply(user);
   if (["logout", "recover", "resend"].includes(path)) return reply({});
-  if (path === "profiles") return reply([{ plan: "premium" }]);
+  if (path === "profiles") return reply([{ plan: profilePlan }]);
   if (path === "coaching_usage" && req.method === "HEAD") {
     res.setHeader("Content-Range", "*/0");
     return res.end();
   }
   if (["coaching_usage", "reserve_coaching"].includes(path)) return reply(null);
-  if (["prep_notebooks", "prep_sessions"].includes(path)) return reply([]);
+  if (path === "prep_notebooks") {
+    if (req.method === "GET") return reply(notebookRow ? [notebookRow] : []);
+    if (req.method === "POST" || req.method === "PATCH") {
+      assert.equal(payload.revision, (notebookRow?.revision ?? 0) + 1);
+      notebookRow = payload;
+      return reply([{ revision: payload.revision }]);
+    }
+  }
+  if (path === "prep_sessions") return reply([]);
   if (path === "question_attempts") {
     res.setHeader("Content-Range", "*/0");
     return res.end();
@@ -179,6 +189,51 @@ try {
   await page.getByText("2 / 4 passed").waitFor();
   console.log(
     "Production worker and simulated coaching request with quota, consent and follow-up passed.",
+  );
+  profilePlan = "free";
+  await page.goto("/coding/course/decisions");
+  await page.getByText("Try the free section").waitFor();
+  assert.ok(!(await page.content()).includes("Workshop entry"));
+  const rejected = await page.request.post("/api/course", {
+    data: { slug: "decisions", action: "notes" },
+  });
+  assert.equal(rejected.status(), 403);
+  profilePlan = "premium";
+  const { course } = await import("../lib/course.ts");
+  const solve = async (code) => {
+    await page.locator(".cm-content").click();
+    await page.keyboard.press("Control+a");
+    await page.keyboard.insertText(code);
+  };
+  await page.goto("/coding/course/functions");
+  for (const [i, section] of course.entries()) {
+    await page
+      .getByRole("heading", { level: 1, name: section.title, exact: true })
+      .waitFor();
+    await btn("Continue to practice").click();
+    await solve(section.practice.solution);
+    await btn("Run tests").click();
+    await btn("Start mock test").click();
+    for (const [j, q] of section.questions.entries()) {
+      await page
+        .locator(".courseQuestion")
+        .nth(j)
+        .getByRole("radio")
+        .nth(q.answer)
+        .check();
+    }
+    await solve(section.mock.solution);
+    await btn("Submit mock").click();
+    await page.getByText("4 / 4 · Section passed").waitFor();
+    if (i < course.length - 1)
+      await page.getByText("Next section", { exact: true }).click();
+  }
+  await page.getByText("Browse projects", { exact: true }).waitFor();
+  await page.goto("/coding/course");
+  await page.getByText("8 of 8 sections passed").waitFor();
+  assert.equal(notebookRow.payload.items.length, 8);
+  console.log(
+    "Signed-in free restrictions and the full Premium course in the production build passed.",
   );
   await page.goto("/auth/callback?error=expired");
   await page.getByText(/This link is invalid/).waitFor();

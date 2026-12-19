@@ -10,47 +10,72 @@ import {
 } from "lucide-react";
 import { notebook, viewer } from "@/lib/store";
 import { challenges, tracks } from "@/lib/challenges";
+import { course, canStudy } from "@/lib/course";
+import { nextSection, progressOf } from "@/lib/courseProgress";
 import { rows } from "@/lib/notebook";
 export default async function Page() {
-  const solved = new Set(
-    rows(await notebook((await viewer()).owner), "code").map((x) => x.id),
-  );
+  const v = await viewer(),
+    book = await notebook(v.owner),
+    current = nextSection(book);
+  const hasStarted =
+    current &&
+    canStudy(current, v.premium) &&
+    progressOf(book, current.slug).step > 0;
+  const tasterDone = current && !canStudy(current, v.premium);
+  const solved = new Set(rows(book, "code").map((x) => x.id));
   const next = challenges.find((t) => !solved.has(t.id));
   return (
     <main className="wrap workspace stack">
       <section className="feature codeHero">
         <div>
           <span className="kicker">
-            JavaScript · {challenges.length} exercises
+            JavaScript course · {course.length} sections
           </span>
           <h1>
-            {solved.size
-              ? "Keep building"
-              : "From first line to first interview"}
+            {!current
+              ? "Course complete"
+              : tasterDone
+                ? "Taster complete"
+                : hasStarted
+                  ? "Continue with " + current.title
+                  : "From first line to first interview"}
           </h1>
           <p>
-            {solved.size
-              ? next
-                ? "Next up · " + next.title + " - " + next.minutes + " minutes"
-                : "You’ve completed the challenge set. Put the pieces together with a team project."
-              : "Learn a concept, run your code and explain it out loud. All you need is a browser."}
+            Read the notes, practise in the editor and sit a mock test in each
+            section.{" "}
+            {v.premium
+              ? "All sections are unlocked."
+              : tasterDone
+                ? "Premium opens the remaining sections."
+                : "Try the full first section free."}
           </p>
           <div className="row">
             <Link
               href={
-                next ? "/coding/challenges/" + next.id : "/coding/hackathons"
+                current && hasStarted && canStudy(current, v.premium)
+                  ? "/coding/course/" + current.slug
+                  : "/coding/course"
               }
               className="btn"
             >
-              {!next
-                ? "Browse projects"
-                : solved.size
-                  ? "Continue coding"
-                  : "Write your first function"}{" "}
+              {!current
+                ? "Review course"
+                : hasStarted && canStudy(current, v.premium)
+                  ? "Resume course"
+                  : "Explore the course"}{" "}
               <ArrowRight size={18} />
             </Link>
-            <Link className="ghost" href="/coding/lessons">
-              Read the handbook
+            <Link
+              className="ghost"
+              href={
+                next ? "/coding/challenges/" + next.id : "/coding/hackathons"
+              }
+            >
+              {next
+                ? solved.size
+                  ? "Continue challenges"
+                  : "Try a challenge"
+                : "Browse projects"}
             </Link>
           </div>
         </div>
@@ -73,7 +98,7 @@ export default async function Page() {
         </div>
       </section>
       <div className="row spread">
-        <h2>Learning path</h2>
+        <h2>Standalone challenges</h2>
         <Link className="link" href="/coding/challenges">
           All challenges <ArrowRight size={17} />
         </Link>

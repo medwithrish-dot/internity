@@ -1,5 +1,6 @@
 "use client";
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useEffect, useCallback } from "react";
+import { useCodeRunner } from "@/lib/useCodeRunner";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import {
@@ -41,18 +42,10 @@ export default function CodeLab({
     [customMode, setCustom] = useState(false),
     [output, show] = useState<TestOutput[]>([]),
     [message, notice] = useState(""),
-    [running, wait] = useState(false),
     [full, expand] = useState(false);
   const [deadline, clock] = useState(0),
     [left, tick] = useState(0);
-  const runRef = useRef<Worker | null>(null);
-  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const cancel = useCallback(() => {
-    runRef.current?.terminate();
-    runRef.current = null;
-    clearTimeout(timer.current);
-  }, []);
-  useEffect(() => cancel, [cancel]);
+  const { runCode, running, cancel } = useCodeRunner();
   useEffect(() => {
     if (!deadline) return;
     const t = setInterval(() => {
@@ -67,7 +60,6 @@ export default function CodeLab({
       cancel();
       write(s);
       show([]);
-      wait(false);
       notice("");
     },
     [cancel],
@@ -95,37 +87,16 @@ export default function CodeLab({
         return;
       }
     }
-    wait(true);
-    function fail() {
-      cancel();
-      wait(false);
-      notice(
-        "The runner stopped. Check for an infinite loop or refresh to reload the editor.",
-      );
-    }
-    try {
-      const worker = new Worker(
-        new URL("../lib/code.worker.ts", import.meta.url),
-        { type: "module" },
-      );
-      runRef.current = worker;
-      timer.current = setTimeout(fail, 8000);
-      worker.onerror = fail;
-      worker.onmessage = ({ data }) => {
-        cancel();
-        wait(false);
-        if (data.error) {
-          notice(data.error);
-          return;
-        }
-        show(data.results);
-        if (!one && !done && data.results.every((x: TestOutput) => x.passed))
+    runCode(
+      source,
+      cases,
+      (results) => {
+        show(results);
+        if (!one && !done && results.every((x) => x.passed))
           void save("code", q.id, true);
-      };
-      worker.postMessage({ source, cases });
-    } catch {
-      fail();
-    }
+      },
+      notice,
+    );
   }
   const passed = output.filter((x) => x.passed).length;
   const complete =

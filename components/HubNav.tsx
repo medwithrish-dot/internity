@@ -5,6 +5,7 @@ import Link from "next/link";
 import {
   BookOpen,
   Code2,
+  GraduationCap,
   FolderKanban,
   History,
   PenLine,
@@ -17,6 +18,7 @@ import {
 } from "lucide-react";
 const code = [
   ["", "Overview", LayoutGrid],
+  ["/course", "Course", GraduationCap],
   ["/lessons", "Handbook", BookOpen],
   ["/challenges", "Challenges", SquareTerminal],
   ["/hackathons", "Hackathons", FolderKanban],

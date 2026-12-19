@@ -388,6 +388,20 @@
   }
 }
 @media (max-width: 550px) {
+  .hubBar .hubInner {
+    width: 97%;
+  }
+  .hubBar .hubInner [role="navigation"] {
+    width: 100%;
+    justify-content: space-evenly;
+    gap: 2px;
+  }
+  .hubBar .hubInner [role="navigation"] a {
+    font-size: clamp(11px, 3.35vw, 13px);
+    padding: 10px 1px 7px;
+    flex-direction: column;
+    gap: 4px;
+  }
   .hubCards.four {
     grid-template-columns: 1fr;
   }

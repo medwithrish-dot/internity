@@ -10,6 +10,14 @@ A UK student practice app. Next.js 16, TypeScript, React, Supabase and Stripe. T
 4. [Open Code lab](http://127.0.0.1:3210/coding). The editor uses CodeMirror. A separate browser worker runs JavaScript in QuickJS WebAssembly with time, memory, stack and output limits. The editor, reference solutions and exercise checks are study aids. Completions are client-reported and unsuitable for verified grades. [Hackathon briefs](http://127.0.0.1:3210/coding/hackathons) include checklists, sample data and pitch rehearsal.
 5. [Browse the arcade](http://127.0.0.1:3210/games) and filter by skill. Every card has an original illustration of the mechanic. Open one to try the practice rounds.
 
+## JavaScript course
+
+[Open the course](http://127.0.0.1:3210/coding/course) for eight sections from first functions to a shortlist project. The first section is free to guests and account holders. The other seven require a Premium profile, including in local preview. The handbook, standalone challenges and hackathon projects remain free.
+
+Each section has notes, a worked example, an exercise and a four-mark mock. Pass every practice check to open the mock. Passing the mock requires three marks including the coding mark. Retakes preserve the highest score and any previous pass. Progress and scores use the existing notebook table. Code drafts stay in the tab and are lost on reload. The course endpoint grades quiz choices, accepts the browser's coding result for self-study and checks the plan before saving. The production fixture in `npm run test:auth` exercises all eight sections with simulated accounts.
+
+See [daily game ideas](docs/daily-game-ideas.md) for four concepts and a proposed pilot.
+
 ## Local preview
 
 Use Node 24 and npm. From this directory in PowerShell, run the following commands.

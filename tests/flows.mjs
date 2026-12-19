@@ -142,6 +142,72 @@ try {
   await label("Arguments as a JSON array").fill("[12,3]");
   await btn("Run example").click();
   await page.getByText("Custom output").waitFor();
+  await open("/coding");
+  await page.getByText("Explore the course").click();
+  await page.getByText("Start free taster").click();
+  await btn("Continue to practice").click();
+  await editor.waitFor();
+  await page.reload();
+  await editor.waitFor();
+  await btn("Run tests").click();
+  await page.getByText("0 / 4 tests passed").waitFor();
+  assert.ok(await btn("Mock test").isDisabled());
+  const typeCode = async (code) => {
+    await editor.click();
+    await page.keyboard.press("Control+a");
+    await page.keyboard.insertText(code);
+  };
+  await typeCode(
+    "function solve(budget,price,count){return budget-price*count}",
+  );
+  await btn("Run tests").click();
+  await btn("Start mock test").click();
+  await page.reload();
+  await page.getByText("4. Commute claim").waitFor();
+  assert.ok(await btn("Submit mock").isDisabled());
+  const answerQuiz = async () => {
+    for (const [i, key] of [1, 2, 0].entries())
+      await page
+        .locator(".courseQuestion")
+        .nth(i)
+        .getByRole("radio")
+        .nth(key)
+        .check();
+  };
+  await answerQuiz();
+  await btn("Submit mock").click();
+  await page.getByText("3 / 4 · Try again").waitFor();
+  await btn("Retake mock").click();
+  await answerQuiz();
+  await typeCode(
+    "function solve(days,outward,home){return days*(outward+home)}",
+  );
+  await btn("Submit mock").click();
+  await page.getByText("4 / 4 · Section passed").waitFor();
+  await page.getByText("All sections", { exact: true }).click();
+  await page.getByText("1 of 8 sections passed").waitFor();
+  const savedCourse = (await workspace()).items.find(
+    (x) => x.kind === "course",
+  );
+  assert.deepEqual(savedCourse.value, { step: 3, best: 4 });
+  await open("/coding/course/decisions");
+  await page.getByText("Try the free section").waitFor();
+  assert.ok(!(await page.content()).includes("Workshop entry"));
+  for (const [route, data] of [
+    ["course", { slug: "decisions", action: "notes" }],
+    [
+      "notebook",
+      { kind: "course", id: "decisions", value: { step: 3, best: 4 } },
+    ],
+  ]) {
+    assert.equal(
+      (await page.request.post("/api/" + route, { data })).status(),
+      403,
+    );
+  }
+  console.log(
+    "Taster, resume, failed mock, retake, saved score and Premium gate OK",
+  );
   await open("/coding/hackathons/campus-kitchen");
   await page.getByRole("checkbox").first().check();
   await page.locator("textarea").fill("Sample pitch");
@@ -167,6 +233,9 @@ try {
     "/applications",
     "/dashboard",
     "/coding",
+    "/coding/course",
+    "/coding/course/functions",
+    "/coding/course/decisions",
     "/coding/lessons",
     "/coding/challenges",
     "/coding/challenges/ticket-budget",

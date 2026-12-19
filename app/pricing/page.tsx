@@ -89,6 +89,7 @@ export default async function Page() {
               "All game warm-ups and scores in " + freeGames,
               "Video mock interviews with self-review",
               "Coding challenges and hackathon projects",
+              "First JavaScript course section with a mock test",
               "Personal plan and application tracker",
             ]}
           />
@@ -128,6 +129,7 @@ export default async function Page() {
           <List
             items={[
               "Everything in Free, plus",
+              "All 8 JavaScript course sections and mock tests",
               "No daily question cap",
               "Up to 40 questions per mock",
               "Focus mocks tailored to past mistakes",

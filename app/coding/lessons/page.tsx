@@ -58,6 +58,9 @@ export default function Page() {
     <main className="page narrow stack">
       <span className="eyebrow">JavaScript essentials</span>
       <h1>Coding handbook</h1>
+      <Link className="link" href="/coding/course">
+        Try the guided JavaScript course <ArrowRight size={17} />
+      </Link>
       <p>
         Read in order if you’re new to coding. Each chapter leads to a practical
         exercise.
