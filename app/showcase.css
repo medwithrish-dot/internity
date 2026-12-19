@@ -43,8 +43,7 @@
   display: flex;
   flex-direction: column;
 }
-.gameArt,
-.liveBoard {
+.gameArt {
   --tone: #345cee;
   --base: #d9e8ff;
   background-color: var(--base);
@@ -65,31 +64,6 @@
   height: 174px;
   width: 100%;
   overflow: hidden;
-}
-.liveBoard {
-  height: auto;
-  min-height: 215px;
-  padding: 16px;
-  border-radius: 15px;
-  color: var(--ink);
-  font-size: clamp(24px, 4vw, 42px);
-}
-.liveBoard > div {
-  width: 100%;
-  max-width: 320px;
-  gap: 6px;
-}
-.liveBoard span {
-  background: white;
-  border-radius: 6px;
-}
-.liveBoard span.selected {
-  background: var(--blue);
-  color: white;
-}
-.responseKey {
-  min-width: 110px;
-  font-size: 18px;
 }
 .gameArt.purple {
   --tone: #7642d6;

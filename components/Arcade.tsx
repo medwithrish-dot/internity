@@ -1,347 +1,405 @@
 "use client";
-import { useState, useEffect, useRef } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Check,
+  Clock3,
+  Lightbulb,
+  LockKeyhole,
+  Play,
+  RotateCcw,
+  Trophy,
+  X,
+} from "lucide-react";
 import GameShelf, { GamePreview } from "./GameShelf";
-import { games, stimulus, freeGames } from "@/lib/games";
+import GameRound from "./GameRound";
+import { games, freeGames, gameUrl, type GameName } from "@/lib/games";
+import { review } from "@/lib/gameEngine";
 import { post } from "@/lib/post";
 import type { View, Trial } from "@/lib/types";
-type Phase =
-  "menu" | "tutorial" | "ready" | "playing" | "feedback" | "saving" | "failed";
+
+type Phase = "setup" | "playing" | "feedback" | "summary" | "saving" | "failed";
+type Retry = { game: string; seed: number; rounds: number[] };
+const help: Record<GameName, string> = {
+  "Signal Dock":
+    "If you see →, choose right. Wait until the tile lights up. In timed games an early press counts as a false start.",
+  "Dispatch Filter":
+    "A plain triangle and a striped circle both fail the rule. In timed rounds, do nothing for either of them. In relaxed practice, choose Pass.",
+  "Harbour Dispatcher":
+    "A circle with a 6 means Circle during inspection but Even during loading. Check the rule on every round.",
+  "Route Composer":
+    "For B D A C and the route 1 → 2 → 4 → 3, take the first, second, fourth and third letters. That gives BDCA.",
+  "Beacon Trail":
+    "Follow the highlighted squares. If 13 lights up first, rule out any answer that starts with a different number.",
+  "Cargo Equilibrium":
+    "If two circles weigh 12, a single circle weighs 6. If a circle and a diamond total 13, the diamond weighs 7.",
+  "Priority Grid":
+    "A takes 3 hours and is due by hour 5. B takes 4 hours and is due by hour 8. A then B works. In reverse, A finishes at hour 7 and misses its deadline.",
+  "Detail Scanner":
+    "Compare three digits at a time. In 695733 and 698733 the third digits differ, so choose Different.",
+  "Orbit Control":
+    "For → ← → choose left. Keep your gaze in the middle, even when the outer arrows agree.",
+  "Phase Relay":
+    "With ← on screen, choose left for Direct and right for Reverse. Check the rule before looking at the arrow.",
+  "Code Echo":
+    "For 4, 5, 3 choose 3, 5, 4. Try saying each new digit before the ones you already remember.",
+  "Update Queue":
+    "Keep the last two digits in mind. If the stream ends in 2, 8, choose 2.",
+  "Effort Sprint":
+    "6 × 7 = 42 is true. If you’re unsure, split the calculation into 6 × 5 and 6 × 2.",
+};
+function freshSeed(previous: number) {
+  const seed = crypto.getRandomValues(new Uint32Array(1))[0];
+  return seed === previous ? (seed + 1) >>> 0 : seed;
+}
 export default function Arcade({
   premium,
   local,
-  examples,
+  retry,
 }: {
   premium: boolean;
   local: boolean;
-  examples: number[][];
+  retry?: Retry;
 }) {
-  const router = useRouter();
-  const [k, pick] = useState(0),
-    [phase, setPhase] = useState<Phase>("menu"),
-    [events, record] = useState<Trial[]>([]),
-    [session, set] = useState<View>(),
-    [error, err] = useState(""),
-    [busy, wait] = useState(false);
-  const game = games[k],
-    i = events.length;
-  async function start() {
-    wait(true);
-    err("");
-    try {
-      const s = await post({ action: "play", game: game[0] });
-      set(s);
-      record([]);
-      setPhase("playing");
-    } catch (e) {
-      err((e as Error).message);
-    } finally {
-      wait(false);
-    }
-  }
-  async function save(rows: Trial[]) {
-    setPhase("saving");
-    try {
-      await post({ action: "finish", id: session!.id, rev: 0, events: rows });
-      router.push("/reports/" + session!.id);
-    } catch (e) {
-      err((e as Error).message);
-      setPhase("failed");
-    }
-  }
-  const locked = !premium && k >= freeGames;
-  if (phase === "menu")
+  const query = useSearchParams();
+  const [group, filter] = useState("All games");
+  const game = games.find((g) => g[0] === query.get("game"));
+  if (!game)
     return (
       <GameShelf
         premium={premium}
         local={local}
-        onSelect={(j) => {
-          pick(j);
-          record([]);
-          set(undefined);
-          err("");
-          setPhase("tutorial");
+        group={group}
+        filter={filter}
+        onSelect={(i) => {
+          window.history.pushState(null, "", gameUrl(games[i][0]));
           window.scrollTo(0, 0);
         }}
       />
     );
   return (
-    <main className="page narrow stack">
+    <Game
+      key={game[0]}
+      game={game}
+      retry={query.has("retry") && retry?.game === game[0] ? retry : undefined}
+      locked={!premium && games.indexOf(game) >= freeGames}
+    />
+  );
+}
+
+function Game({
+  game,
+  locked,
+  retry,
+}: {
+  game: (typeof games)[number];
+  locked: boolean;
+  retry?: Retry;
+}) {
+  const router = useRouter();
+  const [name, skill, description, total, windowMs] = game;
+  const [phase, setPhase] = useState<Phase>(retry ? "playing" : "setup");
+  const [count, setCount] = useState(3);
+  const [timed, setTimed] = useState(false);
+  const [events, record] = useState<Trial[]>([]);
+  const [session, setSession] = useState<View>();
+  const [seed, setSeed] = useState(retry?.seed ?? 0);
+  const [rounds, selectRounds] = useState<number[]>(retry?.rounds ?? []);
+  const [error, err] = useState("");
+  const [busy, wait] = useState(false);
+  const lock = useRef(false);
+  const active = !!session || timed;
+  const n = session ? total : rounds.length;
+  const i = events.length;
+  const last = events.at(-1);
+  const result = last && !session ? review(name, seed, last, 2, timed) : null;
+  const missed =
+    phase === "summary"
+      ? events
+          .filter((e) => !review(name, seed, e, 2, timed).correct)
+          .map((e) => e.index)
+      : [];
+
+  function practise(redo?: number[]) {
+    err("");
+    setSession(undefined);
+    if (!redo) setSeed(freshSeed(seed));
+    selectRounds(redo ?? Array.from({ length: count }, (_, j) => j));
+    record([]);
+    setPhase("playing");
+    window.scrollTo(0, 0);
+  }
+  async function start() {
+    if (lock.current || locked) return;
+    lock.current = true;
+    wait(true);
+    err("");
+    try {
+      const s: View = await post({ action: "play", game: name });
+      setSession(s);
+      record([]);
+      setPhase("playing");
+      window.scrollTo(0, 0);
+    } catch (e) {
+      err((e as Error).message);
+    } finally {
+      wait(false);
+      lock.current = false;
+    }
+  }
+  async function save(rows: Trial[]) {
+    if (!session || lock.current) return;
+    lock.current = true;
+    setPhase("saving");
+    err("");
+    try {
+      await post({
+        action: "finish",
+        id: session.id,
+        rev: session.rev,
+        events: rows,
+      });
+      router.push("/reports/" + session.id);
+    } catch (e) {
+      err((e as Error).message);
+      setPhase("failed");
+    } finally {
+      lock.current = false;
+    }
+  }
+  function finish(e: Trial) {
+    const rows = [...events, e];
+    record(rows);
+    if (!session) setPhase("feedback");
+    else if (rows.length === total) void save(rows);
+  }
+  const scoredAction = locked ? (
+    <Link className="btn alt" href="/pricing#premium">
+      <LockKeyhole size={16} /> Premium scores
+    </Link>
+  ) : (
+    <button disabled={busy} className="btn alt" onClick={start}>
+      <Trophy size={16} />
+      {busy ? "Starting…" : "Start " + total + " scored rounds"}
+    </button>
+  );
+  return (
+    <main className="wrap arcadeRoom stack">
       <div className="row spread">
-        <h2>{game[0]}</h2>
-        <button className="link" onClick={() => setPhase("menu")}>
+        <div>
+          <span className="eyebrow">{skill}</span>
+          <h1>{name}</h1>
+        </div>
+        <button
+          className="link"
+          disabled={phase === "saving" || busy}
+          onClick={() => {
+            window.history.replaceState(null, "", "/games");
+            window.scrollTo(0, 0);
+          }}
+        >
+          <ArrowLeft size={16} />
           Leave game
         </button>
       </div>
-      <section className="panel stack">
-        {phase === "tutorial" && <GamePreview name={game[0]} />}
-        <p>{game[2]}</p>
-        {phase === "tutorial" && (
-          <>
+      {phase === "setup" && (
+        <div className="arcadeSetup">
+          <div className="panel gameGuide">
+            <GamePreview name={name} />
+            <div className="stack">
+              <h2>How to play</h2>
+              <p>{description}</p>
+              <div className="gameHint">
+                <b className="row">
+                  <Lightbulb size={16} />
+                  Example
+                </b>
+                <p>{help[name]}</p>
+              </div>
+            </div>
+          </div>
+          <div className="panel stack gameSettings">
+            <h2>Practice</h2>
+            <fieldset disabled={busy}>
+              <legend>Number of rounds</legend>
+              <div className="paceOptions">
+                {[3, 6, 12].map((v) => (
+                  <button
+                    key={v}
+                    aria-pressed={v === count}
+                    onClick={() => setCount(v)}
+                  >
+                    {v}
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+            <fieldset disabled={busy}>
+              <legend>Pace</legend>
+              <div className="paceOptions">
+                {["Relaxed", "Timed"].map((label, j) => (
+                  <button
+                    key={label}
+                    aria-pressed={timed === !!j}
+                    onClick={() => setTimed(!!j)}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </fieldset>
             <p>
-              Press the numbered key shown on a button, or tap the button. You
-              have {game[4] / 1000} seconds for each response. Changing tabs
-              invalidates a round. Stop any time to leave without a score.
+              {timed
+                ? "You have " + windowMs / 1000 + " seconds to respond."
+                : "Take as long as you need."}{" "}
+              Get an explanation after every round.
             </p>
-            <button className="btn" onClick={() => setPhase("playing")}>
-              Try 3 practice rounds
+            <button className="btn" disabled={busy} onClick={() => practise()}>
+              <Play size={15} />
+              Try {count} practice rounds
             </button>
-          </>
-        )}
-        {phase === "playing" && (
-          <>
+            <div className="scoredOption stack">
+              <b>Scored game</b>
+              <p>
+                {total} rounds · {windowMs / 1000}s per answer ·{" "}
+                {locked ? "Premium report" : "Personal report"}
+              </p>
+              {scoredAction}
+            </div>
+          </div>
+        </div>
+      )}
+      {phase === "playing" && (
+        <section className="panel gamePlay stack">
+          <div className="row spread gameProgress">
             <b>
-              {session ? "Scored" : "Warm-up"} · {i + 1} of{" "}
-              {session ? game[3] : 3}
+              {session ? "Scored" : "Practice"} · {i + 1} of {n}
             </b>
-            <Round
-              key={i}
-              game={game[0]}
-              seed={session?.seed ?? 733}
-              i={i}
-              windowMs={game[4]}
-              finish={(e) => {
-                const rows = [...events, e];
-                record(rows);
-                if (!session) setPhase("feedback");
-                else if (rows.length === game[3]) save(rows);
-              }}
-            />
-          </>
-        )}
-        {phase === "feedback" && (
-          <>
-            <h3>
-              {events[i - 1].blur
-                ? "Interrupted"
-                : events[i - 1].action === examples[k][i - 1] &&
-                    events[i - 1].ms >= 100
-                  ? "Correct"
-                  : "Try again next round"}
-            </h3>
-            <p>
-              Expected response ·{" "}
-              {stimulus(game[0], 733, i - 1).options[examples[k][i - 1]] ??
-                "Hold"}
-            </p>
-            <button
-              className="btn"
-              onClick={() => setPhase(i === 3 ? "ready" : "playing")}
+            <small className="row">
+              <Clock3 size={15} />
+              {active ? windowMs / 1000 + "s per answer" : "Relaxed · No timer"}
+            </small>
+          </div>
+          <div className="progress">
+            <div style={{ width: (100 * i) / n + "%" }} />
+          </div>
+          <p>
+            {name === "Dispatch Filter" && !active
+              ? "Accept striped triangles only. Choose Pass for everything else."
+              : description}
+          </p>
+          <GameRound
+            key={(session?.id ?? seed) + "-" + i}
+            game={name}
+            seed={session?.seed ?? seed}
+            index={session ? i : rounds[i]}
+            timed={active}
+            scored={!!session}
+            windowMs={windowMs}
+            finish={finish}
+          />
+        </section>
+      )}
+      {phase === "feedback" && result && last && (
+        <section className="panel stack gameReview">
+          <div className="row spread">
+            <h2
+              role="status"
+              className={"row " + (result.correct ? "hit" : "miss")}
             >
-              Continue
-            </button>
-          </>
-        )}
-        {phase === "ready" && (
-          <>
-            <h3>Warm-up complete</h3>
-            <p>
-              {
-                events.filter(
-                  (e, j) =>
-                    !e.blur && e.ms >= 100 && e.action === examples[k][j],
-                ).length
-              }{" "}
-              of 3 correct. Warm-ups stay out of your report.
-            </p>
-            {locked && (
-              <>
-                <p>
-                  Premium includes all {game[3]} scored rounds and a personal
-                  report.
-                </p>
-                <Link className="btn" href="/pricing">
-                  Explore plans
-                </Link>
-              </>
+              {result.correct ? <Check /> : <X />}
+              {result.title}
+            </h2>
+            <small>
+              Practice · {i} of {n}
+              {last.action >= 0 && timed ? " · " + last.ms + " ms" : ""}
+            </small>
+          </div>
+          <div className="roundRecap">
+            {result.item.preview?.join(" → ") ?? result.item.label}
+          </div>
+          <div className="gamePair">
+            <div>
+              <small>Your response</small>
+              <strong>{result.given}</strong>
+            </div>
+            <div>
+              <small>Correct response</small>
+              <strong>{result.expected}</strong>
+            </div>
+          </div>
+          <p>
+            {result.early
+              ? "Wait until the signal appears. Responses under 100 ms in timed rounds count as false starts. "
+              : result.missed
+                ? "The timer ran out. "
+                : ""}
+            {result.why}
+          </p>
+          <button
+            className="btn"
+            onClick={() => setPhase(i === n ? "summary" : "playing")}
+          >
+            Continue
+            <ArrowRight size={16} />
+          </button>
+        </section>
+      )}
+      {phase === "summary" && (
+        <div className="panel stack gameReview">
+          <span className="eyebrow">Practice complete</span>
+          <h2>
+            {n - missed.length} of {n} correct
+          </h2>
+          <p>
+            {missed.length
+              ? "Try the rounds you missed again, or start a fresh set."
+              : "You got every round right. Try a fresh set or change the pace."}{" "}
+            Practice stays out of your scored history.
+          </p>
+          <div className="row">
+            {!!missed.length && (
+              <button
+                className="btn"
+                disabled={busy}
+                onClick={() => practise(missed)}
+              >
+                <RotateCcw size={16} />
+                Retry mistakes
+              </button>
             )}
             <button
-              className="link"
-              onClick={() => {
-                record([]);
-                setPhase("playing");
-              }}
+              className={missed.length ? "btn alt" : "btn"}
+              disabled={busy}
+              onClick={() => practise()}
             >
-              Repeat warm-up
+              New practice set
             </button>
-          </>
-        )}
-        {phase === "ready" && !locked && (
-          <button disabled={busy} className="btn" onClick={start}>
-            Start {game[3]} scored rounds
-          </button>
-        )}
-        {phase === "saving" && "Saving report…"}
-        {phase === "failed" && (
-          <button className="btn" onClick={() => save(events)}>
-            Retry save
-          </button>
-        )}
-        {error && <p role="alert">{error}</p>}
-      </section>
-    </main>
-  );
-}
-function Round({
-  game,
-  seed,
-  i,
-  windowMs,
-  finish,
-}: {
-  game: string;
-  seed: number;
-  i: number;
-  windowMs: number;
-  finish: (e: Trial) => void;
-}) {
-  const [step, show] = useState(-1),
-    [paused, pause] = useState(false);
-  const stim = stimulus(game, seed, i),
-    length = stim.preview?.length ?? 0;
-  const ref = useRef<(a: number, d: string) => void>(() => {});
-  useEffect(() => {
-    const item = stimulus(game, seed, i);
-    let frame = 0,
-      timer = 0,
-      onset = 0,
-      done = false;
-    function reply(action: number, device: string) {
-      if (done) return;
-      done = true;
-      const elapsed = performance.now() - onset;
-      const blur = action === -3;
-      if (blur) {
-        pause(true);
-        return;
-      }
-      const timedOut = action === -1 || (onset > 0 && elapsed >= windowMs);
-      finish({
-        index: i,
-        action: timedOut ? -1 : onset ? action : -2,
-        device,
-        ms: timedOut ? windowMs : onset ? Math.round(elapsed) : 0,
-        blur: false,
-      });
-    }
-    ref.current = reply;
-    function display(j: number) {
-      frame = requestAnimationFrame(() => {
-        if (done) return;
-        show(j);
-        if (j < length) timer = window.setTimeout(() => display(j + 1), 650);
-        else {
-          onset = performance.now();
-          timer = window.setTimeout(() => reply(-1, "none"), windowMs);
-        }
-      });
-    }
-    timer = window.setTimeout(() => display(0), item.delay);
-    function key(e: KeyboardEvent) {
-      if (
-        !e.repeat &&
-        /^[1-3]$/.test(e.key) &&
-        Number(e.key) <= item.options.length
-      )
-        reply(Number(e.key) - 1, "keyboard");
-    }
-    function interrupt() {
-      reply(-3, "none");
-    }
-    window.addEventListener("keydown", key);
-    window.addEventListener("blur", interrupt);
-    document.addEventListener("visibilitychange", interrupt);
-    return () => {
-      done = true;
-      clearTimeout(timer);
-      cancelAnimationFrame(frame);
-      window.removeEventListener("keydown", key);
-      window.removeEventListener("blur", interrupt);
-      document.removeEventListener("visibilitychange", interrupt);
-    };
-  }, [game, seed, i, finish, length, windowMs]);
-  if (paused)
-    return (
-      <button
-        className="btn"
-        onClick={() =>
-          finish({ index: i, action: -2, device: "none", ms: 0, blur: true })
-        }
-      >
-        Interrupted · discard round and continue
-      </button>
-    );
-  return (
-    <>
-      <div className="stimulus liveBoard" aria-live="polite">
-        {step < 0 ? (
-          "·"
-        ) : step === length ? (
-          game === "Signal Dock" ? (
-            <span className="keycap lit">{stim.label}</span>
-          ) : game === "Dispatch Filter" ? (
-            <span className="stack" style={{ justifyItems: "center" }}>
-              <span className="keycap" aria-hidden>
-                <i
-                  className={stim.label.startsWith("△") ? "striped" : "disc"}
-                  style={{
-                    background: stim.label.includes("Plain")
-                      ? "var(--tone)"
-                      : "repeating-linear-gradient(50deg,var(--tone) 0 6px,#d7e1ff 6px 10px)",
-                  }}
-                />
-              </span>
-              <span>{stim.label}</span>
-            </span>
-          ) : (
-            stim.label
-          )
-        ) : stim.grid ? (
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(4,1fr)",
-              fontSize: 24,
-            }}
-          >
-            {Array.from({ length: 16 }, (_, j) => (
-              <span
-                key={j}
-                className={
-                  String(j + 1) === stim.preview![step] ? "selected" : ""
-                }
-              >
-                {String(j + 1) === stim.preview![step] ? "◆ " : ""}
-                {j + 1}
-              </span>
-            ))}
-          </div>
-        ) : (
-          stim.preview![step]
-        )}
-      </div>
-      <div className="row" style={{ justifyContent: "center" }}>
-        {(step === length || !length) &&
-          stim.options.map((o, j) => (
             <button
-              key={o}
-              className="btn responseKey"
-              onClick={(e) =>
-                ref.current(
-                  j,
-                  !e.detail
-                    ? "keyboard"
-                    : (e.nativeEvent as PointerEvent).pointerType === "touch"
-                      ? "touch"
-                      : "pointer",
-                )
-              }
+              className="link"
+              disabled={busy}
+              onClick={() => setPhase("setup")}
             >
-              {j + 1} · {o}
+              Change settings
             </button>
-          ))}
-      </div>
-    </>
+          </div>
+          {scoredAction}
+        </div>
+      )}
+      {phase === "saving" && <p role="status">Saving report…</p>}
+      {phase === "failed" && (
+        <button className="btn" onClick={() => save(events)}>
+          Retry save
+        </button>
+      )}
+      {error && (
+        <p className="error" role="alert">
+          {error}
+        </p>
+      )}
+    </main>
   );
 }

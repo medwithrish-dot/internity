@@ -1,17 +1,31 @@
 import Arcade from "@/components/Arcade";
-import { viewer, local } from "@/lib/store";
-import { answer } from "@/lib/gameEngine";
-import { games } from "@/lib/games";
+import { viewer, local, read } from "@/lib/store";
+import { gameMistakes } from "@/lib/gameEngine";
+import "./games.css";
 export const metadata = {
   title: "Cognitive games for internship assessments | Internity",
 };
-export default async function Page() {
+export default async function Page({
+  searchParams,
+}: {
+  searchParams: Promise<{ retry?: string; game?: string }>;
+}) {
   const v = await viewer();
+  const { retry, game } = await searchParams;
+  const s = typeof retry === "string" ? await read(v.owner, retry) : null;
+  const rounds =
+    s?.game === game && s?.version === 2
+      ? gameMistakes(s).map((r) => r.index)
+      : [];
   return (
     <Arcade
       premium={v.premium || local}
       local={local}
-      examples={games.map((g) => [0, 1, 2].map((i) => answer(g[0], 733, i)))}
+      retry={
+        s?.game && rounds.length
+          ? { game: s.game, seed: s.seed, rounds }
+          : undefined
+      }
     />
   );
 }

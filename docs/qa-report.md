@@ -6,9 +6,10 @@ Windows, Node 24.22.1, npm, Chrome and isolated guest and account fixtures. No h
 | --- | --- |
 | npm run typecheck | Passed |
 | npm run lint | Passed without warnings |
-| npm test | 36 passed, 0 failed |
+| npm test | 42 passed, 0 failed |
 | npm run build | Next.js production build passed |
 | npm run smoke | Chrome passed with two isolated browser contexts |
+| npm run test:games | All 13 scored games in Chrome with real timers, plus desktop practice checks |
 | npm run test:library | Passed. Checked compact onboarding, navigation, manual exercise selection, review history, focus mocks and mobile pricing. |
 | npm run test:flows | Passed including synthetic camera and 360px checks |
 | npm run test:auth | Passed against production build with simulated Supabase and AI services |
@@ -17,7 +18,8 @@ The initial scoped lint baseline had four errors and two warnings. Early validat
 
 - The generator suite checks 300 seeds over the finite variant set and verifies IDs, exact prompt uniqueness, options, selected maths and table calculations. It tests random walk boundaries, crate recursion and three-dice enumeration. More independent derivations are required.
 - Assessment tests cover exam redaction, late answers, skipping, locking and scoring. Browser checks cover launch, answering, bookmarking, refresh, explanations, navigation, submission, guest quota and disabled routes. A separate guest could neither export nor delete the first guest’s session.
-- Full game blocks were simulated for 100 seeds per game. Tests check result consistency, invalid counts, duplicate indices, implausible latency, interruptions, false starts and resubmission. Chrome completed Signal Dock with rapid keyboard input to exercise premature responses. Full manual play of the other games remains.
+- Full game blocks were simulated for 100 seeds per game. A separate set of tests checked answers against the displayed prompts for 50 seeds per game. Historical keys, invalid counts, duplicate indices, implausible latency, interruptions, false starts and resubmission have regression tests.
+- Automated Chrome sessions completed all 340 scored rounds across 13 games at a 360px viewport using real timers, taps and keyboard input. Reports matched the expected results, including a deliberately wrong Priority Grid answer that reopened with the same job durations and deadlines. Desktop checks covered a six-round set, retrying a mistake, a fresh set, loss of focus, a timeout and a premature input. These tests use browser emulation. Physical devices and assistive technology still need field testing.
 - The interview smoke test covers typed rehearsal and self-review. Evidence fixtures reject absent quotes, invalid ratings and blank text. Live AI, device recording permissions, failure recovery and prompt-injection resistance still need manual validation.
 - PGlite ran the migration against a synthetic baseline with mocked auth.uid(), permissive earlier read policies and two user IDs. It checked restrictive read policies, blocked writes and direct session/content access, quota and cooldown. This cannot establish the grants or data integrity of the deployed project.
 - Desktop and mobile homepage and desktop practice screenshots reviewed locally. Mobile horizontal overflow checked on 12 routes at 375px. Screen reader, high contrast, zoom, tablet and browser matrix remain.

@@ -1,5 +1,4 @@
 "use client";
-import { useState } from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -45,7 +44,7 @@ const previews: Record<Game, [string, string, string]> = {
   ],
   "Priority Grid": [
     "Logic",
-    "Choose the order that gets both tasks finished before their deadlines.",
+    "Check two possible schedules. Can both jobs finish on time in one order, either or neither?",
     "teal",
   ],
   "Detail Scanner": [
@@ -149,8 +148,8 @@ function Art({ name }: { name: Game }) {
     case "Priority Grid":
       return (
         <div className="planArt">
-          <span>A　6 hours</span>
-          <span>B　7 hours</span>
+          <span>A · 3h · due 5h</span>
+          <span>B · 4h · due 8h</span>
         </div>
       );
     case "Detail Scanner":
@@ -224,19 +223,22 @@ export default function GameShelf({
   premium,
   local,
   onSelect,
+  group,
+  filter,
 }: {
   premium: boolean;
   local: boolean;
   onSelect: (j: number) => void;
+  group: string;
+  filter: (g: string) => void;
 }) {
-  const [group, filter] = useState(groups[0]);
   return (
     <main className="wrap shelf">
       <div className="eyebrow">Practice arcade</div>
       <h1>Cognitive games</h1>
       <p>
-        Try three free warm-up rounds in any game, then play for a personal
-        report.
+        Practise any game for free at your own pace. Switch to timed rounds when
+        you’re ready for a challenge.
       </p>
       <div className="row spread filters">
         <div className="row">
@@ -279,7 +281,7 @@ export default function GameShelf({
                   ) : locked ? (
                     <small className="row">
                       <LockKeyhole size={13} />
-                      Premium
+                      Premium scores
                     </small>
                   ) : null}
                 </span>

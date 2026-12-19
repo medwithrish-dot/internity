@@ -86,7 +86,7 @@ export default async function Page() {
             items={[
               "7 daily questions with an account, 5 as a guest",
               bank.length + " exercises with worked solutions",
-              "All game warm-ups and scores in " + freeGames,
+              "Practice in all " + games.length + " games and scores in " + freeGames,
               "Video mock interviews with self-review",
               "Coding challenges and hackathon projects",
               "First JavaScript course section with a mock test",

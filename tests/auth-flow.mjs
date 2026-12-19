@@ -191,6 +191,17 @@ try {
     "Production worker and simulated coaching request with quota, consent and follow-up passed.",
   );
   profilePlan = "free";
+  await page.goto("/games?game=Priority%20Grid");
+  await page.getByRole("link", { name: "Premium scores" }).waitFor();
+  assert.equal(await btn("Start 12 scored rounds").count(), 0);
+  await btn("Try 3 practice rounds").click();
+  await page.locator(".jobsCue").waitFor();
+  await page.keyboard.press("4");
+  await btn("Continue").waitFor();
+  const paidGame = await page.request.post("/api/attempts", {
+    data: { action: "play", game: "Priority Grid" },
+  });
+  assert.equal(paidGame.status(), 400);
   await page.goto("/coding/course/decisions");
   await page.getByText("Try the free section").waitFor();
   assert.ok(!(await page.content()).includes("Workshop entry"));

@@ -1,3 +1,4 @@
+import { gameUrl } from "@/lib/games";
 import Link from "next/link";
 import { viewer, history, local, notebook } from "@/lib/store";
 import { stats } from "@/lib/stats";
@@ -135,7 +136,7 @@ export default async function Page() {
                 s.end
                   ? "/reports/" + s.id
                   : s.game
-                    ? "/games"
+                    ? gameUrl(s.game)
                     : "/session/" + s.id
               }
             >

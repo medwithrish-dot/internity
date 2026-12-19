@@ -8,7 +8,7 @@ A UK student practice app. Next.js 16, TypeScript, React, Supabase and Stripe. T
 2. [Set a goal](http://127.0.0.1:3210/onboarding), add an [application](http://127.0.0.1:3210/applications) at the interview stage and visit the [dashboard](http://127.0.0.1:3210/dashboard). The sector, time available and next stage shape the practice links. Dates are London calendar days. There are no automatic reminders.
 3. [Choose an interview](http://127.0.0.1:3210/interviews), [draft a STAR answer](http://127.0.0.1:3210/interviews/stories), record a take, try a follow-up and save an optional summary. Recordings and typed answers stay in the tab unless you choose to download your text or request remote coaching for a typed answer.
 4. [Open Code lab](http://127.0.0.1:3210/coding). The editor uses CodeMirror. A separate browser worker runs JavaScript in QuickJS WebAssembly with time, memory, stack and output limits. The editor, reference solutions and exercise checks are study aids. Completions are client-reported and unsuitable for verified grades. [Hackathon briefs](http://127.0.0.1:3210/coding/hackathons) include checklists, sample data and pitch rehearsal.
-5. [Browse the arcade](http://127.0.0.1:3210/games) and filter by skill. Every card has an original illustration of the mechanic. Open one to try the practice rounds.
+5. [Browse the arcade](http://127.0.0.1:3210/games) and filter by skill. Each game offers relaxed and timed practice, 3, 6 or 12 rounds, explanations and mistake retries. Scored games save reports separately. See [the scoring guide](docs/game-design-and-scoring.md).
 
 ## JavaScript course
 
@@ -40,6 +40,7 @@ npm run build
 npm run smoke
 npm run test:flows
 npm run test:library
+npm run test:games
 ```
 
 Smoke uses installed Google Chrome and the isolated development server on port 3210. PGlite tests PostgreSQL in memory. The content bank runs in server code, with no seed command. The Node test runner may warn about module detection for TypeScript. Lucide provides icons and Fontsource bundles DM Sans locally. Prettier is for consistent formatting.

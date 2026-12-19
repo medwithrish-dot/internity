@@ -118,9 +118,13 @@ try {
   assert.equal(await page.locator(".gameCard").count(), 3);
   await page.getByRole("button", { name: /Beacon Trail/ }).click();
   await btn("Leave game").click();
+  await btn("All games").waitFor();
+  assert.equal(await btn("Memory").getAttribute("aria-pressed"), "true");
+  await btn("All games").click();
   await page.getByRole("button", { name: /Signal Dock/ }).click();
   await btn("Try 3 practice rounds").click();
   for (let j = 0; j < 3; j++) {
+    await page.locator(".arrowSignal").waitFor();
     await page.keyboard.press("1");
     await btn("Continue").click();
   }

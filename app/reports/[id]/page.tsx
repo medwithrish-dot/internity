@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { viewer, read, history } from "@/lib/store";
-import { score } from "@/lib/gameEngine";
+import { score, gameMistakes } from "@/lib/gameEngine";
+import { gameUrl } from "@/lib/games";
 import { right } from "@/lib/types";
 import { stats } from "@/lib/stats";
 import SessionActions from "@/components/SessionActions";
@@ -17,6 +18,7 @@ export default async function Page({
   if (!s.end) redirect("/session/" + s.id);
   const { skills, correct, attempted, total, accuracy } = stats([s]);
   const game = s.game ? score(s) : null;
+  const mistakes = gameMistakes(s);
   const previous = game
     ? (await history(v.owner))
         .filter(
@@ -58,6 +60,16 @@ export default async function Page({
       <h1>{s.title}</h1>
       {game ? (
         <>
+          <div className="row">
+            {mistakes.length > 0 && s.version === 2 && (
+              <Link className="btn" href={gameUrl(s.game!) + "&retry=" + s.id}>
+                Practise mistakes ({mistakes.length})
+              </Link>
+            )}
+            <Link href={gameUrl(s.game!)} className="btn alt">
+              Play again
+            </Link>
+          </div>
           <div className="panel stack">
             <h3>Round results</h3>
             <p>
@@ -70,8 +82,10 @@ export default async function Page({
                   {g.label} · {g.correct} / {g.n} correct
                 </b>
                 <p>
-                  {g.missed} missed · {g.early} false starts · {g.errors} false
-                  accepts
+                  {g.missed} missed · {g.early} false starts
+                  {s.game === "Dispatch Filter"
+                    ? " · " + g.errors + " false accepts"
+                    : ""}
                 </p>
                 <small>
                   {g.rt
@@ -80,8 +94,8 @@ export default async function Page({
                       " ms · interquartile range " +
                       g.spread +
                       " ms"
-                    : "Speed needs 12 correct responses"}{" "}
-                  · {g.samples} valid responses
+                    : "Median shown from 12 correct inputs"}{" "}
+                  · {g.samples} correct inputs
                 </small>
               </div>
             ))}
@@ -102,6 +116,27 @@ export default async function Page({
               ? "Let the signal appear fully before responding."
               : "Try another round with the same controls to compare your results."}
           </p>
+          {!!mistakes.length && (
+            <section className="panel stack">
+              <h2>Review mistakes</h2>
+              {mistakes.map((r) => (
+                <details key={r.index}>
+                  <summary>
+                    Round {r.index + 1} · {r.title}
+                  </summary>
+                  <p style={{ whiteSpace: "pre-line" }}>
+                    {r.item.preview?.join(" → ") ?? r.item.label}
+                  </p>
+                  <p>
+                    Your response · {r.given}
+                    <br />
+                    Correct response · {r.expected}
+                  </p>
+                  <p>{r.why}</p>
+                </details>
+              ))}
+            </section>
+          )}
           <Link href="/games" className="btn">
             Return to games
           </Link>

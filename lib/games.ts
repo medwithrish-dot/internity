@@ -17,7 +17,7 @@ export const games = [
   [
     "Harbour Dispatcher",
     "Switching",
-    "Inspection uses shape. Loading uses parity. Read the current rule before choosing.",
+    "Inspection means choose the shape. Loading means decide whether the number is odd or even.",
     40,
     3300,
   ],
@@ -45,7 +45,7 @@ export const games = [
   [
     "Priority Grid",
     "Planning",
-    "One desk does both tasks back to back. Select the feasible order. Deadlines include the stated hour.",
+    "Start at hour 0. Finish both jobs back to back by their deadlines. Finishing exactly on time counts.",
     12,
     11000,
   ],
@@ -73,14 +73,14 @@ export const games = [
   [
     "Code Echo",
     "Digit memory",
-    "Memorise the number. When hidden, choose its digits in reverse order.",
+    "Watch the digits, then choose the sequence in reverse order.",
     12,
     8000,
   ],
   [
     "Update Queue",
     "Working memory",
-    "Read the stream of six codes. When hidden, identify the second to last code.",
+    "Watch six digits appear one by one. Choose the second to last digit.",
     16,
     5300,
   ],
@@ -93,6 +93,10 @@ export const games = [
   ],
 ] as const;
 export const freeGames = 3;
+export type GameName = (typeof games)[number][0];
+export const memoryStepMs = 650;
+export const gameUrl = (name: string) =>
+  "/games?game=" + encodeURIComponent(name);
 export type Stim = {
   label: string;
   options: string[];
@@ -101,16 +105,37 @@ export type Stim = {
   preview?: string[];
   grid?: boolean;
 };
-export function stimulus(game: string, seed: number, i: number): Stim {
+// Keep the original sequence for saved v1 reports. Mix each v2 game and round
+// independently so adjacent rounds and different games do not reuse answer patterns.
+function mix(n: number) {
+  n = Math.imul(n ^ (n >>> 16), 0x7feb352d);
+  n = Math.imul(n ^ (n >>> 15), 0x846ca68b);
+  return (n ^ (n >>> 16)) >>> 0;
+}
+export function stimulus(
+  game: string,
+  seed: number,
+  i: number,
+  version = 2,
+): Stim {
+  const modern = version >= 2;
+  if (modern)
+    seed = mix(
+      seed + Math.imul(games.findIndex((g) => g[0] === game) + 1, 0x9e3779b1),
+    );
   let state = (seed + Math.imul(i + 1, 2654435761)) >>> 0;
+  if (modern) state = mix(state);
   function next(n: number) {
     state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
     return Math.floor((n * state) / 4294967296);
   }
   const binary = (offset: number) =>
-    shuffle([0, 0, 1, 1], (seed + Math.floor(i / 4) * 99991 + offset) >>> 0)[
-      i % 4
-    ];
+    shuffle(
+      [0, 0, 1, 1],
+      modern
+        ? mix(seed + Math.floor(i / 4) * 99991 + offset)
+        : (seed + Math.floor(i / 4) * 99991 + offset) >>> 0,
+    )[i % 4];
   const side = binary(0),
     arrows = ["←", "→"],
     x = next(8) + 2,
@@ -121,7 +146,8 @@ export function stimulus(game: string, seed: number, i: number): Stim {
     condition,
     delay: 350,
   });
-  const order = (arr: string[]) => shuffle(arr, state);
+  const order = (arr: string[]) =>
+    shuffle(arr, modern ? mix(state + next(65536)) : state);
   switch (game) {
     case games[0][0]:
       return {
@@ -129,10 +155,15 @@ export function stimulus(game: string, seed: number, i: number): Stim {
         delay: 700 + next(1501),
       };
     case games[1][0]: {
-      const target = shuffle(
-        [true, true, true, false, false],
-        seed + Math.floor(i / 5) * 34777,
-      )[i % 5];
+      const target =
+        modern && i < 5
+          ? i < 3
+            ? shuffle([true, false, true], seed)[i]
+            : shuffle([false, true], seed)[i - 3]
+          : shuffle(
+              [true, true, true, false, false],
+              seed + Math.floor(i / 5) * 34777,
+            )[i % 5];
       return show(
         target ? "△ Striped" : ["○ Striped", "△ Plain", "○ Plain"][next(3)],
         ["Accept"],
@@ -142,18 +173,31 @@ export function stimulus(game: string, seed: number, i: number): Stim {
     case games[2][0]: {
       const shape = next(2) ? "●" : "▲",
         rule = (j: number) =>
-          shuffle([0, 0, 1, 1], seed + Math.floor(j / 4) * 39133)[j % 4];
+          shuffle(
+            [0, 0, 1, 1],
+            modern
+              ? mix(seed + Math.floor(j / 4) * 39133 + 53)
+              : seed + Math.floor(j / 4) * 39133,
+          )[j % 4];
       const loading = rule(i);
       return show(
         (loading ? "Loading" : "Inspection") + "\n" + shape + "   " + x,
-        ["Round / Odd", "Angular / Even"],
+        modern
+          ? loading
+            ? ["Odd", "Even"]
+            : ["Circle", "Triangle"]
+          : ["Round / Odd", "Angular / Even"],
         i === 0 ? "First" : rule(i - 1) === loading ? "Repeat" : "Switch",
       );
     }
     case games[3][0]: {
       const letters = order(["A", "B", "C", "D"]),
-        perm = shuffle([1, 2, 3, 4], state + 17),
+        perm = shuffle([1, 2, 3, 4], modern ? mix(state + 17) : state + 17),
         s = perm.map((p) => letters[p - 1]);
+      if (modern && perm.every((p, j) => p === j + 1)) {
+        [perm[0], perm[1]] = [perm[1], perm[0]];
+        [s[0], s[1]] = [s[1], s[0]];
+      }
       return show(
         letters.join("  ") + "\n" + perm.join(" → "),
         order([
@@ -192,13 +236,43 @@ export function stimulus(game: string, seed: number, i: number): Stim {
         grid,
       };
     }
-    case games[5][0]:
+    case games[5][0]: {
+      const distractors = modern
+        ? order(
+            Array.from({ length: 11 }, (_, j) => String(j + 1)).filter(
+              (v) => Number(v) !== y,
+            ),
+          ).slice(0, 2)
+        : [String(y + 2), String(y + 1)];
       return show(
         "● + ● = " + 2 * x + "\n● + ◆ = " + (x + y) + "\n◆ = ?",
-        order([y, y + 2, y + 1].map(String)),
+        order([String(y), ...distractors]),
         "Two balances",
       );
+    }
     case games[6][0]: {
+      if (modern) {
+        const total = x + y;
+        const pattern = shuffle([0, 1, 2, 3], mix(seed + Math.floor(i / 4)))[
+          i % 4
+        ];
+        const a =
+          pattern === 1 || pattern === 2 ? total + next(3) : x + next(y);
+        const b =
+          pattern === 0 || pattern === 2 ? total + next(3) : y + next(x);
+        return show(
+          "A · " +
+            x +
+            "h · due by hour " +
+            a +
+            "\nB · " +
+            y +
+            "h · due by hour " +
+            b,
+          ["A then B", "B then A", "Either order", "Neither order"],
+          "Deadlines",
+        );
+      }
       const first = side ? "B" : "A";
       const task = (name: string) =>
         name +
@@ -226,7 +300,7 @@ export function stimulus(game: string, seed: number, i: number): Stim {
       );
     }
     case games[8][0]: {
-      const conflict = next(2),
+      const conflict = modern ? binary(39) : next(2),
         edge = arrows[side ^ conflict];
       return show(
         edge + " " + arrows[side] + " " + edge,
@@ -236,13 +310,19 @@ export function stimulus(game: string, seed: number, i: number): Stim {
     }
     case games[9][0]:
       return show(
-        (next(2) ? "Direct" : "Reverse") + "\n" + arrows[side],
+        ((modern ? binary(81) : next(2)) ? "Direct" : "Reverse") +
+          "\n" +
+          arrows[side],
         arrows,
         "Mapping",
       );
     default:
       return show(
-        x + " × " + y + " = " + (x * y + side),
+        x +
+          " × " +
+          y +
+          " = " +
+          (x * y + (modern && side ? [1, 2, -1, x][next(4)] : side)),
         ["True", "False"],
         "Products",
       );

@@ -1,4 +1,10 @@
-import { games, stimulus, freeGames } from "./games.ts";
+import {
+  games,
+  stimulus,
+  freeGames,
+  memoryStepMs,
+  type Stim,
+} from "./games.ts";
 import type { Session, Trial } from "./types.ts";
 export function createGame(
   game: string,
@@ -12,7 +18,7 @@ export function createGame(
   return {
     id,
     rev: 0,
-    version: 1,
+    version: 2,
     start: now,
     end: 0,
     deadline: 0,
@@ -29,43 +35,219 @@ export function createGame(
     mode: "Game",
   };
 }
-export function answer(game: string, seed: number, i: number) {
-  const { label, preview, options, condition } = stimulus(game, seed, i);
-  const digits = label.match(/\d+/g)?.map(Number) ?? [];
+export function solution(game: string, item: Stim) {
+  const { label, preview, options, condition } = item;
+  const numbers = label.match(/\d+/g)?.map(Number) ?? [];
+  const [a, b, c, d] = numbers;
+  const result = (index: number, why: string) => ({ index, why });
   switch (game) {
     case "Signal Dock":
-      return options.indexOf(label);
+      return result(
+        options.indexOf(label),
+        "The signal pointed " +
+          (label === "←" ? "left" : "right") +
+          ". Wait for the arrow, then match its direction.",
+      );
     case "Dispatch Filter":
-      return condition === "Go" ? 0 : -1;
-    case "Harbour Dispatcher":
+      return condition === "Go"
+        ? result(0, "The triangle has stripes, so accept it.")
+        : result(
+            -1,
+            (label.startsWith("○")
+              ? "A circle never qualifies."
+              : "This triangle is plain.") + " Only striped triangles qualify.",
+          );
+    case "Harbour Dispatcher": {
+      const even = a % 2 === 0,
+        triangle = label.includes("▲");
       return label.startsWith("Loading")
-        ? Number(digits[0] % 2 === 0)
-        : Number(label.includes("▲"));
+        ? result(
+            Number(even),
+            "Loading uses the number. " +
+              a +
+              " is " +
+              (even ? "even" : "odd") +
+              ", so ignore the shape.",
+          )
+        : result(
+            Number(triangle),
+            "Inspection uses the shape. The parcel is a " +
+              (triangle ? "triangle" : "circle") +
+              ", so ignore the number.",
+          );
+    }
     case "Route Composer": {
-      const l = label.match(/[A-D]/g)!;
-      return options.indexOf(digits.map((d) => l[d - 1]).join(""));
+      const letters = label.match(/[A-D]/g)!;
+      const path = numbers.map((n) => letters[n - 1]);
+      return result(
+        options.indexOf(path.join("")),
+        "Count from the left. " +
+          numbers
+            .map((n, j) => "Position " + n + " gives " + path[j])
+            .join(". ") +
+          ".",
+      );
     }
     case "Beacon Trail":
-      return options.indexOf(preview!.join(" "));
+      return result(
+        options.indexOf(preview!.join(" ")),
+        "The squares lit up in this order " +
+          preview!.join(" → ") +
+          ". Start with the first flash.",
+      );
     case "Cargo Equilibrium":
-      return options.indexOf(String(digits[1] - digits[0] / 2));
-    case "Priority Grid":
-      return Number(digits[1] > digits[3]);
-    case "Detail Scanner":
-      return Number(digits[0] !== digits[1]);
-    case "Orbit Control":
-      return options.indexOf(label.split(" ")[1]);
-    case "Phase Relay":
-      return Number(label.includes("→")) ^ Number(label.startsWith("Reverse"));
+      return result(
+        options.indexOf(String(b - a / 2)),
+        "A circle weighs " +
+          a +
+          " ÷ 2 = " +
+          a / 2 +
+          ". Subtract it from the second total. " +
+          b +
+          " - " +
+          a / 2 +
+          " = " +
+          (b - a / 2) +
+          ".",
+      );
+    case "Priority Grid": {
+      const total = a + c,
+        ab = a <= b && total <= d,
+        ba = c <= d && total <= b;
+      return result(
+        ab ? (ba ? 2 : 0) : ba ? 1 : 3,
+        "Both jobs take " +
+          total +
+          " hours in total. A first finishes at hour " +
+          a +
+          " and leaves B finishing at " +
+          total +
+          " (" +
+          (ab ? "on time" : "late") +
+          "). B first finishes at hour " +
+          c +
+          " and leaves A finishing at " +
+          total +
+          " (" +
+          (ba ? "on time" : "late") +
+          ").",
+      );
+    }
+    case "Detail Scanner": {
+      const [first, second] = label.split("\n");
+      const pos = Array.from(first).findIndex(
+        (digit, j) => digit !== second[j],
+      );
+      return pos < 0
+        ? result(0, "All six digits match in the same positions.")
+        : result(
+            1,
+            "Digit " +
+              (pos + 1) +
+              " changes from " +
+              first[pos] +
+              " to " +
+              second[pos] +
+              ". The other five match.",
+          );
+    }
+    case "Orbit Control": {
+      const arrow = label.split(" ")[1];
+      return result(
+        options.indexOf(arrow),
+        "The centre arrow points " +
+          (arrow === "←" ? "left" : "right") +
+          ". The two outer arrows are distractions.",
+      );
+    }
+    case "Phase Relay": {
+      const reverse = label.startsWith("Reverse");
+      return result(
+        Number(label.includes("→")) ^ Number(reverse),
+        (reverse
+          ? "Reverse means choose the opposite of "
+          : "Direct means match ") +
+          label.slice(-1) +
+          ".",
+      );
+    }
     case "Code Echo":
-      return options.indexOf(preview!.slice().reverse().join(" "));
+      return result(
+        options.indexOf(preview!.slice().reverse().join(" ")),
+        "The sequence was " +
+          preview!.join(" → ") +
+          ". Read it from the last digit back to the first.",
+      );
     case "Update Queue":
-      return options.indexOf(preview![4]);
+      return result(
+        options.indexOf(preview![4]),
+        "The last two digits were " +
+          preview!.slice(-2).join(" then ") +
+          ". Keep the one just before the final digit.",
+      );
     case "Effort Sprint":
-      return Number(digits[0] * digits[1] !== digits[2]);
+      return result(
+        Number(a * b !== c),
+        a +
+          " × " +
+          b +
+          " = " +
+          a * b +
+          ". " +
+          (a * b === c
+            ? "The equation is correct."
+            : "The displayed answer was " + c + "."),
+      );
     default:
       throw Error("Unknown game");
   }
+}
+
+export function answer(game: string, seed: number, i: number, version = 2) {
+  return solution(game, stimulus(game, seed, i, version)).index;
+}
+export function review(
+  game: string,
+  seed: number,
+  event: Trial,
+  version = 2,
+  timed = true,
+) {
+  const item = stimulus(game, seed, event.index, version);
+  const { index, why } = solution(game, item);
+  const early =
+    !event.blur &&
+    (event.action === -2 || (timed && event.action >= 0 && event.ms < 100));
+  const missed = timed && event.action === -1 && index !== -1;
+  const correct = !event.blur && !early && event.action === index;
+  const title = event.blur
+    ? "Interrupted"
+    : early
+      ? "False start"
+      : missed
+        ? "Time’s up"
+        : correct
+          ? "Correct"
+          : "Incorrect";
+  const expected =
+    item.options[index] ?? (timed ? "Wait without pressing" : "Pass");
+  const given = event.blur
+    ? "Interrupted"
+    : early
+      ? "Too early"
+      : missed
+        ? "No response"
+        : (item.options[event.action] ?? (timed ? "Waited" : "Pass"));
+  return { title, correct, expected, given, why, early, missed, item };
+}
+export function gameMistakes(s: Session) {
+  if (!s.game || !s.end) return [];
+  const game = s.game;
+  return s.events.flatMap((event) => {
+    if (event.blur) return [];
+    const result = review(game, s.seed, event, s.version);
+    return result.correct ? [] : [{ ...result, index: event.index }];
+  });
 }
 export function finishGame(s: Session, events: Trial[], now: number) {
   const config = games.find((g) => g[0] === s.game);
@@ -74,7 +256,7 @@ export function finishGame(s: Session, events: Trial[], now: number) {
   let duration = 0;
   const clean: Trial[] = [];
   for (const [i, e] of events.entries()) {
-    const stim = stimulus(config[0], s.seed, i);
+    const stim = stimulus(config[0], s.seed, i, s.version);
     if (
       !e ||
       e.index !== i ||
@@ -84,6 +266,8 @@ export function finishGame(s: Session, events: Trial[], now: number) {
       !Number.isFinite(e.ms) ||
       e.ms < 0 ||
       e.ms > config[4] ||
+      (s.version >= 2 && e.action >= 0 && e.ms >= config[4]) ||
+      (e.blur && e.action !== -2) ||
       typeof e.blur !== "boolean" ||
       !["keyboard", "pointer", "touch", "none"].includes(e.device) ||
       (e.action === -1 && e.ms !== config[4]) ||
@@ -94,7 +278,7 @@ export function finishGame(s: Session, events: Trial[], now: number) {
       duration +=
         e.action === -2
           ? 0
-          : e.ms + stim.delay + (stim.preview?.length ?? 0) * 650;
+          : e.ms + stim.delay + (stim.preview?.length ?? 0) * memoryStepMs;
     clean.push({
       index: i,
       action: e.action,
@@ -110,13 +294,14 @@ export function finishGame(s: Session, events: Trial[], now: number) {
 }
 export function score(s: Session) {
   const trials = s.events.map((e) => {
-    const expected = answer(s.game!, s.seed, e.index);
+    const item = stimulus(s.game!, s.seed, e.index, s.version);
+    const expected = solution(s.game!, item).index;
     return {
       ...e,
-      condition: stimulus(s.game!, s.seed, e.index).condition,
+      condition: item.condition,
       expected,
       early: e.action === -2 || (e.action >= 0 && e.ms < 100),
-      correct: e.action === expected && e.ms >= 100,
+      correct: !e.blur && e.action === expected && e.ms >= 100,
     };
   });
   const valid = trials.filter((t) => !t.blur);
