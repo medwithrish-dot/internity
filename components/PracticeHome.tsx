@@ -1,5 +1,6 @@
 "use client";
 import { Study } from "./Study";
+import QuotePractice from "./QuotePractice";
 import { studyTopic } from "@/lib/study";
 import type { Concept } from "@/lib/concepts";
 import { useState } from "react";
@@ -147,6 +148,9 @@ export default function PracticeHome({
               </Link>
             )}
           </div>
+          {topic === 1 && cards.some((c) => c.id === "quote") && (
+            <QuotePractice />
+          )}
           <div className="prepDetail">
             <section className="panel stack">
               <div className="row spread">

@@ -2,13 +2,11 @@
 import { useEffect, useRef, useState } from "react";
 import { BookOpen, X } from "lucide-react";
 import type { Concept } from "@/lib/concepts";
-import { compound, fit, lookup, perpetuity, trace } from "@/lib/study";
+import { fit, lookup } from "@/lib/study";
+import { FinanceLab } from "./FinanceLab";
 
 function Model({ id }: { id: string }) {
-  const [tax, change] = useState(20),
-    [sales, edit] = useState(213),
-    [years, setYears] = useState(4),
-    [wacc, rate] = useState(10);
+  const [sales, edit] = useState(213);
   const round = (v: number) => +v.toFixed(2);
   function control(
     label: string,
@@ -36,20 +34,7 @@ function Model({ id }: { id: string }) {
       </div>
     );
   }
-  if (id === "statements") {
-    const t = trace(tax);
-    return (
-      <div className="notice stack">
-        {control("Tax rate (%)", tax, change, 0, 50, 20)}
-        <output>
-          On £10 extra depreciation, tax falls £{t.relief}. Profit changes by £
-          {t.income}. Add back £10 and cash rises £{t.cash}. Assets change by £
-          {t.assets} after the £10 equipment reduction, matching retained
-          earnings.
-        </output>
-      </div>
-    );
-  }
+
   if (id === "regression" || id === "r2") {
     const x = [10, 20, 30, 40, 50],
       y = [118, 155.5, sales, 235.5, 278],
@@ -116,33 +101,7 @@ function Model({ id }: { id: string }) {
       </div>
     );
   }
-  if (id === "irr" || id === "lbo")
-    return (
-      <div className="notice stack">
-        {control("Years to double", years, setYears, 1, 12, 4)}
-        <output>
-          £100 to £200 without distributions · 2× capital,{" "}
-          {round(compound(100, 200, years)!)}% annually. Rule of 72 estimate ·{" "}
-          {round(72 / years)}%.
-        </output>
-      </div>
-    );
-  if (id === "dcf") {
-    const v = perpetuity(5, wacc, 3);
-    return (
-      <div className="notice stack">
-        {control("WACC (%)", wacc, rate, 1, 18, 10)}
-        <output>
-          {v
-            ? "With £5m next year growing at 3% forever, value today is £" +
-              round(v) +
-              "m."
-            : "No finite value here. WACC must exceed 3% growth."}
-        </output>
-      </div>
-    );
-  }
-  return null;
+  return <FinanceLab id={id} />;
 }
 const storageKey = "internity:study:v1";
 type Notes = Record<string, { saved: boolean; due: number }>;

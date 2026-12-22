@@ -151,6 +151,22 @@ try {
   await btn("Start assessment").click();
   await page.waitForURL("**/session/*");
   assert.equal(await btn("Check answer").count(), 0);
+  await open("/practice?topic=1");
+  await page.getByText(/Make a market · 8/).click();
+  await page.getByLabel("Bid", { exact: true }).fill("102");
+  assert.ok(await btn("Quote round 1 of 8").isDisabled());
+  await page.getByLabel("Bid", { exact: true }).fill("99");
+  for (let i = 1; i <= 8; i++) await btn("Quote round " + i + " of 8").click();
+  await page.getByText(/Final result including/).waitFor();
+  await btn("Reset market").click();
+  await open("/learn?term=call");
+  const sheet = page.getByRole("dialog");
+  await sheet.getByText("Go deeper", { exact: true }).click();
+  await sheet.getByText(/model price today £10.45/).waitFor();
+  await sheet.getByLabel(/Share price today/).press("ArrowRight");
+  await sheet.getByText(/model price today £11.1/).waitFor();
+  await sheet.getByText("Reset example").click();
+  await sheet.getByText(/model price today £10.45/).waitFor();
   await open("/interviews/studio?q=oral-ebitda");
   await page
     .getByText(/An online shop’s EBITDA/)
