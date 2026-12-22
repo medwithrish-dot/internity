@@ -1,4 +1,7 @@
 "use client";
+import { Study } from "./Study";
+import { studyTopic } from "@/lib/study";
+import type { Concept } from "@/lib/concepts";
 import { useEffect, useState, useRef, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { Bookmark, Calculator } from "lucide-react";
@@ -68,9 +71,11 @@ function notifyBank() {
 export default function Player({
   initial,
   startIndex = 0,
+  cards,
 }: {
   initial: View;
   startIndex?: number;
+  cards: Concept[];
 }) {
   const [s, set] = useState(initial),
     [i, go] = useState(startIndex),
@@ -279,6 +284,16 @@ export default function Player({
             </button>
           </div>
           <Question q={q} />
+          {cards.length > 0 && (
+            <Study
+              key={i}
+              id={q.concept || studyTopic(q.skill)}
+              cards={cards}
+              onOpen={() => {
+                if (!q.key && !s.assisted?.includes(i)) void send("assist");
+              }}
+            />
+          )}
           <fieldset className="stack" disabled={busy || !!q.key || expired}>
             {q.choices ? (
               q.choices.map((a, j) => (

@@ -8,6 +8,9 @@ import { right } from "@/lib/types";
 import { stats } from "@/lib/stats";
 import SessionActions from "@/components/SessionActions";
 import Question from "@/components/Question";
+import { studyCards } from "@/lib/content";
+import { Study } from "@/components/Study";
+import { studyTopic } from "@/lib/study";
 export default async function Page({
   params,
 }: {
@@ -186,6 +189,11 @@ export default async function Page({
                 </details>
               )}
               {s.assisted?.includes(i) && <small>Assisted practice</small>}
+              <Study
+                cards={studyCards()}
+                id={q.concept || studyTopic(q.skill)}
+                label="Review the concept"
+              />
               <div>Your answer · {s.answers[i] || "-"}</div>
               <div className="notice">
                 <b>

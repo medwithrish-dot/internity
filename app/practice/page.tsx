@@ -5,7 +5,7 @@ import PracticeHome from "@/components/PracticeHome";
 import { promptCount } from "@/lib/bank";
 import { goalOf } from "@/lib/notebook";
 import Setup from "@/components/Setup";
-import { library } from "@/lib/content";
+import { library, studyCards } from "@/lib/content";
 import { viewer, history, used, allowance, local, notebook } from "@/lib/store";
 export const metadata = { title: "Practice | Internity" };
 export default async function Practice({
@@ -55,6 +55,7 @@ export default async function Practice({
         />
       ) : (
         <PracticeHome
+          cards={studyCards()}
           key={JSON.stringify(p)}
           initialSkill={
             catalogue.find((q) => q.cat === topic && q.skill === p.skill)

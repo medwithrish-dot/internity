@@ -1,4 +1,7 @@
 "use client";
+import type { Concept } from "@/lib/concepts";
+import { technical } from "@/lib/study";
+import { Study } from "./Study";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
@@ -68,16 +71,19 @@ function readQuestion(text: string) {
   return true;
 }
 export default function Interview({
+  cards,
   credits,
   initial,
   params,
 }: {
   credits: number;
+  cards: Concept[];
   initial: Notebook;
   params: Params;
 }) {
   const goal = goalOf(initial);
-  const direct = byId(params.q ?? "");
+  const direct =
+    byId(params.q ?? "") ?? technical(cards).find((x) => x.id === params.q);
   const pack = packs.findIndex((p) => p[0] === params.pack);
   const launch = direct
     ? [direct]
@@ -122,7 +128,7 @@ export default function Interview({
     reviewId = useRef(""),
     sending = useRef(false);
   const current = list[i],
-    role = employer.trim() || roles[path],
+    role = employer.trim() || current?.q.field || roles[path],
     amount =
       type === "Pack"
         ? rolePool(path).length
@@ -565,7 +571,25 @@ export default function Interview({
     );
   }
   const { q, answer, feedback, checks } = current;
-  const tips = coaching[q.topic];
+  const tips = q.card
+    ? {
+        tip: "State assumptions, work through the reasoning and explain the result.",
+        points: [
+          "I defined " + q.card.title + " in plain English.",
+          "I made the assumptions explicit.",
+          "I explained each step or gave a concrete example.",
+          "I checked the result and identified a limitation.",
+        ],
+        probe:
+          checks.length === 0
+            ? q.card.id === "ebitda"
+              ? "Which costs were already deducted from operating profit?"
+              : "How would you explain " + q.card.title + " in one sentence?"
+            : checks.length < 4
+              ? q.card.probe
+              : "How would you challenge one assumption? " + q.card.probe,
+      }
+    : coaching[q.topic];
   const checkable = Boolean(answer.trim() || current.spoken);
   return (
     <main className="mockScene">
@@ -839,6 +863,15 @@ export default function Interview({
                 </div>
               )}
               <p>{q.reference || tips.tip}</p>
+              {q.card && (
+                <>
+                  <small>
+                    Original practice · self-review. Your ticked evidence guides
+                    the follow-up.
+                  </small>
+                  <Study id={q.card.id} cards={cards} />
+                </>
+              )}
               <small>
                 Tick the evidence you included, then practise the follow-up.
               </small>

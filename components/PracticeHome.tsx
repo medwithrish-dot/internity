@@ -1,4 +1,7 @@
 "use client";
+import { Study } from "./Study";
+import { studyTopic } from "@/lib/study";
+import type { Concept } from "@/lib/concepts";
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -43,6 +46,7 @@ const topics = [
   [CodeXml, "#624ac8", "Apply finance, data and software concepts."],
 ] as const;
 type Props = {
+  cards: Concept[];
   items: { cat: number; skill: string; result?: boolean; saved: boolean }[];
   role: number;
   topic: number;
@@ -51,6 +55,7 @@ type Props = {
   resume?: { id: string; title: string; answered: number; total: number };
 };
 export default function PracticeHome({
+  cards,
   items,
   role,
   topic,
@@ -127,6 +132,15 @@ export default function PracticeHome({
           <div>
             <h1>{categories[topic]}</h1>
             <p>{topics[topic][2]}</p>
+            <Study
+              key={skill}
+              cards={cards}
+              id={
+                studyTopic(skill) ||
+                ["weighted", "probability", "", "", "", "", "", "ebitda"][topic]
+              }
+              label="Learn the basics"
+            />
           </div>
           <div className="prepDetail">
             <section className="panel stack">

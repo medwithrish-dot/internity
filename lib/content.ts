@@ -2,6 +2,10 @@ import { admin } from "./supabase/admin";
 import { local, viewer, Issue } from "./store";
 import { bank } from "./bank";
 import { preview } from "./expansion";
+import { concepts } from "./concepts";
+export function studyCards() {
+  return local ? concepts : [];
+}
 import type { Question } from "./types";
 export type Content = {
   slug: string;

@@ -1,5 +1,6 @@
 import { viewer, local, notebook } from "@/lib/store";
 import Interview from "@/components/Interview";
+import { studyCards } from "@/lib/content";
 import { admin } from "@/lib/supabase/admin";
 export const metadata = { title: "Mock interview studio | Internity" };
 export default async function Page({
@@ -37,6 +38,7 @@ export default async function Page({
   const params = await searchParams;
   return (
     <Interview
+      cards={studyCards()}
       key={JSON.stringify(params)}
       credits={credits}
       initial={await notebook(v.owner)}

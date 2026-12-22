@@ -37,7 +37,13 @@ const stages = [
 export const metadata = {
   title: "UK internship and spring week guides | Internity",
 };
-export default async function Page() {
+import { studyCards } from "@/lib/content";
+import Glossary from "@/components/Study";
+export default async function Page({
+  searchParams,
+}: {
+  searchParams: Promise<{ term?: string }>;
+}) {
   const read = new Set(
     rows(await notebook((await viewer()).owner), "guide").map((x) => x.id),
   );
@@ -46,6 +52,7 @@ export default async function Page() {
     <main className="page stack">
       <span className="eyebrow">Student guides</span>
       <h1>Your first application</h1>
+      <Glossary cards={studyCards()} term={(await searchParams).term ?? ""} />
       <p>
         Start with the type of opportunity that fits your year. Check
         eligibility for every vacancy. Completing an insight programme or

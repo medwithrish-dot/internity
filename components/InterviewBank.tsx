@@ -1,4 +1,7 @@
 "use client";
+import type { Concept } from "@/lib/concepts";
+import { technical } from "@/lib/study";
+import { Study } from "./Study";
 import { useState } from "react";
 import {
   Bookmark,
@@ -12,10 +15,12 @@ import { bank, topics, coaching } from "@/lib/studio";
 import { rows, type Notebook } from "@/lib/notebook";
 import { useNotebook } from "@/lib/useNotebook";
 export default function InterviewBank({
+  cards,
   initial,
   initialTopic,
 }: {
   initial: Notebook;
+  cards: Concept[];
   initialTopic: string;
 }) {
   const { book, save, error, saving } = useNotebook(initial);
@@ -28,12 +33,14 @@ export default function InterviewBank({
   const answered = new Set(
     rows(book, "interview").flatMap((r) => r.value.answered),
   );
-  const visible = bank.filter(
+  const [field, choose] = useState("");
+  const visible = [...technical(cards), ...bank].filter(
     (q) =>
+      (!field || q.field === field) &&
       (topic === "All" ||
         q.topic === topic ||
         (topic === "Saved" && saved.has(q.id))) &&
-      [q.prompt, q.topic, q.field]
+      [q.prompt, q.topic, q.field, q.card?.title, q.card?.aliases]
         .join(" ")
         .toLowerCase()
         .includes(query.trim().toLowerCase()),
@@ -54,6 +61,24 @@ export default function InterviewBank({
         </p>
       </div>
       <div className="panel bankToolbar">
+        {!!cards.length && (
+          <label>
+            Technical pathway
+            <select
+              value={field}
+              onChange={(e) => {
+                choose(e.target.value);
+                pick(e.target.value ? "Technical" : "All");
+                more(12);
+              }}
+            >
+              <option value="">All pathways</option>
+              {[...new Set(cards.map((x) => x.field))].map((f) => (
+                <option key={f}>{f}</option>
+              ))}
+            </select>
+          </label>
+        )}
         <div className="filters row">
           {["All", ...topics, "Saved"].map((t) => (
             <button
@@ -61,6 +86,7 @@ export default function InterviewBank({
               key={t}
               onClick={() => {
                 pick(t);
+                choose("");
                 more(12);
               }}
             >
@@ -127,6 +153,9 @@ export default function InterviewBank({
               </button>
             </div>
             <h3>{q.prompt}</h3>
+            {q.card && (
+              <Study id={q.card.id} cards={cards} label={q.card.title} />
+            )}
             <details>
               <summary>
                 {q.reference ? "Reference approach" : "Coaching notes"}{" "}

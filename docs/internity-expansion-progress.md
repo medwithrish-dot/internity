@@ -24,3 +24,14 @@ Baseline on main at 06504eb. 43 passing unit tests. The typecheck also picked up
 - [ ] Verify, count and document handover
 
 Original practice only. No employer assessments, private imagery, reports or applicant records in the bank. New content remains for founder review before publication.
+## Checkpoint 3
+
+70 original exhibit exercises across five cases including a 30-question acquisition mock. 25 initial explanations paired with 25 technical self-practice prompts, reused as application cards. No additional count for follow-ups. Starter tests cover formula checks, navigation IDs, 300 case draws and answer redaction. Local preview only pending founder review.
+
+Definition reading list for reviewers. The worked cases and language are original.
+
+- [NYU Stern valuation](https://pages.stern.nyu.edu/~adamodar/New_Home_Page/lectures/val.html) and [financial measures](https://pages.stern.nyu.edu/~adamodar/New_Home_Page/definitions.html)
+- [SEC financial statements overview](https://www.sec.gov/about/reports-publications/investorpubsbegfinstmtguide)
+- [Penn State regression](https://online.stat.psu.edu/stat800/Lesson08)
+- [Options Industry Council on Greeks](https://www.optionseducation.org/advancedconcepts/understanding-options-greeks)
+- [OpenStax on CAPM](https://openstax.org/books/principles-finance-2e/pages/15-3-the-capital-asset-pricing-model-capm)

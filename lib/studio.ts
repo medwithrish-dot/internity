@@ -2,6 +2,7 @@ import { questions, references, caseNotes } from "./interview.ts";
 import { roles, shuffle } from "./types.ts";
 export type Topic = keyof typeof questions;
 export type InterviewPrompt = {
+  card?: import("./concepts.ts").Concept;
   id: string;
   topic: Topic;
   prompt: string;

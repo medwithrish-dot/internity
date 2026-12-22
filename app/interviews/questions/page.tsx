@@ -1,4 +1,5 @@
 import InterviewBank from "@/components/InterviewBank";
+import { studyCards } from "@/lib/content";
 import { viewer, notebook } from "@/lib/store";
 export const metadata = { title: "Interview question bank | Internity" };
 export default async function Page({
@@ -10,6 +11,7 @@ export default async function Page({
   const topic = params.saved === "1" ? "Saved" : (params.topic ?? "All");
   return (
     <InterviewBank
+      cards={studyCards()}
       key={topic}
       initialTopic={topic}
       initial={await notebook((await viewer()).owner)}
