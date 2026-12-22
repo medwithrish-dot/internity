@@ -174,11 +174,14 @@ export function build(
     seed,
     start: now,
     end: 0,
-    deadline: duration
-      ? now + duration * 1000
-      : seconds
-        ? now + 1000 * seconds * count
-        : 0,
+    deadline:
+      mode === "Learn"
+        ? 0
+        : duration
+          ? now + duration * 1000
+          : seconds
+            ? now + 1000 * seconds * count
+            : 0,
     title:
       data.targeted === true
         ? "Focus mock · " + (categories[cat] || roles[role])
@@ -202,7 +205,8 @@ export function view(s: Session, now: number): View {
     ...s,
     now,
     questions: s.questions.map((q, i) => {
-      if (s.end || s.checked.includes(i)) return q;
+      if (s.end || (s.mode === "Learn" && !s.deadline && s.checked.includes(i)))
+        return q;
       const {
         id,
         cat,
@@ -292,7 +296,7 @@ export function respond(
   )
     return false;
   if (action === "check") {
-    if (s.mode !== "Learn" || !answer) return false;
+    if (s.mode !== "Learn" || s.deadline || !answer) return false;
     s.checked.push(i);
   }
   s.answers[i] = answer;

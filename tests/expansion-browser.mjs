@@ -42,6 +42,12 @@ try {
     true,
   );
   await open("/practice?cat=0&skill=Advanced%20data%20interpretation");
+  await page.getByLabel("Difficulty").selectOption("2");
+  assert.equal(
+    await page.getByLabel("Skill", { exact: true }).inputValue(),
+    "Advanced data interpretation",
+  );
+  await page.getByLabel("Difficulty").selectOption("-1");
   await page
     .getByLabel("Case collection")
     .selectOption({ label: "Harbour Lane · Acquisition shortlist" });
@@ -78,6 +84,12 @@ try {
     count: 1,
     calculator: false,
   };
+  assert.equal(
+    (
+      await request.post("/api/attempts", { data: { ...config, seconds: 30 } })
+    ).status(),
+    400,
+  );
   const s = await (
     await request.post("/api/attempts", { data: config })
   ).json();
@@ -133,6 +145,12 @@ try {
         })
       ).ok(),
     );
+  await open("/practice?cat=0&skill=Estimation");
+  await btn("30s sprint").click();
+  await page.getByText(/30 seconds total/).waitFor();
+  await btn("Start assessment").click();
+  await page.waitForURL("**/session/*");
+  assert.equal(await btn("Check answer").count(), 0);
   await open("/interviews/studio?q=oral-ebitda");
   await page
     .getByText(/An online shop’s EBITDA/)

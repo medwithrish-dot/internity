@@ -232,7 +232,7 @@ export default function Player({
       <div className="row spread">
         <small>
           {s.answers.filter(Boolean).length} of {total} answered ·{" "}
-          {s.mode === "Learn"
+          {s.mode === "Learn" && !s.deadline
             ? "Check answers as you go"
             : "Feedback after submission"}
         </small>
@@ -385,7 +385,7 @@ export default function Player({
             >
               Previous
             </button>
-            {s.mode === "Learn" && !q.key && (
+            {s.mode === "Learn" && !s.deadline && !q.key && (
               <button
                 className="btn"
                 disabled={!draft || busy}

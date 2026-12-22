@@ -68,6 +68,11 @@ export default function Setup(p: Props) {
     )
     .slice(0, 3);
   const canFocus = mode === "Exam" && !skill && !!weak?.length;
+  function timing(total: number) {
+    setTime(0);
+    adjust(total);
+    setMode(total ? "Exam" : "Learn");
+  }
 
   async function start() {
     setBusy(true);
@@ -151,7 +156,6 @@ export default function Setup(p: Props) {
                 value={level}
                 onChange={(e) => {
                   setLevel(+e.target.value);
-                  setSkill("");
                 }}
               >
                 <option value={-1}>All levels</option>
@@ -161,6 +165,9 @@ export default function Setup(p: Props) {
                       !p.catalogue.some(
                         (q) =>
                           q.level === i &&
+                          (!skill || q.skill === skill) &&
+                          (!chosenCase ||
+                            q.collection === chosenCase.collection) &&
                           (cat < 0
                             ? focus[role].includes(q.cat)
                             : q.cat === cat),
@@ -180,7 +187,13 @@ export default function Setup(p: Props) {
             </small>
             <label>
               Skill
-              <select value={skill} onChange={(e) => setSkill(e.target.value)}>
+              <select
+                value={skill}
+                onChange={(e) => {
+                  pick("");
+                  setSkill(e.target.value);
+                }}
+              >
                 <option value="">All matching skills</option>
                 {skills.map((s) => (
                   <option key={s}>{s}</option>
@@ -261,7 +274,13 @@ export default function Setup(p: Props) {
             <div className="fields">
               <label>
                 Mode
-                <select value={mode} onChange={(e) => setMode(e.target.value)}>
+                <select
+                  value={mode}
+                  onChange={(e) => {
+                    if (e.target.value === "Learn") timing(0);
+                    else setMode("Exam");
+                  }}
+                >
                   <option>Learn</option>
                   <option>Exam</option>
                 </select>
@@ -278,6 +297,30 @@ export default function Setup(p: Props) {
                 </select>
               </label>
             </div>
+            {skill === "Estimation" && (
+              <div className="stack notice">
+                <strong>Estimation sprint</strong>
+                <small>
+                  Choose a total time for the set. Work mentally without the
+                  on-screen calculator.
+                </small>
+                <div className="row">
+                  {[30, 60, 120, 0].map((t) => (
+                    <button
+                      type="button"
+                      className="btn alt"
+                      key={t}
+                      onClick={() => {
+                        timing(t);
+                        calc(false);
+                      }}
+                    >
+                      {t ? t + "s sprint" : "Untimed accuracy"}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
             <label>
               Time allowance
               <select
@@ -285,6 +328,7 @@ export default function Setup(p: Props) {
                 onChange={(e) => {
                   setTime(+e.target.value);
                   adjust(0);
+                  if (+e.target.value) setMode("Exam");
                 }}
               >
                 {[0, 30, 60, 90, 120, 180, 240].map((t) => (
@@ -325,6 +369,7 @@ export default function Setup(p: Props) {
                   onChange={(e) => {
                     adjust(+e.target.value);
                     setTime(0);
+                    if (+e.target.value) setMode("Exam");
                   }}
                 />
               </label>
@@ -342,6 +387,14 @@ export default function Setup(p: Props) {
                 </button>
               ))}
             </div>
+            <small aria-live="polite">
+              {mode === "Learn"
+                ? "Untimed practice with hints and feedback."
+                : (duration || seconds
+                    ? (duration || seconds * length) + " seconds total"
+                    : "Untimed exam") +
+                  " · Answers and explanations appear after submission."}
+            </small>
             <label>
               <input
                 type="checkbox"

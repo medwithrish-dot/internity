@@ -3,6 +3,7 @@ import { deals } from "./dealCases.ts";
 import { sectors } from "./sectors.ts";
 import { grids } from "./logic.ts";
 import { finance } from "./finance.ts";
+import { estimates } from "./estimation.ts";
 import type { Question } from "./types.ts";
 
 // Preview catalogue. Hosted sessions only draw from approved prep_content versions.
@@ -11,5 +12,6 @@ export const preview: Question[] = [
   ...deals,
   ...sectors,
   ...finance,
+  ...estimates,
   ...grids.map((x) => x.q),
 ];

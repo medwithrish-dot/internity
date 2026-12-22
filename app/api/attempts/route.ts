@@ -18,6 +18,13 @@ export async function POST(req: Request) {
       v = await identity(),
       now = Date.now();
     if (data.action === "start" || data.action === "play") {
+      if (
+        data.action === "start" &&
+        data.mode === "Learn" &&
+        (data.seconds !== 0 || data.duration !== undefined)
+      ) {
+        throw new Issue("Choose Exam for a timed session. Learn is untimed.");
+      }
       const id = randomUUID(),
         seed = randomInt(1, 2147483647);
       if (data.targeted === true && !local && !v.premium)

@@ -2,6 +2,33 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { build, respond, view } from "../lib/assessment.ts";
 import { preview } from "../lib/expansion.ts";
+import { estimates } from "../lib/estimation.ts";
+test("sprint choices, mock durations and legacy timed sessions", () => {
+  assert.deepEqual(
+    estimates.map((q) => +q.key),
+    [
+      9.5, 105, 850, 9700, 6, 62, 12, 700, 60, 39000, 26, -0.3, 197, 20, 99,
+      250000, 5, 214, 14, 66, 3590, 35, 96, 15,
+    ],
+  );
+  for (const duration of [30, 60, 120]) {
+    const s = build(
+      { ...config, skill: "Estimation", collection: undefined, duration },
+      42,
+      "run",
+      500,
+      preview,
+    );
+    assert.equal(s.deadline, 500 + 1000 * duration);
+    s.mode = "Learn";
+    assert.equal(
+      respond(s, { action: "check", i: 0, answer: s.questions[0].key }, 501),
+      false,
+    );
+    s.checked = [0];
+    assert.equal(view(s, 502).questions[0].key, undefined);
+  }
+});
 import { repairQuestions as repair } from "../lib/exhibits.ts";
 import { bank } from "../lib/bank.ts";
 import { right } from "../lib/types.ts";

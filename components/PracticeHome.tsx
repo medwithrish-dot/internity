@@ -141,6 +141,11 @@ export default function PracticeHome({
               }
               label="Learn the basics"
             />
+            {topic === 0 && skills.includes("Estimation") && (
+              <Link className="link" href="/practice?cat=0&skill=Estimation">
+                Try an estimation sprint
+              </Link>
+            )}
           </div>
           <div className="prepDetail">
             <section className="panel stack">
