@@ -1,6 +1,6 @@
 import { viewer, history, allowance, used } from "@/lib/store";
 import { published } from "@/lib/content";
-import { bank, promptCount } from "@/lib/bank";
+import { bank, mergeBank, promptCount } from "@/lib/bank";
 import {
   resumable,
   practiceProgress,
@@ -32,7 +32,7 @@ export default async function Page({
   const current = resumable(sessions.filter((s) => s.mode === "Learn"));
   const next =
     current?.questions.findIndex((_, i) => !current.checked.includes(i)) ?? -1;
-  const list = shuffle([...bank, ...extra], 25423).map(
+  const list = shuffle(mergeBank(bank,extra), 25423).map(
     ({
       id,
       cat,

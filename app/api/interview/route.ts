@@ -2,6 +2,8 @@ import { admin } from "@/lib/supabase/admin";
 import { body, failure, Issue, viewer, local } from "@/lib/store";
 import { competencies, validateFeedback } from "@/lib/interview";
 import { bank, coaching } from "@/lib/studio";
+import { studyCards } from "@/lib/content";
+import { technical } from "@/lib/study";
 const string = { type: "string" };
 const properties = {
   competency: { type: "string", enum: competencies },
@@ -27,7 +29,9 @@ export async function POST(req: Request) {
     if (local || !key || !model || !Number.isSafeInteger(limit) || limit <= 0)
       throw new Issue("AI coaching is unavailable.", 503);
     const { prompt, answer, role, consent, id, brief = "" } = await body(req);
-    const exercise = bank.find((q) => q.prompt === prompt);
+    const exercise =
+      bank.find((q) => q.prompt === prompt) ??
+      technical(await studyCards()).find((q) => q.prompt === prompt);
     if (
       consent !== true ||
       !exercise ||

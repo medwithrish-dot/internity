@@ -22,6 +22,7 @@ export default async function Page({
   if (!s.end) redirect("/session/" + s.id);
   const { skills, correct, attempted, total, accuracy } = stats([s]);
   const game = s.game ? score(s) : null;
+  const cards=game?[]:await studyCards();
   const mistakes = gameMistakes(s);
   const previous = game
     ? (await history(v.owner))
@@ -190,7 +191,7 @@ export default async function Page({
               )}
               {s.assisted?.includes(i) && <small>Assisted practice</small>}
               <Study
-                cards={studyCards()}
+                cards={cards}
                 id={q.concept || studyTopic(q.skill)}
                 label="Review the concept"
               />

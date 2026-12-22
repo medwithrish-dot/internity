@@ -1,10 +1,12 @@
 import { admin } from "./supabase/admin";
 import { local, viewer, Issue } from "./store";
-import { bank } from "./bank";
+import { bank, mergeBank } from "./bank";
+import { cache } from "react";
+import { approved, type Revision } from "./revisions";
 import { preview } from "./expansion";
 import { concepts } from "./concepts";
-export function studyCards() {
-  return local ? concepts : [];
+export async function studyCards() {
+  return local ? concepts : approved(await content()).cards;
 }
 import type { Question } from "./types";
 export type Content = {
@@ -24,30 +26,28 @@ export async function editor() {
     ? user.id
     : null;
 }
-export async function content(): Promise<Content[]> {
+export const content = cache(async (): Promise<Revision[]> => {
   if (local) return [];
-  const { data, error } = await admin()
-    .from("prep_content")
-    .select("slug,revision,status,source,item")
-    .order("revision", { ascending: false });
-  if (error)
-    throw new Issue("Content library unavailable. Check migration.", 503);
-  return data;
-}
+  const rows: Revision[] = [];
+  for (;;) {
+    const { data, error } = await admin()
+      .from("prep_content")
+      .select("slug,revision,status,source,item")
+      .order("revision", { ascending: false })
+      .order("slug")
+      .range(rows.length, rows.length + 499);
+    if (error)
+      throw new Issue("Content library unavailable. Check migration.", 503);
+    rows.push(...data);
+    if (data.length < 500) return rows;
+  }
+});
 export async function published() {
   if (local) return preview;
-  const rows = await content();
-  const active = new Map<string, Question>();
-  const seen = new Set<string>();
-  for (const row of rows) {
-    if (row.status === "draft" || seen.has(row.slug)) continue;
-    seen.add(row.slug);
-    if (row.status === "published") active.set(row.slug, row.item);
-  }
-  return Array.from(active.values());
+  return approved(await content()).questions;
 }
 export async function library() {
-  return [...bank, ...(await published())].map(
+  return mergeBank(bank, await published()).map(
     ({ cat, skill, level, id, collection, exhibits }) => ({
       collection,
       exhibits,

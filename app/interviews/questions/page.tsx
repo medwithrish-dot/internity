@@ -11,7 +11,7 @@ export default async function Page({
   const topic = params.saved === "1" ? "Saved" : (params.topic ?? "All");
   return (
     <InterviewBank
-      cards={studyCards()}
+      cards={await studyCards()}
       key={topic}
       initialTopic={topic}
       initial={await notebook((await viewer()).owner)}

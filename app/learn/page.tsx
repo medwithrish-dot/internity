@@ -52,7 +52,7 @@ export default async function Page({
     <main className="page stack">
       <span className="eyebrow">Student guides</span>
       <h1>Your first application</h1>
-      <Glossary cards={studyCards()} term={(await searchParams).term ?? ""} />
+      <Glossary cards={await studyCards()} term={(await searchParams).term ?? ""} />
       <p>
         Start with the type of opportunity that fits your year. Check
         eligibility for every vacancy. Completing an insight programme or

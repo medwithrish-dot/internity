@@ -55,7 +55,7 @@ export default async function Practice({
         />
       ) : (
         <PracticeHome
-          cards={studyCards()}
+          cards={await studyCards()}
           key={JSON.stringify(p)}
           initialSkill={
             catalogue.find((q) => q.cat === topic && q.skill === p.skill)

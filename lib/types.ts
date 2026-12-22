@@ -49,6 +49,7 @@ export function describeGrid(grid: Grid, answer: string) {
         .join(" / ");
 }
 export type Prompt = {
+  edition?: number;
   grid?: Grid;
   id: string;
   cat: number;

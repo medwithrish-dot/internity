@@ -38,7 +38,7 @@ export default async function Page({
   const params = await searchParams;
   return (
     <Interview
-      cards={studyCards()}
+      cards={await studyCards()}
       key={JSON.stringify(params)}
       credits={credits}
       initial={await notebook(v.owner)}

@@ -21,7 +21,7 @@ export default async function Page({
       key={s.id + "-" + startIndex}
       initial={view(s, new Date().getTime())}
       startIndex={startIndex}
-      cards={s.mode === "Learn" && !s.deadline ? studyCards() : []}
+      cards={s.mode === "Learn" && !s.deadline ? await studyCards() : []}
     />
   );
 }

@@ -73,6 +73,7 @@ const server = createServer(async (req, res) => {
     }
   }
   if (path === "prep_sessions") return reply([]);
+  if (path === "prep_content") return reply([]);
   if (path === "question_attempts") {
     res.setHeader("Content-Range", "*/0");
     return res.end();

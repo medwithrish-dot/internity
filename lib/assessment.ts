@@ -9,7 +9,7 @@ import {
   type Session,
   type View,
 } from "./types.ts";
-import { bank, exerciseId, sample } from "./bank.ts";
+import { bank, exerciseId, sample, mergeBank } from "./bank.ts";
 export function focusSkills(sessions: Session[]) {
   const tally = new Map<
     string,
@@ -92,7 +92,7 @@ export function build(
   )
     return null;
   const pool = shuffle(
-    [...(manual ? bank : sample(seed % 12)), ...extra].filter(
+    mergeBank(manual ? bank : sample(seed % 12), extra).filter(
       (q) =>
         (manual
           ? manual.includes(q.id)

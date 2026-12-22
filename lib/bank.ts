@@ -819,4 +819,22 @@ export const catalogue = bank.map(({ cat, level, skill, id }) => ({
   id,
 }));
 export const exerciseId = (id: string) => id.replace(/^(v[12]-\d+)-\d+$/, "$1");
+// A difficulty override must never replace a seeded question's figures or grading.
+export function mergeBank(base: Question[], extra: Question[]) {
+  if (!extra.length) return base;
+  const additions = new Map(extra.map((q) => [exerciseId(q.id), q]));
+  const combined = base.map((q) => {
+    const id = exerciseId(q.id),
+      revision = additions.get(id);
+    if (!revision) return q;
+    additions.delete(id);
+    return {
+      ...q,
+      level: revision.level,
+      ratingReason: revision.ratingReason,
+      edition: revision.edition,
+    };
+  });
+  return [...combined, ...additions.values()];
+}
 export const promptCount = bank.length + 11 * generate(0).length;
