@@ -80,3 +80,91 @@ test("collection, deadline, review and assistance boundaries", () => {
   assert.ok(view(s, 56).questions.every((q) => q.why && q.cells));
   assert.equal(respond(s, { action: "submit" }, 57), false);
 });
+import { deals, calculate } from "../lib/dealCases.ts";
+test("acquisition, fund, lender and warehouse controls", () => {
+  const expected = [
+    8,
+    207,
+    12.5,
+    2,
+    20,
+    0.27,
+    20,
+    7.2,
+    1.5,
+    "Vale",
+    22,
+    16.2,
+    7.9,
+    56.45,
+    24,
+    7.2,
+    2.5,
+    29.27,
+    14,
+    3.25,
+    1.5,
+    266,
+    20.21,
+    15,
+    37,
+    48.72,
+    86.67,
+    13,
+    "Cannot tell",
+    "Insufficient data",
+    43,
+    203.28,
+    110,
+    0.26,
+    20,
+    78.42,
+    56.5,
+    82,
+    -0.35,
+    "Cannot determine",
+    6710,
+    97.11,
+    "Bath",
+    2,
+    126,
+    6.76,
+    369.41,
+    41.92,
+    "Bath, 24 points",
+    110,
+    720,
+    "Mersey £720k",
+    7.73,
+    5,
+    100,
+    270,
+    53200,
+    "8,000 m²",
+    136800,
+    "No, the two market values are missing",
+  ];
+  assert.deepEqual(
+    deals.map((q) => q.key),
+    expected.map(String),
+  );
+  for (const q of deals)
+    for (const cell of q.cells) {
+      const row = q.exhibits[cell.charCodeAt(0) - 65].rows[+cell[1] || 0];
+      assert.ok(row[+cell[3] || 0]);
+    }
+  assert.throws(() => calculate("100/(1-1)"));
+  assert.throws(() => calculate("1+2)"));
+  assert.equal(calculate("100*((121/100)^(1/2)-1)"), 10);
+  for (let seed = 0; seed < 300; seed++) {
+    const s = build(
+      { ...config, collection: deals[0].collection, count: 30, duration: 1200 },
+      seed,
+      "id",
+      1,
+      preview,
+    );
+    assert.equal(new Set(s.questions.map((q) => q.id)).size, 30);
+    assert.equal(s.deadline, 1200001);
+  }
+});
