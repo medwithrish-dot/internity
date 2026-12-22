@@ -31,6 +31,7 @@ Employer match this year|Per enrolled person (£)=300 420 360
 2|Find the annual employer match across all Plains participants.|B3*(D3*C3+(100-D3)*C3b)*F3/10000|£k|Combine both enrolled cohorts then apply the same payment.
 2|How much larger is the mean pot for older participants than younger ones in the district with the lowest overall enrolment rate? Include ties if any.|?£11k and £16k;£17k;£11k alone;£16k alone|Coast enrolment is 68%. Hills and Plains both reach 67.5%. Their respective pot differences are £11k and £16k.|C D E|Check both age bands before comparing means.
 1|Which district added the most new pension savers compared with last year?|?Cannot establish;Hills;Plains;Coast|Last year’s eligible population does not reveal last year’s enrolled population or entrants.|A C|Check which period the enrolment rates cover.
+2|If 10% of the eligible under-30s in Hills who have not enrolled now join, how much extra annual employer funding is needed?|B2*D2*(100-C2)*0.1*F2/10000|£k|Find the eligible non-participants before applying the take-up assumption.
 `,
 );
 
@@ -53,6 +54,7 @@ Spring survey, multiple choices|Sample=200 150 250|Mentoring (%)=70 64 58|Locati
 1|What proportion of all unaccepted spring offers came from Stirling?|100*(D3-D3b)/(D1+D2+D3-D1b-D2b-D3b)|%|Count only offers left unaccepted in both numerator and denominator.
 2|What is the smallest possible number of survey respondents across all campuses selecting both priorities?|F1*(F1b+F1c-100)/100+F2*(F2b+F2c-100)/100+F3*(F3b+F3c-100)/100|people|Calculate the unavoidable overlap inside each sample before adding.
 1|What is the summer offer rate at Hull?|?Missing summer offers;4.5%;6.92%;4.13%|The offer table covers spring only. Combining a spring count with summer applications would mix cohorts.|A D|Match both the candidate group and the period.
+2|Hull’s summer campaign must match or beat its spring cost per completed online test. What is the smallest whole number of summer completions required?|?444;443;450;351|£7,920 divided by 351 gives the spring cost. A £10,000 campaign needs at least 443.18 completions at that price, so round up to 444.|B E|Round up only after comparing cost per completion.
 `,
 );
 
@@ -75,6 +77,7 @@ Evaluation across unique attendees|Positive=60 54 49|Negative=12 9 7
 2|Assuming each person gives at most one evaluation per workshop, how many unique Pitching attendees gave neither rating?|A2b+B2b-C2-F2-F2b|people|Remove repeated attendees before subtracting responses.
 1|Calculate the ratio of positive to negative responses, pooled across subjects.|(F1+F2+F3)/(F1b+F2b+F3b)|positive per negative|Use total reactions rather than an average of three ratios.
 2|A sponsor covers half the fixed cost of any workshop delivering at least 200 learner-hours. How much does it pay in total?|(E1+E3)/2|£|Hours are 220, 162 and 266 respectively. Apply sponsorship to qualifying fixed costs only.
+2|A Research learner can count at most four hours across both sittings. How many hours can all attendees claim between them?|A3b*D3+(B3b-C3)*D3b|hours|The first sitting uses the full allowance, so repeat learners cannot count the second one as well.
 `,
 );
 pack(
@@ -96,6 +99,7 @@ Development less testing|Gap (£k)=115.2 122.4 108
 2|If App training is cut by 20% of its cash amount and all savings move to testing, what is the new testing share?|C1+D1*0.2|%|Move one fifth of the training share, not twenty points.
 1|By what percentage must Portal development spending fall to equal testing spending at constant budget?|100*(B2-C2)/B2|%|Measure the cut against initial development spending.
 2|An extra £12k is added to the App budget solely for hosting. Find the new hosting percentage.|100*(A1*E1/100+12)/(A1+12)|%|Increase both the total and the hosting amount.
+2|How much larger is the combined development budget of all three projects than their combined hosting allocation?|A1*(B1-E1)/100+A2*(B2-E2)/100+F3*(B3-E3)/(B3-C3)|£k|For Kiosk scale its known cash gap by the ratio of the two percentage-point gaps.
 `,
 );
 
@@ -118,6 +122,7 @@ Customer rate|£ per delivered tonne=33 38 36
 2|What average rate per tonne would keep Moor revenue constant if its weekly load factor fell to 60%?|F2*C2/60|£|Lower volume requires a price that moves inversely with utilisation.
 2|Canal vehicles switch to 20 litres per 100 km. What percentage of the original fleet’s weekly fuel use is saved?|100*A1*D1*(E1-20)/(A1*D1*E1+A2*D2*E2+A3*D3*E3)|%|Divide the local fuel reduction by original fleet consumption.
 1|Which route made the largest weekly operating profit?|?Unknown;Vale;Canal;Moor|Tariffs and volumes support revenue. Actual fuel prices, wages and vehicle costs are missing.|E F|Check whether all operating costs are available.
+2|On Canal, what fuel price would absorb exactly half the revenue from a normally loaded trip?|0.5*B1*C1*F1/(D1*E1)|£ per litre|Divide half of the freight charge by litres for one return journey. Both percentage factors cancel.
 `,
 );
 
@@ -140,6 +145,7 @@ Leased space|Desks=175 125 112
 1|What percentage of Bristol staff could be seated at once if each requires one desk?|F2*A2/B2|%|Desks cover a fraction of all workers, regardless of hours.
 2|Each associate can supervise up to two analysts. How many extra associates does Bristol require under that rule?|B2*C2/A2/2-B2*C2b/A2|people|There are 90 analysts needing 45 supervisors. Deduct existing associates.
 1|How many of Glasgow’s part-time workers are permanent analysts?|?Cannot determine;30;16;9|The three separate classifications give no intersection. A joint breakdown is needed.|A C D|Avoid assuming independent classifications.
+2|Every London part-timer uses a desk on Tuesday. What fraction of full-time staff can also attend without sharing desks?|100*(F1-D1)/(100*B1/A1-D1)|%|Subtract part-timers from seats available and from total headcount separately.
 `,
 );
 
@@ -162,6 +168,7 @@ Direct cost|£ per account=2 3 5
 2|If all 240 departures from Basic are upgrades to Plus or Family, and the 60 departures from Plus all go to Family, how many went straight from Basic to Family?|D3-D2b|accounts|Remove the known Plus contribution from Family inflows.
 1|What percentage of opening accounts cancelled, ignoring tier switches?|100*(C1+C2+C3)/(A1+A2+A3)|%|Use only external losses divided by opening accounts.
 2|If every remaining Basic account moves to Plus in July, how much does monthly revenue rise with no customer losses?|(A1+B1-C1+D1-D1b)*(E2-E1)|£|Apply the price gap to the June closing count.
+2|How much extra monthly gross contribution comes from the 60 Plus accounts upgraded to Family, assuming they all stay and pay July prices?|D2b*((E3-F3)-(E2-F2))|£|Compare both price and direct cost before applying the count of upgrades.
 `,
 );
 pack(
@@ -183,6 +190,7 @@ Stock origin|Primary share (%)=75 100 60
 2|How many shares in the offering come from existing holders?|(B1*(100-F1)+B2*(100-F2)+B3*(100-F3))/100|million shares|Secondary shares are the complement of primary shares.
 2|A further 6m shares go to retail. By how many percentage points does the fulfilment rate of surviving retail demand improve?|100*6/(A3-D3)|percentage points|The denominator stays fixed when the issuer adds stock.
 1|What is the cash cost of the employee discount relative to selling that allocation at list price?|B2*C2*C2b/100|£m|Apply the price concession only to allocated shares.
+2|Reallocate 2m institutional shares to employees on the stated terms. What is the signed change in gross primary proceeds at the original primary proportions?|2*(C2*(1-C2b/100)*F2-C1*(1-C1b/100)*F1)/100|£m|Recalculate the cash for the issuer from just the moved shares.
 `,
 );
 
@@ -205,6 +213,7 @@ Time to existing maturity|Months=48 9 30
 2|What signed net saving is available from refinancing Notes over the remaining term, ignoring discounting? Include fees and redemption premium.|A3*((B3-C3)*F3/12-(D3-100)-E3)/100|£m|Subtract upfront costs from savings through original maturity.
 2|Which facilities recover their upfront costs before maturity on simple undiscounted savings?|?Senior only;Senior and Bridge;Notes and Bridge;All three|Senior saves four points against three upfront. Bridge saves 1.875 against two. Notes save 2.5 against 5.5.|B C D E F|Compare remaining coupon savings with fee plus premium for each facility.
 1|How much extra cash would be needed if all replacement loans raised exactly face value and all premiums and fees were paid at settlement?|(A1*(D1-100+E1)+A2*(D2-100+E2)+A3*(D3-100+E3))/100|£m|Face proceeds offset old principal only.
+2|The Bridge lender will waive some of the new fee. What is the largest fee rate that would leave interest savings exactly equal to refinancing costs over the existing term?|(B2-C2)*F2/12-(D2-100)|% of face|Convert the coupon difference to a saving over the remaining months and remove any premium.
 `,
 );
 
@@ -227,6 +236,7 @@ Locked exchange|Local units per £=1.2 1.4 1.875
 2|What effective Canadian dollars per pound rate is achieved after hedging?|1/(E3/100/F3+(1-E3/100)/D3)|CAD per £|Divide original local proceeds by actual sterling received.
 1|How much unhedged foreign currency exposure remains measured at budget rates in total?|A1*(1-E1/100)/C1+A2*(1-E2/100)/C2+A3*(1-E3/100)/C3|£m|Translate uncovered balances before adding them.
 2|At settlement a bank takes 0.5% on spot conversions only. How much does it charge on the Canadian invoice?|A3*(1-E3/100)/D3*5|£k|One half per cent of a million pounds equals five thousand pounds.
+2|How many extra Canadian dollars must be invoiced and converted at settlement to reach the original Canadian sterling budget, retaining all existing hedges?|(A3/C3-A3*E3/100/F3-A3*(1-E3/100)/D3)*D3|CAD million|Calculate the sterling shortfall after both exchanges and translate it back at spot.
 `,
 );
 
@@ -249,6 +259,7 @@ Sale expenses|Fee (£m)=6 5 3
 2|What is the aggregate multiple on all entry equity after fees, with no other cash flows?|(C1+C2+C3-D1-D2-D3-F1-F2-F3)/(A1+A2+A3-B1-B2-B3)|times|Pool proceeds and invested equity independently.
 2|How much less net debt at sale was needed for Estuary to deliver exactly twice the entry equity after its fee?|2*(A3-B3)-(C3-D3-F3)|£m|Each extra pound of debt repaid adds one pound of proceeds at the same sale price.
 1|Can the portfolio’s dated annual return be computed from holding durations alone?|?No, calendar dates are missing;Yes, average deal returns;Yes, add holding periods;Yes, use the longest period|Holdings may overlap or start in different years. The portfolio cash flow dates are needed.|E|A relative duration gives no common time origin.
+2|What annual percentage return on Beacon equity would have resulted if sale enterprise value had remained at purchase value but sale debt and fees were unchanged?|100*(((A1-D1-F1)/(A1-B1))^(1/E1)-1)|%|Remove enterprise appreciation but keep the change in indebtedness and the holding period.
 `,
 );
 pack(
@@ -270,6 +281,7 @@ Bank policy|Minimum cash (£k)=50 70 90
 2|If £50k of June receipts arrive in May instead, what is the revised June net movement?|A3-50-B3-C3-D3-E3|£k|Moving receipts changes the month but not the quarter.
 1|How many months generate positive cash before projects and financing but after wages and other costs?|?Two;One;Three;None|Operating movements are £70k, minus £145k and £150k.|A B C|Exclude investment and financing from the test.
 2|What percentage of May’s other costs would need deferring to leave May cash unchanged, if all May project spend is also deferred?|100*(B2+C2+E2-A2)/C2|%|Remove project costs first. Cover the remaining deficit from other costs alone.
+2|For April alone, contracts are collected at a uniform discount. What is the largest percentage discount that leaves enough to cover all April outflows without using opening cash?|100*(1-(B1+C1+D1+E1)/A1)|%|Compare the total cash payments with contract value before discounting.
 `,
 );
 
@@ -292,6 +304,7 @@ Loss rate|Fraud (basis points of value)=12 10 8
 1|How much would a universal one-penny reduction in processing charges save each month?|(A1*B1+A2*B2+A3*B3)/100|£|Multiply all purchases by £0.01.
 2|At what basis point fee would Mid-size match the gross fee income per purchase of Small accounts?|D2*C2/C3|basis points|Match fee times ticket size across segments.
 2|If Micro fraud losses double with volumes unchanged, by how much does annual contribution fall?|12*A1*B1*C1*F1/10000|£|The extra loss equals one more year at the original rate.
+2|If every Small merchant processes 20 fewer transactions per month, by how much does monthly contribution fall after avoided fraud and processing costs?|A2*20*(C2*(D2-F2)/10000-E2/100)|£|The lost revenue is partly offset by lower costs on the missing transactions.
 `,
 );
 
@@ -314,6 +327,7 @@ Yield|Annual gross (%)=6 8 11
 2|Which segment’s expected losses alone exceed its stated annual gross yield on equal balances?|?Overdue;Current;Watch;None|Loss rates after recovery are 0.6%, 5% and 24%. Only 24% exceeds its corresponding yield of 11%.|C D F|Compare expected loss percentages with yield, excluding overhead.
 2|What improvement in Overdue recovery, in percentage points, would halve expected losses at unchanged default risk?|(100-D3)/2|percentage points|Halve the unrecovered share rather than doubling recovery.
 2|Assuming gross yield is earned on opening balances for a full year, what does Watch generate after expected losses and monitoring?|A2*(B2*F2/100-B2*C2*(100-D2)/10000-E2/1000)|£k|Convert monitoring into thousands before comparing with interest and losses.
+2|For Overdue loans, what annual gross yield would cover both expected credit losses after recovery and monitoring if the full opening balance earned interest?|C3*(100-D3)/100+E3/(10*B3)|%|Convert the account monitoring charge to a percentage of the mean loan, then add the loss rate.
 `,
 );
 
@@ -336,6 +350,7 @@ Premises and platform|Fixed (£k)=420 900 320
 2|Online returns fall by five percentage points. How much more gross profit arises at unchanged order volumes if goods costs apply only to retained units?|A3*0.05*(B3-D3)|£k|Retained orders gain selling price less product cost.
 2|How many thousand Outlet orders are required to cover fixed costs at current return rates if refunded goods are fully recovered?|F1/((B1-D1)*(1-C1/100)-E1)|thousand orders|Calculate expected contribution per original order.
 1|Which channel has the largest number of repeat customers?|?No customer histories supplied;Online;Flagship;Outlet|Several orders may come from one customer. Order totals cannot establish repeat buying.|A|Identify the unit being counted.
+2|A promotion shifts 1,000 orders from Outlet to Online. Find the signed change in gross contribution after delivery and returns, with refunded goods fully recovered.|1000*((1-C3/100)*(B3-D3)-E3-(1-C1/100)*(B1-D1)+E1)|£|Use expected retained margin less delivery per order in each channel. Fixed expenses do not move.
 `,
 );
 
@@ -358,6 +373,7 @@ Prices|Net £ per accepted unit=8 9 7
 1|How many units did Mill 2 reject over its operating year?|(A2-C2)*D2*E2/100|units|Only units actually made can be rejected.
 2|What share of total lost rated output from downtime is attributable to Mill 3?|100*C3*B3/(C1*B1+C2*B2+C3*B3)|%|Value lost days in rated units before comparing sites.
 2|Which gives more incremental accepted units at Mill 1, one extra operating day or reducing rejection by half a percentage point for the existing schedule?|?Lower rejection by 144 units;One day by 144 units;Exactly equal;One day by 48 units|One day adds 960 × 95% = 912 accepted units. Improving the rate yields 220 × 960 × 0.005 = 1,056.|A C D E|Convert both interventions to saleable units.
+2|At Mill 3, what price per accepted unit would match Mill 2’s annual sales at current operating volumes?|(A2-C2)*D2*(1-E2/100)*F2/((A3-C3)*D3*(1-E3/100))|£|Convert the reference mill’s annual receipts into a unit price for the other mill’s saleable production.
 `,
 );
 pack(
@@ -379,6 +395,7 @@ Time to payment|Days on 360 basis=45 90 72
 2|On full collection of eligible Export invoices, how much is released after repayment and interest if fees were paid upfront and exclusions do not overlap?|(A2-B2-B2b)*(1-C2/100*(1+E2*F2/36000))|£k|Repay principal and interest from the eligible face value.
 2|Trade resolves all disputes without affecting other exclusions. How much extra interest accrues over the original term if those invoices were previously excluded only for disputes?|B1*C1*E1*F1/3600000|£k|Calculate the additional advance and charge only for its duration.
 1|For Public, what advance rate would yield exactly £385k after the upfront fee?|100*385/(A3-B3-B3b)+D3/100|%|Divide target cash by eligible face, then add the fee in percentage points.
+2|What is the simple annualised cost of financing Public invoices as a percentage of net day-one proceeds, including the fee? Use a 360-day year.|100*(D3/100+C3*E3*F3/36000)/(C3-D3/100)*360/F3|%|Work per £100 of eligible face. Divide the fee and interest by cash actually received before annualising.
 `,
 );
 
@@ -401,6 +418,7 @@ Early repayment after six months|£m=30 5 10
 1|The borrower must keep utilisation at or below 50% just after the listed repayments. How much further can it draw with commitments unchanged?|(A1+A2+A3)/2-B1-B2-B3+F1+F2+F3|£m|Compare post-payment debt with half the facility.
 2|How much does the borrower save this year from Partner’s early repayment, net of the extra unused fee, if the facility remains open?|F2*(D2*100+C2-E2)/20|£k|Half a year of avoided coupon is partly offset by unused fees.
 2|A 75 basis point reference rate rise starts immediately after the midyear repayments. What does it add to total interest that year if balances then stay constant?|(B1+B2+B3-F1-F2-F3)*75/20|£k|Only second-half drawings are exposed.
+2|Which lender charges the most annual interest plus unused fees per pound of commitment before any repayments?|?Lead;Partner;Club;All tied|Lead charges 75% × 6.1% + 25% × 0.6% = 4.725%. Partner and Club charge 3.25% and 3.15% respectively.|A B C D E|Weight interest and fees by drawn and undrawn shares.
 `,
 );
 
@@ -423,6 +441,7 @@ Cash costs paid by company|£m=1 1.5 2
 2|How many percentage points of ownership does the external Elm subscriber lose on the subsequent free issue?|100*C3/D3*(1/(A3+C3/D3)-1/(A3+C3/D3+E3))|percentage points|Compare the same investor before and after dilution.
 2|At Orchid’s price, what extra cash would the new investor have to subscribe on top of the planned amount to own 40% after both issues? Assume no other buyers.|D1*(A1+E1)*0.4/0.6-C1|£m|The existing and employee shares must represent the other 60%.
 1|Can we infer which company has the largest cash balance on closing?|?Opening cash is unknown;Elm;Palm;Orchid|Net proceeds of £17m, £23.5m and £30m are additions to undisclosed cash positions.|C F|Distinguish a flow from the closing stock.
+2|Palm’s founders want to retain 35% after the employee award. How many of the existing planned subscription shares must they buy themselves, with total new shares unchanged?|0.35*(A2+C2/D2+E2)-A2*B2/100|million shares|The denominator stays fixed because founders replace other subscribers.
 `,
 );
 
@@ -445,6 +464,7 @@ Manager share only above contribution plus preference|%=20 15 25
 2|If Vintage II investors receive all the proceeds net of costs, what is their annualised compound return?|100*(((B2-C2)/A2)^(1/D2)-1)|%|Convert the terminal multiple to a yearly rate.|5;15;3.75
 1|Which gross proceeds would leave the Vintage I manager with exactly £5m under this arrangement?|A1*(1+D1*E1/100)+5*100/F1+C1|£m|Gross up the desired fee to find surplus and restore threshold and expenses.
 2|Wind-up of Vintage III slips by one year with proceeds and costs fixed. By how much does the manager payment fall if both scenarios still clear the hurdle?|A3*E3*F3/10000|£m|One more simple preference payment reduces the profit pool.
+2|By what percentage could Vintage I gross proceeds fall before investors just recover their original capital and preference with no manager allocation?|100*(B1-C1-A1*(1+D1*E1/100))/B1|%|Measure the surplus over the hurdle against gross proceeds before exit expenses.
 `,
 );
 pack(
@@ -465,6 +485,7 @@ Lease|Annual fixed rent (£k)=720 1100 950
 2|How high must York occupancy be to cover its lease if fractional rooms are allowed?|100000*F1/(A1*C1*(D1-E1))|%|Divide rent by the contribution at full capacity.
 2|Exeter offers a £10 weekly discount to everyone for full occupancy. Calculate the signed change in annual profit.|A3*C3*((D3-E3-10)-B3/100*(D3-E3))|£|The discount applies to existing students too.
 1|Which site would gain the greatest annual contribution from one more occupied room at normal rates?|?Exeter;Leeds;York;York and Leeds|Net contribution per contract is £5,200, £5,040 and £6,072 respectively.|C D E|Compare weekly contribution times weeks, holding lease cost constant.
+2|Leeds replaces its fixed lease with a charge of 45% of rent collected. Find the signed annual change in contribution after all stated costs.|F2-0.45*A2*B2*C2*D2/100000|£k|Service charges cancel. Compare the old fixed lease with the new turnover-linked payment.
 `,
 );
 
@@ -486,6 +507,7 @@ Distribution|% of premium=12 16 15
 2|After distribution charges, what is the maximum additional incurred Cycle loss before underwriting breaks even? Ignore other expenses.|A1*B1*(1-F1/100)/1000-D1-E1+E1b|£k|Subtract incurred losses from the post-commission premium.
 1|What percentage of policyholders notified at least one loss?|?Insufficient information;4.4%;4%;6%|There are 1,100 events for 25,000 policies, but a policy may have several claims and a holder may own several policies.|A C|Check whether notifications count unique people.
 2|Laptop’s paid losses rise 20% while the reserve movement and event count stay fixed. What average premium maintains its current incurred loss ratio?|B2*(D2*1.2+E2-E2b)/(D2+E2-E2b)|£|Scale premium in proportion to the change in incurred losses.
+2|If Laptop and Travel merge into a single book, what share of their combined earned premiums is spent on distribution?|(A2*B2*F2+A3*B3*F3)/(A2*B2+A3*B3)|%|Weight by premium income instead of number of policies.
 `,
 );
 
@@ -507,6 +529,7 @@ Collection fee on gifts only|%=2 4 3
 2|With no change to existing Sport donations, how much extra fully eligible gift value would exhaust the Sport cap?|E2*1000/D2-A2*B2*C2/100|£|Translate the cap into eligible pounds and subtract qualifying gifts.
 1|What share of the total collection charge comes from Music?|100*A3*B3*F3/(A1*B1*F1+A2*B2*F2+A3*B3*F3)|%|Compare pounds charged rather than the three fee rates.
 2|If only Music’s eligibility changes, at what eligible share does its sponsor match first hit the cap?|100000*E3/(D3*A3*B3)|%|Divide the qualifying value needed by total gifts.
+2|If £1,000 of fully eligible donations move from Libraries to Music, what is the signed change in net funds available across all causes, including fees and matching?|1000*(D3+(F1-F3)/100)|£|Libraries still reaches its cap while Music remains below its own. Only Music gains matching funds. Account for the higher fee on the moved gifts.
 `,
 );
 
@@ -528,6 +551,7 @@ Initial investment|£m=4 3 2
 2|How much extra revenue would Canopy earn in one year if the lost output fell from its current rate to 4%?|A3*B3*(C3-4)*D3/100|£|Only restored MWh generate additional revenue.
 2|Field requires a 10% first-year cash yield after running costs. At what power price is this achieved?|(F1*100000+E1*1000)/(A1*B1*(1-C1/100))|£ per MWh|Start with required cash plus costs and divide by saleable energy.
 2|At a 6% discount rate, what is Roof’s net present value over two years with level year-end operating cash and £2.6m sale proceeds at year two? Ignore tax.|(A2*B2*D2/1000-E2)*(1/1.06+1/1.06^2)+2600/1.06^2-F2*1000|£k|Roof has no curtailment. Discount the sale only once at the year-two factor.
+2|Output lost at Field could be stored and sold later at the stated price, with 80% recovered. What annual storage cost would exactly absorb that gain?|A1*B1*C1*0.8*D1/100|£|Use recovered curtailed output only. Existing operating costs are unaffected.
 `,
 );
 
@@ -549,6 +573,7 @@ Advisers|Full-time equivalents=6 10 5
 1|Calculate Belfast’s annual fee income per adviser.|(A1+B1-C1)*E1*100/F1|£|A basis point on one million pounds is £100.
 2|What uniform fee would preserve combined income at the current post-transfer balances?|((A1+B1-C1)*E1+(A2+B2-C2)*E2+(A3+B3-C3)*E3)/(A1+B1-C1+A2+B2-C2+A3+B3-C3)|basis points|Weight fee rates by assets subject to fees.
 1|Can we tell which office lost the highest proportion of its clients?|?No account counts;Derby;Cardiff;Belfast|The outflows measure amounts. One large withdrawal need not represent even one account closure.|A C|Separate transfers from exits.
+2|What net outside inflow at the start of the year would Belfast have required to finish with £280m before fees?|280/(1+D1/100)-A1|£m|Back out the balance needed before performance, then remove the opening amount.
 `,
 );
 pack(
@@ -569,6 +594,7 @@ End-year travel pass holders|% of closing students=50 75 25
 2|Without any transfers, how many more external entrants would East have needed to reproduce its actual closing population?|E3-E3b|students|Replace only the net benefit from transfers.
 1|Which campus reports the highest ratio of other external departures to graduates?|?West;City;East;An exact tie|Ratios are 450/2800, 510/4600 and 300/2300. West’s 16.07% is highest.|C D|Use graduates as the comparison base.
 2|If all West students with passes receive £48 and those without receive £12 instead, what is the total annual subsidy?|(A1+B1-C1-D1+E1-E1b)*(F1*48+(100-F1)*12)/100|£|Multiply closing headcount by the weighted payment.
+2|If East issues 800 additional passes with headcount unchanged, by how many percentage points will the pass rate increase?|80000/(A3+B3-C3-D3+E3-E3b)|percentage points|Use the closing student population as the denominator for both rates.
 `,
 );
 
@@ -590,6 +616,7 @@ Trailing cash interest|£m=8 9 10
 1|Between Q1 and Q3, what is the signed change in reported interest cover?|A3/F3-A1/F1|times|Divide reported earnings by trailing interest in each period.
 2|For Q2, how far could adjusted EBITDA fall as a percentage of its current value before the covenant binds? Exclude restricted cash.|100*(1-(C2-D2+D2b)/(E2*(A2+B2)))|%|Reverse the leverage test to obtain minimum qualifying earnings.
 2|In Q3, all unrestricted cash is used to repay borrowings. How does net leverage change if only that cash was eligible to net?|?Unchanged;Falls by 0.36 times;Rises by 0.36 times;Falls to zero|Borrowings and available cash both fall by £12m. Net borrowing remains £114m against £33m of adjusted earnings.|A B C D|Track both sides of net debt.
+2|A lender wants adjusted earnings of at least four times interest. Which statement describes the first two quarters in terms of cash shortfall?|?Both have a shortfall, Q1 is closer;Q1 has a positive cushion;Q2 has a positive cushion;Equal cushions|Adjusted earnings less four times interest are £26m − £32m and £27m − £36m. Q1 falls short by £6m versus £9m in Q2.|A B F|Compare each period separately. These trailing figures overlap.
 `,
 );
 
@@ -611,6 +638,7 @@ Delivery|Weeks=6 9 7
 2|At what annual search volume above both minima do K and M have equal recurring costs, ignoring set-up?|(A3-A1)/((C1-C3)*10)|million searches|Divide the subscription difference by the incremental cost per million.
 1|If two million searches are made each year, what is M’s annual recurring cost per quality point?|(A3+20*C3)*1000/E3|£ per point|Add fixed and metered costs before normalising.
 2|If delay costs £12k for each week beyond six, how much more does L incur than M in combined installation and delay costs?|B2-B3+12*(F2-F3)|£k|The faster bid has a higher installation charge, which partly offsets time savings.
+2|At three million searches a year, K costs less to install than a bespoke £100k system costing £80k a year to run. After how many years does K lose its upfront advantage? Assume continuous accrual.|(100-B1)/(A1+30*C1-80)|years|Divide the saving on installation by the annual excess of K’s bill over £80k.
 `,
 );
 
@@ -632,6 +660,7 @@ Underwriting fee on total offer|%=2 1.5 3
 2|What is the underwriter’s net cash outflow on Chemist after buying all unclaimed shares and receiving its fee?|A2/B2*D2*(100-E2-F2)/100|£m|The fee is based on the entire offer, not just the rump.
 1|Which offer has the deepest percentage discount against its cum-rights price?|?Bakery;Grocer;Chemist;All equal|Discounts are 33.33%, 30% and 37.5% respectively. The largest cash discount alone is inconclusive.|C D|Divide the price saving by the old share price.
 2|A Grocer shareholder owns 8% before the issue and subscribes to half their entitlement. What is their final holding if every new share is placed?|8*(1+0.5/B1)/(1+1/B1)|%|Compare the shareholder’s own growth factor with total share growth.
+2|How many pounds would a Bakery holder need to commit to avoid dilution on an existing 12,500 shares?|12500*D3/B3|£|Purchase the full entitlement at the subscription price.
 `,
 );
 
@@ -653,6 +682,7 @@ Improvement plan|Reduction in debtor days=6 4 9|Increase in supplier days=3 8 0
 1|Calculate pooled debtor days after every improvement is implemented.|(A1*(C1-F1)+A2*(C2-F2)+A3*(C3-F3))/(A1+A2+A3)|days|Weight the new collection periods by annual sales.
 2|In South, how many extra stock days would absorb the entire benefit of its debtor plan?|A3*F3/B3|days|Convert the revenue-based saving into equivalent cost days.
 2|If North’s cost of goods rises by 10% while stock days are held constant, how much more cash is tied up in stock alone using a 360-day year?|0.1*B1*D1/360|£m|Keep turnover time fixed and change only the daily cost.
+2|If South instead paid suppliers six days earlier while keeping the collection plan, what net cash would be released on a 360-day year assuming purchases equal cost of goods?|(A3*F3-6*B3)/360|£m|Faster supplier payments use some of the cash collected earlier.
 `,
 );
 pack(
@@ -673,6 +703,7 @@ Further costs only on completion|£k=220 180 260
 2|Assuming independent completions, how likely is it that only Alder closes?|B1*(1-B2/100)*(1-B3/100)|%|Multiply one success probability by two failure probabilities.
 1|Which transaction earns the highest profit on a successful closing?|?Cove;Bryn;Alder;All equal|Full fees less all costs leave £1,510k, £1,245k and £1,805k. The retainer is already included.|A D E F|Ignore probabilities when conditioning on completion.
 2|How low could Alder’s success fee rate fall while still producing £1m of expected profit? Keep all other terms fixed.|10*((1000-C1+E1)*100/B1+C1+F1)/A1|basis points|Back out profit required on the contingent portion and convert the gross fee to basis points.
+2|If one quarter of unavoidable expenses on Cove could be made conditional on completion, how much would expected profit increase?|E3*0.25*(1-B3/100)|£k|The deferred amount is saved only when the sale fails.
 `,
 );
 
@@ -694,6 +725,7 @@ Issue fees|Basis points on face=20 35 45
 2|With pro rata allocation of remaining five-year demand, what face amount goes to a surviving £21m order?|21*A2/(D2-E2)|£m|Multiply order face by the fraction of the book filled.
 2|Find the gap in basis points between the ten-year current yield and its coupon rate, calculated as yield minus coupon.|100*(100*B3/C3-B3)|basis points|Current yield divides coupon by price and ignores the gain on maturity.
 2|The two-year bond is repaid at par. Ignoring time value, what total financing cost does its issuer bear through maturity including fees?|A1*(2*B1+100-C1+F1/100)/100|£m|Add two coupons, issue discount and initial fees.
+2|How much of the combined three-tranche issue fee would be covered by the five-year issue premium before expenses?|10000*A2*(C2-100)/(A1*F1+A2*F2+A3*F3)|%|Compare only the amount over par with fees on all three principal values.
 `,
 );
 
@@ -715,6 +747,7 @@ Probability of full programme success|%=90 80 60
 2|If the Systems project yields nothing on failure but always incurs its upfront cost, find expected cumulative net cash after two years.|(A3-B3)*(C3+D3)*F3/10000-E3|£m|Apply the success probability to savings alone.
 2|At 8% annual discounting, what is the two-year net present value of Premises on successful delivery, assuming year-end receipts and no terminal value?|(A2-B2)*(C2/1.08+D2/1.08^2)/100-E2|£m|Discount the two cash savings separately from the day-one cost.
 1|People reaches full delivery in year three. What fraction of that year’s savings repays the outstanding implementation spend after the first two years?|100*E1/(A1-B1)-C1-D1|%|Convert the initial payment and past recoveries to fractions of a full year.
+2|The buyer can defer one project until after year one. Which deferral frees the most first-year cash if it removes both the initial cost and that year’s successful savings?|?People;Premises;Systems;All the same|Initial outlay less lost first-year savings is £11m for People, £4.5m for Premises and £7m for Systems.|A B C E|The lost saving reduces the cash freed.
 `,
 );
 
@@ -736,6 +769,7 @@ Merchandise receipts|Total (£)=930 1950 1260
 1|At which show did the largest share of those attending buy merchandise?|?Late;Matinee;Evening;Matinee and Evening|The rates are 62/310, 156/520 and 84/240. Late converts 35% of attendees.|B D E|Divide buyers by actual attendance.
 2|A randomly selected Late attendee bought merchandise. What is the probability they were a student?|?Cannot determine;43.75%;35%;50%|There were 105 students and 84 buyers among 240 attendees, but their overlap is missing.|B D E|Marginal totals need not specify the joint count.
 2|If the Evening merchandise spend per buyer rose to the Late level with buyer counts unchanged, how much extra cash would that bring?|E2*F3/E3-F2|£|Use the spending rate of one group on the buyer count of the other.
+2|If empty Matinee seats caused by no-shows were resold at the student tariff with no refunds, what percentage uplift would that give to original ticket receipts?|100*(D1+D1b)*C1/(B1*C1+B1b*C1b)|%|Resell only seats attached to no-shows. Exclude merchandise entirely.
 `,
 );
 
@@ -757,5 +791,6 @@ Liquidity before operations|Opening cash (£m)=12 12 12
 2|Estimate expected closing cash allowing negative balances, assuming no other flows.|(A1*(F1+B1*C1/100-D1-E1-E1b)+A2*(F2+B2*C2/100-D2-E2-E2b)+A3*(F3+B3*C3/100-D3-E3-E3b))/100|£m|Construct three closing balances before weighting. Retain the deficit in the adverse case.
 2|Under Slowdown, what minimum contribution margin would allow the business to close with £20m without other flows?|100*(20-F2+D2+E2+E2b)/B2|%|Turn the cash target into required contribution, then divide by sales.
 2|If ten percentage points of probability shift from Base to Shock, how much does expected contribution before fixed costs fall?|0.1*(B1*C1-B3*C3)/100|£m|Only the two reweighted outcomes affect the change.
+2|A guarantee pays just enough to prevent a negative cash balance after debt service, assuming no unlisted cash flows. What is its expected payout?|A3*(D3+E3+E3b-F3-B3*C3/100)/100|£m|Base and Slowdown close above zero. Only the Shock deficit requires a payment.
 `,
 );

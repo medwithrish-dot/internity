@@ -61,11 +61,55 @@ test("case evidence, answer precision, dates and denominators", () => {
   check("pollen-gate", 6, 156 * 2.5);
   check("rowan-bench", 4, 26.7);
   const data = preview.filter((q) => q.exhibits);
-  assert.equal(data.length, 300);
+  assert.equal(data.length, 335);
+  assert.equal(
+    data.filter((q) => new Set(q.cells.map((c) => c[0])).size >= 2).length,
+    300,
+  );
+  assert.deepEqual(
+    Object.values(cases).map((group) => group.at(-1).key),
+    [
+      126,
+      444,
+      254,
+      282.6,
+      5.44,
+      70.45,
+      180,
+      1.5,
+      1.88,
+      1.1,
+      15.31,
+      6.25,
+      2600,
+      24.55,
+      -9350,
+      8.7,
+      6.9,
+      "Lead",
+      1.35,
+      26.29,
+      232.49,
+      15.49,
+      1990,
+      21280,
+      19.26,
+      8.1,
+      "Both have a shortfall, Q1 is closer",
+      1.6,
+      12500,
+      2.08,
+      31.5,
+      116.5,
+      "People",
+      8.79,
+      0.75,
+    ].map(String),
+  );
   assert.equal(new Set(data.map((q) => q.collection)).size, 40);
   assert.deepEqual(
     [0, 1, 2].map((level) => data.filter((q) => q.level === level).length),
-    [2, 120, 178],
+    [2, 120, 213],
   );
   const normalised = data.map((q) =>
     q.text.toLowerCase().replace(/[0-9.,]+/g, "#"),

@@ -44,7 +44,9 @@ try {
   await open("/practice?cat=0&skill=Advanced%20data%20interpretation");
   await page.getByLabel("Difficulty").selectOption("2");
   assert.equal(
-    await page.getByLabel("Skill", { exact: true }).inputValue(),
+    await page
+      .getByRole("combobox", { name: "Skill", exact: true })
+      .inputValue(),
     "Advanced data interpretation",
   );
   await page.getByLabel("Difficulty").selectOption("-1");
