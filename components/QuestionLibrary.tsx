@@ -283,6 +283,7 @@ export default function QuestionLibrary({
                 <div className="row spread">
                   <div className="row">
                     <span className="eyebrow">{q.skill}</span>
+                    {q.collection && <small>{q.collection}</small>}
                     <small>
                       {cat < 0 ? categories[q.cat] + " · " : ""}
                       {levels[q.level]}

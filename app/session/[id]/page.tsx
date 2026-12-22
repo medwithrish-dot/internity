@@ -15,7 +15,7 @@ export default async function Page({
   if (s.game) redirect("/games");
   const index = Number((await searchParams).question);
   const startIndex =
-    s.mode === "Learn" && Number.isInteger(index) && s.questions[index]
+    Number.isInteger(index) && s.questions[index]
       ? index
       : 0;
   return (

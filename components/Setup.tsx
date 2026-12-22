@@ -5,10 +5,12 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { categories, levels, focus, roles } from "@/lib/types";
 import { post } from "@/lib/post";
+import Exhibits from "./Exhibits";
 import { ArrowRight } from "lucide-react";
 import type { catalogue } from "@/lib/bank";
 type Props = {
-  catalogue: typeof catalogue;
+  catalogue: ((typeof catalogue)[number] &
+    Pick<import("@/lib/types").Prompt, "collection" | "exhibits">)[];
   builtInCount?: number;
   weak?: { cat: number; skill: string; misses: number; total: number }[];
   exam: boolean;
@@ -36,19 +38,27 @@ export default function Setup(p: Props) {
     [targeted, target] = useState(false),
     [busy, setBusy] = useState(false),
     [error, err] = useState(""),
-    [search, find] = useState("");
+    [search, find] = useState(""),
+    [pack, pick] = useState(""),
+    [duration, adjust] = useState(0);
   const pool = p.catalogue.filter(
     (q) =>
       (cat < 0 ? focus[role].includes(q.cat) : q.cat === cat) &&
       (level < 0 || q.level === level),
   );
   const skills = Array.from(new Set(pool.map((q) => q.skill))).sort();
+  const cases = pool.filter((q) => q.collection && q.skill === skill);
+  const chosenCase = cases.find((q) => q.collection === pack);
   const max = Math.max(
     0,
     Math.min(
       40,
       p.remaining,
-      pool.filter((q) => !skill || skill === q.skill).length,
+      pool.filter(
+        (q) =>
+          (!skill || skill === q.skill) &&
+          (!chosenCase || chosenCase.collection === q.collection),
+      ).length,
     ),
   );
   const length = Math.min(count, max);
@@ -67,7 +77,9 @@ export default function Setup(p: Props) {
         action: "start",
         targeted: targeted && canFocus,
         mode,
-        seconds,
+        seconds: duration ? 0 : seconds,
+        duration: duration || undefined,
+        collection: chosenCase?.collection,
         calculator,
         count: length,
         cat,
@@ -140,7 +152,6 @@ export default function Setup(p: Props) {
                 onChange={(e) => {
                   setLevel(+e.target.value);
                   setSkill("");
-                  setLevel(-1);
                 }}
               >
                 <option value={-1}>All levels</option>
@@ -163,6 +174,10 @@ export default function Setup(p: Props) {
                 ))}
               </select>
             </label>
+            <small>
+              Easy uses one step. Medium combines facts. Hard links several
+              decisions. Expert needs a new strategy.
+            </small>
             <label>
               Skill
               <select value={skill} onChange={(e) => setSkill(e.target.value)}>
@@ -172,6 +187,30 @@ export default function Setup(p: Props) {
                 ))}
               </select>
             </label>
+            {!!cases.length && (
+              <>
+                <label>
+                  Case collection
+                  <select
+                    value={chosenCase?.collection ?? ""}
+                    onChange={(e) => pick(e.target.value)}
+                  >
+                    <option value="">Across cases</option>
+                    {[...new Set(cases.map((q) => q.collection))].map(
+                      (name) => (
+                        <option key={name}>{name}</option>
+                      ),
+                    )}
+                  </select>
+                </label>
+                {chosenCase?.exhibits && (
+                  <details>
+                    <summary>Explore data before starting</summary>
+                    <Exhibits key={pack} tables={chosenCase.exhibits} />
+                  </details>
+                )}
+              </>
+            )}
             <details>
               <summary>Search all skills</summary>
               <label>
@@ -243,7 +282,10 @@ export default function Setup(p: Props) {
               Time allowance
               <select
                 value={seconds}
-                onChange={(e) => setTime(+e.target.value)}
+                onChange={(e) => {
+                  setTime(+e.target.value);
+                  adjust(0);
+                }}
               >
                 {[0, 30, 60, 90, 120, 180, 240].map((t) => (
                   <option key={t} value={t}>
@@ -252,6 +294,54 @@ export default function Setup(p: Props) {
                 ))}
               </select>
             </label>
+            <div className="row">
+              {[
+                [10, 10],
+                [20, 15],
+                [30, 20],
+              ]
+                .filter(([n]) => max >= n)
+                .map(([n, m]) => (
+                  <button
+                    key={n}
+                    className="link"
+                    onClick={() => {
+                      setCount(n);
+                      setTime(0);
+                      adjust(m * 60);
+                      setMode("Exam");
+                    }}
+                  >
+                    {n} in {m} min
+                  </button>
+                ))}
+              <label>
+                Custom total seconds (0 uses allowance)
+                <input
+                  type="number"
+                  min="0"
+                  max="14400"
+                  value={duration}
+                  onChange={(e) => {
+                    adjust(+e.target.value);
+                    setTime(0);
+                  }}
+                />
+              </label>
+              {[1.25, 1.5, 2].map((k) => (
+                <button
+                  key={k}
+                  className="link"
+                  disabled={!(duration || seconds * length)}
+                  onClick={() => {
+                    adjust(Math.round((duration || seconds * length) * k));
+                    setTime(0);
+                  }}
+                >
+                  +{100 * (k - 1)}%
+                </button>
+              ))}
+            </div>
             <label>
               <input
                 type="checkbox"
@@ -297,8 +387,8 @@ export default function Setup(p: Props) {
               </div>
             )}
             <div className="notice">
-              {seconds
-                ? (length * seconds) / 60 +
+              {duration || seconds
+                ? +((duration || length * seconds) / 60).toFixed(2) +
                   " minutes total. The clock continues if you leave. "
                 : ""}
               {mode === "Exam"
@@ -330,7 +420,24 @@ export default function Setup(p: Props) {
                 )}
               </p>
             )}
-            <button className="btn" disabled={!max || busy} onClick={start}>
+            {!!duration &&
+              (duration < 30 ||
+                duration > 14400 ||
+                !Number.isInteger(duration)) && (
+                <p role="alert">Use 30 to 14,400 whole seconds.</p>
+              )}
+            <button
+              className="btn"
+              disabled={
+                !max ||
+                busy ||
+                (!!duration &&
+                  (duration < 30 ||
+                    duration > 14400 ||
+                    !Number.isInteger(duration)))
+              }
+              onClick={start}
+            >
               {busy
                 ? "Starting…"
                 : "Start " + (mode === "Exam" ? "assessment" : "practice")}

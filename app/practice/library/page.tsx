@@ -1,7 +1,12 @@
 import { viewer, history, allowance, used } from "@/lib/store";
 import { published } from "@/lib/content";
 import { bank, promptCount } from "@/lib/bank";
-import { resumable, practiceProgress, bankSummary, resumeLinks } from "@/lib/practice";
+import {
+  resumable,
+  practiceProgress,
+  bankSummary,
+  resumeLinks,
+} from "@/lib/practice";
 import BankOverview, { RefreshBank } from "@/components/BankOverview";
 import PracticeNav from "@/components/PracticeNav";
 import { categories, shuffle } from "@/lib/types";
@@ -28,11 +33,23 @@ export default async function Page({
   const next =
     current?.questions.findIndex((_, i) => !current.checked.includes(i)) ?? -1;
   const list = shuffle([...bank, ...extra], 25423).map(
-    ({ id, cat, level, skill, text, table, context, diagram, unit }) => {
+    ({
+      id,
+      cat,
+      level,
+      skill,
+      text,
+      table,
+      context,
+      diagram,
+      unit,
+      collection,
+    }) => {
       return {
         id,
         cat,
         skill,
+        collection,
         level,
         text,
         table,

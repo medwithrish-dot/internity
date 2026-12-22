@@ -29,6 +29,7 @@ export const focus = [
   [0, 6, 7],
 ];
 export const levels = ["Easy", "Medium", "Hard", "Expert"];
+export type Exhibit = { title: string; rows: string[][] };
 export type Prompt = {
   id: string;
   cat: number;
@@ -41,8 +42,12 @@ export type Prompt = {
   table?: string[][];
   diagram?: number[];
   hint?: string;
+  exhibits?: Exhibit[];
+  collection?: string;
+  concept?: string;
+  ratingReason?: string;
 };
-export type Question = Prompt & { key: string; why: string };
+export type Question = Prompt & { key: string; why: string; cells?: string[] };
 export type Trial = {
   index: number;
   action: number;
@@ -65,12 +70,13 @@ export type Session = {
   answers: string[];
   saved: number[];
   checked: number[];
+  assisted?: number[];
   game?: string;
   seed: number;
   events: Trial[];
 };
 export type View = Omit<Session, "questions"> & {
-  questions: (Prompt & { key?: string; why?: string })[];
+  questions: (Prompt & Partial<Pick<Question, "key" | "why" | "cells">>)[];
   now: number;
 };
 export const format = (sec: number) =>

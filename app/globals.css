@@ -1,4 +1,5 @@
 @import "tailwindcss" source(none);
+@import "./exhibits.css";
 /* Native disclosure content slides into view while retaining keyboard support. */
 @media (prefers-reduced-motion: no-preference) {
   details::details-content {

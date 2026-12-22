@@ -1,6 +1,7 @@
 import { admin } from "./supabase/admin";
 import { local, viewer, Issue } from "./store";
 import { bank } from "./bank";
+import { preview } from "./expansion";
 import type { Question } from "./types";
 export type Content = {
   slug: string;
@@ -30,6 +31,7 @@ export async function content(): Promise<Content[]> {
   return data;
 }
 export async function published() {
+  if (local) return preview;
   const rows = await content();
   const active = new Map<string, Question>();
   const seen = new Set<string>();
@@ -41,10 +43,14 @@ export async function published() {
   return Array.from(active.values());
 }
 export async function library() {
-  return [...bank, ...(await published())].map(({ cat, skill, level, id }) => ({
-    cat,
-    skill,
-    level,
-    id,
-  }));
+  return [...bank, ...(await published())].map(
+    ({ cat, skill, level, id, collection, exhibits }) => ({
+      collection,
+      exhibits,
+      cat,
+      skill,
+      level,
+      id,
+    }),
+  );
 }

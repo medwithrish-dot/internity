@@ -1,0 +1,26 @@
+# Internity expansion
+
+Baseline on main at 06504eb. 43 passing unit tests. The typecheck also picked up an unrelated untracked project, now excluded like the two existing exclusions. Leave all three directories untouched. No live data or hosted settings in scope.
+
+| Built-in exercises | Easy | Medium | Hard | Expert |
+|---|---:|---:|---:|---:|
+|Numerical|15|43|35|0|
+|Quant|3|20|25|11|
+|Verbal|24|54|21|0|
+|Critical|0|11|45|0|
+|Abstract|10|14|20|0|
+|Deductive|1|24|31|0|
+|Judgement|0|21|19|0|
+|Technical|4|52|17|0|
+
+520 exercise IDs, 2,038 prompts including number variants. 105 studio prompts. Excludes any private Supabase additions. Existing sessions snapshot questions in prep_sessions. The service-only prep_content table supports append-only staff revisions. Keep the original allowance, role and coaching checks.
+
+- [x] Inventory and baseline
+- [x] Exhibit practice and assessment, review, timing and difficulty selector. Ten calibration questions pass the new tests and typecheck. Try /practice?cat=0&skill=Advanced%20data%20interpretation in local preview.
+- [ ] Logic grids and independent verification
+- [ ] Learn glossary, embedded examples and drills
+- [ ] Technical interview practice and expanded original UK banking bank
+- [ ] Founder revisions, imports and evidence
+- [ ] Verify, count and document handover
+
+Original practice only. No employer assessments, private imagery, reports or applicant records in the bank. New content remains for founder review before publication.

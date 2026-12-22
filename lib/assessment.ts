@@ -63,6 +63,24 @@ export function build(
     typeof skill !== "string"
   )
     return null;
+  const { collection, duration } = data;
+  if (
+    collection !== undefined &&
+    (typeof collection !== "string" ||
+      !collection ||
+      data.selection ||
+      data.targeted)
+  )
+    return null;
+  if (
+    duration !== undefined &&
+    (typeof duration !== "number" ||
+      !Number.isInteger(duration) ||
+      duration < 30 ||
+      duration > 14400 ||
+      seconds !== 0)
+  )
+    return null;
   const manual = data.selection;
   if (
     manual !== undefined &&
@@ -81,6 +99,7 @@ export function build(
           : cat < 0
             ? focus[role].includes(q.cat)
             : q.cat === cat) &&
+        (!collection || q.collection === collection) &&
         (level < 0 || q.level === level) &&
         (!skill || q.skill === skill),
     ),
@@ -120,7 +139,7 @@ export function build(
       }
     }
   }
-  if (!manual && cat < 0)
+  if (!manual && !collection && cat < 0)
     for (const c of shuffle(focus[role], seed)) {
       const candidate = pool.find((q) => q.cat === c);
       if (candidate) chosen.add(candidate);
@@ -139,16 +158,14 @@ export function build(
     return true;
   });
   // Vary option positions on retries. The stored session keeps that order on resume.
-  const questions = [...fresh, ...deferred]
-    .slice(0, count)
-    .map((q, i) =>
-      q.choices
-        ? {
-            ...q,
-            choices: shuffle(q.choices, Math.imul(seed + i, 2654435761) >>> 0),
-          }
-        : q,
-    );
+  const questions = [...fresh, ...deferred].slice(0, count).map((q, i) =>
+    q.choices
+      ? {
+          ...q,
+          choices: shuffle(q.choices, Math.imul(seed + i, 2654435761) >>> 0),
+        }
+      : q,
+  );
   if (questions.length !== count) return null;
   return {
     id,
@@ -157,7 +174,11 @@ export function build(
     seed,
     start: now,
     end: 0,
-    deadline: seconds ? now + 1000 * seconds * count : 0,
+    deadline: duration
+      ? now + duration * 1000
+      : seconds
+        ? now + 1000 * seconds * count
+        : 0,
     title:
       data.targeted === true
         ? "Focus mock · " + (categories[cat] || roles[role])
@@ -165,7 +186,7 @@ export function build(
           ? count === 1
             ? questions[0].skill
             : "Custom practice set"
-          : skill || categories[cat] || roles[role],
+          : collection || skill || categories[cat] || roles[role],
     role,
     calculator,
     mode,
@@ -206,7 +227,10 @@ export function view(s: Session, now: number): View {
         context,
         diagram,
         table,
-        hint: s.mode === "Learn" ? hint : undefined,
+        collection: q.collection,
+        exhibits: q.exhibits,
+        concept: s.mode === "Learn" && !s.deadline ? q.concept : undefined,
+        hint: s.mode === "Learn" && !s.deadline ? hint : undefined,
       };
     }),
   };
@@ -232,6 +256,15 @@ export function respond(
     s.saved = s.saved.includes(i)
       ? s.saved.filter((j) => j !== i)
       : [...s.saved, i];
+    return true;
+  }
+  if (
+    action === "assist" &&
+    s.mode === "Learn" &&
+    !s.deadline &&
+    !s.checked.includes(i)
+  ) {
+    s.assisted = Array.from(new Set([...(s.assisted ?? []), i]));
     return true;
   }
   if (

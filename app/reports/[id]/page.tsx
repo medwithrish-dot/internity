@@ -1,3 +1,4 @@
+import Exhibits from "@/components/Exhibits";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { viewer, read, history } from "@/lib/store";
@@ -178,6 +179,13 @@ export default async function Page({
                 {s.saved.includes(i) ? "★" : ""}
               </b>
               <Question q={q} />
+              {q.exhibits && (
+                <details>
+                  <summary>Review exhibits · {q.collection}</summary>
+                  <Exhibits tables={q.exhibits} cells={q.cells} />
+                </details>
+              )}
+              {s.assisted?.includes(i) && <small>Assisted practice</small>}
               <div>Your answer · {s.answers[i] || "-"}</div>
               <div className="notice">
                 <b>

@@ -1,4 +1,6 @@
-import { bank } from "../lib/bank.ts";
+import { bank as original } from "../lib/bank.ts";
+import { preview } from "../lib/expansion.ts";
+const bank = [...original, ...preview];
 import { chromium } from "playwright-core";
 import assert from "node:assert/strict";
 const browser = await chromium.launch({ channel: "chrome" });

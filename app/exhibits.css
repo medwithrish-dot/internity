@@ -1,0 +1,114 @@
+.exhibitDesk,
+.exhibitDesk .stack,
+.dataSession > section,
+.dataSession > aside {
+  min-width: 0;
+}
+.exhibitDesk .btn {
+  min-width: 32px;
+  padding: 6px 11px;
+}
+.exhibitDesk select {
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+.dataPane {
+  overflow: auto;
+  max-height: 52vh;
+  overscroll-behavior: contain;
+}
+.dataPane[hidden] {
+  display: none;
+}
+.dataPane caption {
+  text-align: left;
+  font-weight: 700;
+  padding: 6px 0;
+}
+.dataPane thead th {
+  position: sticky;
+  top: 0;
+  background: #edf3ff;
+  color: var(--ink);
+}
+.dataPane th,
+.dataPane td {
+  font-size: 14px;
+  padding: 9px;
+  white-space: normal;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.dataPane th:first-child {
+  text-align: left;
+}
+.dataPane td.evidence {
+  background: #d1f5ec;
+  color: #07594c;
+  font-weight: 700;
+}
+.barList {
+  padding: 16px 4px;
+}
+.barList div {
+  display: grid;
+  grid-template-columns: minmax(66px, 1fr) 2fr auto;
+  gap: 8px;
+  align-items: center;
+  font-size: 13px;
+  margin: 8px 0;
+}
+.barList i {
+  display: block;
+  background: var(--blue);
+  height: 10px;
+  border-radius: 2px;
+}
+.pairedData,
+.dataSession {
+  display: grid;
+  gap: 18px;
+  align-items: start;
+}
+.pairedData {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 215px), 1fr));
+}
+.dataSession {
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+}
+.dataSession > aside,
+.dataSession > section {
+  overflow: auto;
+  max-height: 78vh;
+}
+.dataSwitch {
+  display: none;
+}
+@media (max-width: 800px) {
+  .dataSession {
+    display: block;
+  }
+  .dataSession > section,
+  .dataSession > aside {
+    max-height: none;
+  }
+  .dataSession:not(.reading) > aside,
+  .dataSession.reading > section {
+    display: none;
+  }
+  .dataSwitch {
+    display: flex;
+    position: sticky;
+    top: 0;
+    background: #f4f7ff;
+    z-index: 2;
+    padding: 8px;
+    gap: 8px;
+    align-items: center;
+  }
+  .dataSwitch small {
+    max-height: 5em;
+    overflow: auto;
+    flex: 1;
+  }
+}
