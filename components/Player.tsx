@@ -8,6 +8,8 @@ import { Bookmark, Calculator } from "lucide-react";
 import { format, levels, type View } from "@/lib/types";
 import { post } from "@/lib/post";
 import Question from "./Question";
+import GridBoard from "./GridBoard";
+import { describeGrid } from "@/lib/types";
 import Exhibits, { Scratchpad } from "./Exhibits";
 function Calc() {
   const [a, A] = useState(""),
@@ -209,6 +211,7 @@ export default function Player({
   useEffect(() => {
     if (
       busy ||
+      q.grid ||
       q.choices ||
       q.key ||
       error ||
@@ -286,7 +289,7 @@ export default function Player({
           <Question q={q} />
           {cards.length > 0 && (
             <Study
-              key={i}
+              key={"study-" + i}
               id={q.concept || studyTopic(q.skill)}
               cards={cards}
               onOpen={() => {
@@ -295,7 +298,16 @@ export default function Player({
             />
           )}
           <fieldset className="stack" disabled={busy || !!q.key || expired}>
-            {q.choices ? (
+            {q.grid ? (
+              <GridBoard
+                key={q.id}
+                id={s.id + q.id}
+                grid={q.grid}
+                answer={draft}
+                learn={s.mode === "Learn" && !s.deadline}
+                save={(a) => void choose(a)}
+              />
+            ) : q.choices ? (
               q.choices.map((a, j) => (
                 <button
                   className={
@@ -322,7 +334,7 @@ export default function Player({
                 />
               </label>
             )}
-            {!q.choices && (
+            {!q.grid && !q.choices && (
               <button
                 className="link"
                 disabled={draft === s.answers[i]}
@@ -338,7 +350,7 @@ export default function Player({
           </fieldset>
           {q.hint && !q.key && (
             <details
-              key={i}
+              key={"hint-" + i}
               onToggle={(e) => {
                 if (e.currentTarget.open && !s.assisted?.includes(i))
                   void send("assist");
@@ -354,13 +366,13 @@ export default function Player({
             <div className="notice" role="status">
               <b>
                 {(
-                  q.choices
+                  q.choices || q.grid
                     ? q.key === s.answers[i]
                     : Number(q.key) === Number(s.answers[i])
                 )
                   ? "Correct"
                   : "Incorrect"}{" "}
-                · {q.key} {q.unit}
+                · {q.grid ? describeGrid(q.grid, q.key) : q.key} {q.unit}
               </b>
               <p>{q.why}</p>
             </div>

@@ -229,6 +229,7 @@ export function view(s: Session, now: number): View {
         table,
         collection: q.collection,
         exhibits: q.exhibits,
+        grid: q.grid,
         concept: s.mode === "Learn" && !s.deadline ? q.concept : undefined,
         hint: s.mode === "Learn" && !s.deadline ? hint : undefined,
       };
@@ -277,9 +278,17 @@ export function respond(
   const q = s.questions[i];
   if (
     answer &&
-    (q.choices
-      ? !q.choices.includes(answer)
-      : !/^-?(?:\d+\.?\d*|\.\d+)$/.test(answer))
+    (q.grid
+      ? answer.length !== q.grid.groups.flat().length ||
+        q.grid.groups.some(
+          (group, j) =>
+            group.some((_, i) => !group[+answer[j * group.length + i] - 1]) ||
+            new Set(answer.slice(j * group.length, (j + 1) * group.length))
+              .size !== group.length,
+        )
+      : q.choices
+        ? !q.choices.includes(answer)
+        : !/^-?(?:\d+\.?\d*|\.\d+)$/.test(answer))
   )
     return false;
   if (action === "check") {

@@ -30,7 +30,26 @@ export const focus = [
 ];
 export const levels = ["Easy", "Medium", "Hard", "Expert"];
 export type Exhibit = { title: string; rows: string[][] };
+export type Grid = { slots: string[]; groups: string[][]; clues: string[] };
+export function describeGrid(grid: Grid, answer: string) {
+  return !answer
+    ? "—"
+    : grid.slots
+        .map(
+          (day, i) =>
+            day +
+            " · " +
+            grid.groups
+              .map(
+                (group, j) =>
+                  group[+answer[j * grid.slots.length + i] - 1] ?? "—",
+              )
+              .join(", "),
+        )
+        .join(" / ");
+}
 export type Prompt = {
+  grid?: Grid;
   id: string;
   cat: number;
   skill: string;
@@ -83,7 +102,7 @@ export const format = (sec: number) =>
   Math.floor(sec / 60) + ":" + String(sec % 60).padStart(2, "0");
 export const right = (q: Question, a: string) =>
   !!a &&
-  (q.choices
+  (q.choices || q.grid
     ? a === q.key
     : /^-?(?:\d+\.?\d*|\.\d+)$/.test(a) && Number(a) === Number(q.key));
 export function shuffle<T>(items: T[], seed: number) {

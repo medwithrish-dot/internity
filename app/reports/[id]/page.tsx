@@ -4,7 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { viewer, read, history } from "@/lib/store";
 import { score, gameMistakes } from "@/lib/gameEngine";
 import { gameUrl } from "@/lib/games";
-import { right } from "@/lib/types";
+import { right, describeGrid } from "@/lib/types";
 import { stats } from "@/lib/stats";
 import SessionActions from "@/components/SessionActions";
 import Question from "@/components/Question";
@@ -194,10 +194,23 @@ export default async function Page({
                 id={q.concept || studyTopic(q.skill)}
                 label="Review the concept"
               />
-              <div>Your answer · {s.answers[i] || "-"}</div>
+              {q.grid && (
+                <ol>
+                  {q.grid.clues.map((c) => (
+                    <li key={c}>{c}</li>
+                  ))}
+                </ol>
+              )}
+              <div>
+                Your answer ·{" "}
+                {q.grid
+                  ? describeGrid(q.grid, s.answers[i])
+                  : s.answers[i] || "-"}
+              </div>
               <div className="notice">
                 <b>
-                  Answer · {q.key} {q.unit}
+                  Answer · {q.grid ? describeGrid(q.grid, q.key) : q.key}{" "}
+                  {q.unit}
                 </b>
                 <p>{q.why}</p>
               </div>

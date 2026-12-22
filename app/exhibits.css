@@ -152,3 +152,39 @@
     width: 100%;
   }
 }
+.gridBoard td,
+.gridBoard th {
+  padding: 4px;
+  text-align: center;
+}
+.gridBoard tbody {
+  border-top: 2px solid #b6c9ea;
+}
+.gridMark {
+  border-radius: 8px;
+  width: 100%;
+  min-width: 36px;
+  min-height: 36px;
+  background: #eef3ff;
+  font-weight: 700;
+  font-size: 18px;
+  color: var(--ink);
+}
+.gridMark.m1 {
+  background: #c0f7de;
+  color: #03503c;
+}
+.gridMark.m2 {
+  background: #ffe2dc;
+  color: #8b2115;
+}
+.gridBoard label {
+  display: flex;
+  flex-direction: row;
+  gap: 8px;
+  align-items: baseline;
+}
+.gridBoard fieldset,
+fieldset.stack {
+  min-width: 0;
+}
