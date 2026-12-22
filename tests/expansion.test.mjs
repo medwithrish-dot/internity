@@ -3,6 +3,26 @@ import { test } from "node:test";
 import { build, respond, view } from "../lib/assessment.ts";
 import { preview } from "../lib/expansion.ts";
 import { estimates } from "../lib/estimation.ts";
+import { sufficiency as evidence } from "../lib/sufficiency.ts";
+test("sufficiency includes independent yes and no proofs, counterexamples and empty sets", () => {
+  const suff = evidence.filter((q) => q.cat === 0);
+  assert.equal(suff.length, 20);
+  assert.deepEqual(
+    Object.values(Object.groupBy(suff, (q) => q.key)).map((g) => g.length),
+    [4, 4, 4, 4, 4],
+  );
+  assert.deepEqual(
+    evidence.slice(20).map((q) => q.key),
+    [
+      "Must follow",
+      "Undetermined",
+      "Must follow",
+      "Must be false",
+      "Undetermined",
+      "Must be false",
+    ],
+  );
+});
 test("sprint choices, mock durations and legacy timed sessions", () => {
   assert.deepEqual(
     estimates.map((q) => +q.key),
