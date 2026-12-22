@@ -17,7 +17,12 @@ export const metadata = { title: "Browse assessment questions | Internity" };
 export default async function Page({
   searchParams,
 }: {
-  searchParams: Promise<{ cat?: string; filter?: string; skill?: string }>;
+  searchParams: Promise<{
+    cat?: string;
+    filter?: string;
+    skill?: string;
+    track?: string;
+  }>;
 }) {
   const p = await searchParams,
     cat = categories[Number(p.cat)] ? Number(p.cat) : -1;
@@ -32,7 +37,7 @@ export default async function Page({
   const current = resumable(sessions.filter((s) => s.mode === "Learn"));
   const next =
     current?.questions.findIndex((_, i) => !current.checked.includes(i)) ?? -1;
-  const list = shuffle(mergeBank(bank,extra), 25423).map(
+  const list = shuffle(mergeBank(bank, extra), 25423).map(
     ({
       id,
       cat,
@@ -70,6 +75,9 @@ export default async function Page({
       p.filter !== "saved" &&
       p.filter !== "review" ? (
         <BankOverview
+          ib={list.filter((q) => q.skill.startsWith("IB ·")).length}
+          cases={list.filter((q) => q.collection).length}
+          grids={list.filter((q) => q.skill === "Logic grids").length}
           summary={bankSummary(list)}
           resume={
             current
@@ -81,6 +89,7 @@ export default async function Page({
         <QuestionLibrary
           key={JSON.stringify(p)}
           initialCat={cat}
+          banking={p.track === "ib"}
           initialSkill={
             list.find((q) => q.cat === cat && q.skill === p.skill)?.skill ?? ""
           }

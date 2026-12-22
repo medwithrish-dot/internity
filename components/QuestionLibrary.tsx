@@ -20,18 +20,21 @@ export default function QuestionLibrary({
   initialCat,
   initialState,
   initialSkill,
+  banking,
   variants,
   remaining,
 }: {
   questions: Preview[];
   initialCat: number;
   initialSkill: string;
+  banking: boolean;
   initialState: string;
   variants: number;
   remaining: number;
 }) {
   const router = useRouter();
   const [cat, pick] = useState(initialCat),
+    [ib, focusIB] = useState(banking),
     [query, search] = useState(""),
     [skill, choose] = useState(initialSkill),
     [level, grade] = useState(-1),
@@ -42,9 +45,14 @@ export default function QuestionLibrary({
     [error, fail] = useState("");
   const cap = Math.min(40, remaining);
   const skills = [
-    ...new Set(questions.filter((q) => q.cat === cat).map((q) => q.skill)),
+    ...new Set(
+      questions
+        .filter((q) => q.cat === cat && (!ib || q.skill.startsWith("IB ·")))
+        .map((q) => q.skill),
+    ),
   ].sort();
   function changeSubject(next: number) {
+    focusIB(false);
     pick(next);
     choose("");
     more(12);
@@ -52,9 +60,10 @@ export default function QuestionLibrary({
   const matching = questions.filter(
     (q) =>
       (cat < 0 || q.cat === cat) &&
+      (!ib || q.skill.startsWith("IB ·")) &&
       (level < 0 || q.level === level) &&
       (!skill || q.skill === skill) &&
-      [q.text, q.context, q.skill, categories[q.cat]]
+      [q.text, q.context, q.skill, q.collection, categories[q.cat]]
         .join(" ")
         .toLowerCase()
         .includes(query.trim().toLowerCase()),
@@ -97,7 +106,7 @@ export default function QuestionLibrary({
       const s = await post({
         action: "start",
         cat: -1,
-        role: 0,
+        role: ib ? 1 : 0,
         mode: "Learn",
         calculator: true,
         seconds: 0,
@@ -122,7 +131,25 @@ export default function QuestionLibrary({
           Customise a random set <ArrowRight size={15} />
         </Link>
       </div>
-      <h1>{categories[cat] ?? "All questions"}</h1>
+      <h1>
+        {ib ? "Investment banking" : (categories[cat] ?? "All questions")}
+      </h1>
+      {ib && (
+        <div className="row">
+          <Link className="link" href="/learn?term=ebitda">
+            Learn the basics
+          </Link>
+          <Link
+            className="link"
+            href="/practice?cat=0&skill=Advanced%20data%20interpretation"
+          >
+            Practise with exhibits
+          </Link>
+          <Link className="link" href="/interviews/questions?topic=Technical">
+            Technical interviews
+          </Link>
+        </div>
+      )}
       <p>
         Start one exercise with <b>Practise</b> or use <b>Add</b> to build an
         untimed set.{" "}

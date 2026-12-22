@@ -21,6 +21,17 @@ const open = async (path) => {
 };
 const request = page.request;
 try {
+  await open("/practice/library");
+  await page.getByRole("link", { name: /Investment banking · 200/ }).click();
+  await page.getByText("200 matches", { exact: true }).waitFor();
+  await btn("Practise").first().click();
+  await page.waitForURL("**/session/*");
+  const input = page.locator("input[inputmode=decimal]");
+  await input.fill("123");
+  await page.getByText("Answer saved", { exact: true }).waitFor();
+  await btn("What does this mean?").click();
+  await btn("Close explanation").click();
+  assert.equal(await input.inputValue(), "123");
   await open("/learn");
   await page.getByPlaceholder(/Try EBITDA/).fill("ebidta");
   await btn("EBITDA").click();

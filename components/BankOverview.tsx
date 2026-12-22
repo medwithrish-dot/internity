@@ -67,9 +67,15 @@ function Meter({ value, label }: { value: Count; label: string }) {
 }
 export default function BankOverview({
   summary,
+  ib,
+  cases,
+  grids,
   resume,
 }: {
   summary: ReturnType<typeof bankSummary>;
+  ib: number;
+  cases: number;
+  grids: number;
   resume?: string;
 }) {
   const [filter, select] = useState(0);
@@ -98,6 +104,31 @@ export default function BankOverview({
           </Link>
         </div>
       </div>
+      {ib + cases + grids > 0 && (
+        <div className="row" style={{ margin: "16px 0" }}>
+          {ib > 0 && (
+            <Link className="btn" href="/practice/library?cat=7&track=ib">
+              Investment banking · {ib}
+            </Link>
+          )}
+          {cases > 0 && (
+            <Link
+              className="btn alt"
+              href="/practice?cat=0&skill=Advanced%20data%20interpretation"
+            >
+              Data cases · {cases}
+            </Link>
+          )}
+          {grids > 0 && (
+            <Link
+              className="btn alt"
+              href="/practice/library?cat=5&skill=Logic%20grids"
+            >
+              Logic grids · {grids}
+            </Link>
+          )}
+        </div>
+      )}
       <section className="bankOverall" aria-label="Overall progress">
         <div>
           <h2>Overall progress</h2>
