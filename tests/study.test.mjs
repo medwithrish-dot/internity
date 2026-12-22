@@ -12,6 +12,16 @@ import {
 import { bank } from "../lib/studio.ts";
 import { preview } from "../lib/expansion.ts";
 test("concept searches, links and interview references resolve", () => {
+  assert.equal(concepts.length, 100);
+  assert.equal(new Set(concepts.map((c) => c.field)).size, 10);
+  assert.deepEqual(
+    lookup(concepts, "gamma").map((c) => c.id),
+    ["delta", "gamma-dist"],
+  );
+  assert.deepEqual(
+    lookup(concepts, "beta").map((c) => c.id),
+    ["beta", "regression"],
+  );
   for (const [term, id] of [
     ["ebidta", "ebitda"],
     ["EBITDA", "ebitda"],

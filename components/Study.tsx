@@ -355,6 +355,62 @@ export function Study({
     </>
   );
 }
+function Flashcards({ cards }: { cards: Concept[] }) {
+  const [index, step] = useState(0),
+    [side, flip] = useState(false),
+    [status, say] = useState("");
+  const question = index % 2 === 1,
+    c = cards[Math.floor(index / 2)];
+  function record(days: number) {
+    const notes = loadNotes();
+    notes[c.id] = {
+      saved: notes[c.id]?.saved || false,
+      due: Date.now() + days * 86400000,
+    };
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(notes));
+      say("Review " + c.title + (days === 1 ? " tomorrow." : " in a week."));
+    } catch {
+      say("Storage unavailable.");
+    }
+    step((index + 1) % (cards.length * 2));
+    flip(false);
+  }
+  return (
+    <details className="notice">
+      <summary>Flashcards · {cards.length * 2} prompts</summary>
+      <div className="stack">
+        <small>
+          {index + 1} / {cards.length * 2} ·{" "}
+          {question ? "Application" : "Recall"}
+        </small>
+        <b>
+          {question
+            ? c.prompt
+            : "How would you explain " + c.title + " to a first-year student?"}
+        </b>
+        {side ? (
+          <>
+            <p>{question ? c.answer : c.body}</p>
+            <div className="row">
+              <button className="link" onClick={() => record(1)}>
+                Review tomorrow
+              </button>
+              <button className="link" onClick={() => record(7)}>
+                Got it
+              </button>
+            </div>
+          </>
+        ) : (
+          <button className="btn alt" onClick={() => flip(true)}>
+            Reveal answer
+          </button>
+        )}
+        <small aria-live="polite">{status}</small>
+      </div>
+    </details>
+  );
+}
 export default function Glossary({
   cards,
   term,
@@ -363,6 +419,7 @@ export default function Glossary({
   term: string;
 }) {
   const [query, search] = useState(term),
+    [limit, more] = useState(12),
     [filter, change] = useState("All"),
     [notes, update] = useState<Notes>({});
   const results = lookup(cards, query).filter(
@@ -382,7 +439,10 @@ export default function Glossary({
           type="search"
           placeholder="Try EBITDA, IRR or R squared"
           value={query}
-          onChange={(e) => search(e.target.value)}
+          onChange={(e) => {
+            search(e.target.value);
+            more(12);
+          }}
         />
       </label>
       <div className="row">
@@ -407,7 +467,7 @@ export default function Glossary({
         <small>Suggested spelling · EBITDA</small>
       )}
       <div className="row">
-        {results.map((c) => (
+        {results.slice(0, limit).map((c) => (
           <Study
             key={c.id}
             auto={term === c.id}
@@ -417,6 +477,14 @@ export default function Glossary({
           />
         ))}
       </div>
+      {results.length > limit && (
+        <button className="link" onClick={() => more(limit + 20)}>
+          More terms · {results.length - limit} remaining
+        </button>
+      )}
+      {results.length > 0 && (
+        <Flashcards key={results.map((c) => c.id).join("|")} cards={results} />
+      )}
       {!results.length && <small>No cards match this view.</small>}
     </section>
   );

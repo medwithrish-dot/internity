@@ -25,6 +25,8 @@ const user = {
   created_at: new Date().toISOString(),
 };
 const events = [];
+const editorId = crypto.randomUUID();
+const reviewRows = [];
 let profilePlan = "premium";
 let notebookRow;
 const server = createServer(async (req, res) => {
@@ -73,7 +75,16 @@ const server = createServer(async (req, res) => {
     }
   }
   if (path === "prep_sessions") return reply([]);
-  if (path === "prep_content") return reply([]);
+  if (path === "prep_content") {
+    if (req.method === "GET")
+      return reply(reviewRows.slice().sort((a, b) => b.revision - a.revision));
+    if (req.method === "POST") {
+      const batch = Array.isArray(payload) ? payload : [payload];
+      for (const row of batch) assert.equal(row.author, editorId);
+      reviewRows.push(...batch);
+      return reply(null);
+    }
+  }
   if (path === "question_attempts") {
     res.setHeader("Content-Range", "*/0");
     return res.end();
@@ -105,6 +116,7 @@ const app = spawn(
       OPENAI_API_KEY: "local-fixture",
       INTERNITY_CHECKOUT: "disabled",
       INTERNITY_LOCAL: "0",
+      INTERNITY_EDITOR_IDS: editorId,
     },
   },
 );
@@ -249,6 +261,28 @@ try {
   );
   await page.goto("/auth/callback?error=expired");
   await page.getByText(/This link is invalid/).waitFor();
+  const content = (data) => page.request.post("/api/content", { data });
+  assert.equal((await content({})).status(), 403);
+  user.id = editorId;
+  await page.goto("/admin/content");
+  await page.getByLabel("Find material").fill("network’s April jobs");
+  await page.getByRole("checkbox", { name: /Hard.*Advanced data/ }).check();
+  await page.getByLabel("Difficulty for selected material").selectOption("1");
+  await page.getByLabel("Review source and reason").fill("Fixture review");
+  await page.getByText(/Hard → Medium/).waitFor();
+  const request = page.waitForResponse((r) => r.url().endsWith("/api/content"));
+  await btn("Approve and publish").click();
+  assert.ok((await request).ok());
+  assert.equal(reviewRows[0].item.level, 1);
+  const { jsonSample, csvSample } = await import("../lib/importContent.ts");
+  for (const upload of [csvSample, jsonSample]) {
+    assert.equal((await (await content({ upload })).json()).added, 1);
+    assert.equal((await (await content({ upload })).json()).skipped, 1);
+  }
+  assert.equal(reviewRows.length, 3);
+  console.log(
+    "Founder authorisation, difficulty preview, publication and idempotent draft imports passed.",
+  );
   console.log(
     "Supabase SDK with loopback fixtures passed signup, PKCE, logout, login, recovery, password update and expired callback.",
   );

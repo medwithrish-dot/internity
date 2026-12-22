@@ -1,6 +1,6 @@
 "use client";
 import type { Concept } from "@/lib/concepts";
-import { technical } from "@/lib/study";
+import { technical, probeFor } from "@/lib/study";
 import { Study } from "./Study";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
@@ -47,6 +47,7 @@ type Entry = {
   checks: number[];
   feedback?: Coaching;
   probe: string;
+  asked?: string;
   previous?: string;
 };
 type Params = { q?: string; pack?: string; quick?: string; topic?: string };
@@ -462,7 +463,8 @@ export default function Interview({
           j + 1 + ". " + x.q.prompt,
           x.answer || (x.spoken ? "Spoken answer" : "Skipped"),
           x.feedback?.nextStep,
-          x.feedback?.followUp || (x.probe && coaching[x.q.topic].probe),
+          x.feedback?.followUp ||
+            (x.probe && (x.asked || coaching[x.q.topic].probe)),
           x.probe,
         ]
           .filter(Boolean)
@@ -539,7 +541,9 @@ export default function Interview({
             </p>
             {x.probe && (
               <div className="notice">
-                <b>{x.feedback?.followUp || coaching[x.q.topic].probe}</b>
+                <b>
+                  {x.feedback?.followUp || x.asked || coaching[x.q.topic].probe}
+                </b>
                 <p className="answerCopy">{x.probe}</p>
               </div>
             )}
@@ -580,14 +584,7 @@ export default function Interview({
           "I explained each step or gave a concrete example.",
           "I checked the result and identified a limitation.",
         ],
-        probe:
-          checks.length === 0
-            ? q.card.id === "ebitda"
-              ? "Which costs were already deducted from operating profit?"
-              : "How would you explain " + q.card.title + " in one sentence?"
-            : checks.length < 4
-              ? q.card.probe
-              : "How would you challenge one assumption? " + q.card.probe,
+        probe: probeFor(q.card, checks.length),
       }
     : coaching[q.topic];
   const checkable = Boolean(answer.trim() || current.spoken);
@@ -892,12 +889,23 @@ export default function Interview({
                 </label>
               ))}
               <label>
-                Follow-up · {feedback?.followUp || tips.probe}
+                Follow-up ·{" "}
+                {feedback?.followUp ||
+                  (current.probe && current.asked) ||
+                  tips.probe}
                 <textarea
                   rows={3}
                   maxLength={1500}
                   value={current.probe}
-                  onChange={(e) => edit({ probe: e.target.value })}
+                  onChange={(e) =>
+                    edit({
+                      probe: e.target.value,
+                      asked:
+                        feedback?.followUp ||
+                        (current.probe && current.asked) ||
+                        tips.probe,
+                    })
+                  }
                 />
               </label>
             </section>

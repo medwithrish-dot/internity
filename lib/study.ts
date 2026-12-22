@@ -7,6 +7,10 @@ export const normalise = (s: string) =>
     .replace(/[^a-z0-9]/g, "");
 export function lookup(cards: Concept[], query: string) {
   const term = normalise(query);
+  if (term === "beta" || term === "gamma")
+    return cards.filter((c) =>
+      normalise(c.title + " " + c.aliases).includes(term),
+    );
   const exact = cards.filter((c) =>
     [c.id, c.title, ...c.aliases.split(",")].some((s) => normalise(s) === term),
   );
@@ -30,6 +34,13 @@ export const studyTopic = (skill: string) =>
       Proportions: "weighted",
       "Data interpretation": "weighted",
       "Unit conversion": "units",
+      "Exchange rates": "fx",
+      "Binomial probability": "binomial",
+      Sampling: "replacement",
+      "Order statistics": "order",
+      "Random walks": "walk",
+      "Bayes’ rule": "bayes",
+      "Advanced data interpretation": "weighted",
       Statistics: "regression",
       "Optimal stopping": "stopping",
       "Geometric waiting time": "waiting",
@@ -44,6 +55,21 @@ export const technical = (cards: Concept[]): InterviewPrompt[] =>
     reference: c.answer,
     card: c,
   }));
+export function probeFor(card: Concept, checks: number) {
+  if (checks === 0)
+    return card.id === "ebitda"
+      ? "Which costs were already deducted from operating profit?"
+      : card.id === "regression"
+        ? "What does the slope measure, and in what units?"
+        : "How would you explain " + card.title + " in one sentence?";
+  if (checks === 4)
+    return card.id === "ebitda"
+      ? "An industrial business earns £15m EBITDA at eight times earnings. What is its enterprise value and why might that comparison fail for a bank?"
+      : card.id === "regression"
+        ? "Could a high training R² hide failure on new data? How would you test it?"
+        : "How would you challenge one assumption? " + card.probe;
+  return card.probe;
+}
 export function trace(tax: number) {
   const relief = tax / 10,
     income = relief - 10;
