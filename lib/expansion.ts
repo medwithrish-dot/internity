@@ -1,5 +1,6 @@
 import { repairQuestions } from "./exhibits.ts";
 import { deals } from "./dealCases.ts";
+import {sectors} from "./sectors.ts";
 import { grids } from "./logic.ts";
 import { finance } from "./finance.ts";
 import type { Question } from "./types.ts";
@@ -8,6 +9,7 @@ import type { Question } from "./types.ts";
 export const preview: Question[] = [
   ...repairQuestions,
   ...deals,
+  ...sectors,
   ...finance,
   ...grids.map((x) => x.q),
 ];

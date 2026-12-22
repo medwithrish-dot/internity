@@ -36,7 +36,7 @@ export function calculate(input: string) {
   if (!Number.isFinite(result) || pos !== tokens.length) throw Error(input);
   return (Math.sign(result) * Math.round(Math.abs(result) * 100 + 1e-8)) / 100;
 }
-function brief(
+export function buildBrief(
   name: string,
   names: string,
   data: string,
@@ -100,8 +100,9 @@ function brief(
       q.text += " (" + unit + ", round to two decimals if needed.)";
     }
   }
-  deals.push(...items);
+  return items;
 }
+function brief(...args:Parameters<typeof buildBrief>){deals.push(...buildBrief(...args));}
 
 brief(
   "Harbour Lane · Acquisition shortlist",
