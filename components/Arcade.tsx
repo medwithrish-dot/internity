@@ -16,6 +16,8 @@ import {
 } from "lucide-react";
 import GameShelf, { GamePreview } from "./GameShelf";
 import GameRound from "./GameRound";
+import Studio from "./arcade/Studio";
+import { catalog } from "./arcade/catalog";
 import { games, freeGames, gameUrl, type GameName } from "@/lib/games";
 import { review } from "@/lib/gameEngine";
 import { post } from "@/lib/post";
@@ -55,6 +57,12 @@ function freshSeed(previous: number) {
   const seed = crypto.getRandomValues(new Uint32Array(1))[0];
   return seed === previous ? (seed + 1) >>> 0 : seed;
 }
+function navigate(name: string) {
+  if (name) window.history.pushState(null, "", gameUrl(name));
+  else window.history.replaceState(null, "", "/games");
+  window.scrollTo(0, 0);
+}
+
 export default function Arcade({
   premium,
   local,
@@ -66,7 +74,12 @@ export default function Arcade({
 }) {
   const query = useSearchParams();
   const [group, filter] = useState("All games");
-  const game = games.find((g) => g[0] === query.get("game"));
+  const name = query.get("game");
+  const game = games.find(([title]) => title === name);
+  // Saved retries always use the original engine, seed and round indices.
+  const classic = game && (query.get("classic") === "1" || query.has("retry"));
+  const id = name === "Profile" ? "profile" : catalog.find((g) => g.name === name)?.id;
+  if (id && !classic) return <Studio key={id} id={id} onNavigate={navigate} />;
   if (!game)
     return (
       <GameShelf
@@ -74,10 +87,7 @@ export default function Arcade({
         local={local}
         group={group}
         filter={filter}
-        onSelect={(i) => {
-          window.history.pushState(null, "", gameUrl(games[i][0]));
-          window.scrollTo(0, 0);
-        }}
+        onSelect={navigate}
       />
     );
   return (
@@ -196,10 +206,7 @@ function Game({
         <button
           className="link"
           disabled={phase === "saving" || busy}
-          onClick={() => {
-            window.history.replaceState(null, "", "/games");
-            window.scrollTo(0, 0);
-          }}
+          onClick={() => navigate("")}
         >
           <ArrowLeft size={16} />
           Leave game

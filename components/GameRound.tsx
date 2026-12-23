@@ -256,10 +256,11 @@ export default function GameRound({
       if (e.repeat || e.ctrlKey || e.altKey || e.metaKey || e.isComposing)
         return;
       let choice = -1;
-      if (/^[1-4]$/.test(e.key)) choice = Number(e.key) - 1;
-      else if (size === 2 && e.key === "ArrowLeft") choice = 0;
-      else if (size === 2 && e.key === "ArrowRight") choice = 1;
-      else if (
+      if (size === 2) {
+        if (e.key === "1" || e.key === "ArrowLeft") choice = 0;
+        if (e.key === "0" || e.key === "ArrowRight") choice = 1;
+      } else if (/^[1-4]$/.test(e.key)) choice = Number(e.key) - 1;
+      if (
         game === "Dispatch Filter" &&
         e.code === "Space" &&
         !(e.target instanceof HTMLButtonElement)
@@ -393,7 +394,7 @@ export default function GameRound({
                 );
               }}
             >
-              <kbd>{j + 1}</kbd>
+              <kbd>{size === 2 && j === 1 ? 0 : j + 1}</kbd>
               {o === "←" || o === "→" ? <Arrow symbol={o} /> : <b>{o}</b>}
             </button>
           ))
@@ -404,7 +405,7 @@ export default function GameRound({
           {game === "Dispatch Filter" && timed
             ? "Press 1 or tap Accept. Wait for other parcels."
             : size === 2
-              ? "Tap a choice, press 1 or 2, or use ← and →."
+              ? "Tap a choice, press 1 or 0, or use ← and →."
               : "Tap a choice or use keys 1 to " + size + "."}
         </small>
         {!scored && (

@@ -1,3 +1,148 @@
+.route-hub{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;background:#ffffffd9;border:1px solid #d8e2f4;padding:9px 15px;border-radius:15px}
+.route-list,.route-list a,.route-hub summary,.route-more a{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.route-list a,.route-hub summary{color:var(--ink);border-radius:9px;padding:8px;font-size:14px;font-weight:700}
+.route-hub summary{color:#244acb;list-style:none}
+.route-hub summary::-webkit-details-marker{display:none}
+.route-list svg:first-child{color:#335aeb}
+.route-list svg:last-child{color:#6a7da1}
+.route-hub summary:hover,.route-list a:hover{background:#edf3ff}
+.route-hub details[open]{width:100%}
+.route-hub details[open] summary svg:last-child{transform:rotate(180deg)}
+.route-more{padding:0 8px 12px}
+.route-more>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:18px 12px}
+.route-more p{font-size:14px;margin:0 0 16px}
+.route-more h3{font-size:16px;margin-bottom:4px}
+.route-more a{font-size:14px;color:#2347bd;padding-block:3px}
+.route-more a:hover{text-decoration:underline}
+@media(max-width:680px){.route-hub{padding:7px;gap:0}.route-list{display:contents}.route-hub :is(summary,.route-list a){font-size:13px;padding:8px 4px;gap:4px}.route-list svg:last-child{display:none}.route-more>div{grid-template-columns:1fr 1fr}.route-more a{font-size:13px;gap:2px}.route-more svg{display:none}}
+.shelf .shelfIntro {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 26px;
+  margin-bottom: 22px;
+}
+.shelfIntro .eyebrow,
+.shelfActions,
+.gameBody .circuitTag {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.shelfIntro .eyebrow svg {
+  transform: rotate(-8deg);
+}
+.shelfIntro h1 {
+  font-size: clamp(34px, 4.5vw, 50px);
+  letter-spacing: -0.055em;
+  margin: 5px 0 8px;
+}
+.shelfIntro p {
+  max-width: 54ch;
+  font-size: 16px;
+  line-height: 1.45;
+  margin: 0;
+  text-wrap: pretty;
+}
+.shelfActions {
+  flex-shrink: 0;
+  gap: 12px;
+}
+.shelfActions .btn {
+  flex-wrap: nowrap;
+  min-height: 46px;
+  padding-inline: 18px;
+  border-radius: 13px;
+  transition: background 160ms, box-shadow 160ms;
+}
+.shelfActions .btn:not(.alt) {
+  box-shadow: 0 3px 0 #1836bc, 0 7px 18px #2959e52b;
+}
+.shelfActions .btn:not(.alt):hover {
+  box-shadow: 0 3px 0 #112eac, 0 7px 24px #2959e542;
+}
+.shelfActions .alt {
+  border-color: #c4d0fb;
+  color: #1f40be;
+  box-shadow: 0 3px 0 #d7e1ff;
+}
+.shelf .filters {
+  margin: 20px 0;
+}
+.shelf .game-picture {
+  width: min(100%, 320px);
+  height: 100%;
+  filter: drop-shadow(0 7px 8px color-mix(in srgb, var(--tone) 13%, transparent));
+}
+.gameBody .circuitTag {
+  font-size: 12px;
+  line-height: 1.5;
+  font-weight: 700;
+  padding: 3px 9px;
+  gap: 4px;
+  border-radius: 20px;
+  color: #2646c4;
+  background: #ebf0ff;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .shelf .game-picture {
+    transition: transform 220ms ease-out;
+  }
+  .shelf .gameCard:is(:hover, :focus-visible) .game-picture {
+    transform: translateY(-2px) scale(1.05);
+  }
+}
+@media (max-width: 860px) {
+  .shelf .shelfIntro {
+    gap: 15px;
+  }
+  .shelfActions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .shelf .filters button {
+    padding-inline: 12px;
+  }
+}
+@media (max-width: 680px) {
+  .shelf .shelfIntro {
+    flex-direction: column;
+    align-items: stretch;
+    margin-bottom: 18px;
+  }
+  .shelfIntro p {
+    font-size: 15px;
+  }
+  .shelfActions {
+    flex-direction: row;
+    gap: 9px;
+  }
+  .shelfActions .btn {
+    flex: 1;
+    min-height: 42px;
+    font-size: 14px;
+    gap: 6px;
+    padding: 8px 5px;
+  }
+  .shelf .filters {
+    margin: 16px 0;
+  }
+  .shelf .filters .row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+    gap: 6px;
+  }
+  .shelf .filters .row button {
+    padding: 8px 3px;
+    min-height: 38px;
+    font-size: 13px;
+  }
+  .shelf .filters small {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+}
 .arcadeRoom {
   max-width: 835px;
   padding: 30px 0 60px;

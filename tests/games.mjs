@@ -36,7 +36,9 @@ async function play(game) {
     assert.ok(check, name + " board should fit");
   };
   try {
-    await p.goto(gameUrl(name));
+    // These cases exercise the account-scored engine. The practice circuit
+    // is covered separately with its own clock and local results.
+    await p.goto(gameUrl(name) + "&classic=1");
     await btn("Try 3 practice rounds").click();
     await p.keyboard.press("1"); // input should have no effect during the lead-in
     await response.waitFor();
@@ -69,6 +71,8 @@ async function play(game) {
     assert.ok(await p.locator(".gameReview p").innerText());
     await btn("Leave game").click();
     await p.getByRole("button", { name: new RegExp(name) }).click();
+    if (["Signal Dock","Dispatch Filter","Harbour Dispatcher","Beacon Trail"].includes(name))
+      await p.getByRole("link", { name: "Original drill & account reports" }).click();
     const started = p.waitForResponse(
       (r) =>
         r.url().endsWith("/api/attempts") && r.request().method() === "POST",
@@ -91,7 +95,7 @@ async function play(game) {
       if (i % 3 === 0) await keys.nth(choice).tap();
       else if (i % 3 === 1 && item.options.length === 2)
         await p.keyboard.press(choice ? "ArrowRight" : "ArrowLeft");
-      else await p.keyboard.press(String(choice + 1));
+      else await p.keyboard.press(item.options.length === 2 && choice === 1 ? "0" : String(choice + 1));
     }
     await p.waitForURL("**/reports/*", { timeout: 25000 });
     await p.getByText("Round results").waitFor();
@@ -152,7 +156,7 @@ async function checkPractice() {
     const answer = async (wrong) => {
       const lines = await p.locator(".codeCue>div").allTextContents();
       assert.equal(lines.length, 2);
-      await p.keyboard.press((lines[0] === lines[1]) !== wrong ? "1" : "2");
+      await p.keyboard.press((lines[0] === lines[1]) !== wrong ? "1" : "0");
     };
     let missed;
     for (let j = 0; j < 6; j++) {
@@ -182,7 +186,7 @@ async function checkPractice() {
     await btn("Timed").click();
     await btn("Try 3 practice rounds").click();
     await p.getByText("Time’s up", { exact: true }).waitFor();
-    await p.goto(gameUrl("Signal Dock"));
+    await p.goto(gameUrl("Signal Dock") + "&classic=1");
     await btn("Timed").click();
     await btn("Try 3 practice rounds").click();
     await p.keyboard.press("ArrowLeft");

@@ -2,6 +2,10 @@ import Arcade from "@/components/Arcade";
 import { viewer, local, read } from "@/lib/store";
 import { gameMistakes } from "@/lib/gameEngine";
 import "./games.css";
+import "./circuit.css";
+import "./memory.css";
+import "./learning.css";
+import "./decisions.css";
 export const metadata = {
   title: "Cognitive games for internship assessments | Internity",
 };

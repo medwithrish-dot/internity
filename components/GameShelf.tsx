@@ -4,11 +4,16 @@ import {
   ArrowRight,
   Check,
   Clock3,
+  Gamepad2,
   Play,
+  Radar,
   RotateCcw,
   LockKeyhole,
 } from "lucide-react";
 import { games, freeGames } from "@/lib/games";
+import { catalog, timedIds } from "./arcade/catalog";
+import { picture } from "./arcade/art";
+import PracticeRoutes from "./PracticeRoutes";
 
 type Game = (typeof games)[number][0];
 const previews: Record<Game, [string, string, string]> = {
@@ -78,7 +83,26 @@ const previews: Record<Game, [string, string, string]> = {
     "blue",
   ],
 };
-const groups = ["All games", "Speed", "Focus", "Memory", "Logic"];
+const groups = ["All games", "Speed", "Focus", "Memory", "Judgement", "Logic"];
+// Keep the original index for scored-game entitlements, independent of shelf order.
+const cards = [
+  ...catalog.map((game) => ({
+    ...game,
+    kind: "circuit" as const,
+    time: game.time + (timedIds.includes(game.id) ? " per answer" : ""),
+  })),
+  ...games
+    .map(([name, skill, , rounds, ms], index) => ({
+      kind: "classic" as const,
+      index,
+      name,
+      skill,
+      group: previews[name][0],
+      copy: previews[name][1],
+      time: rounds + " rounds · " + ms / 1000 + "s each",
+    }))
+    .filter(({ name }) => !catalog.some((game) => game.name === name)),
+];
 function Art({ name }: { name: Game }) {
   const left = <ArrowLeft strokeWidth={3} size={34} />,
     right = <ArrowRight strokeWidth={3} size={34} />;
@@ -228,20 +252,38 @@ export default function GameShelf({
 }: {
   premium: boolean;
   local: boolean;
-  onSelect: (j: number) => void;
+  onSelect: (name: string) => void;
   group: string;
   filter: (g: string) => void;
 }) {
+  const visible = cards.filter(
+    (card) => group === groups[0] || group === card.group,
+  );
   return (
     <main className="wrap shelf">
-      <div className="eyebrow">Practice arcade</div>
-      <h1>Cognitive games</h1>
-      <p>
-        Practise any game for free at your own pace. Switch to timed rounds when
-        you’re ready for a challenge.
-      </p>
+      <div className="shelfIntro">
+        <div>
+          <div className="eyebrow">
+            <Gamepad2 size={19} aria-hidden /> Practice arcade
+          </div>
+          <h1>Cognitive games</h1>
+          <p>
+            Play one game or try the {catalog.length}-game circuit. Your circuit scores
+            stay private in this browser.
+          </p>
+        </div>
+        <div className="shelfActions">
+          <button className="btn" onClick={() => onSelect("Profile")}>
+            <Radar size={19} aria-hidden /> Skills profile
+          </button>
+          <button className="btn alt" onClick={() => onSelect(catalog[0].name)}>
+            Start circuit <ArrowRight size={17} aria-hidden />
+          </button>
+        </div>
+      </div>
+      <PracticeRoutes />
       <div className="row spread filters">
-        <div className="row">
+        <div className="row" role="group" aria-label="Filter games by skill">
           {groups.map((g) => (
             <button
               key={g}
@@ -252,31 +294,36 @@ export default function GameShelf({
             </button>
           ))}
         </div>
-        <small aria-live="polite">
-          {
-            games.filter(
-              ([name]) => group === groups[0] || group === previews[name][0],
-            ).length
-          }{" "}
-          games
-        </small>
+        <small aria-live="polite">{visible.length} games</small>
       </div>
       <div className="shelfGrid">
-        {games.map(([name, skill, , n, ms], j) => {
-          const [category, copy] = previews[name];
-          if (group !== groups[0] && group !== category) return null;
-          const locked = !premium && j >= freeGames;
+        {visible.map((card) => {
+          const { name, skill, copy, time } = card;
+          const locked =
+            card.kind === "classic" && !premium && card.index >= freeGames;
           return (
             <button
               className="gameCard panel tile"
               key={name}
-              onClick={() => onSelect(j)}
+              onClick={() => onSelect(name)}
             >
-              <GamePreview name={name} />
+              {card.kind === "circuit" ? (
+                <span
+                  className={"gameArt " + card.tone}
+                  aria-hidden
+                  dangerouslySetInnerHTML={{ __html: picture(card.id) }}
+                />
+              ) : (
+                <GamePreview name={card.name} />
+              )}
               <span className="gameBody">
                 <span className="row spread">
                   <span className="eyebrow">{skill}</span>
-                  {j < freeGames ? (
+                  {card.kind === "circuit" ? (
+                    <span className="circuitTag">
+                      <Radar size={13} aria-hidden /> Circuit
+                    </span>
+                  ) : card.index < freeGames ? (
                     <span className="freeTag">Free</span>
                   ) : locked ? (
                     <small className="row">
@@ -290,7 +337,7 @@ export default function GameShelf({
                 <span className="row spread gameFoot">
                   <span>
                     <Clock3 size={15} />
-                    {n} rounds · {ms / 1000}s each
+                    {time}
                   </span>
                   <span>
                     <Play fill="currentColor" size={13} />

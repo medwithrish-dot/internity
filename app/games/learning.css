@@ -1,0 +1,173 @@
+.lr-wrap {
+  width: 100%;
+  margin-inline: auto;
+  text-align: center;
+  color: #14203d;
+  font-variant-numeric: tabular-nums;
+  --lr-ink: #14203d;
+  --lr-accent: #2c50ed;
+}
+.lr-wrap button { touch-action: manipulation; }
+.lr-wrap button:focus-visible { outline: 3px solid #2c50ed; outline-offset: 3px; }
+.lr-sky, .lr-lock {
+  isolation: isolate;
+  position: relative;
+  border: 1px solid #d9e3fd;
+  background: linear-gradient(145deg,#f5f8ff,#e6edff);
+  border-radius: 22px;
+  padding: 18px 10px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.lr-sky { min-height: clamp(236px,36vh,310px); gap: clamp(13px,2.5vh,23px); }
+.lr-sky.lr-day { background: linear-gradient(140deg,#fff8e8,#ffe5a7); color: #74420d; border-color: #f4d592; }
+.lr-sky.lr-night { background: linear-gradient(145deg,#23376e,#172040); color: #fff; border-color: #293865; }
+.lr-horizon { color: #4a70d0; position: absolute; z-index: -1; inset: auto 0 0; width: 100%; height: 72%; }
+.lr-day .lr-horizon { color: #df8019; }
+.lr-night .lr-horizon { color: #8899fa; }
+.lr-sky-question, .lr-stop-note {
+  font-size: clamp(15px,2.4vw,18px);
+  font-weight: 720;
+  letter-spacing: -.02em;
+  line-height: 1.3;
+  min-height: 1.3em;
+}
+.lr-sky-question { display: flex; align-items: center; justify-content: center; gap: .3em; }
+.lr-weather { width: 1.25em; height: 1.25em; flex: none; vertical-align: middle; }
+.lr-pair { display: flex; align-items: stretch; justify-content: center; gap: clamp(12px, 2vw, 22px); }
+.lr-stamp {
+  width: clamp(88px, min(31vw,18vh), 144px);
+  aspect-ratio: 1;
+  border: 1px solid #fff;
+  border-radius: 19%;
+  background: #fff;
+  color: var(--lr-ink);
+  box-shadow: 0 5px 0 #41558922, 0 9px 18px #2745820e;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 6%;
+  font-size: clamp(12px,2vw,14px);
+  font-weight: 690;
+  line-height: 1.2;
+}
+.lr-stamp svg { display: block; height: auto; width: 59%; aspect-ratio: 1; }
+.lr-outcome {
+  max-width: 100%;
+  padding: 6px 12px;
+  color: var(--lr-ink);
+  background: rgb(255 255 255 / .9);
+  border-radius: 999px;
+  font-size: clamp(12px,2.4vw,14px);
+  line-height: 1.3;
+  font-weight: 590;
+}
+.lr-response { margin: 14px auto 0; }
+.lr-response .choices { margin: 0; }
+.lr-response .choices button { display:flex; align-items:center; justify-content:center; gap: .45em; }
+.lr-response .choices button:disabled { opacity:.6; }
+.lr-response .choices .lr-selected:disabled { opacity: 1; }
+.lr-confidence { width: min(100%,560px); margin: 0 auto; }
+.lr-scale { display: grid; grid-template-columns: repeat(11,1fr); gap: clamp(2px,.62vw,7px); }
+.lr-scale button {
+  min-width: 0;
+  background: #edf2ff;
+  border: 1px solid #d7e0ff;
+  color: var(--lr-ink);
+  font-size: clamp(12px,2.3vw,16px);
+  font-weight: 720;
+  padding: 0;
+  height: 42px;
+  border-radius: 10px;
+}
+.lr-scale button:hover { background: #dae4ff; }
+.lr-scale button[aria-pressed=true] { background: var(--lr-accent); color: #fff; border-color: var(--lr-accent); }
+.lr-anchors { display: flex; justify-content: space-between; margin: 5px 0 9px; font-size: 12px; line-height:1.3; color: #506082; }
+.lr-save { width: min(260px,100%); }
+.lr-wrap button:disabled { opacity: .57; cursor: default; }
+.lr-post { min-height: 48px; display: grid; place-items: center; font-size: 15px; font-weight: 670; }
+.lr-lock {
+  background:
+    radial-gradient(circle at 50% 50%, transparent 0 38%, #d2dfff70 38.1% 38.3%, transparent 38.4% 51%, #d2dfff70 51.1% 51.3%, transparent 51.4%),
+    linear-gradient(150deg, #f8fbff,#e5ecff);
+  gap: 11px;
+  padding-block: 15px;
+}
+.lr-dial {
+  display: block;
+  width: min(94%,clamp(194px,34vh,282px));
+  aspect-ratio: 1;
+  height: auto;
+  overflow: visible;
+  filter: drop-shadow(0 7px 5px #10275d26);
+  font-family: inherit;
+  user-select: none;
+}
+.lr-pins { display: flex; gap: 3px; align-items: center; margin-top: 4px; }
+.lr-pins i { display: block; width: clamp(9px,3vw,14px); height: 7px; border-radius: 3px; background: #c0cde9; }
+.lr-pins i:nth-child(2n+1):not(:first-child) { margin-left: 6px; }
+.lr-pins i.lr-current { background: var(--lr-accent); }
+.lr-pins i.lr-hit { background: #148867; }
+.lr-safe-actions { margin-top: 14px; display: flex; justify-content:center; gap: 10px; }
+.lr-safe-actions .lr-stop {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  max-width: 390px;
+  font-size: clamp(14px,2vw,17px);
+}
+.lr-stop kbd {
+  display:inline-grid;
+  place-items:center;
+  color: #fff;
+  border-radius: 6px;
+  border: 1px solid #ffffff7d;
+  min-width: 1.8em;
+  height: 1.85em;
+  background: #ffffff21;
+  font-size: .86em;
+  font-weight: 600;
+  font-family: inherit;
+  line-height: 1;
+}
+.lr-finish {
+  background: #f4f6fc;
+  color: #334466;
+  border: 1px solid #dee5f1;
+  border-radius: 14px;
+  min-height: 48px;
+  font-size: clamp(13px,2vw,15px);
+  font-weight: 650;
+  padding: 10px clamp(12px,2vw,22px);
+}
+.lr-finish:enabled:hover { background: #e6edfc; }
+.lr-safe .lr-hint { margin: 9px 0 0; color:#546584; line-height:1.4; font-size: 13px; }
+@media (max-width:480px) {
+  .lr-safe-actions .lr-stop { gap: 6px; padding-inline: 7px; }
+  .lr-safe-actions { gap: 7px; }
+  .lr-lock { gap: 7px; }
+  .lr-scale button { border-radius: 6px; height: 46px; }
+  .lr-outcome { border-radius: 14px; }
+  .lr-stop-note { min-height: 2.6em; display: grid; place-items: center; }
+  .lr-sky { padding-inline: 6px; }
+  .lr-pins {gap: 2px;}
+  .lr-pins i:nth-child(2n+1):not(:first-child) { margin-left: 4px; }
+}
+@media (max-height: 670px) {
+  .lr-lock, .lr-sky { gap: 9px; padding-block: 10px; }
+  .lr-sky { min-height: 192px; }
+  .lr-dial { width: min(86%,clamp(145px,33vh,228px)); }
+  .lr-response, .lr-safe-actions {margin-top:10px;}
+}
+@media (max-height:480px) and (min-width:500px) {
+  .lr-sky, .lr-lock { min-height: 0; padding-block: 7px; gap: 7px; }
+  .lr-outcome {font-size: 12px; padding: 4px 8px;}
+  .lr-stamp {width: 70px;}
+  .lr-dial {width: min(36vh,160px);}
+  .lr-safe .lr-hint { display: none; }
+}

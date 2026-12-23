@@ -113,15 +113,22 @@ try {
   await btn("Skip question").click();
   await page.getByText("Rehearsal complete").waitFor();
   await open("/games");
-  assert.equal(await page.locator(".gameCard .gameArt").count(), 13);
+  assert.equal(await page.locator(".gameCard .gameArt").count(), 19);
   await btn("Memory").click();
-  assert.equal(await page.locator(".gameCard").count(), 3);
+  assert.equal(await page.locator(".gameCard").count(), 5);
   await page.getByRole("button", { name: /Beacon Trail/ }).click();
   await btn("Leave game").click();
   await btn("All games").waitFor();
   assert.equal(await btn("Memory").getAttribute("aria-pressed"), "true");
   await btn("All games").click();
   await page.getByRole("button", { name: /Signal Dock/ }).click();
+  await btn("Start game").click();
+  await page.locator(".arrow-row").waitFor();
+  assert.equal(await page.locator(".target-slot").count(), 5);
+  assert.deepEqual(await page.locator(".speed-choices kbd").allTextContents(), ["1","0"]);
+  await btn("Leave game").click();
+  await page.getByRole("button", { name: /Signal Dock/ }).click();
+  await page.getByRole("link", { name: "Original drill & account reports" }).click();
   await btn("Try 3 practice rounds").click();
   for (let j = 0; j < 3; j++) {
     await page.locator(".arrowSignal").waitFor();

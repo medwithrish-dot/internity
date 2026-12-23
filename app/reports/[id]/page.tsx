@@ -71,7 +71,7 @@ export default async function Page({
                 Practise mistakes ({mistakes.length})
               </Link>
             )}
-            <Link href={gameUrl(s.game!)} className="btn alt">
+            <Link href={gameUrl(s.game!) + "&classic=1"} className="btn alt">
               Play again
             </Link>
           </div>
