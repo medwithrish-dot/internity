@@ -196,8 +196,10 @@ function Game({ id, active }: { id: number; active: boolean }) {
   </section>;
 }
 
-export default function Lab() {
-  const [current,setCurrent] = useState(0);
+export default function Lab({ drill }: { drill?: string }) {
+  const [current,setCurrent] = useState(() =>
+    Math.max(0, subjects.findIndex(subject => subject.type.toLowerCase() === drill)),
+  );
   return <>
     <div role="group" aria-label="Reasoning games" className="rs-tabs">
       {subjects.map(({label,type,icon:Icon},i)=>

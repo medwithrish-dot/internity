@@ -1,6 +1,6 @@
 export const decisionsGames = {};
 /* Offline decision games. All values are fictional practice points. */
-(() => {
+export const decisionMath = (() => {
   'use strict';
   const random = n => Math.floor(Math.random() * n);
   const shuffle = items => {
@@ -13,6 +13,15 @@ export const decisionsGames = {};
   const number = n => String(Math.round(n * 10) / 10);
   const signed = n => n > 0 ? '+' + number(n) : number(n);
   const keyOf = key => key === '1' || key === 'ArrowLeft' ? 1 : key === '0' || key === 'ArrowRight' ? 0 : -1;
+  // Leave ordinary keys to the browser, especially Enter and Space on buttons.
+  function listen(c, choose) {
+    c.stage.focus({preventScroll: true});
+    c.keys(key => {
+      const action = keyOf(key);
+      if (action < 0) return false;
+      choose(action);
+    });
+  }
   const average = rows => Math.round(rows.reduce((sum,r) => sum + r.points, 0) / rows.length);
   const actions = (left,right) => `<div class="choices dec-choices">
     <button type="button" data-first><kbd>1</kbd> ${left}</button>
@@ -22,8 +31,10 @@ export const decisionsGames = {};
     el.innerHTML = `<button type="button" data-next class="primary dec-next">${label} <kbd>Enter</kbd></button>`;
     let done = false;
     const once = () => { if (!done) { done = true; next(); } };
-    el.querySelector('[data-next]').onclick = once;
-    c.keys(key => { if (key === 'Enter') once(); });
+    const button = el.querySelector('[data-next]');
+    button.onclick = once;
+    button.focus({preventScroll:true});
+    c.keys(key => { if (key !== 'Enter') return false; once(); });
   }
 
   // A balloon starts with two safe pumps. Later risks increase by "step"
@@ -95,7 +106,7 @@ export const decisionsGames = {};
       const progress = complete => c.hud('Balloon ' + (ix+1) + ' of ' + steps.length, (ix + +complete) / steps.length, banked + ' banked');
       progress(false);
       c.stage.innerHTML = `<div class="dec-wrap">
-        <p class="dec-how">Pump for 10 points or bank this balloon. A burst loses its loose points.</p>
+        <p class="dec-how">Each pump adds 10 points. Bank them before the balloon bursts.</p>
         <div class="dec-sky">
           <div class="dec-balloon">${balloonArt}</div>
           <div class="dec-readout" aria-live="polite" aria-atomic="true"></div>
@@ -140,7 +151,7 @@ export const decisionsGames = {};
         const verdict = action && points === 100 ? 'A sound choice despite the burst.' :
           count < best ? 'There was room to grow.' :
           count > best || (action && points < 100) ? 'You took extra risk.' : 'A well-timed stop.';
-        const explain = 'At ' + p + '% risk, one pump then banking averaged ' + expectation + ' points versus ' + count*10 + ' for banking now.';
+        const explain = 'At ' + p + '% risk, one more pump was worth ' + expectation + ' on average. Banking was worth ' + count*10 + '.';
         rounds.push({label:'Balloon '+(ix+1), points, detail:ending + ' at ' + count*10 + ' loose points. ' + explain + ' Best stop at ' + best*10 + '.'});
         progress(true);
         read.innerHTML = `<span class="dec-tag">${ending} · ${points}/100</span>
@@ -151,13 +162,13 @@ export const decisionsGames = {};
         advance(c, c.stage.querySelector('.dec-act'), finished ? 'See results' : 'Next balloon', finished ? () => c.end({
           score: average(rounds),
           stats:[['Points banked',String(banked)],['Bursts',bursts + ' of ' + steps.length],['Pumps',String(totalPumps)]],
-          note:'Each balloon starts at 100. The score subtracts expected points sacrificed by your choices as a percentage of the best average payout. A burst alone costs no marks.',
+          note:'Each balloon starts at 100. Losing 10% of the best expected payout through your choices costs 10 marks. A burst alone costs no marks.',
           rounds
         }) : play);
       };
       first.onclick = () => respond(1);
       last.onclick = () => respond(0);
-      c.keys(key => respond(keyOf(key)));
+      listen(c, respond);
       refresh();
     };
     play();
@@ -252,7 +263,7 @@ export const decisionsGames = {};
     return {our,their,board,river:rest[random(44)],...rivers(our,their,board,rest),pot:60,cost:shouldCall?10:30};
   }
   const cardFace = card => {
-    if (card === null) return '<span class="dec-card dec-hidden" aria-label="River hidden"><b>?</b></span>';
+    if (card === null) return '<span class="dec-card dec-hidden" role="img" aria-label="River hidden"><b>?</b></span>';
     const r=rank(card), s=suit(card), label=r===10 ? '10' : rankText[r];
     return `<span class="dec-card${s===1||s===2 ? ' dec-red' : ''}" role="img" aria-label="${label} of ${suitText[s]}"><b>${label}</b><i>${faces[s]}︎</i></span>`;
   };
@@ -274,18 +285,18 @@ export const decisionsGames = {};
       const oddsText = wins+' wins · '+ties+' ties · '+(44-wins-ties)+' losses';
       let settled=false;
       progress(false);
-      const seats = (label,hole) => `<div class="dec-seat"><strong>${label}</strong>
+      const seats = (label,hole) => `<div class="dec-seat" role="group" aria-label="${label}"><strong>${label}</strong>
         <div class="dec-pair">${cardsRow(hole)}</div>
         <span>${hand(hole,board)}</span></div>`;
       c.stage.innerHTML = `<div class="dec-wrap">
-        <p class="dec-how">One card left. Call if your chance of winning, plus half the tie chance, beats the threshold.</p>
+        <p class="dec-how" aria-live="polite">Call when your win chance plus half your tie chance exceeds the threshold.</p>
         <div class="dec-table">
           <div class="dec-price">
             <div><span>Pot</span><b>${pot}</b></div>
             <div><span>Call cost</span><b>${cost}</b></div>
             <div><span>Threshold</span><b>${pct(required)}</b></div>
           </div>
-          <div class="dec-board">${cardsRow(board)}<div class="dec-river">${cardFace(null)}</div></div>
+          <div class="dec-board" role="group" aria-label="Community cards">${cardsRow(board)}<div class="dec-river">${cardFace(null)}</div></div>
           <div class="dec-match">${seats('Your hand',our)}<span>VS</span>${seats('Opponent',their)}</div>
         </div>
         <div class="dec-odds" aria-live="polite">
@@ -297,6 +308,7 @@ export const decisionsGames = {};
       const odds = c.stage.querySelector('.dec-odds');
       c.stage.querySelector('.dec-count').onclick = () => {
         odds.innerHTML = `<strong>${oddsText}</strong><span>Divide wins plus half the ties by 44.</span>`;
+        c.stage.querySelector('[data-first]').focus({preventScroll:true});
       };
       const answer = action => {
         if (action < 0 || settled) return;
@@ -307,7 +319,7 @@ export const decisionsGames = {};
         calls+=action;
         if (correct) good++;
         const verdict = (action ? 'Called' : 'Folded')+' · '+signed(change)+' chips';
-        const maths = `${pct(equity)} equity ${expected>0 ? '>' : '<'} ${pct(required)} needed. Call value ${signed(expected)} chips.`;
+        const maths = `${pct(equity)} equity ${expected>0 ? '>' : '<'} ${pct(required)} needed. Calling averages ${signed(expected)} chips.`;
         const ending = outcome > 0 ? 'You win' : outcome < 0 ? 'Opponent wins' : 'Split pot';
         rounds.push({label:'Hand '+(ix+1), points:correct?100:0, detail:verdict+'. '+recommended+' was best. '+oddsText+'. '+maths});
         progress(true);
@@ -317,7 +329,7 @@ export const decisionsGames = {};
         seatNames[0].textContent=hand(our,future);
         seatNames[1].textContent=hand(their,future);
         if (outcome) seatNames[outcome>0 ? 0 : 1].classList.add('dec-win');
-        odds.innerHTML=`<strong>${correct ? 'Correct' : 'Better play'} · ${recommended} &nbsp; ${correct?100:0}/100</strong><span>${maths}</span>`;
+        odds.innerHTML=`<strong>${correct ? 'Correct' : 'Better play'} · ${recommended} &nbsp; ${correct?100:0}/100</strong><span>${oddsText}</span><span>${maths}</span>`;
         const finished=rounds.length===plan.length;
         advance(c,c.stage.querySelector('.dec-act'),finished?'See results':'Next hand', finished ? () => c.end({
           score: average(rounds),
@@ -328,8 +340,9 @@ export const decisionsGames = {};
       };
       c.stage.querySelector('[data-first]').onclick = () => answer(1);
       c.stage.querySelector('[data-last]').onclick = () => answer(0);
-      c.keys(key => answer(keyOf(key)));
+      listen(c, answer);
     };
     play();
   };
+  return { pokerValue, balloonValues, deal };
 })();

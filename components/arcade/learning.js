@@ -42,7 +42,8 @@ export const learningGames = {};
     <g stroke="currentColor" stroke-width="2.5" opacity=".32" stroke-linecap="round" fill="none"><path d="M72 29h98m-53-10h57m468 7h28m-12 8h74m-73-17h44"/><path d="m35 70 5-5-5-5m-5 5h10m683 7h10m-5-5v10"/></g>
   </svg>`;
   learningGames.forecast = function(c) {
-    const pairDefs = [[0,1],[2,3],[1,4],[2,1],[5,6],[7,3],[6,4],[7,0]];
+    // Every symbol appears twice, so no individual symbol identifies a pair.
+    const pairDefs = [[0,1],[2,3],[1,4],[2,5],[5,6],[7,3],[6,4],[7,0]];
     const odds = mix([95,90,70,50,40,30,15,10]);
     const pairs = pairDefs.map(([a,b],i)=>({
       name: forms[a][0] + " + " + forms[b][0], html:tile(a) + tile(b), day:odds[i]
@@ -82,13 +83,13 @@ export const learningGames = {};
         <div class="lr-sky">
           ${landscape}
           <div class="lr-sky-question">Which sky is more likely?</div>
-          <div class="lr-pair">${pair.html}</div>
+          <div class="lr-pair" role="group" aria-label="${pair.name}">${pair.html}</div>
           <div class="lr-outcome" role="status">${learn?"Learn the odds from each reveal.":final?"Rate your confidence after this choice.":"Each pair keeps the same odds."}</div>
         </div>
         <div class="lr-response">
           <div class="choices">
-            <button type="button" data-choice="1"><kbd>1</kbd>${weather(true)}</button>
-            <button type="button" data-choice="0"><kbd>0</kbd>${weather(false)}</button>
+            <button type="button" data-choice="1" aria-keyshortcuts="1"><kbd>1</kbd>${weather(true)}</button>
+            <button type="button" data-choice="0" aria-keyshortcuts="0"><kbd>0</kbd>${weather(false)}</button>
           </div>
         </div>
       </div>`;
@@ -120,7 +121,7 @@ export const learningGames = {};
         });
         sky.classList.add(outcome?"lr-day":"lr-night");
         title.innerHTML=weather(outcome)+" appeared";
-        result.textContent=late?"Time ran out":label+" chosen · "+(choice===outcome?"Matched":"Different outcome");
+        result.textContent=late?"Time ran out · "+observed+" appeared":label+" chosen · "+(choice===outcome?"Matched":observed+" appeared");
         if (final && !late) actions.innerHTML='<div class="lr-post">Confidence recorded · '+rating+'/10</div>';
         c.after(()=>{i++;trial();},final?1000:learn?770:600);
       }
@@ -129,7 +130,7 @@ export const learningGames = {};
         result.textContent=(choice?"Day":"Night")+" chosen · Take your time.";
         actions.innerHTML=`<div class="lr-confidence">
           <div class="lr-scale" role="group" aria-label="Confidence from zero to ten">${Array.from({length:11},(_,x)=>`<button type="button" data-rating="${x}" aria-pressed="false">${x}</button>`).join("")}</div>
-          <div class="lr-anchors"><span>Guessing</span><span>Certain</span></div>
+          <div class="lr-anchors"><span>0 · Guessing</span><span>10 · Certain</span></div>
           <button type="button" class="primary lr-save" disabled>Confirm rating</button>
         </div>`;
         const buttons=[...actions.querySelectorAll("[data-rating]")], save=el(".lr-save");
@@ -137,6 +138,7 @@ export const learningGames = {};
         function choose(x) {
           rating=x;
           buttons.forEach((b,n)=>b.setAttribute("aria-pressed",String(n===x)));
+          if(buttons.includes(document.activeElement)) buttons[x].focus({preventScroll:true});
           save.disabled=false;
           save.textContent="Confirm "+x+"/10";
         }
@@ -147,7 +149,7 @@ export const learningGames = {};
           else if (key==="Home") choose(0);
           else if (key==="End") choose(10);
           else if (key==="ArrowRight" || key==="ArrowLeft") choose(Math.max(0,Math.min(10,(rating??5)+(key==="ArrowRight"?1:-1))));
-          else if (key==="Enter" && rating!==null) reveal(choice,rating);
+          else if (key==="Enter" && rating!==null && (!buttons.includes(document.activeElement) || buttons[rating]===document.activeElement)) reveal(choice,rating);
           else return false;
         });
       }
@@ -238,9 +240,9 @@ export const learningGames = {};
         <div class="lr-lock">
           <div class="lr-stop-note" role="status">Stop the white marker inside the mint arc.</div>
           ${dial(target,width)}
-          <div class="lr-pins" aria-label="${pins} pins set of 12">${Array.from({length:12},(_,i)=>`<i class="${i<pins?"lr-hit":i===pins?"lr-current":""}"></i>`).join("")}</div>
+          <div class="lr-pins" role="img" aria-label="${pins} pins set of 12">${Array.from({length:12},(_,i)=>`<i class="${i<pins?"lr-hit":i===pins?"lr-current":""}"></i>`).join("")}</div>
         </div>
-        <div class="lr-safe-actions"><button type="button" class="primary lr-stop"><kbd>1</kbd> Stop marker</button><button type="button" class="lr-finish" ${tries?"":"disabled"}>Finish early</button></div>
+        <div class="lr-safe-actions"><button type="button" class="primary lr-stop" aria-keyshortcuts="1 Space"><kbd>1</kbd> Stop marker</button><button type="button" class="lr-finish" ${tries?"":"disabled"}>Finish early</button></div>
         <p class="lr-hint">Space also stops the marker. You have two turns per pin.</p>
       </div>`;
       const hand=el(".lr-hand"), display=el(".lr-display"), state=el(".lr-turn"),
@@ -269,7 +271,8 @@ export const learningGames = {};
         quit.disabled=true;
         timeout=timeout||dt>=2*turn;
         const angle=draw(Math.min(dt,2*turn));
-        const offset=((angle-target+540)%360)-180;
+        // JavaScript remainder is signed, including on the second reverse pass.
+        const offset=((angle-target+180)%360+360)%360-180;
         const accuracy=1-Math.abs(offset)/(width/2);
         const hit=!timeout && accuracy>=0;
         const error=timeout?"Out of time":Math.round(Math.abs(offset))+"° "+(hit?"off centre":offset*dir>0?"late":"early");
@@ -279,6 +282,7 @@ export const learningGames = {};
           pins++;
           totalPrecision+=accuracy;
           el(".lr-current").className="lr-hit";
+          el(".lr-pins").setAttribute("aria-label",pins+" pins set of 12");
         }
         const feedback=hit?(pin===2?"Unlocked":"Pin set"):"Miss";
         const score=hit?Math.round(70+30*accuracy):0;
@@ -303,7 +307,7 @@ export const learningGames = {};
       button.onclick=()=>resolve(false);
       quit.onclick=()=>{if(tries && !resolved) finish();};
       c.keys(key=>{
-        if(key==="1" || key===" ") resolve(false);
+        if(key==="1" || (key===" " && document.activeElement!==quit)) resolve(false);
         else return false;
       });
       c.timer(turn*2,()=>resolve(true));

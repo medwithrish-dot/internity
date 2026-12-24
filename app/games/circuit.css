@@ -97,6 +97,10 @@
 .scale-hint{font-size:14px;margin:14px 0 0}
 .profile-grid{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:22px;margin:14px 0 24px}
 .spider{width:100%}
+.spider .active-skill text{fill:#153bdd}
+.spider .active-skill path{stroke:#2142d4;stroke-width:2.5;stroke-opacity:1}
+.spider .active-skill circle{r:8px;fill:#1235cf}
+.circuit .next-skill{font-size:14px;margin-top:5px}
 .profile-rows button{display:grid;align-items:center;grid-template-columns:24px 1fr auto 58px;gap:8px;width:100%;border-bottom:1px solid #e8ebf7;text-align:left;padding:9px 3px;font-size:14px;line-height:1.25}
 .profile-rows button:hover{background:#f1f5ff}
 .profile-rows button span,.profile-rows button small{font-size:12px;color:#576d90;font-weight:600}

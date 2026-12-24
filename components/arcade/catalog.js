@@ -43,7 +43,7 @@ export const catalog = [
   {id:'balloon',name:'Air Reserve',group:'Judgement',skill:'Risk decisions',time:'10 balloons',tone:'teal',
    copy:'Inflate for points or bank your gains before the balloon bursts.',
    rules:['Press 1 to pump for 10 more points or 0 to bank your current points.',
-   'Each pump increases the burst risk. A burst loses only the points on that balloon.',
+   'The first two pumps are safe. Risk then rises with each pump. A burst loses only that balloon’s points.',
    'Watch the risk and the points still at stake. Banked points are safe.'],
    score:'Your practice score rewards decisions by expected value. An unlucky burst alone does not cost practice marks. Banked points are shown separately.',tip:'Compare the extra ten points with the amount you stand to lose.'},
   {id:'poker',name:'River Call',group:'Judgement',skill:'Probability',time:'10 hands',tone:'purple',

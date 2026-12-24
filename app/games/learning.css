@@ -151,7 +151,9 @@
   .lr-safe-actions .lr-stop { gap: 6px; padding-inline: 7px; }
   .lr-safe-actions { gap: 7px; }
   .lr-lock { gap: 7px; }
-  .lr-scale button { border-radius: 6px; height: 46px; }
+  .lr-scale { grid-template-columns: repeat(6,minmax(0,1fr)); gap: 5px; }
+  .lr-scale button { border-radius: 8px; height: 44px; font-size: 15px; }
+  .lr-scale button:last-child { grid-column: span 2; }
   .lr-outcome { border-radius: 14px; }
   .lr-stop-note { min-height: 2.6em; display: grid; place-items: center; }
   .lr-sky { padding-inline: 6px; }
