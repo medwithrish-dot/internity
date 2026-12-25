@@ -1,4 +1,5 @@
 import "server-only";
+import { grantKey } from "./complimentary";
 import { cookies } from "next/headers";
 import { cache } from "react";
 import { createHash, randomUUID } from "node:crypto";
@@ -37,7 +38,7 @@ export const viewer = cache(async () => {
   const owner =
     user?.id ??
     (token ? "g:" + createHash("sha256").update(token).digest("hex") : "");
-  let premium = false;
+  let premium = false, complimentary = false;
   if (user && !local) {
     const { data, error } = await db()
       .from("profiles")
@@ -46,8 +47,14 @@ export const viewer = cache(async () => {
       .maybeSingle();
     if (error) throw new Issue("Unable to verify your plan.", 503);
     premium = data?.plan === "premium";
+    if (!premium) {
+      const grant = await db().from("prep_notebooks").select("owner")
+        .eq("owner", grantKey(user.id)).maybeSingle();
+      complimentary = !!grant.data;
+      premium = complimentary;
+    }
   }
-  return { owner, user, premium };
+  return { owner, user, premium, complimentary };
 });
 export async function identity() {
   const v = await viewer();

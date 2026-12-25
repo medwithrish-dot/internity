@@ -26,7 +26,7 @@ export default async function Page() {
               Log in
             </Link>
           )}
-          {v.premium ? (
+          {v.complimentary ? <span>Complimentary access · No renewal</span> : v.premium ? (
             <UpgradeButton portal />
           ) : (
             <Link href="/pricing" className="link">

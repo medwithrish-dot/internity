@@ -15,6 +15,7 @@ import { games, freeGames } from "@/lib/games";
 import { monthlyPrice } from "@/lib/plans";
 import { bank } from "@/lib/bank";
 import UpgradeButton from "@/components/UpgradeButton";
+import RedeemPremium from "@/components/RedeemPremium";
 import "./pricing.css";
 export const metadata = { title: "Free and Premium plans | Internity" };
 function List({ items }: { items: string[] }) {
@@ -108,7 +109,7 @@ export default async function Page() {
           <div className="amount">
             <strong>{monthlyPrice}</strong> / month
           </div>
-          {v.premium ? (
+          {v.complimentary ? <Link className="btn" href="/assessments">Start a mock</Link> : v.premium ? (
             <UpgradeButton portal />
           ) : !open ? (
             <Link className="btn" href="/assessments">
@@ -122,7 +123,7 @@ export default async function Page() {
             </Link>
           )}
           <small>
-            {!open && !v.premium
+            {v.complimentary ? "Complimentary access · No renewal" : !open && !v.premium
               ? "Preview price · Paid signups are closed"
               : "Monthly subscription · Renews until cancelled"}
           </small>
@@ -140,6 +141,13 @@ export default async function Page() {
           />
         </article>
       </div>
+      <section id="redeem" className="panel stack" style={{ marginTop: 24, scrollMarginTop: 100 }}>
+        <h2>{v.complimentary ? "Complimentary Premium is active" : "Premium code"}</h2>
+        {v.complimentary ? <p>No expiry date or recurring charge.</p> :
+          v.premium ? <p>You already have Premium.</p> :
+          v.user ? <RedeemPremium /> :
+          <Link className="link" href="/login?next=/pricing%23redeem">Sign in to redeem a code</Link>}
+      </section>
       <section className="priceGuide">
         <h2>Make the most of one month</h2>
         <div className="studySteps">
