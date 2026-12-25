@@ -12,6 +12,7 @@ import {
   Library,
   LayoutDashboard,
   CalendarDays,
+  ClipboardList,
   Layers,
 } from "lucide-react";
 import { usePathname } from "next/navigation";
@@ -19,6 +20,12 @@ import { useEffect, useRef, useState } from "react";
 const tools = [
   ["practice", "Practice home", "Pick a topic or start a mixed set", Library],
   ["practice/library", "Question bank", "Browse individual exercises", Layers],
+  [
+    "mocks",
+    "Mock library",
+    "100 tests for each finance and tech role",
+    ClipboardList,
+  ],
   ["assessments", "Mock assessments", "Build a timed test", Timer],
   ["learn", "Student guides", "From search to offer", BookOpen],
   [

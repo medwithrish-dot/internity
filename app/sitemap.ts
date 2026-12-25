@@ -12,6 +12,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/practice",
     "/practice/library",
     "/assessments",
+    "/mocks",
     "/games",
     "/games/markets",
     "/games/markets/trader",
