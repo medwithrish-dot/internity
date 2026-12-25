@@ -16,8 +16,8 @@ const config = {
 };
 test("catalogue variants, accepted options and exact manual sets", () => {
   const ids = new Set(bank.map((q) => exerciseId(q.id)));
-  assert.equal(ids.size, 520);
-  assert.equal(promptCount, 2038);
+  assert.equal(ids.size, 840);
+  assert.equal(promptCount, 2358);
   for (let i = 0; i < 12; i++) {
     const qs = sample(i);
     assert.deepEqual(new Set(qs.map((q) => exerciseId(q.id))), ids);

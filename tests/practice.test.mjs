@@ -86,7 +86,7 @@ test("retired items cannot reuse bookmarks and results reflect completion order"
 test("each reading has all verdicts at the same level and fresh passages come first", () => {
   const reading = bank.filter((q) => q.cat === 2);
   const passages = new Set(reading.map((q) => q.context));
-  assert.equal(passages.size, 33);
+  assert.equal(passages.size, 47);
   for (const passage of passages) {
     const items = reading.filter((q) => q.context === passage);
     assert.equal(new Set(items.map((q) => q.level)).size, 1);
@@ -109,8 +109,8 @@ test("each reading has all verdicts at the same level and fresh passages come fi
       1,
     );
     assert.equal(
-      new Set(session.questions.slice(0, 33).map((q) => q.context)).size,
-      33,
+      new Set(session.questions.map((q) => q.context)).size,
+      40,
     );
     assert.equal(session.questions.length, 40);
   }

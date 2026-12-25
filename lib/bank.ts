@@ -4,6 +4,14 @@ import { workCases } from "./workCases.ts";
 import { reasoningCases } from "./reasoningCases.ts";
 import { calculations } from "./calculations.ts";
 import { caseBank } from "./caseBank.ts";
+import { operations } from "./bankCases/operations.ts";
+import { quantitative } from "./bankCases/quantitative.ts";
+import { passages } from "./bankCases/passages.ts";
+import { evidenceCases } from "./bankCases/evidence.ts";
+import { visualCases } from "./bankCases/visual.ts";
+import { deductions } from "./bankCases/deductions.ts";
+import { judgementCases } from "./bankCases/judgement.ts";
+import { technicalCases } from "./bankCases/technical.ts";
 import { shuffle, type Question } from "./types.ts";
 export function walk(i: number, n: number, p: number): number {
   if (i === 0 || i === n || p === 0.5) return i / n;
@@ -807,6 +815,14 @@ fixed.push(
   ...readingCases,
   ...workCases,
   ...reasoningCases,
+  ...operations,
+  ...quantitative,
+  ...passages,
+  ...evidenceCases,
+  ...visualCases,
+  ...deductions,
+  ...judgementCases,
+  ...technicalCases,
 );
 export const bank = [...generate(0), ...fixed];
 export function sample(seed: number) {
