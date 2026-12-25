@@ -1,8 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Clock3, Flag, X } from "lucide-react";
-import { assessmentSet, type MockQuestion } from "@/lib/mockQuestions";
-import { fields, type Field } from "./paths";
+import type { MockQuestion } from "@/lib/mockQuestions";
 import s from "./mocks.module.css";
 
 export type Attempt = { answers: number[]; expired: boolean; score: number };
@@ -41,24 +40,25 @@ export function Exhibit({ table }: { table: MockQuestion["table"] }) {
   );
 }
 export default function Assessment({
-  role,
-  set,
+  title,
+  items,
+  minutes = 12,
   timed,
   onExit,
   onFinish,
 }: {
-  role: Field;
-  set: number;
+  title: string;
+  items: MockQuestion[];
+  minutes?: number;
   timed: boolean;
   onExit: () => void;
   onFinish: (attempt: Attempt) => void;
 }) {
-  const [items] = useState(() => assessmentSet(role, set));
   const [answers, mark] = useState<number[]>(() => items.map(() => -1));
   const [flags, flag] = useState(() => items.map(() => false));
   const [i, jump] = useState(0);
   const [confirm, ask] = useState<"exit" | "finish" | null>(null);
-  const [seconds, tick] = useState(720);
+  const [seconds, tick] = useState(minutes * 60);
   const isLate = useRef<() => boolean>(() => false);
   const finished = useRef(false);
   const current = items[i];
@@ -81,7 +81,7 @@ export default function Assessment({
   });
   useEffect(() => {
     if (!timed) return;
-    const deadline = Date.now() + 720000;
+    const deadline = Date.now() + minutes * 60000;
     isLate.current = () => Date.now() >= deadline;
     function check() {
       const left = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
@@ -94,7 +94,7 @@ export default function Assessment({
       clearInterval(timer);
       document.removeEventListener("visibilitychange", check);
     };
-  }, [timed]);
+  }, [timed, minutes]);
   function late() {
     if (timed && isLate.current()) {
       finish(true);
@@ -112,9 +112,7 @@ export default function Assessment({
   return (
     <section className={s.exam}>
       <div className={s.spread}>
-        <span className={s.kicker}>
-          {fields[role]} / {formatSet(set)}
-        </span>
+        <span className={s.kicker}>{title}</span>
         <button className={s.action} onClick={() => ask("exit")}>
           Exit <X size={16} />
         </button>
@@ -253,15 +251,12 @@ export default function Assessment({
   );
 }
 export function AnswerReview({
-  role,
-  set,
+  questions,
   attempt,
 }: {
-  role: Field;
-  set: number;
+  questions: MockQuestion[];
   attempt: Attempt;
 }) {
-  const questions = assessmentSet(role, set);
   const correct = questions.filter(
     (q, n) => q.answer === attempt.answers[n],
   ).length;

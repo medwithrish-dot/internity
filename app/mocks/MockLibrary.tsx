@@ -367,7 +367,10 @@ export default function MockLibrary({
                   checks={result.checks}
                 />
               ) : (
-                <AnswerReview role={role} set={active} attempt={result} />
+                <AnswerReview
+                  questions={assessmentSet(role, active)}
+                  attempt={result}
+                />
               )}
             </div>
           </section>
@@ -384,8 +387,8 @@ export default function MockLibrary({
           </>
         ) : (
           <Assessment
-            role={role}
-            set={active}
+            title={fields[role] + " / " + formatSet(active)}
+            items={assessmentSet(role, active)}
             timed={timed}
             onFinish={finish}
             onExit={() => launch(null)}
@@ -446,6 +449,11 @@ export default function MockLibrary({
             </label>
           </div>
           <Programme {...{ role, region, company, change, setRegion }} />
+          {sector === "Finance" && (
+            <Link href="/mocks/finance">
+              Specialist finance papers <ArrowRight size={16} />
+            </Link>
+          )}
         </aside>
         <section className={s.paper}>
           <div className={s.tabs}>

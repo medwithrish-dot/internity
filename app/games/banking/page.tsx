@@ -45,6 +45,14 @@ export default async function Page({
         </span>
         <span aria-hidden>→</span>
       </Link>
+      <Link className={s.exhibits} href="/mocks/finance">
+        <BriefcaseBusiness size={21} aria-hidden />
+        <span>
+          <b>Finance assessment papers</b>
+          <small>Valuation, financial statements and market events</small>
+        </span>
+        <span aria-hidden>→</span>
+      </Link>
       <nav className={s.tracks} aria-label="Practice sets">
         {tracks.map(({ label, id, icon: Icon }) => (
           <Link
