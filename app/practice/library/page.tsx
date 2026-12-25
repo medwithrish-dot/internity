@@ -9,11 +9,14 @@ import {
 } from "@/lib/practice";
 import BankOverview, { RefreshBank } from "@/components/BankOverview";
 import PracticeNav from "@/components/PracticeNav";
-import { categories, shuffle } from "@/lib/types";
+import { categories } from "@/lib/types";
+import { dailyPreview } from "@/lib/dailyPreview";
+import { cache } from "react";
 import QuestionLibrary from "@/components/QuestionLibrary";
 import "./library.css";
 
 export const metadata = { title: "Browse assessment questions | Internity" };
+const previewDay = cache(() => Math.floor(Date.now() / 86400000));
 export default async function Page({
   searchParams,
 }: {
@@ -37,7 +40,7 @@ export default async function Page({
   const current = resumable(sessions.filter((s) => s.mode === "Learn"));
   const next =
     current?.questions.findIndex((_, i) => !current.checked.includes(i)) ?? -1;
-  const list = shuffle(mergeBank(bank, extra), 25423).map(
+  const list = mergeBank(bank, extra).map(
     ({
       id,
       cat,
@@ -66,6 +69,29 @@ export default async function Page({
       };
     },
   );
+  const summary = bankSummary(list);
+  const day = previewDay();
+  const preview = (items: typeof list) =>
+    dailyPreview(items, day).map((q) => q.id);
+  const initialSkill =
+    list.find((q) => q.cat === cat && q.skill === p.skill)?.skill ?? "";
+  // Send only the daily picks and the learner's own review material to the client.
+  const previews = [
+    preview(list),
+    ...categories.map((_, i) => preview(list.filter((q) => q.cat === i))),
+  ];
+  const special =
+    p.track === "ib" || initialSkill
+      ? preview(
+          list.filter(
+            (q) =>
+              q.cat === cat &&
+              (p.track !== "ib" || q.skill.startsWith("IB ·")) &&
+              (!initialSkill || q.skill === initialSkill),
+          ),
+        )
+      : [];
+  const visible = new Set([...previews.flat(), ...special]);
   return (
     <>
       <PracticeNav active={2} />
@@ -78,7 +104,7 @@ export default async function Page({
           ib={list.filter((q) => q.skill.startsWith("IB ·")).length}
           cases={list.filter((q) => q.collection).length}
           grids={list.filter((q) => q.skill === "Logic grids").length}
-          summary={bankSummary(list)}
+          summary={summary}
           resume={
             current
               ? "/session/" + current.id + "?question=" + Math.max(0, next)
@@ -90,9 +116,10 @@ export default async function Page({
           key={JSON.stringify(p)}
           initialCat={cat}
           banking={p.track === "ib"}
-          initialSkill={
-            list.find((q) => q.cat === cat && q.skill === p.skill)?.skill ?? ""
-          }
+          initialSkill={initialSkill}
+          previews={previews}
+          special={special}
+          totals={[summary.total, ...summary.rows.map((row) => row.total)]}
           initialState={
             p.filter === "review"
               ? "To review"
@@ -100,7 +127,13 @@ export default async function Page({
                 ? "Bookmarked"
                 : "All progress"
           }
-          questions={list}
+          questions={list.filter(
+            (q) =>
+              visible.has(q.id) ||
+              q.saved ||
+              q.resume ||
+              q.result !== undefined,
+          )}
           variants={promptCount - bank.length}
           remaining={Math.max(0, allowance(v) - units)}
         />

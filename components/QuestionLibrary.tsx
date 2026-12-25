@@ -11,12 +11,15 @@ import {
   SlidersHorizontal,
   Plus,
 } from "lucide-react";
-import { categories, levels, type Prompt } from "@/lib/types";
+import { categories, practiceLevels as levels, type Prompt } from "@/lib/types";
 import { post } from "@/lib/post";
 import Question from "./Question";
 type Preview = Prompt & { saved: boolean; result?: boolean; resume?: string };
 export default function QuestionLibrary({
   questions,
+  previews,
+  totals,
+  special,
   initialCat,
   initialState,
   initialSkill,
@@ -25,6 +28,9 @@ export default function QuestionLibrary({
   remaining,
 }: {
   questions: Preview[];
+  previews: string[][];
+  totals: number[];
+  special: string[];
   initialCat: number;
   initialSkill: string;
   banking: boolean;
@@ -39,14 +45,26 @@ export default function QuestionLibrary({
     [skill, choose] = useState(initialSkill),
     [level, grade] = useState(-1),
     [state, filter] = useState(initialState),
-    [limit, more] = useState(12);
+    [limit, more] = useState(7);
   const [selection, update] = useState<string[]>([]),
     [busy, wait] = useState(false),
     [error, fail] = useState("");
   const cap = Math.min(40, remaining);
+  const ids =
+    ib || (initialSkill && skill === initialSkill && cat === initialCat)
+      ? special
+      : previews[cat + 1];
+  const available = questions.filter(
+    (q) =>
+      ids.includes(q.id) ||
+      q.saved ||
+      q.result !== undefined ||
+      q.resume ||
+      selection.includes(q.id),
+  );
   const skills = [
     ...new Set(
-      questions
+      available
         .filter((q) => q.cat === cat && (!ib || q.skill.startsWith("IB ·")))
         .map((q) => q.skill),
     ),
@@ -55,9 +73,9 @@ export default function QuestionLibrary({
     focusIB(false);
     pick(next);
     choose("");
-    more(12);
+    more(7);
   }
-  const matching = questions.filter(
+  const matching = available.filter(
     (q) =>
       (cat < 0 || q.cat === cat) &&
       (!ib || q.skill.startsWith("IB ·")) &&
@@ -68,12 +86,20 @@ export default function QuestionLibrary({
         .toLowerCase()
         .includes(query.trim().toLowerCase()),
   );
+  const daily = matching
+    .filter((q) => ids.includes(q.id))
+    .sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id));
   const groups = [
-    { key: "All progress", name: "All", items: matching },
+    { key: "All progress", name: "Today", items: daily },
     {
       key: "Untried",
       name: "Untried",
-      items: matching.filter((q) => q.result === undefined),
+      items: daily.filter((q) => q.result === undefined),
+    },
+    {
+      key: "In progress",
+      name: "In progress",
+      items: matching.filter((q) => q.resume),
     },
     {
       key: "To review",
@@ -132,7 +158,7 @@ export default function QuestionLibrary({
         </Link>
       </div>
       <h1>
-        {ib ? "Investment banking" : (categories[cat] ?? "All questions")}
+        {ib ? "Investment banking" : (categories[cat] ?? "Daily preview")}
       </h1>
       {ib && (
         <div className="row">
@@ -151,8 +177,13 @@ export default function QuestionLibrary({
         </div>
       )}
       <p>
-        Start one exercise with <b>Practise</b> or use <b>Add</b> to build an
-        untimed set.{" "}
+        Preview up to seven questions per subject each day.{" "}
+        <Link className="link" href="/assessments">
+          Build a mock from the full bank
+        </Link>
+      </p>
+      <p>
+        Use <b>Add</b> to build an untimed set.{" "}
         {Number.isFinite(remaining)
           ? remaining + " questions left today."
           : "Up to 40 per set."}{" "}
@@ -170,16 +201,12 @@ export default function QuestionLibrary({
             aria-label="Subject"
             onChange={(e) => {
               changeSubject(+e.target.value);
-              more(12);
+              more(7);
             }}
           >
             {["All subjects", ...categories].map((c, i) => (
               <option key={c} value={i - 1}>
-                {c} (
-                {i === 0
-                  ? questions.length
-                  : questions.filter((x) => x.cat === i - 1).length}
-                )
+                {c} ({totals[i]})
               </option>
             ))}
           </select>
@@ -190,23 +217,19 @@ export default function QuestionLibrary({
                 aria-pressed={cat === i - 1}
                 onClick={() => {
                   changeSubject(i - 1);
-                  more(12);
+                  more(7);
                 }}
               >
                 {label}
-                <span>
-                  {i === 0
-                    ? questions.length
-                    : questions.filter((x) => x.cat === i - 1).length}
-                </span>
+                <span>{totals[i]}</span>
               </button>
             ))}
           </div>
           <small>
-            {questions.length} exercises ·{" "}
-            {(variants + questions.length).toLocaleString("en-GB")} prompts
-            including number variations. Checked and submitted answers count
-            across sessions. Number variations count towards the same exercise.
+            Full bank · {totals[0]} exercises ·{" "}
+            {(variants + totals[0]).toLocaleString("en-GB")} prompts including
+            number variations. Checked and submitted answers count across
+            sessions. Number variations count towards the same exercise.
           </small>
         </aside>
         <div className="stack">
@@ -219,9 +242,9 @@ export default function QuestionLibrary({
                 value={query}
                 onChange={(e) => {
                   search(e.target.value);
-                  more(12);
+                  more(7);
                 }}
-                placeholder="Search exercises and skills"
+                placeholder="Search previews and reviews"
               />
             </label>
             <select
@@ -229,7 +252,7 @@ export default function QuestionLibrary({
               value={level}
               onChange={(e) => {
                 grade(+e.target.value);
-                more(12);
+                more(7);
               }}
             >
               {["All levels", ...levels].map((l, i) => (
@@ -244,7 +267,7 @@ export default function QuestionLibrary({
                 aria-label="Skill"
                 onChange={(e) => {
                   choose(e.target.value);
-                  more(12);
+                  more(7);
                 }}
               >
                 <option value="">All skills</option>
@@ -256,14 +279,18 @@ export default function QuestionLibrary({
           </div>
           <div className="row prepFilters" role="group" aria-label="Progress">
             {groups
-              .filter((g) => g.key !== "Selected" || selection.length)
+              .filter(
+                (g) =>
+                  (g.key !== "Selected" || selection.length) &&
+                  (g.key !== "In progress" || g.items.length),
+              )
               .map(({ key, name, items }) => (
                 <button
                   key={key}
                   aria-pressed={state === key}
                   onClick={() => {
                     filter(key);
-                    more(12);
+                    more(7);
                   }}
                 >
                   {name} <b>{items.length}</b>
@@ -281,7 +308,7 @@ export default function QuestionLibrary({
                 grade(-1);
                 filter("All progress");
                 changeSubject(-1);
-                more(12);
+                more(7);
               }}
             >
               <SlidersHorizontal size={14} />
@@ -386,8 +413,8 @@ export default function QuestionLibrary({
             );
           })}
           {found.length > limit && (
-            <button className="btn alt" onClick={() => more(limit + 12)}>
-              Show more exercises
+            <button className="btn alt" onClick={() => more(limit + 7)}>
+              Show more from my history
             </button>
           )}
         </div>

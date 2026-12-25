@@ -100,7 +100,7 @@ export default function BankOverview({
           )}
           <Link className="btn alt" href="/practice/library?cat=-1">
             <Search size={16} />
-            Browse all questions
+            Preview today’s questions
           </Link>
         </div>
       </div>

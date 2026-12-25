@@ -29,6 +29,7 @@ export const focus = [
   [0, 6, 7],
 ];
 export const levels = ["Easy", "Medium", "Hard", "Expert"];
+export const practiceLevels = ["Easy", "Medium", "Medium–hard", "Hard"];
 export type Exhibit = { title: string; rows: string[][] };
 export type Grid = { slots: string[]; groups: string[][]; clues: string[] };
 export function describeGrid(grid: Grid, answer: string) {

@@ -5,7 +5,7 @@ import type { Concept } from "@/lib/concepts";
 import { useEffect, useState, useRef, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { Bookmark, Calculator } from "lucide-react";
-import { format, levels, type View } from "@/lib/types";
+import { format, practiceLevels as levels, type View } from "@/lib/types";
 import { post } from "@/lib/post";
 import Question from "./Question";
 import GridBoard from "./GridBoard";

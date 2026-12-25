@@ -32,7 +32,7 @@ try {
     await p.locator('.bankOverall [aria-valuenow="' + n + '"]').waitFor();
   };
   const browse = () =>
-    p.getByRole("link", { name: "Browse all questions" }).click();
+    p.getByRole("link", { name: "Preview today’s questions" }).click();
   await done(0);
   assert.equal(
     await overall.getAttribute("aria-valuemax"),
@@ -43,15 +43,24 @@ try {
   await button("Completed").click();
   await p.getByText("No completed categories yet.").waitFor();
   await browse();
-  await p.getByText(bank.length + " matches").waitFor();
-  await p.getByLabel("Search exercises").fill("society spends");
+  await p.getByText("7 matches").waitFor();
+  const cards = p.locator("article.exercise");
+  assert.equal(await cards.count(), 7);
+  assert.deepEqual(
+    (
+      await cards.locator(".eyebrow ~ small:last-of-type").allTextContents()
+    ).map((label) => label.split(" · ").at(-1)),
+    ["Easy", "Easy", "Medium", "Medium", "Medium–hard", "Medium–hard", "Hard"],
+  );
+  await open("/practice/library?cat=0&skill=Proportions");
+  await p.getByLabel("Search exercises").fill("Proportions");
   await button("Add").first().click();
   await button("Start my set").click();
   await p.waitForURL("**/session/*");
   const other = await p.context().newPage();
   await other.goto("/practice/library");
   await other.locator('.bankOverall [aria-valuenow="0"]').waitFor();
-  await p.locator("input[inputmode=decimal]").fill("1");
+  await p.locator("input[inputmode=decimal]").fill("999999999");
   await button("Check answer").click();
   await p.getByRole("status").first().waitFor();
   await other
@@ -65,7 +74,7 @@ try {
   );
   await other.locator(".bankEntry").click();
   await other.getByRole("heading", { name: "Numerical reasoning" }).waitFor();
-  await other.getByLabel("Search exercises").fill("society spends");
+  await other.getByRole("button", { name: /In progress 1/ }).click();
   await other
     .getByRole("link", { name: "Resume", exact: true })
     .first()
@@ -97,9 +106,7 @@ try {
     await open(url);
   await p.locator(".bankEntry").nth(4).click();
   await p.getByLabel("Subject", { exact: true }).selectOption("4");
-  await p
-    .getByText(bank.filter((q) => q.cat === 4).length + " matches")
-    .waitFor();
+  await p.getByText("7 matches").waitFor();
   await button("Menu").click();
   await p.getByRole("link", { name: "Pricing", exact: true }).click();
   await p.getByText("£7.99", { exact: true }).waitFor();
@@ -109,7 +116,7 @@ try {
   await p.locator(".prepTopics a").click();
   await p.getByRole("heading", { name: "Shape matrices" }).waitFor();
   await p.getByRole("link", { name: "Browse questions" }).click();
-  await p.getByText("12 matches").waitFor();
+  await p.getByText("7 matches").waitFor();
   await p.locator("summary").first().click();
   await p
     .getByRole("group", { name: /Three by three grid/ })

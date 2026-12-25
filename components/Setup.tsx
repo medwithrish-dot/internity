@@ -3,7 +3,7 @@ import PracticeNav from "./PracticeNav";
 import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { categories, levels, focus, roles } from "@/lib/types";
+import { categories, practiceLevels as levels, focus, roles } from "@/lib/types";
 import { post } from "@/lib/post";
 import Exhibits from "./Exhibits";
 import { ArrowRight } from "lucide-react";
