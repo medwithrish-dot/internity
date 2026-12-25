@@ -1,6 +1,39 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { configuredSite, publicOrigin } from "../lib/site.ts";
+import {
+  configuredSite,
+  legacyPageRedirect,
+  publicOrigin,
+} from "../lib/site.ts";
+
+test("Old bookmarks open the same public page on Internity Prep", () => {
+  const host = "internity-one.vercel.app";
+  const url = new URL("https://" + host + "/mocks?mode=video&role=quant&set=5");
+  for (const verb of ["GET", "HEAD"]) {
+    assert.equal(
+      legacyPageRedirect(host, verb, url)?.href,
+      "https://www.internityprep.com/mocks?mode=video&role=quant&set=5",
+    );
+  }
+  for (const other of [
+    null,
+    "www.internityprep.com",
+    "localhost:3210",
+    "internity-preview.vercel.app",
+    "internity-one.vercel.app.example",
+  ]) {
+    assert.equal(legacyPageRedirect(other, "GET", url), null);
+  }
+  assert.equal(legacyPageRedirect(host, "POST", url), null);
+  for (const route of ["/api/stripe/webhook", "/_next/static/app.js"]) {
+    assert.equal(legacyPageRedirect(host, "GET", new URL(route, url)), null);
+  }
+  url.pathname = "//another.example/a";
+  assert.equal(
+    legacyPageRedirect(host, "GET", url)?.origin,
+    "https://www.internityprep.com",
+  );
+});
 
 test("The production host is canonical for old Internity URLs and previews stay private", () => {
   const before = process.env;

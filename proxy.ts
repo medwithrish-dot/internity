@@ -1,6 +1,13 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
+import { legacyPageRedirect } from "./lib/site";
 export async function proxy(request: NextRequest) {
+  const destination = legacyPageRedirect(
+    request.headers.get("host"),
+    request.method,
+    new URL(request.url),
+  );
+  if (destination) return NextResponse.redirect(destination, 308);
   const path = request.nextUrl.pathname;
   if (
     ["/api/cv/upload", "/api/stripe/cv-checkout"].includes(
