@@ -7,7 +7,8 @@ import s from "../mocks.module.css";
 import f from "./papers.module.css";
 import { accounts, markets, type Paper } from "./cases";
 
-const papers: Paper[] = [accounts, markets];
+import { reasoning } from "./reasoning";
+const papers: Paper[] = [accounts, markets, reasoning];
 
 export default function Papers() {
   const [timed, time] = useState(true);
@@ -117,6 +118,9 @@ export default function Papers() {
           ))}
         </div>
         <div className={s.spread}>
+          <Link href="/coding/challenges/desk-ledger">
+            Code a trading ledger <ArrowRight size={16} />
+          </Link>
           <Link href="/games/banking/exhibits">
             Data tables &amp; logic <ArrowRight size={16} />
           </Link>

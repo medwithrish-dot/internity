@@ -1,6 +1,7 @@
 import { chromium } from "playwright-core";
 import assert from "node:assert/strict";
 import { accounts, markets } from "../app/mocks/finance/cases.ts";
+import { reasoning } from "../app/mocks/finance/reasoning.ts";
 const browser = await chromium.launch({ channel: "chrome", headless: true });
 const errors = [];
 try {
@@ -21,7 +22,7 @@ try {
         () => document.documentElement.scrollWidth <= innerWidth + 1,
       ),
     );
-  for (const paper of [accounts, markets]) {
+  for (const paper of [accounts, markets, reasoning]) {
     await fit();
     await click("Untimed");
     await main.getByText(paper.title, { exact: true }).click();

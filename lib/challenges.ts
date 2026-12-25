@@ -497,6 +497,88 @@ export const challenges = [
     ],
   ),
   task(
+    "desk-ledger",
+    "Reconcile a trading desk",
+    3,
+    "Running totals by symbol",
+    22,
+    "entries",
+    "Process up to 50,000 rows in time order. Each row is [symbol, action, amount]. A fill changes the open units by a signed amount. A move changes the quote by a signed number of pence. A fee costs the stated pence once. At each report (amount 0), append the cumulative gain in pence for that symbol to your result array. Start every symbol at zero. Short positions are allowed. All numbers are integers and amounts have magnitude at most 1,000.",
+    "A move contributes the current position times the change in price. A fill changes future exposure and leaves any gains already earned in the running total. A report reads that total without resetting it.",
+    "Keep two numbers for each symbol, its position and its cumulative gain. Test a price drop while short.",
+    `const book = new Map();
+const reports = [];
+for (const [symbol, action, amount] of entries) {
+  if (!book.has(symbol)) book.set(symbol, {units:0, gain:0});
+  const line = book.get(symbol);
+  if (action === "fill") line.units += amount;
+  if (action === "move") line.gain += line.units * amount;
+  if (action === "fee") line.gain -= amount;
+  if (action === "report") reports.push(line.gain);
+}
+return reports;`,
+    "O(n) expected time and O(s) working space for s symbols, excluding the output.",
+    "How would you report the combined gain across all symbols in constant time?",
+    [
+      [
+        [
+          [
+            ["L", "fill", 10],
+            ["L", "move", 3],
+            ["L", "fill", -4],
+            ["L", "move", -2],
+            ["L", "report", 0],
+          ],
+        ],
+        [18],
+      ],
+      [
+        [
+          [
+            ["B", "report", 0],
+            ["B", "fee", 8],
+            ["B", "report", 0],
+          ],
+        ],
+        [0, -8],
+      ],
+      [
+        [
+          [
+            ["C", "fill", -6],
+            ["C", "move", -3],
+            ["C", "report", 0],
+            ["C", "fee", 4],
+            ["C", "report", 0],
+          ],
+        ],
+        [18, 14],
+      ],
+      [
+        [
+          [
+            ["K", "fill", 5],
+            ["S", "fill", 2],
+            ["K", "move", 9],
+            ["S", "move", -8],
+            ["S", "report", 0],
+            ["K", "report", 0],
+          ],
+        ],
+        [-16, 45],
+      ],
+      [
+        [
+          [
+            ["T", "move", 9],
+            ["T", "fill", 2],
+          ],
+        ],
+        [],
+      ],
+    ],
+  ),
+  task(
     "stairs",
     "Count build sequences",
     3,
