@@ -78,6 +78,22 @@
 .dec-odds { display:grid; align-content:center; justify-items:center; gap:2px; min-height:64px; padding:7px 0; font-size:13px; line-height:1.36; color:#465677; text-wrap:balance; }
 .dec-wrap .dec-count { min-height:32px; padding:2px 8px; color:#2546d4; font-size:13px; font-weight:670; line-height:1.3; text-decoration:underline; text-underline-offset:3px; }
 .dec-odds > strong { font-size:14px; color:#14203d; }
+.dec-explain {
+  border-radius:12px; background:#f2f6ff; text-align:left;
+  color:#425777; font-size:14px; line-height:1.5; font-variant-numeric:tabular-nums;
+}
+.dec-wrap .dec-explain { margin-top:13px; }
+.round-row > .dec-explain { grid-column:1/-1; grid-row:3; }
+.dec-explain summary { color:#2546c0; font-weight:730; cursor:pointer; padding:11px 14px; }
+.dec-explain summary:focus-visible { outline:2px solid currentColor; border-radius:10px; }
+.dec-explain summary:hover { text-decoration:underline; text-underline-offset:3px; }
+.circuit .dec-explain p { margin:0; padding:0 14px 12px; color:#425777; }
+.dec-explain b { color:#14203d; }
+.dec-guide table { width:calc(100% - 28px); margin:0 14px 12px; border-collapse:collapse; }
+.dec-guide th, .dec-guide td { text-align:left; padding:6px 0; vertical-align:top; color:#14203d; }
+.dec-guide :is(th, td):last-child { text-align:right; padding-left:8px; }
+.dec-guide tbody tr { border-top:1px solid #d6e0f7; }
+.dec-guide small { display:block; color:#425777; font-size:12px; font-weight:500; }
 @media(max-height:780px) and (min-width:680px) {
   .dec-table { --dec-w:50px; gap:10px; }
   .dec-match { --dec-w:41px; }

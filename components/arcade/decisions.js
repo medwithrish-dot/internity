@@ -1,4 +1,26 @@
 export const decisionsGames = {};
+// Mutually exclusive best hands in C(52, 7) equally likely seven-card sets.
+// A royal flush is listed separately from other straight flushes.
+const ranks = [
+  ['Royal flush', '10 through ace in one suit',4324],
+  ['Straight flush', 'Five consecutive cards in one suit',37260],
+  ['Four of a kind', 'Four cards of one rank',224848],
+  ['Full house', 'Three of a kind plus a pair',3473184],
+  ['Flush', 'Five of one suit',4047644],
+  ['Straight', 'Five consecutive ranks',6180020],
+  ['Three of a kind', 'Three cards of one rank',6461620],
+  ['Two pair', 'Two distinct pairs',31433400],
+  ['Pair', 'Two cards of one rank',58627800],
+  ['High card', 'Highest card plays',23294460],
+];
+export const pokerGuide = `<details class="dec-explain dec-guide">
+  <summary>Poker hand rankings and probabilities</summary>
+  <p>Strongest first. These are the chances of making each best five-card hand from seven random cards, before seeing any cards.</p>
+  <table><thead><tr><th>Hand</th><th>Chance</th></tr></thead><tbody>
+    ${ranks.map(([name,rule,count],i)=>`<tr><th scope="row">${i+1}. ${name}<small>${rule}</small></th><td>${(100*count/133784560).toFixed(i<2?4:2)}%</td></tr>`).join('')}
+  </tbody></table>
+  <p>An ace can start a low straight or finish a high one. Within a category, compare the ranks making the hand, then remaining high cards. Identical best five cards by rank split the pot. Suits never break ties.</p>
+</details>`;
 /* Offline decision games. All values are fictional practice points. */
 export const decisionMath = (() => {
   'use strict';
@@ -27,14 +49,24 @@ export const decisionMath = (() => {
     <button type="button" data-first><kbd>1</kbd> ${left}</button>
     <button type="button" data-last><kbd>0</kbd> ${right}</button>
   </div>`;
-  function advance(c, el, label, next) {
+  function advance(c, el, label, next, review) {
     el.innerHTML = `<button type="button" data-next class="primary dec-next">${label} <kbd>Enter</kbd></button>`;
+    if (review) el.after(review.cloneNode(true));
     let done = false;
     const once = () => { if (!done) { done = true; next(); } };
     const button = el.querySelector('[data-next]');
     button.onclick = once;
     button.focus({preventScroll:true});
-    c.keys(key => { if (key !== 'Enter') return false; once(); });
+    c.keys(key => {
+      if (key !== 'Enter' || c.stage.querySelector('summary:focus')) return false;
+      once();
+    });
+  }
+  function explanation(title, content) {
+    const node=document.createElement('details');
+    node.className='dec-explain';
+    node.innerHTML=`<summary>${title}</summary>${content}`;
+    return node;
   }
 
   // A balloon starts with two safe pumps. Later risks increase by "step"
@@ -146,13 +178,19 @@ export const decisionMath = (() => {
         banked += gain;
         const points = Math.max(0, 100 - Math.ceil(100 * regret / values[0] - 1e-8));
         const best = values.findIndex((v,i) => i > 0 && v === i*10);
-        const expectation = number((count+1)*10*(1-p/100));
+        const loose=count*10, expectedGain=((100-p)*10-p*loose)/100;
         const ending = action ? 'Burst' : 'Banked';
         const verdict = action && points === 100 ? 'A sound choice despite the burst.' :
           count < best ? 'There was room to grow.' :
           count > best || (action && points < 100) ? 'You took extra risk.' : 'A well-timed stop.';
-        const explain = 'At ' + p + '% risk, one more pump was worth ' + expectation + ' on average. Banking was worth ' + count*10 + '.';
-        rounds.push({label:'Balloon '+(ix+1), points, detail:ending + ' at ' + count*10 + ' loose points. ' + explain + ' Best stop at ' + best*10 + '.'});
+        const explain = `${100-p}% to gain 10, ${p}% to lose ${loose}. One pump then bank averages ${number(loose+expectedGain)} points. Banking now pays ${loose}.`;
+        const review=explanation('Why is this pump worth '+number(loose+expectedGain)+' points?',`
+          <p><b>Imagine 100 balloons at ${loose} points.</b> The first two pumps are safe, then burst risk rises ${step} percentage points per pump. After ${count} successful pumps the next risk is ${p}%.</p>
+          <p>On average, ${100-p} survive and reach ${loose+10} points. The other ${p} burst and pay zero. If you bank straight after the pump, the average payout is <b>(${100-p} × ${loose+10} + ${p} × 0) ÷ 100 = ${number(loose+expectedGain)}</b>.</p>
+          <p>Compared with banking ${loose} now, the change averages <b>(${100-p} × 10 − ${p} × ${loose}) ÷ 100 = ${signed(expectedGain)}</b>. ${expectedGain>0?'The extra points on surviving balloons outweigh the losses.':'The losses outweigh the extra points on surviving balloons.'}</p>
+          <p><b>Best stop · ${best*10} points.</b> Each pump risks more points at higher odds for the same gain. At ${best*10}, the next pump is worth ${number((best+1)*10*(1-risk(best,step)/100))}. The best plan from the start averages ${number(values[0])}.</p>
+          <p><b>${points}/100.</b> We add up the expected points forgone at each choice, allowing for the best later moves. You gave up ${number(regret)} of the starting plan’s ${number(values[0])} expected points. The remaining percentage, rounded down to a minimum of zero, gives your mark. A burst itself costs no marks.</p>`);
+        rounds.push({label:'Balloon '+(ix+1), points, detail:ending + ' at ' + loose + ' loose points. ' + explain + ' Best stop at ' + best*10 + '.',review});
         progress(true);
         read.innerHTML = `<span class="dec-tag">${ending} · ${points}/100</span>
           <strong class="dec-big">${action ? 'Pop!' : '+'+gain}</strong>
@@ -164,7 +202,7 @@ export const decisionMath = (() => {
           stats:[['Points banked',String(banked)],['Bursts',bursts + ' of ' + steps.length],['Pumps',String(totalPumps)]],
           note:'Each balloon starts at 100. Losing 10% of the best expected payout through your choices costs 10 marks. A burst alone costs no marks.',
           rounds
-        }) : play);
+        }) : play, review);
       };
       first.onclick = () => respond(1);
       last.onclick = () => respond(0);
@@ -222,59 +260,79 @@ export const decisionMath = (() => {
     return pack(0,...distinct.slice(0,5));
   }
   const deck = Array.from({length:52}, (_, i)=>i);
-  const hand = (hole,board) => category[pokerValue([...hole,...board])>>20];
-  const rivers = (our,their,board,rest) => {
-    let wins=0, ties=0;
-    for (const card of rest) {
-      const a = pokerValue([...our,...board,card]);
-      const b = pokerValue([...their,...board,card]);
-      if (a > b) wins++;
-      if (a === b) ties++;
-    }
-    return {wins,ties,equity:(wins+ties/2)/rest.length};
-  };
-  // Generate a mix of clear then closer calls. Exact ties at the decision
-  // boundary are excluded. The actual river is independent of the choice.
-  function deal(shouldCall,index) {
-    for (let attempt=0; attempt<80; attempt++) {
-      const cards = shuffle(deck.slice());
-      const board = cards.slice(4,8);
-      let our = cards.slice(0,2), their = cards.slice(2,4);
-      let {wins,ties,equity} = rivers(our,their,board,cards.slice(8));
-      if (equity > .5) {
-        [our,their] = [their,our];
-        wins = 44 - wins - ties;
-        equity = (wins + ties/2) / 44;
-      }
-      if (equity < .08 || equity >= .5) continue;
-      const candidates = [];
-      for (let pot=20; pot<=100; pot+=10) for (let cost=10; cost<=pot*.8; cost+=5) {
-        const diff = equity - cost / (pot+cost), margin = Math.abs(diff);
-        if ((diff>0)!==shouldCall || margin<.014 || margin>.2) continue;
-        if (attempt < 30 && (index < 4 ? margin<.09 : index<7 ? margin<.05 || margin>.13 : margin>.055)) continue;
-        candidates.push({pot,cost});
-      }
-      if (!candidates.length) continue;
-      return {our,their,board,river:cards[8],wins,ties,equity,...candidates[random(candidates.length)]};
-    }
-    // A known playable deal keeps generation bounded even with a stub RNG.
-    const our=[7,40], their=[3,25], board=[48,28,26,29];
-    const rest=deck.filter(x => ![...our,...their,...board].includes(x));
-    return {our,their,board,river:rest[random(44)],...rivers(our,their,board,rest),pot:60,cost:shouldCall?10:30};
+  function handName(value) {
+    return value === pack(8,14) ? 'Royal flush' : category[value>>20];
   }
-  const cardFace = card => {
-    if (card === null) return '<span class="dec-card dec-hidden" role="img" aria-label="River hidden"><b>?</b></span>';
+  const hand = (hole,board) => handName(pokerValue([...hole,...board]));
+  // For a given set of three unseen cards the opponent always plays the
+  // same seven, regardless of which of the three becomes the river. Score
+  // that hand once and compare it to our three possible river hands.
+  function hiddenOdds(our,board) {
+    const seen=new Set([...our,...board]);
+    const unseen=deck.filter(card=>!seen.has(card));
+    const hero=unseen.map(card=>pokerValue([...our,...board,card]));
+    const endRanks=new Map();
+    for (const v of hero) {
+      const name=handName(v);
+      endRanks.set(name,(endRanks.get(name)||0)+1);
+    }
+    let wins=0,ties=0;
+    const compare=(a,b)=>{if (a>b) wins++; else if (a===b) ties++;};
+    const seven=[...board,0,0,0];
+    for (let i=0;i<unseen.length-2;i++) {
+      seven[4]=unseen[i];
+      for (let j=i+1;j<unseen.length-1;j++) {
+        seven[5]=unseen[j];
+        for (let k=j+1;k<unseen.length;k++) {
+          seven[6]=unseen[k];
+          const opponent=pokerValue(seven);
+          compare(hero[i],opponent);
+          compare(hero[j],opponent);
+          compare(hero[k],opponent);
+        }
+      }
+    }
+    const total=unseen.length*(unseen.length-1)*(unseen.length-2)/2;
+    return {wins,ties,total,equity:(wins+ties/2)/total,endRanks};
+  }
+  // Choose the price using ONLY the six visible cards. Sample the hidden
+  // hand and actual river afterwards from the full unseen deck.
+  function deal(shouldCall,index) {
+    let best;
+    for (let attempt=0;attempt<5;attempt++) {
+      const visible=attempt===4 ? [5,14,35,47,26,8] : shuffle(deck.slice()).slice(0,6);
+      const our=visible.slice(0,2),board=visible.slice(2);
+      const odds=hiddenOdds(our,board);
+      const prices=[];
+      for (let pot=20;pot<=100;pot+=10) for (let cost=10;cost<=pot*.8;cost+=5) {
+        const diff=odds.equity-cost/(pot+cost), margin=Math.abs(diff);
+        if ((diff>0)!==shouldCall || margin<.014) continue;
+        const ideal=index<4 ? .13 : index<7 ? .08 : .04;
+        prices.push({pot,cost,penalty:Math.abs(margin-ideal)});
+      }
+      if (!prices.length) continue;
+      prices.sort((a,b)=>a.penalty-b.penalty);
+      const close=prices.filter(p=>p.penalty<=prices[0].penalty+.025);
+      const price=close[random(close.length)];
+      if (!best||price.penalty<best.penalty) best={our,board,...odds,...price};
+      if (best.penalty<.07) break;
+    }
+    const unseen=shuffle(deck.filter(card=>!best.our.includes(card)&&!best.board.includes(card)));
+    return {...best,their:unseen.slice(0,2),river:unseen[2]};
+  }
+  const cardFace = (card,unknown='River hidden') => {
+    if (card === null) return `<span class="dec-card dec-hidden" role="img" aria-label="${unknown}"><b>?</b></span>`;
     const r=rank(card), s=suit(card), label=r===10 ? '10' : rankText[r];
     return `<span class="dec-card${s===1||s===2 ? ' dec-red' : ''}" role="img" aria-label="${label} of ${suitText[s]}"><b>${label}</b><i>${faces[s]}︎</i></span>`;
   };
-  const cardsRow = cards => cards.map(cardFace).join('');
+  const cardsRow = cards => cards.map(card=>cardFace(card,'Opponent card hidden')).join('');
   const pct = n => number(n*100) + '%';
   decisionsGames.poker = function poker(c) {
     const rounds = [], plan = shuffle([true,true,true,true,true,false,false,false,false,false]);
     let net=0, calls=0, good=0;
     const play = () => {
       const ix = rounds.length;
-      const {our,their,board,river,wins,ties,equity,pot,cost} = deal(plan[ix], ix);
+      const {our,their,board,river,wins,ties,total,equity,endRanks,pot,cost} = deal(plan[ix], ix);
       const required = cost / (pot+cost);
       const outcome = Math.sign(pokerValue([...our,...board,river])-pokerValue([...their,...board,river]));
       const open = pot+cost;
@@ -282,12 +340,12 @@ export const decisionMath = (() => {
       const expected = open * equity - cost;
       const recommended = expected > 0 ? 'Call' : 'Fold';
       const progress = complete => c.hud('Hand '+(ix+1)+' of '+plan.length, (ix + +complete) / plan.length, signed(net) + ' chips');
-      const oddsText = wins+' wins · '+ties+' ties · '+(44-wins-ties)+' losses';
+      const oddsText = wins+' wins · '+ties+' ties · '+(total-wins-ties)+' losses';
       let settled=false;
       progress(false);
       const seats = (label,hole) => `<div class="dec-seat" role="group" aria-label="${label}"><strong>${label}</strong>
         <div class="dec-pair">${cardsRow(hole)}</div>
-        <span>${hand(hole,board)}</span></div>`;
+        <span>${hole[0]===null?'Hidden':hand(hole,board)}</span></div>`;
       c.stage.innerHTML = `<div class="dec-wrap">
         <p class="dec-how" aria-live="polite">Call when your win chance plus half your tie chance exceeds the threshold.</p>
         <div class="dec-table">
@@ -297,17 +355,17 @@ export const decisionMath = (() => {
             <div><span>Threshold</span><b>${pct(required)}</b></div>
           </div>
           <div class="dec-board" role="group" aria-label="Community cards">${cardsRow(board)}<div class="dec-river">${cardFace(null)}</div></div>
-          <div class="dec-match">${seats('Your hand',our)}<span>VS</span>${seats('Opponent',their)}</div>
+          <div class="dec-match">${seats('Your hand',our)}<span>VS</span>${seats('Opponent',[null,null])}</div>
         </div>
         <div class="dec-odds" aria-live="polite">
-          <span>44 possible river cards · ${cost} to call for a final pot of ${open}</span>
-          <button type="button" class="dec-count">Show win and tie counts</button>
+          <span>46 unseen cards · ${cost} to call for a final pot of ${open}</span>
+          <button type="button" class="dec-count">Show win and tie chances</button>
         </div>
         <div class="dec-act">${actions('Call '+cost,'Fold')}</div>
       </div>`;
       const odds = c.stage.querySelector('.dec-odds');
       c.stage.querySelector('.dec-count').onclick = () => {
-        odds.innerHTML = `<strong>${oddsText}</strong><span>Divide wins plus half the ties by 44.</span>`;
+        odds.innerHTML = `<strong>${pct(wins/total)} win · ${pct(ties/total)} tie</strong><span>${oddsText}</span>`;
         c.stage.querySelector('[data-first]').focus({preventScroll:true});
       };
       const answer = action => {
@@ -319,24 +377,30 @@ export const decisionMath = (() => {
         calls+=action;
         if (correct) good++;
         const verdict = (action ? 'Called' : 'Folded')+' · '+signed(change)+' chips';
-        const maths = `${pct(equity)} equity ${expected>0 ? '>' : '<'} ${pct(required)} needed. Calling averages ${signed(expected)} chips.`;
+        const maths = `Your share averages ${pct(equity)}. You need ${pct(required)}. Calling averages ${signed(expected)} chips, folding 0.`;
         const ending = outcome > 0 ? 'You win' : outcome < 0 ? 'Opponent wins' : 'Split pot';
-        rounds.push({label:'Hand '+(ix+1), points:correct?100:0, detail:verdict+'. '+recommended+' was best. '+oddsText+'. '+maths});
+        const review=explanation('Why '+recommended.toLowerCase()+'? See the maths',`
+          <p><b>What you knew.</b> Your two cards and four shared cards left 46 unseen. For each possible river there were 45 × 44 ÷ 2 = 990 opponent hands. Dividing by two avoids counting the same two cards in reverse.</p>
+          <p><b>${oddsText}.</b> We checked all 46 × 990 = 45,540 equally likely outcomes. You win ${pct(wins/total)} and tie ${pct(ties/total)}. A tie pays half, so your average share of the pot is <b>(${wins} + ${ties} ÷ 2) ÷ 45,540 ≈ ${pct(equity)}</b>.</p>
+          <p><b>Is that enough?</b> Calling puts ${cost} chips into a pot of ${pot}, making ${open}. You need ${cost} ÷ ${open} ≈ ${pct(required)} to break even. Your share is worth about ${number(open*equity)} chips. Subtract the ${cost} you pay and that leaves <b>${signed(expected)} chips</b> on average. Folding costs zero, so ${recommended.toLowerCase()} is better.</p>
+          <p><b>Your possible final hands.</b> ${[...endRanks].sort((a,b)=>b[1]-a[1]).map(([name,count])=>name+' · '+count+' of 46 ('+pct(count/46)+')').join(' &nbsp; / &nbsp; ')}. These chances describe your hand alone. Winning depends on the opponent’s cards too.</p>`);
+        rounds.push({label:'Hand '+(ix+1), points:correct?100:0, detail:verdict+'. '+recommended+' was best. '+maths,review});
         progress(true);
         c.stage.querySelector('.dec-river').innerHTML=cardFace(river);
+        c.stage.querySelector('.dec-seat:last-child .dec-pair').innerHTML=cardsRow(their);
         c.stage.querySelector('.dec-how').textContent= verdict + ' · ' + (action ? ending : 'If called, '+ending.toLowerCase()) + '.';
         const seatNames=c.stage.querySelectorAll('.dec-seat > span');
         seatNames[0].textContent=hand(our,future);
         seatNames[1].textContent=hand(their,future);
         if (outcome) seatNames[outcome>0 ? 0 : 1].classList.add('dec-win');
-        odds.innerHTML=`<strong>${correct ? 'Correct' : 'Better play'} · ${recommended} &nbsp; ${correct?100:0}/100</strong><span>${oddsText}</span><span>${maths}</span>`;
+        odds.innerHTML=`<strong>${correct ? 'Correct' : 'Better play'} · ${recommended} &nbsp; ${correct?100:0}/100</strong><span>${maths}</span>`;
         const finished=rounds.length===plan.length;
         advance(c,c.stage.querySelector('.dec-act'),finished?'See results':'Next hand', finished ? () => c.end({
           score: average(rounds),
           stats:[['Best choices',good+' of '+plan.length],['Calls',String(calls)],['Net chips',signed(net)]],
-          note:'Each hand scores 100 for the choice with the higher average return across all 44 possible rivers, or zero otherwise. Chips show what happened on the actual draw.',
+          note:'The better choice across 45,540 possible opponent hands and rivers earns 100 per hand. Chips show the actual outcome. Expand each round to see the numbers.',
           rounds
-        }) : play);
+        }) : play, review);
       };
       c.stage.querySelector('[data-first]').onclick = () => answer(1);
       c.stage.querySelector('[data-last]').onclick = () => answer(0);
@@ -344,5 +408,5 @@ export const decisionMath = (() => {
     };
     play();
   };
-  return { pokerValue, balloonValues, deal };
+  return { pokerValue, balloonValues, deal, hiddenOdds };
 })();

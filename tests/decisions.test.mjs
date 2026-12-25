@@ -33,34 +33,46 @@ test("best five cards handle wheels, flush kickers, double trips and board ties"
   assert.ok(rank("Ah Kd Qh Js 9c 9d 2s") > rank("Ah Kd Th Js 9c 9d 2s"));
 });
 
-test("rivers use 44 unique possibilities and the recommended play has positive value relative to the alternative", () => {
-  for (let i = 0; i < 80; i++) {
+test("opponent combinations and river are equally weighted given only the visible six cards", () => {
+  for (let i = 0; i < 12; i++) {
     const call = i % 2 === 1;
-    const { our, their, board, river, wins, ties, equity, pot, cost } = deal(
+    const { our, their, board, river, wins, ties, total, equity, pot, cost, endRanks } = deal(
       call,
       i % 10,
     );
-    const exposed = [...our, ...their, ...board];
-    assert.equal(new Set([...exposed, river]).size, 9);
-    assert.ok(
-      [...exposed, river].every((n) => Number.isInteger(n) && n >= 0 && n < 52),
-    );
-    let won = 0,
-      tied = 0;
-    for (let j = 0; j < 52; j++)
-      if (!exposed.includes(j)) {
-        const a = pokerValue([...board, ...our, j]),
-          b = pokerValue([...board, ...their, j]);
-        if (a === b) tied++;
-        if (a > b) won++;
+    const visible = [...our, ...board];
+    const all = [...visible, ...their, river];
+    assert.equal(new Set(all).size, 9);
+    assert.ok(all.every((n) => Number.isInteger(n) && n >= 0 && n < 52));
+    assert.equal([...endRanks.values()].reduce((a, b) => a + b, 0), 46);
+    let won = 0, tied = 0, count = 0;
+    // Independent enumeration by river, then all unordered opponent pairs.
+    const unseen = Array.from({length:52},(_,c)=>c).filter(c=>!visible.includes(c));
+    for (const last of unseen) {
+      const hero = pokerValue([...visible, last]);
+      const others = unseen.filter(c=>c!==last);
+      for (const [j,a] of others.entries()) for(const b of others.slice(j+1)) {
+        const opponent = pokerValue([...board, last, a, b]);
+        if (hero === opponent) tied++;
+        if (hero > opponent) won++;
+        count++;
       }
-    assert.deepEqual([wins, ties], [won, tied]);
-    assert.equal(equity, (won + tied / 2) / 44);
+    }
+    assert.deepEqual([wins, ties, total], [won, tied, count]);
+    assert.equal(count, 45540);
+    assert.equal(equity, (won + tied / 2) / count);
     const averageNet =
-      (pot * won - cost * (44 - won - tied) + ((pot - cost) * tied) / 2) / 44;
+      (pot * won - cost * (count - won - tied) + ((pot - cost) * tied) / 2) / count;
     assert.notEqual(averageNet, 0);
     assert.equal(call, averageNet > 0);
   }
+});
+
+test("a made royal flush wins every possible unseen deal",()=>{
+  const {wins,ties,total,endRanks}=decisionMath.hiddenOdds([12,11],[10,9,8,13]);
+  assert.equal(wins,total);
+  assert.equal(ties,0);
+  assert.equal(endRanks.get('Royal flush'),46);
 });
 
 test("pump value matches the best achievable payout at every pressure", () => {

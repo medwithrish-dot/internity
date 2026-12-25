@@ -1,4 +1,15 @@
 export const learningGames = {};
+
+// Integrating two whole-number harmonics gives a smooth, repeating speed
+// pattern. The combined amplitude stays below 1 so travel never reverses.
+export function dialTravel(lock, turns) {
+  if (lock===1) return turns*360;
+  const wave=lock-1, depth=.5+.11*(lock-2);
+  const phase=2*Math.PI*turns;
+  const surge=.68*Math.sin(wave*phase)/wave + .32*Math.sin((wave+2)*phase)/(wave+2);
+  return 360*(turns+depth*surge/(2*Math.PI));
+}
+
 /* Standalone games. The host owns pause-aware scheduling and global controls. */
 (() => {
   "use strict";
@@ -213,17 +224,21 @@ export const learningGames = {};
   }
   learningGames.safe = function(c) {
     const stage=c.stage, el=selector=>stage.querySelector(selector);
-    let pins=0, tries=0, totalPrecision=0, target=0, ended=false, retry=false;
+    let pins=0, tries=0, hits=0, streakPoints=0, ended=false;
+    let bestPoints=0, bestStart=0, bestEnd=0, longest=0;
     const rounds=[];
     function finish() {
       if(ended) return;
       ended=true;
       c.stopTimer();
-      const score=Math.round(70*pins/12+30*totalPrecision/Math.max(12,tries));
+      const score=Math.round(bestPoints/12);
+      const best=bestStart===bestEnd?"Try "+bestStart:"Tries "+bestStart+"–"+bestEnd;
       c.end({
         score,
-        stats:[["Locks opened",Math.floor(pins/2)+" / 6"],["Pins set",pins+" / 12"],["Attempts",tries+" / 18"],["Hit rate",Math.round(pins/Math.max(1,tries)*100)+"%"]],
-        note:(pins===12?"All six locks are open. ":tries===18?"All 18 attempts used. ":"You chose to finish early. ")+"Up to 70 points come from setting pins and 30 from stopping near the middle of the target. A miss earns no precision credit. This measures your timing in this exercise.",
+        stats:[["Most locks open",Math.floor(longest/2)+" / 6"],["Best streak",longest+" / 12"],["Attempts",tries+" / 18"],["Hit rate",Math.round(hits/Math.max(1,tries)*100)+"%"]],
+        note:(pins===12?"All six locks are open. ":tries===18?"All 18 attempts used. ":"You chose to finish early. ")+
+          (bestPoints?best+" earned "+bestPoints+" points. ":"No pins set. ")+
+          "A hit earns 70 plus up to 30 for accuracy. Your best streak by points is divided by 12. A miss resets all locks but keeps your best score.",
         rounds
       });
     }
@@ -233,17 +248,17 @@ export const learningGames = {};
       const lock=Math.floor(pins/2)+1, pin=pins%2+1;
       const width=84-8*(lock-1), turn=2200-180*(lock-1);
       const dir=(pins%2===0?1:-1);
-      if (!retry) target=pick(Array.from({length:24},(_,x)=>x*15));
+      const target=pick(Array.from({length:24},(_,x)=>x*15));
       const initial=target-dir*(125+Math.random()*110);
       c.hud("Lock "+lock+" of 6", pins/12,(18-tries)+(tries===17?" try left":" tries left"));
       stage.innerHTML=`<div class="lr-wrap lr-safe">
         <div class="lr-lock">
-          <div class="lr-stop-note" role="status">Stop the white marker inside the mint arc.</div>
+          <div class="lr-stop-note" role="status">${lock===1?"Steady pace. Stop inside the mint arc.":"Changing pace. The rhythm repeats each turn."}</div>
           ${dial(target,width)}
           <div class="lr-pins" role="img" aria-label="${pins} pins set of 12">${Array.from({length:12},(_,i)=>`<i class="${i<pins?"lr-hit":i===pins?"lr-current":""}"></i>`).join("")}</div>
         </div>
         <div class="lr-safe-actions"><button type="button" class="primary lr-stop" aria-keyshortcuts="1 Space"><kbd>1</kbd> Stop marker</button><button type="button" class="lr-finish" ${tries?"":"disabled"}>Finish early</button></div>
-        <p class="lr-hint">Space also stops the marker. You have two turns per pin.</p>
+        <p class="lr-hint">Space also stops the marker. A miss resets all locks.</p>
       </div>`;
       const hand=el(".lr-hand"), display=el(".lr-display"), state=el(".lr-turn"),
         caption=el(".lr-readout"), desc=el(".lr-stop-note"), button=el(".lr-stop"), quit=el(".lr-finish");
@@ -252,7 +267,7 @@ export const learningGames = {};
       const started=c.now();
       let resolved=false, lap=0;
       function draw(elapsed) {
-        const angle=initial+dir*(elapsed/turn)*360;
+        const angle=initial+dir*dialTravel(lock,elapsed/turn);
         hand.setAttribute("transform","rotate("+angle+" 150 150)");
         const currentLap=elapsed<turn?1:2;
         if(lap!==currentLap) {
@@ -277,20 +292,31 @@ export const learningGames = {};
         const hit=!timeout && accuracy>=0;
         const error=timeout?"Out of time":Math.round(Math.abs(offset))+"° "+(hit?"off centre":offset*dir>0?"late":"early");
         tries++;
-        retry=!hit;
+        const score=hit?Math.round(70+30*accuracy):0;
         if(hit) {
           pins++;
-          totalPrecision+=accuracy;
+          hits++;
+          longest=Math.max(longest,pins);
+          streakPoints+=score;
+          if(streakPoints>bestPoints) {
+            bestPoints=streakPoints;
+            bestStart=tries-pins+1;
+            bestEnd=tries;
+          }
           el(".lr-current").className="lr-hit";
-          el(".lr-pins").setAttribute("aria-label",pins+" pins set of 12");
+        } else {
+          pins=0;
+          streakPoints=0;
+          el(".lr-pins").querySelectorAll("i").forEach(dot=>dot.className="");
         }
+        el(".lr-pins").setAttribute("aria-label",pins+" pins set of 12");
+        c.hud(hit?"Lock "+lock+" of 6":"Lock 1 of 6",pins/12,(18-tries)+(tries===17?" try left":" tries left"));
         const feedback=hit?(pin===2?"Unlocked":"Pin set"):"Miss";
-        const score=hit?Math.round(70+30*accuracy):0;
-        rounds.push({label:"Try "+tries+" · Lock "+lock+", pin "+pin,points:score,detail:feedback+" · "+error});
+        rounds.push({label:"Try "+tries+" · Lock "+lock+", pin "+pin,points:score,detail:feedback+" · "+error+(hit?"":" · All locks reset")});
         if (pins===12) desc.textContent="All six locks open.";
         else if (tries===18) desc.textContent="All 18 attempts complete.";
-        else if (!hit) desc.textContent="Try again on the same target.";
-        else desc.textContent=pin===2?"Lock opened. The next dial moves faster.":"One more pin. The direction will reverse.";
+        else if (!hit) desc.textContent="Back to lock 1. Best score kept.";
+        else desc.textContent=pin===2?"Lock opened. New rhythm next.":"One more pin. The direction will reverse.";
         display.textContent=feedback;
         display.setAttribute("fill",hit?"#7affce":"#ff9d97");
         display.setAttribute("font-size",pin===2&&hit?"27":"32");

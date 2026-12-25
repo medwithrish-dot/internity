@@ -27,7 +27,7 @@ async function exercise([name,selector,limit],width){
    const click=selector=>page.locator(selector).evaluate(el=>el.click());
    await click(".launch");
    const feedback=page.locator(".flash-score");
-   for(let i=0;i<6;i++){
+   async function round(i,miss=false){
      // Step through the variable lead-in without losing response time.
      for(let n=0;n<56&&!(await board.count());n++)await step(16);
      assert.equal(await board.count(),1,name);
@@ -45,11 +45,13 @@ async function exercise([name,selector,limit],width){
        assert.equal(await board.isVisible(),true);
      }
      // Derive the answer from the actual rendered graphic, not the generator.
-     const choice=await board.evaluate(el=>{
+     const answer=await board.evaluate(el=>{
        if(el.matches(".arrow-row")){
          const cells=el.querySelectorAll(".target-slot");
          if(cells.length!==5)throw new Error("Expected five slots");
-         if(el.querySelectorAll(".empty").length===4)return null;
+         const blanks=el.querySelectorAll(".empty").length;
+         if(cells[2].matches(".empty")||![0,4].includes(blanks))throw new Error("Expected a full row or a lone centre");
+         if(blanks===4)return null;
          return cells[2].querySelector("g").getAttribute("transform").includes("scale(-")?"1":"0";
        }
        if(el.matches(".sample-shape"))return el.matches(".triangle.stripe")?"1":"0";
@@ -63,19 +65,29 @@ async function exercise([name,selector,limit],width){
          if(!regular)throw new Error("Top lane must be regular");
          return points.length%2?"1":"0";
        }
-       return regular?"1":"0";
+       return regular?"0":"1";
      });
+     const choice=miss ? (answer==="1"?"0":"1") : answer;
      await step(160);
      if(choice===null)await step(limit-130);
      else if(i%2)await click(".speed-choices button:"+(choice==="1"?"first":"last")+"-child");
      else await press(choice);
-     assert.match(await feedback.textContent(),/100\/100/);
-     await step(550);
+     assert.match(await feedback.textContent(),miss?/· 0\/100/:/100\/100/);
+     await step(miss?930:550);
    }
+   for(let i=0;i<6;i++)await round(i);
    assert.equal(await page.locator(".mark strong").textContent(),"100");
+   assert.equal((await page.locator(".score-stats b").allTextContents()).at(-1),"—");
    assert.equal(await page.locator(".profile-rows button").count(),10);
    assert.equal(await page.locator(".spider circle").count(),1);
    assert.equal(await page.locator(".round-row").count(),6);
+   if(width===1280){
+     await click("[data-replay]");
+     for(let i=0;i<6;i++)await round(i,i<3);
+     assert.equal(await page.locator(".mark strong").textContent(),"44");
+     assert.equal((await page.locator(".score-stats b").allTextContents()).at(-1),"1 / 3");
+     assert.equal(await page.locator(".round-row").filter({hasText:"Double weight after miss"}).count(),3);
+   }
    await click(".full-profile");
    await step(100);
    await page.locator(".profile-box input").waitFor({state:"attached"});

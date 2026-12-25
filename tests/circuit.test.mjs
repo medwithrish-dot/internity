@@ -4,12 +4,14 @@ import { polygon } from "../components/arcade/art.js";
 import { band } from "../components/arcade/catalog.js";
 import {
   deadlines,
+  focusScore,
   makeFilter,
   makeSignal,
   makeSwitch,
   playFocus,
   speedMark,
 } from "../components/arcade/focus.js";
+import { dialTravel } from "../components/arcade/learning.js";
 import { percentile, rankScore, scoreAgainst } from "../components/arcade/profile.js";
 
 function draws(...values) {
@@ -19,21 +21,19 @@ function draws(...values) {
   };
 }
 
-test("all 162 arrow rows follow the centre except the two lone centres", () => {
-  const outer = [0, 1, 2]; // left, right, blank
-  const totals = { "-1": 0, 0: 0, 1: 0 };
-  for (const a of outer)
-    for (const b of outer)
-      for (const centre of [0, 1])
-        for (const d of outer)
-          for (const e of outer) {
-            const cells = [a, b, centre, d, e];
-            const row = makeSignal(draws(a / 3, b / 3, centre / 2, d / 3, e / 3));
-            assert.deepEqual(row.cells, cells);
-            assert.equal(row.answer, a + b + d + e === 8 ? -1 : centre);
-            totals[row.answer]++;
-          }
-  assert.deepEqual(totals, { "-1": 2, 0: 80, 1: 80 });
+test("Signal Dock has a one-third hold chance and all 32 independent full rows", () => {
+  for (const centre of [0, 1]) {
+    const draw = centre ? .5 : .5 - Number.EPSILON;
+    assert.deepEqual(makeSignal(draws(1/3 - Number.EPSILON, draw)), {
+      cells: [2, 2, centre, 2, 2], answer: -1,
+    });
+  }
+  for (let bits = 0; bits < 32; bits++) {
+    const cells = Array.from({ length: 5 }, (_, i) => (bits >> i) & 1);
+    const random = cells.map(d => d ? .5 : .5 - Number.EPSILON);
+    const row = makeSignal(draws(1/3, ...random));
+    assert.deepEqual(row, { cells, answer: cells[2] });
+  }
 });
 
 test("bubbles occupy the first fifth of draws and only striped triangles pass inspection", () => {
@@ -60,7 +60,7 @@ test("top polygons test parity and bottom polygons test regularity at every size
     for (const irregular of [false, true]) {
       const bottom = makeSwitch(draws(0.5, size, irregular ? 0.49 : 0.5));
       assert.deepEqual(bottom, {
-        top: false, sides, irregular, answer: irregular ? 1 : 0,
+        top: false, sides, irregular, answer: irregular ? 0 : 1,
       });
       // Check what the player sees as well as the generated answer.
       const points = polygon(sides, irregular).match(/points="([^"]+)"/)[1]
@@ -91,8 +91,10 @@ test("speed marks reject false starts and timeouts, then reward faster correct r
 
 test("signal input accepts 1 and 0, ignores 2 and rewards holds only when required", (t) => {
   // Simulate a single trial using the same callbacks as the game clock.
-  function play(outer, centre, key, ms) {
-    const random = t.mock.method(Math, "random", draws(outer, outer, centre, outer, outer, 0));
+  function play(hold, centre, key, ms) {
+    const random = t.mock.method(Math, "random", hold
+      ? draws(0, centre, 0)
+      : draws(.9, 0, 1/2, centre, 1/2, 0, 0));
     let now = 0, advance, respond, timeout, result;
     try {
       playFocus({
@@ -116,13 +118,40 @@ test("signal input accepts 1 and 0, ignores 2 and rewards holds only when requir
     advance();
     return result.score;
   }
-  assert.equal(play(0, 0, "1", 220), 100);
-  assert.equal(play(0, 0.8, "0", 610), 70);
-  assert.equal(play(0, 0.8, "1", 200), 0);
-  assert.equal(play(0, 0, "1", 99), 0);
-  assert.equal(play(0, 0, null, 1000), 0);
-  assert.equal(play(0.9, 0, null, 1000), 100);
-  assert.equal(play(0.9, 0.8, "0", 200), 0);
+  assert.equal(play(false, 0, "1", 220), 100);
+  assert.equal(play(false, 0.8, "0", 610), 70);
+  assert.equal(play(false, 0.8, "1", 200), 0);
+  assert.equal(play(false, 0, "1", 99), 0);
+  assert.equal(play(false, 0, null, 1000), 0);
+  assert.equal(play(true, 0, null, 1000), 100);
+  assert.equal(play(true, 0.8, "0", 200), 0);
+});
+
+test("each round straight after a miss carries double weight, including another miss", () => {
+  const score = (...marks) => focusScore(marks.map(points => ({ points })));
+  assert.deepEqual(score(100, 40, 70), { score: 70, afterMiss: 0, recovered: 0, longest: 0 });
+  assert.deepEqual(score(100, 0, 70), { score: 60, afterMiss: 1, recovered: 1, longest: 1 });
+  assert.deepEqual(score(0, 0, 0, 100, 100, 100), { score: 44, afterMiss: 3, recovered: 1, longest: 3 });
+  assert.deepEqual(score(0, 100, 0, 100, 0, 100), { score: 67, afterMiss: 3, recovered: 3, longest: 1 });
+  assert.deepEqual(score(100, 0), { score: 50, afterMiss: 0, recovered: 0, longest: 1 });
+  assert.deepEqual(score(0, 0), { score: 0, afterMiss: 1, recovered: 0, longest: 2 });
+});
+
+test("Pin Point is steady on lock 1 then surges and slows on the same path each lap", () => {
+  for (let lock=1; lock<=6; lock++) {
+    const speeds=[];
+    let last=0;
+    for (let i=1; i<=360; i++) {
+      const angle=dialTravel(lock, i/360);
+      assert.ok(angle>last);
+      assert.ok(Math.abs(dialTravel(lock, i/360+1)-angle-360)<1e-8);
+      speeds.push(angle-last);
+      last=angle;
+    }
+    assert.ok(Math.abs(last-360)<1e-8);
+    if(lock===1) assert.ok(speeds.every(x => Math.abs(x-1)<1e-8));
+    else assert.ok(Math.max(...speeds)>1.4 && Math.min(...speeds)<.8);
+  }
 });
 
 test("practice bands and modelled percentiles use separate thresholds", () => {

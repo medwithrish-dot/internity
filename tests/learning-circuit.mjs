@@ -1,6 +1,7 @@
 // Run against a local preview with node tests/learning-circuit.mjs.
 import assert from "node:assert/strict";
 import { chromium } from "playwright-core";
+import { dialTravel } from "../components/arcade/learning.js";
 
 const browser = await chromium.launch({ channel: "chrome", headless: true });
 const errors = [];
@@ -155,15 +156,14 @@ async function safe({ page, width, step, click, press, text, fits }) {
   const target = () => angle(".lr-dial > g[transform]:not(.lr-hand)");
   await fits(".lr-stop");
   await fits(".lr-finish");
-  const first = await target();
   await press("1");
   assert.equal(await text(".lr-display"), "Miss");
   await step(1010);
-  assert.equal(await target(), first);
+  assert.equal(await text(".lr-display"), "Pin 1");
   await step(4410);
   assert.equal(await text(".lr-turn"), "Out of time");
   await step(1010);
-  assert.equal(await target(), first);
+  assert.equal(await text(".lr-readout"), "LOCK 01");
   await page.locator(".lr-finish").focus();
   await press("Space");
   assert.equal(await text(".mark strong"), "0");
@@ -178,7 +178,7 @@ async function safe({ page, width, step, click, press, text, fits }) {
     assert.equal(await text(".mark strong"), "0");
     return;
   }
-  for (let pin = 0; pin < 12; pin++) {
+  async function hit(pin) {
     const lock = Math.floor(pin / 2);
     const period = 2200 - 180 * lock;
     const origin = await hand();
@@ -191,9 +191,13 @@ async function safe({ page, width, step, click, press, text, fits }) {
       await press("Escape");
     }
     const second = pin % 3 === 0;
-    await step(
-      Math.round((period * Math.abs(distance)) / 360) + (second ? period : 0),
-    );
+    // Pick the millisecond closest to the middle of the rendered target.
+    let bestTime=0, smallest=Infinity;
+    for(let ms=0;ms<=period;ms++) {
+      const offset=Math.abs(dialTravel(lock+1, ms/period)-Math.abs(distance));
+      if(offset<smallest) {bestTime=ms; smallest=offset;}
+    }
+    await step(bestTime+(second ? period : 0));
     if (second) assert.equal(await text(".lr-turn"), "Last turn");
     if (pin % 3 === 0) await press("Space");
     else if (pin % 3 === 1) await click(".lr-stop");
@@ -202,6 +206,22 @@ async function safe({ page, width, step, click, press, text, fits }) {
     assert.equal(await page.locator(".lr-hit").count(), pin + 1);
     await step(1010);
   }
+  for(let i=0;i<3;i++)await hit(i);
+  await press("1");
+  assert.equal(await text(".lr-display"), "Miss");
+  assert.match(await text(".lr-stop-note"), /Back to lock 1/);
+  assert.equal(await page.locator(".lr-hit").count(), 0);
+  await step(1010);
+  assert.equal(await text(".lr-readout"), "LOCK 01");
+  assert.equal(await text(".lr-display"), "Pin 1");
+  await hit(0);
+  await click(".lr-finish");
+  assert.equal(await text(".mark strong"), "25");
+  assert.deepEqual(await page.locator(".score-stats b").allTextContents(), [
+    "1 / 6", "3 / 12", "5 / 18", "80%"
+  ]);
+  await click("[data-replay]");
+  for (let pin = 0; pin < 12; pin++) await hit(pin);
   assert.equal(await text(".mark strong"), "100");
   assert.equal(await page.locator(".round-row").count(), 12);
 }

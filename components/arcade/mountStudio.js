@@ -4,7 +4,7 @@ import {runClock} from './clock.js';
 import {playFocus} from './focus.js';
 import {memoryGames} from './memory.js';
 import {learningGames} from './learning.js';
-import {decisionsGames} from './decisions.js';
+import {decisionsGames, pokerGuide} from './decisions.js';
 import {profile,remember} from './profile.js';
 
 const games={...memoryGames,...decisionsGames,...learningGames};
@@ -41,6 +41,7 @@ export function mountStudio(host,id,navigate,website=false){
      <div class="briefing">
        <h2>How to play</h2>
        <ol>${game.rules.map(rule=>'<li>'+rule+'</li>').join('')}</ol>
+       ${id==='poker'?pokerGuide:''}
        ${timed?`<div class="run-length"><b>Rounds</b><div class="seg">${[6,12,40].map(n=>'<button aria-pressed="'+(count===n)+'">'+n+'</button>').join('')}</div></div>`:''}
        <button class="primary launch">Start game ${arrow}</button>
        ${classic?`<a href="/games?game=${encodeURIComponent(game.name)}&classic=1" class="original">Original drill &amp; account reports</a>`:''}

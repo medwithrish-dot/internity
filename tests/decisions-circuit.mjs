@@ -6,7 +6,7 @@ const browser = await chromium.launch({ channel: "chrome", headless: true });
 const problems = [];
 async function exercise(name, width, height) {
   const page = await browser.newPage({
-    baseURL: "http://127.0.0.1:3210",
+    baseURL: process.env.TEST_BASE_URL || "http://127.0.0.1:3210",
     viewport: { width, height },
     hasTouch: true,
   });
@@ -47,6 +47,13 @@ async function exercise(name, width, height) {
   };
   try {
     await page.goto("/games?game=" + encodeURIComponent(name));
+    if(!balloon) {
+      await css(".dec-guide summary").click();
+      assert.equal(await css(".dec-guide tbody tr").count(),10);
+      assert.match(await text(".dec-guide tbody tr:first-child"),/Royal flush.*0\.0032%/s);
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1));
+      await css(".dec-guide summary").click();
+    }
     await css(".launch").click();
     await css(".dec-wrap").waitFor();
     await fit();
@@ -113,20 +120,23 @@ async function exercise(name, width, height) {
       } else {
         assert.equal(
           await css(".dec-card[role=img]:not(.dec-hidden)").count(),
-          8,
+          6,
         );
+        assert.equal(await css(".dec-seat:last-child .dec-hidden").count(),2);
+        assert.equal(await text(".dec-seat:last-child > span"),"Hidden");
         const [pot, cost] = await css(".dec-price b").allTextContents();
         if (mobile) await css(".dec-count").tap();
         else {
           await css(".dec-count").focus();
           await press(round % 2 ? "Space" : "Enter");
         }
-        const [wins, ties, losses] = (await text(".dec-odds strong"))
+        assert.equal(await css(".dec-hidden").count(),3);
+        const [wins, ties, losses] = (await text(".dec-odds span"))
           .match(/\d+/g)
           .map(Number);
-        assert.equal(wins + ties + losses, 44);
+        assert.equal(wins + ties + losses, 45540);
         const call =
-          (wins + ties / 2) / 44 > Number(cost) / (Number(pot) + Number(cost));
+          (wins + ties / 2) / 45540 > Number(cost) / (Number(pot) + Number(cost));
         const bad = mobile && round % 2 === 1;
         await pick(bad ? !call : call);
         expected += bad ? 0 : 100;
@@ -140,13 +150,24 @@ async function exercise(name, width, height) {
         assert.equal(cards.length, 9);
         assert.equal(new Set(cards).size, 9);
         assert.ok(!cards.includes("River hidden"));
+        assert.equal(await css(".dec-hidden").count(),0);
       }
       await fit();
+      const summary=css(".dec-wrap .dec-explain summary");
+      if(round===0) {
+        await summary.focus();
+        await press("Enter");
+        assert.equal(await css(".dec-wrap .dec-explain[open]").count(),1);
+        assert.match(await text(".dec-wrap .dec-explain"),balloon?/100 balloons.*survive/s:/45,540.*average share/s);
+        await press("Enter");
+        await css("[data-next]").focus();
+      }
       if (mobile) await css("[data-next]").tap();
       else await press("Enter");
     }
     assert.equal(Number(await text(".mark strong")), Math.round(expected / 10));
     assert.equal(await css(".round-row").count(), 10);
+    assert.equal(await css(".round-row .dec-explain").count(),10);
     console.log(
       name,
       width + "px",

@@ -1,13 +1,13 @@
 // The ten practice measures are independent of the server's historical game IDs.
 const strikes = 'Clear a level to add one item. Your first miss drops one item. A second miss ends the run.';
 const hands = 'Use 1 with your left hand and 0 with your right, or tap the matching button.';
-const speed = 'Correct responses in 100–220 ms earn 100 points, falling steadily to 40 at the deadline. Errors, missed responses and presses under 100 ms earn zero.';
+const speed = 'Correct responses in 100–220 ms earn 100 points, falling to 40 just before time runs out. Errors, missed responses and presses under 100 ms earn zero. The round after each miss counts twice in your average.';
 const memory = 'The longest level you clear earns up to 90 points. The share of levels cleared adds up to 10. Clear the final level to earn 100.';
 export const catalog = [
   {id:'signal', name:'Signal Dock', group:'Speed', skill:'Reaction speed', time:'1 s', tone:'blue',
    copy:'Follow the centre arrow. Stay still if all four outer slots are blank.',
    rules:['Press 1 for left or 0 for right. You have one second from the moment the row appears.',
-     'Each outer slot independently shows left, right or a blank. If the centre is alone, wait out the full second.',hands],
+     'There’s a one in three chance the centre appears alone. Wait out the full second then. Otherwise all five arrows independently point left or right with equal odds.',hands],
    score:speed+' A correct hold earns 100. Pressing before the row appears is a false start.', tip:'Keep your eyes on the centre and use peripheral vision to check for neighbours.'},
   {id:'filter', name:'Dispatch Filter', group:'Focus', skill:'Visual filtering', time:'1.5 s',tone:'purple',
    copy:'Accept striped triangles. Pass on plain shapes, circles and bubbles.',
@@ -17,7 +17,7 @@ export const catalog = [
   {id:'switch',name:'Harbour Dispatcher',group:'Focus',skill:'Rule switching',time:'3 s',tone:'teal',
    copy:'Count sides at the top. Judge regularity at the bottom.',
    rules:['Top lane · Press 1 for an odd number of sides or 0 for even. These shapes are regular.',
-   'Bottom lane · Press 1 for regular or 0 for irregular. Regular polygons have equal sides and equal angles.',hands],
+   'Bottom lane · Press 1 for irregular or 0 for regular. Regular polygons have equal sides and equal angles.',hands],
    score:speed,tip:'Read the lane before trying to count the sides.'},
   {id:'trail',name:'Beacon Trail',group:'Memory',skill:'Sequence recall',time:'5–16 cells',tone:'orange',
    copy:'Repeat a growing sequence on a numbered grid, starting with five flashes.',
@@ -44,20 +44,20 @@ export const catalog = [
    copy:'Inflate for points or bank your gains before the balloon bursts.',
    rules:['Press 1 to pump for 10 more points or 0 to bank your current points.',
    'The first two pumps are safe. Risk then rises with each pump. A burst loses only that balloon’s points.',
-   'Watch the risk and the points still at stake. Banked points are safe.'],
+   'At 27% risk, imagine 100 attempts. About 73 add ten points and 27 lose every loose point. Banked points are safe.'],
    score:'Your practice score rewards decisions by expected value. An unlucky burst alone does not cost practice marks. Banked points are shown separately.',tip:'Compare the extra ten points with the amount you stand to lose.'},
   {id:'poker',name:'River Call',group:'Judgement',skill:'Probability',time:'10 hands',tone:'purple',
    copy:'Compare the price of a call with your chances on the final card.',
-   rules:['Both hands are visible. One community card remains. Choose 1 to call or 0 to fold.',
-   'Each player makes their best five-card poker hand. A tie splits the pot.',
-   'Fictional points only. Review the winning cards and the odds after each decision.'],
-   score:'Each correct call or fold earns 100, judged against the expected return across all possible river cards. The actual river does not change the mark.',tip:'Compare your share of possible wins with the cost as a fraction of the final pot.'},
+   rules:['You see your two cards and four shared cards. Your opponent holds two random cards face down. One shared card, the river, is still to come.',
+   'Each player uses the best five of their seven cards. A tie splits the pot. Your share of the pot on average is your chance of winning plus half your chance of tying.',
+   'Press 1 to call if that share exceeds the call cost divided by the final pot. Otherwise press 0 to fold. All chips are fictional.'],
+   score:'Each decision earns 100 for choosing the higher average return across every possible hidden hand and river. You see the cards and the maths after each choice.',tip:'Compare your share of possible wins with the cost as a fraction of the final pot.'},
   {id:'safe',name:'Pin Point',group:'Speed',skill:'Timing',time:'6 locks',tone:'blue',
-   copy:'Stop the moving dial in a shrinking target. Recover after each miss.',
+   copy:'Read the changing rhythm and stop the marker in a shrinking target.',
    rules:['Press 1 or Space, or tap the stop button as the pointer crosses the mint zone.',
-   'Each lock needs two hits. After a miss, try the same pin again. You get 18 attempts in total.',
-   'Time your press within two revolutions. You can finish early and review your progress.'],
-   score:'Lock progress is worth 70 points and accuracy near the centre adds up to 30. This measures timing and recovery in the game.',tip:'Use the first pass to judge the speed and the next to time the stop.'}
+   'Set two pins per lock. A miss or timeout resets all six locks. You have 18 attempts in total.',
+   'The first lock moves steadily. Later locks speed up and slow down in a repeating pattern. You get two turns per pin.'],
+   score:'Your highest-scoring streak counts. A hit earns 70 points plus up to 30 for accuracy. Add those points and divide by 12, the total number of pins.',tip:'Watch the rhythm on the first turn. The second turn repeats it exactly.'}
 ];
 export const timedIds=['signal','filter','switch'];
 export const classicIds=[...timedIds,'trail'];
