@@ -105,19 +105,35 @@ export function build(
     ),
     seed,
   );
-  // Prefer exercises that have not recently appeared. Preserve shuffled order for ties.
-  if (!manual && recent.length) {
+  // Treat a different set of figures as the same exercise. Within each
+  // recency band, draw across skills before taking more of the same family.
+  if (!manual) {
     const seen = new Map<string, number>();
+    const contexts = new Set<string>();
     recent.forEach((s, i) =>
       s.questions.forEach((q) => {
         const k = exerciseId(q.id);
         if (!seen.has(k)) seen.set(k, recent.length - i);
+        if (q.context) contexts.add(q.context);
       }),
     );
-    pool.sort(
+    const drawn = new Map<string, number>();
+    const ranked = pool.map((q) => {
+      const age = seen.get(exerciseId(q.id)) ?? 0;
+      const familiar = Number(!!q.context && contexts.has(q.context));
+      const group = q.id.match(/^field-[^-]+-/)?.[0] ?? q.skill;
+      const key = [age, familiar, q.cat, group].join("|");
+      const position = drawn.get(key) ?? 0;
+      drawn.set(key, position + 1);
+      return { q, age, familiar, position };
+    });
+    ranked.sort(
       (a, b) =>
-        (seen.get(exerciseId(a.id)) ?? 0) - (seen.get(exerciseId(b.id)) ?? 0),
+        a.age - b.age || a.familiar - b.familiar || a.position - b.position,
     );
+    ranked.forEach(({ q }, i) => {
+      pool[i] = q;
+    });
   }
   // Mix the selected subjects before filling the remaining places.
   const chosen = new Set<Question>();

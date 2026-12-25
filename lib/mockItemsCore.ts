@@ -1,7 +1,7 @@
 export type MockQuestion = {
   skill: string;
   technical?: boolean;
-  pattern?: { frames:string[]; candidates:string[] };
+  pattern?: { frames: string[]; candidates: string[] };
   prompt: string;
   choices: string[];
   answer: number;
@@ -78,6 +78,11 @@ export function calc(
     (k) => value + k * increment,
   );
   const bounded = [
+    "Rollover",
+    "Balanced accuracy",
+    "False positive rate",
+    "First success",
+    "Sampling without replacement",
     "Rate comparison",
     "Completion rates",
     "Test coverage",

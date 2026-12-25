@@ -4,6 +4,7 @@ import { assessmentSet } from "../lib/mockQuestions.ts";
 import { randomFor } from "../lib/mockItemsCore.ts";
 import { financeCases } from "../lib/mockItemsFinance.ts";
 import { techCases } from "../lib/mockItemsTech.ts";
+import { extensions } from "../lib/mockExtensions.ts";
 
 const finance =
   "banking markets quant asset private accounting risk insurance research wealth".split(
@@ -37,6 +38,9 @@ for (const role of [...finance, ...tech])
     const positions = [0, 0, 0, 0];
     const fingerprints = new Set();
     const kinds = new Set();
+    let previous = new Set();
+    let priorPrompts = new Set();
+    const block = new Set();
     for (let set = 1; set <= 100; set++) {
       const form = assessmentSet(role, set);
       assert.deepEqual(form, assessmentSet(role, set));
@@ -48,10 +52,13 @@ for (const role of [...finance, ...tech])
           .join("|"),
       );
       assert.equal(new Set(form.map((x) => x.prompt)).size, 12);
-      const expected = (tech.includes(role) ? techCases : financeCases)(
-        role,
-        randomFor(role, set),
-      );
+      assert.ok(form.every((q) => !priorPrompts.has(q.prompt)));
+      priorPrompts = new Set(form.map((q) => q.prompt));
+      const random = randomFor(role, set);
+      const expected = [
+        ...(tech.includes(role) ? techCases : financeCases)(role, random),
+        ...extensions(role, random),
+      ];
       const roleItems = new Set();
       for (const q of form) {
         assert.ok(Number.isInteger(q.answer) && q.answer >= 0 && q.answer < 4);
@@ -93,6 +100,18 @@ for (const role of [...finance, ...tech])
         }
       }
       assert.equal(roleItems.size, 4);
+      for (const skill of roleItems) {
+        assert.ok(
+          !previous.has(skill),
+          role + " " + set + " repeated " + skill,
+        );
+        block.add(skill);
+      }
+      previous = roleItems;
+      if (set % 3 === 0) {
+        assert.equal(block.size, 12);
+        block.clear();
+      }
       for (const skill of [
         "Deductive logic",
         "Inductive logic",
@@ -103,7 +122,7 @@ for (const role of [...finance, ...tech])
       assert.equal(form.filter((q) => q.table).length, 1);
     }
     assert.equal(fingerprints.size, 100);
-    assert.equal(kinds.size, 8);
+    assert.equal(kinds.size, 12);
     assert.ok(
       positions.every((n) => n >= 240 && n <= 360),
       JSON.stringify(positions),

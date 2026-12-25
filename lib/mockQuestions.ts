@@ -9,6 +9,7 @@ import {
 } from "./mockItemsCore.ts";
 import { financeCases } from "./mockItemsFinance.ts";
 import { techCases } from "./mockItemsTech.ts";
+import { extensions } from "./mockExtensions.ts";
 export type { MockQuestion } from "./mockItemsCore.ts";
 
 const work: Record<string, [string, string, string]> = {
@@ -62,7 +63,8 @@ const groups = [
   "Ruby",
 ];
 
-function numerical(r: Random, client: string, site: string) {
+type PickItem = <T>(items: T[], section: string) => T;
+function numerical(r: Random, client: string, site: string, pick: PickItem) {
   const x = r(3, 9),
     y = r(12, 23),
     p = r(4, 15) * 5,
@@ -144,13 +146,10 @@ function numerical(r: Random, client: string, site: string) {
       `Multiply the pages in all reports by minutes per page. ${n} × ${hours} × ${x}`,
     ],
   ];
-  return [
-    calc(r, items[r(0, items.length - 1)], t),
-    calc(r, budgets[r(0, budgets.length - 1)]),
-  ];
+  return [calc(r, pick(items, "table"), t), calc(r, pick(budgets, "budgets"))];
 }
 
-function logic(r: Random, client: string) {
+function logic(r: Random, client: string, pick: PickItem) {
   const [a, b, c, d] = shuffle(
     ["Imani", "Leo", "Nora", "Ravi", "Suki", "Toby", "Maya", "Jack"],
     r,
@@ -175,7 +174,7 @@ function logic(r: Random, client: string) {
       `The three earlier-than rules form a single chain from ${a} to ${d}.`,
     ],
   ];
-  const [facts, why] = variants[r(0, variants.length - 1)];
+  const [facts, why] = pick(variants, "order");
   const order = option(
     "Deductive logic",
     `Each of four speakers at ${client} speaks once. ${facts} Who speaks ${["first", "second", "third", "fourth"][slot]}?`,
@@ -217,7 +216,7 @@ function logic(r: Random, client: string) {
       (v, i) => v + i * i,
     ],
   ];
-  const [rule, next] = patterns[r(0, patterns.length - 1)];
+  const [rule, next] = pick(patterns, "sequence");
   const list = [first];
   for (let i = 1; i <= 6; i++) list.push(next(list[i - 1], i, list));
   const answer = list.pop()!;
@@ -233,7 +232,7 @@ function logic(r: Random, client: string) {
   ];
 }
 
-function evidence(r: Random, client: string, site: string) {
+function evidence(r: Random, client: string, site: string, pick: PickItem) {
   const a = r(20, 49),
     b = r(8, 15),
     n = r(3, 7),
@@ -353,7 +352,7 @@ function evidence(r: Random, client: string, site: string) {
       `“At least” includes equality. The case has ${b} observations and is complete.`,
     ),
   ];
-  return [evidenceItems[r(0, 4)], verbal[r(0, 4)]];
+  return [pick(evidenceItems, "evidence"), pick(verbal, "verbal")];
 }
 
 function judgement(
@@ -362,6 +361,7 @@ function judgement(
   output: string,
   metric: string,
   client: string,
+  pick: PickItem,
 ) {
   const mins = r(10, 45),
     n = r(2, 9),
@@ -451,7 +451,7 @@ function judgement(
     ],
   ];
   return [delivery, people].map((items, i) => {
-    const [question, right, a, b, c, reason] = items[r(0, items.length - 1)];
+    const [question, right, a, b, c, reason] = pick(items, "judgement" + i);
     return option(
       i ? "Communication" : "Workplace judgement",
       question,
@@ -460,6 +460,24 @@ function judgement(
       reason,
     );
   });
+}
+
+// Within each three-set block use every one of the twelve technical
+// families once. Keep the final four fixed so the next block needs only
+// one look back to avoid repetition at the boundary.
+function technicalMix(role: string, set: number, cases: Calculation[]) {
+  const block = Math.floor((set - 1) / 3);
+  const offset = ((set - 1) % 3) * 4;
+  const deck = (index: number) =>
+    shuffle(cases, randomFor(role + "/skills", index));
+  const order = deck(block);
+  if (block && offset < 8) {
+    const last = new Set(deck(block - 1).slice(8));
+    const first = order.slice(0, 8);
+    first.sort((a, b) => Number(last.has(a)) - Number(last.has(b)));
+    order.splice(0, 8, ...first);
+  }
+  return order.slice(offset, offset + 4);
 }
 
 /** Each form draws four distinct technical families and eight mixed items. */
@@ -475,15 +493,27 @@ export function assessmentSet(role: string, set: number): MockQuestion[] {
   const cases = technology.has(role)
     ? techCases(role, r)
     : financeCases(role, r);
-  const technical = shuffle(cases, r)
-    .slice(0, 4)
-    .map((item) => ({ ...calc(r, item), technical: true }));
+  const technical = technicalMix(role, set, [
+    ...cases,
+    ...extensions(role, r),
+  ]).map((item) => ({ ...calc(r, item), technical: true }));
+  // Rotate each section independently and keep the first item of a new
+  // cycle distinct from the previous cycle's last item.
+  const pick: PickItem = (items, section) => {
+    const cycle = Math.floor((set - 1) / items.length);
+    const deck = (i: number) =>
+      shuffle(items, randomFor(role + "/" + section, i));
+    const order = deck(cycle);
+    if (cycle && order[0] === deck(cycle - 1).at(-1))
+      [order[0], order[1]] = [order[1], order[0]];
+    return order[(set - 1) % order.length];
+  };
   const combined = [
     ...technical,
-    ...numerical(r, client, site),
-    ...logic(r, client),
-    ...evidence(r, client, site),
-    ...judgement(r, team, output, metric, client),
+    ...numerical(r, client, site, pick),
+    ...logic(r, client, pick),
+    ...evidence(r, client, site, pick),
+    ...judgement(r, team, output, metric, client, pick),
   ];
   return shuffle(combined, r).map((q) => {
     const choices = shuffle(q.choices, r);

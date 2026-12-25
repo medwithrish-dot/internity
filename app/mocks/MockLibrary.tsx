@@ -402,8 +402,8 @@ export default function MockLibrary({
         <div>
           <h1>Mock library</h1>
           <p>
-            Each role has 100 tests and 100 video interviews. Take either part
-            first.
+            100 tests and 100 video interviews per role. Each test has 12
+            questions. Consecutive tests cover different technical skills.
           </p>
         </div>
         <Link href={related[1]}>
