@@ -393,6 +393,18 @@ export function generate(
         next((_, j) => terms[j - 2] * (j % 2 ? 1 : 2) + (j % 2 ? b : 0));
         rule = `Double the odd-position terms and add ${b} to the even-position terms`;
         break;
+      case 14: {
+        const start = 2 + (a % 3);
+        terms[0] = 2 ** start - 2 * start;
+        next((_, j) => 2 ** (start + j) - 2 * (start + j));
+        rule = `Use 2ⁿ − 2n with n starting at ${start}. For the next term n = ${start + 6}`;
+        break;
+      }
+      case 15:
+        terms[0] = 4 * a + 1.5;
+        next((x, j) => [x / 4, x - 1, x * 2, x + 3][j % 4]);
+        rule = "Repeat −1, ×2, +3 and ÷4. The next operation is ×2";
+        break;
       default:
         next((x, j) => x + (j % 2 ? j * b : j * c + b));
         rule = `Apply two alternating series of gaps. The odd gaps are ${b}, ${3 * b}, ${5 * b}. Even gaps start at ${2 * c + b} and increase by ${2 * c}`;
@@ -411,7 +423,7 @@ export function generate(
   const factory = { odds, likelihood: rank, arithmetic, sequences: sequence }[
     mode
   ];
-  const size = { odds: 10, likelihood: 5, arithmetic: 10, sequences: 15 }[mode];
+  const size = { odds: 10, likelihood: 5, arithmetic: 10, sequences: 17 }[mode];
   const seen = new Set<string>(),
     bag: number[] = [];
   return Array.from({ length: short ? 5 : modes[mode].count }, () => {

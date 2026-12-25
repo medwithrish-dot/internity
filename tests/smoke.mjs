@@ -25,10 +25,10 @@ try {
   };
   await open("/");
   const sample = page.locator(".sampler");
-  await sample.getByText("20%", { exact: true }).click();
-  await sample.getByText("Answer · 25%").waitFor();
+  await sample.getByText("238", { exact: true }).click();
+  await sample.getByText("Answer · 240").waitFor();
   await sample.getByText("Try again").click();
-  await sample.getByText("25%", { exact: true }).click();
+  await sample.getByText("240", { exact: true }).click();
   await sample.getByText("Correct", { exact: true }).waitFor();
   await page.getByText("Start practising").click();
   await page.getByRole("link", { name: "Custom set", exact: true }).click();

@@ -4,34 +4,44 @@ import Link from "next/link";
 import { ArrowRight, Check, X } from "lucide-react";
 const samples = [
   {
-    topic: "Numerical",
-    cat: 0,
-    title: "How much did revenue grow?",
+    topic: "Sequence",
+    href: "/games/markets/quant?drill=sequences",
+    title: "What comes next?",
+    context: "Find the missing term without a calculator.",
+    series: [0, 0, 2, 8, 22, 52, 114],
+    options: ["236", "238", "240", "242"],
+    answer: 2,
+    why: "Double each term, then add the next even number, starting at zero. From 22, that gives 44 + 8 = 52, then 104 + 10 = 114. The next term is 228 + 12 = 240. Equivalently, term n is 2ⁿ − 2n, starting at n = 1.",
+  },
+  {
+    topic: "Banking",
+    href: "/games/banking?drill=maths",
+    title: "What is the offer premium?",
     context:
-      "A campus café took £2,400 in September and £3,000 in October. What was the percentage increase?",
-    options: ["20%", "25%", "30%", "60%"],
+      "A buyer values a company at 9× recurring EBITDA. Reported EBITDA of £52m includes a one-off £4m gain. The company has £72m of debt, £24m of cash and 40m shares trading at £8. What premium does the offer imply?",
+    options: ["12.5%", "20%", "31.25%", "35%"],
     answer: 1,
-    why: "Revenue rose by £600. Divide by September’s £2,400 to get 0.25, or 25%. Using October as the base would give you 20%.",
+    why: "Recurring EBITDA is £48m, so enterprise value is £432m. Deduct £48m of net debt to get £384m of equity. That’s £9.60 per share, 20% above £8.",
   },
   {
     topic: "Verbal",
-    cat: 2,
+    href: "/games/reasoning?drill=verbal",
     title: "Does the statement follow?",
     context:
-      "Every intern in the Leeds office has a mentor. Some interns with mentors work remotely. Statement - at least one Leeds intern works remotely.",
+      "The fund can invest in a private firm only if the committee approves it. No firm under investigation can receive approval. The fund invested in Marlow today. Must Marlow have been free of investigation when it received approval?",
     options: ["True", "False", "Cannot determine"],
-    answer: 2,
-    why: "We know some interns work remotely, but we don’t know their office. They could all belong to another team outside Leeds.",
+    answer: 0,
+    why: "Investment required approval, which rules out an investigation at the time of approval. The rules tell us nothing about Marlow’s status today.",
   },
   {
     topic: "Quant",
-    cat: 1,
-    title: "What are the odds?",
-    context:
-      "A team has three analysts and two designers. Two people are chosen uniformly at random without replacement. What is the chance both are analysts?",
-    options: ["30%", "36%", "40%", "60%"],
-    answer: 0,
-    why: "The first person has a 3 in 5 chance of being an analyst. That leaves two analysts among four people. Multiply 3/5 by 2/4 to get 30%.",
+    href: "/games/markets/quant?drill=sequences",
+    title: "Which value completes the cycle?",
+    context: "The same four operations repeat in order.",
+    series: [29.5, 28.5, 57, 60, 15, 14, 28, 31],
+    options: ["6.75", "7.5", "8.25", "7.75"],
+    answer: 3,
+    why: "Subtract 1, multiply by 2, add 3, then divide by 4. The first cycle takes 29.5 to 15. The second ends at 31 ÷ 4 = 7.75.",
   },
 ];
 export default function Sampler() {
@@ -40,7 +50,7 @@ export default function Sampler() {
   const q = samples[index],
     picked = answers[index];
   return (
-    <section className="sampler">
+    <section className="sampler" id="sample">
       <div>
         <span className="eyebrow">Free sample</span>
         <h2>Try a question</h2>
@@ -59,13 +69,21 @@ export default function Sampler() {
             </button>
           ))}
         </div>
-        <Link className="link" href={"/practice?cat=" + q.cat}>
+        <Link className="link" href={q.href}>
           Practise this topic <ArrowRight size={17} />
         </Link>
       </div>
       <div className="panel">
         <h3>{q.title}</h3>
         <p>{q.context}</p>
+        {q.series && (
+          <div className="sampleSeries" aria-label="Sequence">
+            {q.series.map((term, i) => (
+              <span key={i}>{term}</span>
+            ))}
+            <strong>?</strong>
+          </div>
+        )}
         <div className="demoOptions">
           {q.options.map((o, i) => (
             <button
