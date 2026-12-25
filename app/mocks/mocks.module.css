@@ -264,6 +264,30 @@
   padding: 6px 0;
   color: var(--navy);
 }
+.tabs {
+  display: flex;
+  align-items: stretch;
+  gap: clamp(12px, 2.5vw, 30px);
+  border-bottom: 1px solid var(--rule);
+  margin-bottom: 22px;
+}
+.tabs button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 0 14px;
+  font-size: 16px;
+  border-bottom: 3px solid transparent;
+  color: var(--sub);
+  font-weight: 640;
+}
+.tabs button[aria-pressed="true"] {
+  color: var(--accent);
+  border-color: currentColor;
+}
+.tabs button:hover {
+  color: var(--accent);
+}
 .paper small {
   display: block;
   font-size: 14px;
@@ -481,6 +505,15 @@
   }
 }
 @media (max-width: 570px) {
+  .tabs {
+    justify-content: space-around;
+  }
+  .tabs button {
+    font-size: 15px;
+  }
+  .tabs svg {
+    display: none;
+  }
   .shell {
     width: 92%;
   }

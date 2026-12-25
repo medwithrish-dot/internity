@@ -219,7 +219,7 @@ const entries: [string, string, Region, Sector, string, string][] = [
   ],
   [
     "Google",
-    "Software development Intern, 2027",
+    "Software internship, 2027",
     "UK",
     "Tech",
     "",
@@ -227,7 +227,7 @@ const entries: [string, string, Region, Sector, string, string][] = [
   ],
   [
     "Dojo",
-    "Intern, Associate Software developer",
+    "Associate software internship",
     "UK",
     "Tech",
     "",
@@ -235,7 +235,7 @@ const entries: [string, string, Region, Sector, string, string][] = [
   ],
   [
     "Two Sigma",
-    "Software development Full-Time Campus Hire",
+    "Software development · Full-time campus hire",
     "US",
     "Tech",
     "",
@@ -243,7 +243,7 @@ const entries: [string, string, Region, Sector, string, string][] = [
   ],
   [
     "Google",
-    "Software development Intern, Summer 2027",
+    "Software internship, Summer 2027",
     "US",
     "Tech",
     "",
@@ -259,7 +259,7 @@ const entries: [string, string, Region, Sector, string, string][] = [
   ],
   [
     "AMD",
-    "2027 Software developer Intern/Co-op",
+    "2027 Software internship / co-op",
     "US",
     "Tech",
     "",

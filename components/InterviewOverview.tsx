@@ -71,6 +71,9 @@ export default function InterviewOverview({ book }: { book: Notebook }) {
             <Link className="ghost" href="/interviews/studio">
               Build your own <ArrowRight size={16} />
             </Link>
+            <Link className="link" href="/mocks?mode=video">
+              Browse 100 interviews per role <ArrowRight size={16} />
+            </Link>
           </div>
         </div>
         <MicArt />

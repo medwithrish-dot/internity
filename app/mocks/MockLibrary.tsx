@@ -9,7 +9,11 @@ import {
   ChevronLeft,
   ChevronRight,
   Check,
+  Video,
+  ClipboardList,
 } from "lucide-react";
+import Interview from "./Interview";
+import { interviewPoints, interviewSet } from "@/lib/mockInterviews";
 import { assessmentSet } from "@/lib/mockQuestions";
 import {
   fields,
@@ -74,8 +78,8 @@ function Programme({
     <div className={s.context}>
       <h3>Employer research</h3>
       <p>
-        Check the stages for a specific programme. Your role determines the test
-        questions.
+        Choose a firm to see programme details and personalise interview
+        prompts. Test questions depend on the role.
       </p>
       <label>
         Region
@@ -162,13 +166,55 @@ function Programme({
   );
 }
 
+function InterviewReview({
+  role,
+  set,
+  company,
+  checks,
+}: {
+  role: Field;
+  set: number;
+  company: string;
+  checks: boolean[][];
+}) {
+  const questions = interviewSet(role, set, company);
+  return (
+    <>
+      <p>
+        You marked {interviewPoints(checks) / 5} of 20 criteria. Each tick earns
+        five points. Open a question to see what you could cover next time.
+      </p>
+      <h2 className={s.reviewTitle}>Interview feedback</h2>
+      {questions.map((q, i) => (
+        <details className={s.review} key={q.kind}>
+          <summary>
+            <span data-right={checks[i].every(Boolean)}>
+              {interviewPoints([checks[i]])}/20
+            </span>
+            {q.kind}
+          </summary>
+          <p>{q.prompt}</p>
+          <p>{q.followUp}</p>
+          {q.criteria.map((c, j) => (
+            <p key={c}>
+              <b>{checks[i][j] ? "Covered" : "Practise"}</b> · {c}
+            </p>
+          ))}
+        </details>
+      ))}
+    </>
+  );
+}
+type Result = Attempt | { score: number; checks: boolean[][] };
 type Props = {
+  initialVideo?: boolean;
   initialRole?: Field;
   initialRegion?: Region;
   first?: number;
   fallback?: boolean;
 };
 export default function MockLibrary({
+  initialVideo = false,
   initialRole = "banking",
   initialRegion = "UK",
   first = 1,
@@ -183,9 +229,10 @@ export default function MockLibrary({
   const [scores, showScores] = useState<Scores>({});
   const [privateMode, sessionOnly] = useState(false);
   const [active, start] = useState<number | null>(null);
-  const [result, report] = useState<Attempt | null>(null);
+  const [result, report] = useState<Result | null>(null);
+  const [video, setVideo] = useState(initialVideo);
   const sector = sectorOf(role);
-  const key = (set: number) => role + ".test." + set;
+  const key = (set: number) => role + (video ? ".video." : ".test.") + set;
   useEffect(() => {
     function refresh() {
       try {
@@ -214,20 +261,32 @@ export default function MockLibrary({
   const subjects = useMemo(
     () =>
       numbers.map((n) =>
-        assessmentSet(role, n)
-          .filter((q) => q.technical)
-          .slice(0, 2)
-          .map((q) => q.skill)
-          .join(" · "),
+        video
+          ? interviewSet(role, n, "")
+              .flatMap((q) =>
+                q.topic
+                  ? [
+                      q.topic
+                        .replace(/^(an? |the )/i, "")
+                        .replace(/^./, (c) => c.toUpperCase()),
+                    ]
+                  : [],
+              )
+              .join(" · ")
+          : assessmentSet(role, n)
+              .filter((q) => q.technical)
+              .slice(0, 2)
+              .map((q) => q.skill)
+              .join(" · "),
       ),
-    [role],
+    [role, video],
   );
   function launch(n: number | null) {
     report(null);
     start(n);
     top();
   }
-  function finish(attempt: Attempt) {
+  function finish(attempt: Result) {
     if (active === null) return;
     const updates = { [key(active)]: attempt.score };
     try {
@@ -267,7 +326,8 @@ export default function MockLibrary({
             </button>
             <div className={s.card}>
               <span className={s.kicker}>
-                {fields[role]} / {formatSet(active)}
+                {fields[role]} / {formatSet(active)} /{" "}
+                {video ? "Interview self-score" : "Assessment"}
               </span>
               <h1>
                 {result.score}
@@ -288,10 +348,40 @@ export default function MockLibrary({
                 <button className={s.secondary} onClick={() => launch(active)}>
                   Try again
                 </button>
+                <button
+                  className={s.action}
+                  onClick={() => {
+                    setVideo(!video);
+                    launch(active);
+                  }}
+                >
+                  {video ? "Take the paired test" : "Try the paired interview"}{" "}
+                  <ArrowRight size={15} />
+                </button>
               </div>
-              <AnswerReview role={role} set={active} attempt={result} />
+              {"checks" in result ? (
+                <InterviewReview
+                  role={role}
+                  set={active}
+                  company={company}
+                  checks={result.checks}
+                />
+              ) : (
+                <AnswerReview role={role} set={active} attempt={result} />
+              )}
             </div>
           </section>
+        ) : video ? (
+          <>
+            <h1 className="sr-only">Video interview practice</h1>
+            <Interview
+              role={role}
+              set={active}
+              company={company}
+              onFinish={(score, checks) => finish({ score, checks })}
+              onExit={() => launch(null)}
+            />
+          </>
         ) : (
           <Assessment
             role={role}
@@ -309,8 +399,8 @@ export default function MockLibrary({
         <div>
           <h1>Mock library</h1>
           <p>
-            100 practice sets for each finance and tech role. Choose a set to
-            start.
+            Each role has 100 tests and 100 video interviews. Take either part
+            first.
           </p>
         </div>
         <Link href={related[1]}>
@@ -358,6 +448,30 @@ export default function MockLibrary({
           <Programme {...{ role, region, company, change, setRegion }} />
         </aside>
         <section className={s.paper}>
+          <div className={s.tabs}>
+            <button
+              aria-pressed={!video}
+              onClick={() => {
+                if (video) {
+                  setVideo(false);
+                  page(0);
+                }
+              }}
+            >
+              <ClipboardList size={17} /> Assessments
+            </button>
+            <button
+              aria-pressed={video}
+              onClick={() => {
+                if (!video) {
+                  setVideo(true);
+                  page(0);
+                }
+              }}
+            >
+              <Video size={18} /> Video interviews
+            </button>
+          </div>
           <div className={s.spread}>
             <h2>{fields[role]}</h2>
             <span className={s.count}>
@@ -368,19 +482,30 @@ export default function MockLibrary({
             <div style={{ width: 100 - remaining.length + "%" }} />
           </div>
           <div className={s.spread}>
-            <p className={s.info}>
-              12 questions on role skills, data, logic and judgement. Review the
-              workings after you finish.
-            </p>
-            <select
-              className={s.duration}
-              aria-label="Time limit"
-              value={timed ? "timed" : "free"}
-              onChange={(e) => setTimed(e.target.value === "timed")}
-            >
-              <option value="timed">12 minutes</option>
-              <option value="free">Untimed</option>
-            </select>
+            {video ? (
+              <p className={s.info}>
+                Five questions with follow-ups
+                {company.trim() ? " for " + company.trim() : ""}. Take 30
+                seconds to prepare and two minutes to respond. Type or record
+                each answer, then score it yourself.
+              </p>
+            ) : (
+              <>
+                <p className={s.info}>
+                  12 questions on role skills, data, logic and judgement. Review
+                  the workings after you finish.
+                </p>
+                <select
+                  className={s.duration}
+                  aria-label="Time limit"
+                  value={timed ? "timed" : "free"}
+                  onChange={(e) => setTimed(e.target.value === "timed")}
+                >
+                  <option value="timed">12 minutes</option>
+                  <option value="free">Untimed</option>
+                </select>
+              </>
+            )}
           </div>
           <div className={s.controls}>
             <label>

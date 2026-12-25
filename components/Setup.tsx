@@ -110,7 +110,8 @@ export default function Setup(p: Props) {
         </div>
         {p.exam && (
           <Link className="link" style={{ justifySelf: "start" }} href="/mocks">
-            Try a ready-made test · 100 sets per role <ArrowRight size={16} />
+            Try a ready-made test or video interview · 100 sets per role{" "}
+            <ArrowRight size={16} />
           </Link>
         )}
         <div className="grid2">

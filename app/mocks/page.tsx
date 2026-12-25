@@ -2,9 +2,9 @@ import MockLibrary from "./MockLibrary";
 import { isField, regions } from "./paths";
 
 export const metadata = {
-  title: "Finance and tech mock assessments | Internity",
+  title: "Finance and tech assessments and video interviews | Internity",
   description:
-    "Practise online assessments for 16 finance and technology roles. Choose a set, work against the clock and review each answer.",
+    "Try timed assessments and recorded or typed practice interviews for 16 finance and technology roles. Each role has 100 paired sets.",
 };
 export default async function Page({
   searchParams,
@@ -26,6 +26,7 @@ export default async function Page({
       key={JSON.stringify(params)}
       initialRole={role}
       initialRegion={region}
+      initialVideo={params.mode === "video"}
       first={first}
     />
   );
