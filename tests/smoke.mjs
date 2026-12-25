@@ -30,7 +30,9 @@ try {
   await sample.getByText("Try again").click();
   await sample.getByText("240", { exact: true }).click();
   await sample.getByText("Correct", { exact: true }).waitFor();
-  await page.getByText("Start practising").click();
+  await page.getByRole("link", { name: "Try a free mock" }).click();
+  await page.getByRole("heading", { name: "Mock library" }).waitFor();
+  await open("/practice");
   await page.getByRole("link", { name: "Custom set", exact: true }).click();
   await page.getByLabel("Category").selectOption("2");
   await page.getByRole("combobox", { name: "Questions" }).selectOption("2");

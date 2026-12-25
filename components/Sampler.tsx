@@ -55,8 +55,12 @@ export default function Sampler() {
         <span className="eyebrow">Free sample</span>
         <h2>Try a question</h2>
         <p>
-          Choose a topic and get instant feedback. These examples don’t use your
-          daily allowance.
+          Pick an answer to see the reasoning. These samples are free and
+          don’t count towards your daily question bank limit.
+        </p>
+        <p className="sampleLimit">
+          <strong>Free question bank</strong><br />
+          5 questions a day as a guest, or 7 with a free account.
         </p>
         <div className="row demoTopics">
           {samples.map((s, j) => (

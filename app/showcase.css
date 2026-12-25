@@ -321,7 +321,15 @@
   background: linear-gradient(125deg, #edf4ff, #e4eeff 55%, #e7e5ff);
   padding: clamp(22px, 4vw, 58px);
   border-radius: 24px;
-  margin: 45px 0 28px;
+  margin: 0 0 42px;
+  scroll-margin-top: 20px;
+}
+.sampleLimit {
+  margin-top: 14px;
+  font-size: 14px;
+}
+.homeFeatures + .banner {
+  margin-top: 28px;
 }
 .sampler h2 {
   margin-top: 12px;

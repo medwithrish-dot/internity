@@ -2,7 +2,6 @@ import Link from "next/link";
 import {
   ArrowRight,
   ArrowUpRight,
-  BookOpen,
   ChartNoAxesColumn,
   Check,
   Gamepad2,
@@ -23,7 +22,7 @@ const tools = [
   ],
   [
     "Mock assessments",
-    "Try a timed test tailored to your target role.",
+    "Try original Internity questions with worked solutions. Employers’ tests may differ.",
     "assessments",
     Timer,
   ],
@@ -49,30 +48,27 @@ export default function Home() {
           <div className="heroText">
             <span className="flag">
               <GraduationCap size={19} />
-              Built for UK university students
+              Finance and tech · UK internships
             </span>
             <h1>
-              Land your first
-              <br />
-              <em>internship.</em>
+              Practise the tests<br />
+              and <em>interviews.</em>
             </h1>
             <p>
-              Practise online assessments, sharpen your skills and prepare for
-              interviews, all in one place.
+              Prepare for 16 roles including investment banking and software
+              development. Take a timed mock, check the working and rehearse
+              your answers.
             </p>
             <div className="row">
-              <Link className="btn" href="/practice">
-                Start practising <ArrowRight size={19} />
+              <Link className="btn" href="/mocks">
+                Try a free mock <ArrowRight size={19} />
               </Link>
-              <Link className="btn alt" href="/learn">
-                <BookOpen size={19} />
-                Explore guides
-              </Link>
+              <a className="link" href="#sample">Try one question</a>
             </div>
             <div className="row checks">
               <span>
                 <Check />
-                Free to try
+                No sign-up needed
               </span>
               <span>
                 <Check />
@@ -83,8 +79,9 @@ export default function Home() {
         </div>
       </section>
       <section className="wrap toolkit" id="my-internship-journey">
+        <Sampler />
         <div className="row spread">
-          <h2>Your prep toolkit</h2>
+          <h2>Choose what to practise</h2>
           <Link className="link" href="/dashboard">
             View dashboard <ArrowRight size={17} />
           </Link>
@@ -133,7 +130,6 @@ export default function Home() {
             <CalendarDays size={64} />
           </Link>
         </div>
-        <Sampler />
         <div className="panel row spread banner">
           <div>
             <h3>New to applications?</h3>

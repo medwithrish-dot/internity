@@ -210,7 +210,7 @@ p {
   width: max(64%, 790px);
   bottom: -1px;
   right: 0;
-  mask-image: linear-gradient(90deg, transparent, #000 28%);
+  mask-image: linear-gradient(90deg, transparent 15%, #000 33%);
   pointer-events: none;
 }
 .heroText {
@@ -534,7 +534,7 @@ th {
     font-size: 13px;
   }
   .heroText {
-    padding: 36px 0 67vw;
+    padding: 36px 0 calc(74vw + 12px);
     text-align: center;
   }
   .hero h1 {
