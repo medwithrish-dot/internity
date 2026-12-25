@@ -1,0 +1,492 @@
+.shell {
+  width: min(94%, 1160px);
+  margin: 0 auto;
+  padding: 36px 0 64px;
+  color: #12234a;
+  font-size: 16px;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+.shell > a,
+.tag,
+.bar,
+.actions,
+.controls,
+.shell button,
+.shell summary,
+.tabs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.shell > a,
+.tag {
+  width: fit-content;
+  color: #284ac0;
+  font-size: 14px;
+  font-weight: 750;
+}
+.tag {
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  font-size: 12px;
+}
+.shell h1,
+.shell h2,
+.shell h3 {
+  margin: 0;
+  letter-spacing: -0.035em;
+  line-height: 1.2;
+  text-wrap: pretty;
+  font-weight: 750;
+}
+.shell h1 {
+  font-size: clamp(29px, 4.5vw, 44px);
+  margin: 8px 0 22px;
+}
+.shell h2 {
+  font-size: clamp(21px, 2vw, 26px);
+  margin: 12px 0;
+}
+.shell h3 {
+  font-size: 19px;
+  margin: 20px 0 10px;
+}
+.shell p {
+  margin: 8px 0 14px;
+  color: #53647e;
+}
+.shell button,
+.shell select {
+  font: inherit;
+  font-weight: 650;
+  font-size: 15px;
+  line-height: 1.25;
+  border: 1px solid #ccdaf1;
+  border-radius: 11px;
+  min-height: 44px;
+  padding: 9px 15px;
+  background: white;
+  color: #203659;
+  cursor: pointer;
+  justify-content: center;
+  transition: background 0.13s ease;
+}
+.shell button:disabled {
+  cursor: default;
+  opacity: 0.52;
+}
+.shell button:enabled:hover,
+.shell button[aria-pressed="true"] {
+  background: #ebf0ff;
+  color: #2046cb;
+  border-color: #3559eb;
+}
+.shell button.primary,
+.shell button[aria-current="step"] {
+  background: #3056e8;
+  color: white;
+  border-color: #3056e8;
+}
+.shell button.primary:hover {
+  background: #193ebe;
+  color: white;
+}
+.shell :focus-visible {
+  outline: 3px solid #516ef5;
+  outline-offset: 2px;
+}
+.panel {
+  padding: clamp(18px, 3vw, 34px);
+  border: 1px solid #dbe4f8;
+  background: #fff;
+  border-radius: 22px;
+  box-shadow: 0 10px 32px #1327660b;
+}
+.actions,
+.controls {
+  flex-wrap: wrap;
+  margin-top: 24px;
+}
+.controls {
+  justify-content: space-between;
+  border-top: 1px solid #e3e8f5;
+  padding-top: 18px;
+}
+.intro,
+.split,
+.logic {
+  display: grid;
+  grid-template-columns: 2fr 3fr;
+  gap: 18px 32px;
+  align-items: start;
+}
+.intro {
+  align-items: center;
+}
+.intro h2 {
+  font-size: clamp(27px, 3vw, 36px);
+}
+.split h2 {
+  align-self: end;
+  margin: 0;
+}
+.split .evidence {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: center;
+}
+.split {
+  grid-template-rows: auto 1fr;
+}
+.options {
+  display: grid;
+  gap: 10px;
+}
+.options button {
+  justify-content: flex-start;
+  padding: 12px;
+  gap: 12px;
+  text-align: left;
+}
+.options b {
+  background: #eef3fe;
+  color: #264abb;
+  width: 29px;
+  height: 29px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  flex: none;
+}
+.options [aria-pressed="true"] b {
+  background: #3056e8;
+  color: white;
+}
+.bar {
+  justify-content: space-between;
+  font-size: 15px;
+  color: #485d7f;
+  font-weight: 650;
+}
+.bar b {
+  margin-left: auto;
+  padding: 7px 10px;
+  border-radius: 10px;
+  background: #edf3ff;
+}
+.bar button {
+  min-height: 36px;
+}
+.nav {
+  display: grid;
+  grid-template-columns: repeat(16, 1fr);
+  gap: 6px;
+  margin: 16px 0 25px;
+}
+.nav button {
+  min-height: 38px;
+  font-size: 14px;
+  padding: 4px;
+}
+.nav button[data-done="true"]:not([aria-current]) {
+  background: #e3f9f2;
+  color: #006451;
+  border-color: #9ddfcd;
+}
+.evidence {
+  background: #f5f8ff;
+  border: 1px solid #dfe7f8;
+  border-radius: 17px;
+  padding: clamp(12px, 2vw, 22px);
+  min-width: 0;
+}
+.evidence h3 {
+  margin: 0;
+}
+.evidence p,
+.logic p {
+  font-size: 14px;
+}
+.pies {
+  display: flex;
+  justify-content: space-evenly;
+  gap: 12px;
+}
+.pie {
+  flex: 1;
+  min-width: 0;
+  font-size: 15px;
+  text-align: center;
+}
+.pie svg {
+  display: block;
+  width: min(100%, 145px);
+  margin: 9px auto;
+}
+.pie path {
+  cursor: pointer;
+  transition: opacity 0.14s;
+}
+.pie path:hover {
+  filter: brightness(1.12);
+}
+.pie button {
+  width: 100%;
+  background: transparent;
+  padding: 5px;
+  font-size: 14px;
+  justify-content: flex-start;
+  gap: 5px;
+  min-height: 33px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  text-align: left;
+}
+.pie i {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  flex: none;
+}
+.pie b {
+  margin-left: auto;
+}
+.data,
+.grid {
+  width: 100%;
+  font-size: 14px;
+  border-collapse: collapse;
+  line-height: 1.2;
+  background: white;
+}
+.data caption {
+  text-align: left;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 0 0 8px;
+  color: #3154ad;
+}
+.data th,
+.data td,
+.grid th,
+.grid td {
+  padding: 9px 5px;
+  border-bottom: 1px solid #dee8f6;
+  text-align: center;
+}
+.data th:first-child,
+.grid th:first-child {
+  text-align: left;
+  padding-left: 9px;
+}
+.data thead {
+  background: #19366d;
+  color: white;
+}
+.data tbody tr:nth-child(even) {
+  background: #edf3ff;
+}
+.data tbody tr:hover {
+  background: #dce8ff;
+}
+.logic ol {
+  padding: 0 0 0 21px;
+  list-style: decimal;
+  margin: 0;
+}
+.logic li {
+  margin-bottom: 8px;
+}
+.logic li::marker {
+  font-weight: 700;
+  color: #3056e8;
+}
+.tabs {
+  gap: 5px;
+}
+.tabs button {
+  flex: 1;
+  padding: 6px;
+}
+.grid {
+  margin-top: 12px;
+  table-layout: fixed;
+}
+.grid th,
+.grid td {
+  font-size: 13px;
+  padding: 5px 2px;
+  overflow-wrap: anywhere;
+}
+.grid th:first-child {
+  width: 24%;
+  padding: 0;
+}
+.grid td button {
+  padding: 0;
+  min-height: 34px;
+  width: 100%;
+  font-size: 19px;
+  border-radius: 7px;
+}
+.result {
+  display: grid;
+  grid-template-columns: 0.6fr 1.2fr 1fr 1fr;
+  gap: 14px;
+  align-items: center;
+  border-top: 1px solid #dfebfc;
+  padding: 12px 0;
+}
+.result label,
+.result small {
+  display: block;
+  font-weight: 650;
+  font-size: 13px;
+  color: #526184;
+  min-width: 0;
+}
+.result select {
+  width: 100%;
+  margin-top: 4px;
+  padding: 8px;
+  font-size: 16px;
+}
+.shell .good {
+  color: #02705b;
+  font-weight: 700;
+}
+.shell .bad {
+  color: #bb293b;
+  font-weight: 700;
+}
+.panel details {
+  border-bottom: 1px solid #dbe3f2;
+  padding: 14px 0;
+}
+.panel summary {
+  font-weight: 650;
+  cursor: pointer;
+}
+.panel summary:after {
+  content: "+";
+  font-size: 20px;
+  margin-left: auto;
+}
+.panel details[open] summary:after {
+  content: "−";
+}
+.panel .evidence {
+  max-width: 740px;
+}
+@media (max-width: 980px) {
+  .intro,
+  .split,
+  .logic {
+    grid-template-columns: 1fr;
+    gap: 15px;
+  }
+  .split .evidence {
+    grid-column: auto;
+    grid-row: auto;
+  }
+  .nav {
+    grid-template-columns: repeat(8, 1fr);
+  }
+  .panel .evidence {
+    width: 100%;
+    max-width: none;
+  }
+}
+@media (max-width: 640px) {
+  .shell {
+    padding-top: 20px;
+  }
+  .shell h1 {
+    margin-bottom: 14px;
+  }
+  .panel {
+    padding: 14px;
+    border-radius: 16px;
+  }
+  .bar,
+  .bar button {
+    font-size: 13px;
+  }
+  .bar button {
+    padding: 6px;
+  }
+  .nav {
+    gap: 4px;
+    margin: 10px 0 17px;
+  }
+  .nav button {
+    padding: 0;
+    min-height: 34px;
+    border-radius: 8px;
+  }
+  .pies {
+    flex-direction: column;
+    gap: 7px;
+  }
+  .pie {
+    display: grid;
+    grid-template-columns: 34% 1fr;
+    align-items: center;
+    border-top: 1px solid #dde6f8;
+    padding-top: 8px;
+    gap: 4px 8px;
+  }
+  .pie strong {
+    grid-column: 1/-1;
+    text-align: left;
+  }
+  .pie svg {
+    margin: 0;
+  }
+  .pie button {
+    font-size: 13px;
+    min-height: 29px;
+    padding: 5px 2px;
+  }
+  .evidence {
+    padding: 10px;
+  }
+  .data {
+    font-size: clamp(10px, 2.9vw, 14px);
+  }
+  .data th,
+  .data td,
+  .data th:first-child {
+    padding: 8px 2px;
+  }
+  .data th:first-child {
+    min-width: 52px;
+  }
+  .result {
+    grid-template-columns: 1fr;
+    gap: 7px;
+  }
+  .result label {
+    display: grid;
+    grid-template-columns: 30% 1fr;
+    align-items: center;
+    gap: 6px;
+  }
+  .result select {
+    margin: 0;
+    min-width: 0;
+    font-size: 14px;
+  }
+  .grid th,
+  .grid td {
+    font-size: clamp(9px, 2.7vw, 13px);
+  }
+  .tabs button {
+    font-size: 13px;
+    padding: 4px;
+  }
+  .actions button {
+    flex: auto;
+  }
+}

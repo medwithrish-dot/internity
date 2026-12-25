@@ -38,6 +38,34 @@
 .tracks {
   margin-bottom: 18px;
 }
+.exhibits {
+  display: flex;
+  gap: 13px;
+  align-items: center;
+  background: #e4edff;
+  color: #1b3caa;
+  padding: 15px 18px;
+  border: 1px solid #bccff8;
+  border-radius: 16px;
+  margin: 0 0 14px;
+  font-size: 16px;
+}
+.exhibits svg {
+  flex: none;
+}
+.exhibits small {
+  display: block;
+  color: #415a88;
+  margin-top: 2px;
+  font-size: 14px;
+}
+.exhibits span:last-child {
+  margin-left: auto;
+  font-size: 22px;
+}
+.exhibits:hover b {
+  text-decoration: underline;
+}
 .tracks a {
   font-size: 15px;
   flex: 1;

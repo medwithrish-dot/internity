@@ -37,6 +37,14 @@ export default async function Page({
           ? "Workplace judgement"
           : "Investment banking"}
       </h1>
+      <Link className={s.exhibits} href="/games/banking/exhibits">
+        <Calculator size={21} aria-hidden />
+        <span>
+          <b>Data interpretation &amp; logic</b>
+          <small>15 exhibit questions and a five-person logic grid</small>
+        </span>
+        <span aria-hidden>→</span>
+      </Link>
       <nav className={s.tracks} aria-label="Practice sets">
         {tracks.map(({ label, id, icon: Icon }) => (
           <Link
