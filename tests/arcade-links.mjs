@@ -29,7 +29,13 @@ try {
   const urls = await links.evaluateAll((items) =>
     items.map((item) => item.getAttribute("href")),
   );
-  assert.equal(urls.length, 35);
+  assert.equal(urls.length, 39);
+  await open("/games/markets/trader");
+  const activities = await page
+    .locator('main a[href*="?"]')
+    .evaluateAll((items) => items.map((a) => a.getAttribute("href")));
+  assert.equal(activities.length, 16);
+  urls.push(...activities);
   const targets = [...new Set(urls)];
   for (const href of targets) {
     const name = await open(href);

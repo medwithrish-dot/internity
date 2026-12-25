@@ -463,6 +463,19 @@ export default function TradingPractice() {
         )
       ) : (
         <>
+          <Link href="/games/markets/trader" className={s.trader}>
+            <span>
+              <b>Optiver skills practice</b>
+              <small>
+                Beat the Odds, Zap-N, 80 in 8, number logic and more
+              </small>
+            </span>
+            <ArrowRight size={21} aria-hidden />
+          </Link>
+          <Link href="/games/markets/trader?drill=estimate" className="link">
+            Three-factor estimation · Try 69 × 72 × 81{" "}
+            <ArrowRight size={16} aria-hidden />
+          </Link>
           <p>
             Choose a timed drill. Take as long as you like to review the working
             between questions.

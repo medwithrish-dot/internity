@@ -17,6 +17,30 @@
 .page > p {
   font-size: 17px;
 }
+.trader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 22px;
+  background: linear-gradient(110deg, #12285f, #274cc8);
+  border-radius: 16px;
+  color: white;
+  margin: 14px 0;
+  font-size: 19px;
+}
+.trader small {
+  display: block;
+  font-size: 14px;
+  color: #deebff;
+  margin-top: 4px;
+}
+.trader svg {
+  flex: none;
+}
+.trader:hover b {
+  text-decoration: underline;
+}
 .drills {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
