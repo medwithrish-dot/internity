@@ -2,6 +2,7 @@ import "server-only";
 import { createHash } from "node:crypto";
 
 const issued = new Set([
+  "9321d97c8b98eae626fbb09468f808d0574640c106e44e654cf0967f8d7d0937",
   "2d7a913486c08071ea6d801a30545d60b90d8ba49a81c53bd4e82c6364824c9c",
   "cac8d0ffc54243b45432b96c88e6ce561f15a6762cabc5a6ed4a3d2a110881ea",
 ]);
