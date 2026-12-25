@@ -5,7 +5,7 @@ import PracticeHome from "@/components/PracticeHome";
 import { promptCount } from "@/lib/bank";
 import { goalOf } from "@/lib/notebook";
 import Setup from "@/components/Setup";
-import { library, studyCards } from "@/lib/content";
+import { library, publicStudyCards as studyCards } from "@/lib/content";
 import { viewer, history, used, allowance, local, notebook } from "@/lib/store";
 export const metadata = { title: "Practice | Internity" };
 export default async function Practice({

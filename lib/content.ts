@@ -46,8 +46,31 @@ export async function published() {
   if (local) return preview;
   return approved(await content()).questions;
 }
+
+// Only pages can fall back to the built-in banks. Staff tools, assessment
+// starts and coaching must still use content(), published() or studyCards().
+const publicExtras = cache(async () => {
+  if (local) return { questions: preview, cards: concepts, available: true };
+  try {
+    return { ...approved(await content()), available: true };
+  } catch {
+    // Later pages can contain withdrawals. Never serve a partial history
+    // or substitute the unpublished local preview.
+    console.warn("Published content unavailable. Showing built-in material.");
+    return { questions: [], cards: [], available: false };
+  }
+});
+export async function catalogueAvailable() {
+  return (await publicExtras()).available;
+}
+export async function publicQuestions() {
+  return (await publicExtras()).questions;
+}
+export async function publicStudyCards() {
+  return (await publicExtras()).cards;
+}
 export async function library() {
-  return mergeBank(bank, await published()).map(
+  return mergeBank(bank, await publicQuestions()).map(
     ({ cat, skill, level, id, collection, exhibits }) => ({
       collection,
       exhibits,

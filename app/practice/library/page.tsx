@@ -1,5 +1,5 @@
 import { viewer, history, allowance, used } from "@/lib/store";
-import { published } from "@/lib/content";
+import { publicQuestions as published } from "@/lib/content";
 import { bank, mergeBank, promptCount } from "@/lib/bank";
 import {
   resumable,

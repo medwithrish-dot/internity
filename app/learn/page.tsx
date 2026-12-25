@@ -37,7 +37,7 @@ const stages = [
 export const metadata = {
   title: "UK internship and spring week guides | Internity",
 };
-import { studyCards } from "@/lib/content";
+import { publicStudyCards as studyCards } from "@/lib/content";
 import Glossary from "@/components/Study";
 export default async function Page({
   searchParams,

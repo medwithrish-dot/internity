@@ -1,5 +1,5 @@
 import InterviewBank from "@/components/InterviewBank";
-import { studyCards } from "@/lib/content";
+import { publicStudyCards as studyCards } from "@/lib/content";
 import { viewer, notebook } from "@/lib/store";
 export const metadata = { title: "Interview question bank | Internity" };
 export default async function Page({

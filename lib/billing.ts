@@ -2,6 +2,7 @@ import { matchesPlan } from "./plans";
 import Stripe from "stripe";
 import { viewer, local, Issue, failure } from "./store";
 import { admin } from "./supabase/admin";
+import { configuredSite } from "./site";
 export function stripe() {
   const key = process.env.STRIPE_SECRET_KEY;
   if (local || !key) throw new Issue("Billing is unavailable.", 503);
@@ -9,13 +10,13 @@ export function stripe() {
 }
 export async function billing(req: Request, checkout: boolean) {
   try {
-    if (req.headers.get("origin") !== process.env.NEXT_PUBLIC_SITE_URL)
+    const site = configuredSite();
+    if (!site || req.headers.get("origin") !== site)
       throw new Issue("Invalid origin.", 403);
     const { user, premium } = await viewer();
     if (!user?.email) throw new Issue("Log in to continue.", 401);
     const client = stripe(),
       db = admin(),
-      site = process.env.NEXT_PUBLIC_SITE_URL,
       price = process.env.STRIPE_PRICE_ID;
     const { data, error } = await db
       .from("profiles")

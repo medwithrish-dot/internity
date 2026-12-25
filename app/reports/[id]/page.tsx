@@ -8,7 +8,7 @@ import { right, describeGrid } from "@/lib/types";
 import { stats } from "@/lib/stats";
 import SessionActions from "@/components/SessionActions";
 import Question from "@/components/Question";
-import { studyCards } from "@/lib/content";
+import { publicStudyCards as studyCards } from "@/lib/content";
 import { Study } from "@/components/Study";
 import { studyTopic } from "@/lib/study";
 export default async function Page({

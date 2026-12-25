@@ -1,6 +1,6 @@
 import { viewer, local, notebook } from "@/lib/store";
 import Interview from "@/components/Interview";
-import { studyCards } from "@/lib/content";
+import { publicStudyCards as studyCards } from "@/lib/content";
 import { admin } from "@/lib/supabase/admin";
 export const metadata = { title: "Mock interview studio | Internity" };
 export default async function Page({

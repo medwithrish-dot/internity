@@ -2,7 +2,7 @@ import { notFound, redirect } from "next/navigation";
 import { viewer, read } from "@/lib/store";
 import { view } from "@/lib/assessment";
 import Player from "@/components/Player";
-import { studyCards } from "@/lib/content";
+import { publicStudyCards as studyCards } from "@/lib/content";
 export default async function Page({
   params,
   searchParams,
