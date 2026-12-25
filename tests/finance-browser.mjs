@@ -2,6 +2,7 @@ import { chromium } from "playwright-core";
 import assert from "node:assert/strict";
 import { accounts, markets } from "../app/mocks/finance/cases.ts";
 import { reasoning } from "../app/mocks/finance/reasoning.ts";
+import { critical } from "../app/mocks/finance/critical.ts";
 const browser = await chromium.launch({ channel: "chrome", headless: true });
 const errors = [];
 try {
@@ -22,7 +23,7 @@ try {
         () => document.documentElement.scrollWidth <= innerWidth + 1,
       ),
     );
-  for (const paper of [accounts, markets, reasoning]) {
+  for (const paper of [accounts, markets, reasoning, critical]) {
     await fit();
     await click("Untimed");
     await main.getByText(paper.title, { exact: true }).click();
@@ -60,6 +61,22 @@ try {
     await click("All finance papers");
     console.log(paper.title, "review and retries passed");
   }
+  await main.getByText("Workplace judgement", { exact: true }).click();
+  await click("Move action 2 up");
+  await fit();
+  await click("Compare ranking");
+  assert.equal(await main.getByText(/Suggested position/).count(), 5);
+  await click("Next scenario");
+  await click("Compare ranking");
+  await click("Work preferences");
+  const sliders = main.getByRole("slider");
+  assert.equal(await sliders.count(), 6);
+  await sliders.first().press("End");
+  await click("Review preferences");
+  await main.getByText(/Strong preference/).waitFor();
+  await fit();
+  await click("Back to finance papers");
+  console.log("Ranking and preference review passed");
   assert.deepEqual(errors, []);
 } finally {
   await browser.close();

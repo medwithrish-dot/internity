@@ -8,10 +8,13 @@ import f from "./papers.module.css";
 import { accounts, markets, type Paper } from "./cases";
 
 import { reasoning } from "./reasoning";
-const papers: Paper[] = [accounts, markets, reasoning];
+import { critical } from "./critical";
+import WorkStyle from "./WorkStyle";
+const papers: Paper[] = [accounts, markets, reasoning, critical];
 
 export default function Papers() {
   const [timed, time] = useState(true);
+  const [workplace, setWorkplace] = useState(false);
   const [paper, choose] = useState<Paper | null>(null);
   const [attempt, report] = useState<Attempt | null>(null);
   function open(target: Paper | null) {
@@ -23,6 +26,17 @@ export default function Papers() {
     report(result);
     window.scrollTo(0, 0);
   }
+  if (workplace)
+    return (
+      <main className={s.shell}>
+        <WorkStyle
+          exit={() => {
+            setWorkplace(false);
+            window.scrollTo(0, 0);
+          }}
+        />
+      </main>
+    );
   if (paper) {
     const missed = paper.items.filter(
       (q, i) => attempt && q.answer !== attempt.answers[i],
@@ -116,6 +130,24 @@ export default function Papers() {
               <ArrowRight size={20} />
             </button>
           ))}
+        </div>
+        <div className={f.menu}>
+          <button
+            className={f.extra}
+            onClick={() => {
+              setWorkplace(true);
+              window.scrollTo(0, 0);
+            }}
+          >
+            <span>
+              <b>Workplace judgement</b>
+              <small>
+                Rank responses to two scenarios and explore six work
+                preferences. Untimed and unscored.
+              </small>
+            </span>
+            <ArrowRight size={20} />
+          </button>
         </div>
         <div className={s.spread}>
           <Link href="/coding/challenges/desk-ledger">

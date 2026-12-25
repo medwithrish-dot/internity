@@ -6,6 +6,45 @@ import s from "./mocks.module.css";
 
 export type Attempt = { answers: number[]; expired: boolean; score: number };
 export const formatSet = (n: number) => "Set " + String(n).padStart(2, "0");
+function Frame({ cells }: { cells: string }) {
+  const labels: Record<string, string> = {
+    "●": "solid circle",
+    "○": "hollow circle",
+    "▲": "triangle",
+  };
+  const description = [...cells]
+    .flatMap((c, i) =>
+      c === "."
+        ? []
+        : [
+            labels[c] +
+              " in row " +
+              (Math.floor(i / 3) + 1) +
+              ", column " +
+              ((i % 3) + 1),
+          ],
+    )
+    .join(". ");
+  return (
+    <span className={s.frame} role="img" aria-label={description}>
+      {[...cells].map((c, i) => (
+        <span aria-hidden="true" data-triangle={c === "▲"} key={i}>
+          {c === "." ? "" : c}
+        </span>
+      ))}
+    </span>
+  );
+}
+function Frames({ pattern }: { pattern: MockQuestion["pattern"] }) {
+  return pattern ? (
+    <div className={s.frames}>
+      {pattern.frames.map((cells, i) => (
+        <Frame key={i} cells={cells} />
+      ))}
+      <b>?</b>
+    </div>
+  ) : null;
+}
 export function Exhibit({ table }: { table: MockQuestion["table"] }) {
   if (!table?.length) return null;
   return (
@@ -200,6 +239,7 @@ export default function Assessment({
               </button>
             </div>
             <Exhibit table={current.table} />
+            <Frames pattern={current.pattern} />
             <fieldset>
               <legend aria-live="polite">{current.prompt}</legend>
               {current.choices.map((choice, index) => (
@@ -216,6 +256,9 @@ export default function Assessment({
                     }}
                   />
                   <span>{choice}</span>
+                  {current.pattern && (
+                    <Frame cells={current.pattern.candidates[index]} />
+                  )}
                 </label>
               ))}
             </fieldset>
@@ -281,6 +324,7 @@ export function AnswerReview({
               {n + 1}. {q.skill}
             </summary>
             <Exhibit table={q.table} />
+            <Frames pattern={q.pattern} />
             <p>{q.prompt}</p>
             <p>
               <b>Your answer</b> · {q.choices[answer] ?? "No response"}
@@ -291,6 +335,7 @@ export function AnswerReview({
               </p>
             )}
             <p>{q.explanation}</p>
+            {q.pattern && <Frame cells={q.pattern.candidates[q.answer]} />}
           </details>
         );
       })}

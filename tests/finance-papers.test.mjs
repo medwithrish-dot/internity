@@ -2,6 +2,32 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { accounts, markets } from "../app/mocks/finance/cases.ts";
 import { reasoning } from "../app/mocks/finance/reasoning.ts";
+import { critical } from "../app/mocks/finance/critical.ts";
+test("Conclusions, evidence and visual sequences", () => {
+  checkPaper(critical, [
+    "Does not necessarily follow",
+    "Follows",
+    "Follows",
+    "Does not necessarily follow",
+    "Strong argument",
+    "Weak argument",
+    "Strong argument",
+    "Required",
+    "Not required",
+    "The pilot decline was 4 percentage points larger",
+    "B",
+    "D",
+  ]);
+  for (const q of critical.items.filter((q) => q.pattern)) {
+    const { frames, candidates } = q.pattern;
+    assert.equal(new Set(candidates).size, 4);
+    for (const frame of [...frames, ...candidates]) {
+      assert.equal(frame.length, 9);
+      assert.match(frame, /▲/);
+      assert.match(frame, /[●○]/);
+    }
+  }
+});
 test("Logic, conditional probability and ledger results", () => {
   checkPaper(reasoning, [
     "Bea",

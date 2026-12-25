@@ -443,6 +443,57 @@
 .reviewTitle {
   margin: 32px 0 14px;
 }
+.frames {
+  display: flex;
+  gap: clamp(4px, 1vw, 14px);
+  margin: 18px 0;
+  align-items: center;
+  justify-content: center;
+}
+.frames b {
+  font-size: 22px;
+}
+.frame {
+  display: inline-grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  width: clamp(49px, 16vw, 85px);
+  aspect-ratio: 1;
+  background: #ecf1f8;
+  border: 1px solid #bdcbdd;
+  gap: 1px;
+  vertical-align: middle;
+  flex: none;
+}
+.frame span {
+  display: grid;
+  place-items: center;
+  background: white;
+  color: #19358a;
+  font-family: Arial, sans-serif;
+  font-size: clamp(12px, 4.1vw, 21px);
+  line-height: 1;
+}
+.frame span[data-triangle="true"] {
+  color: #ac461e;
+}
+.frame span[data-triangle="false"]:not(:empty) {
+  transform: scale(1.48);
+  background: transparent;
+}
+.card fieldset:has(.frame) {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.choice:has(.frame) {
+  gap: 5px;
+  padding: 8px;
+  justify-content: center;
+}
+.choice:has(.frame) input {
+  margin-right: 2px;
+}
 .review {
   border-top: 1px solid var(--rule);
   padding: 12px 0;
