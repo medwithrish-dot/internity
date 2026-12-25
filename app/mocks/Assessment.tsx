@@ -59,7 +59,7 @@ export default function Assessment({
   const [i, jump] = useState(0);
   const [confirm, ask] = useState<"exit" | "finish" | null>(null);
   const [seconds, tick] = useState(720);
-  const isLate = useRef(() => false);
+  const isLate = useRef<() => boolean>(() => false);
   const finished = useRef(false);
   const current = items[i];
   const blank = answers.filter((v) => v === -1).length;
