@@ -93,6 +93,41 @@
 .score-stats b{display:block;font-size:17px}
 .score-stats small,.ranks small{font-size:13px;display:block;color:#526381}
 .recap-card>p{margin:18px 0;font-size:14px}
+.shelf-progress,.run-progress{background:#f8faff;border:1px solid #d9e4f8;border-radius:16px;color:#152650;font-size:14px;font-weight:600;line-height:1.4;font-variant-numeric:tabular-nums}
+.shelf-progress{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:13px 16px;margin-bottom:14px}
+.shelf-progress small{display:block;font-size:13px;color:#526381;font-weight:550}
+.shelf-streak,.shelf-retry{display:flex;align-items:center;gap:12px}
+.shelf-streak svg{flex:none;color:#b34919;background:#ffead5;padding:7px;width:38px;height:38px;border-radius:12px}
+.shelf-meter{flex:1;max-width:360px}
+.shelf-meter>div{display:flex;gap:4px;margin-top:7px}
+.shelf-meter i{height:7px;flex:1;background:#dbe4f7;border-radius:5px}
+.shelf-meter .played{background:#3155e8}
+.shelf-progress .shelf-retry{text-align:left;justify-content:space-between;color:#1f42c3;background:#e8efff;padding:7px 13px;border-radius:11px}
+.shelf-progress .shelf-retry:hover{background:#dae6ff}
+.game-personal,.run-records{display:flex;align-items:center;gap:6px 13px;flex-wrap:wrap;font-weight:650;font-variant-numeric:tabular-nums}
+.game-personal{background:#eef3ff;color:#33496f;border-radius:10px;padding:8px 11px;font-size:13px}
+.gameBody .game-personal{margin:0 0 12px}
+.game-personal em{font-style:normal}
+.game-personal b{margin-left:auto;color:#2141bb}
+.run-progress{margin-top:19px}
+.run-records,.run-target{padding:11px 16px}
+.run-records{border-bottom:1px solid #dce4f7}
+.run-records strong{color:#2445c9}
+.run-records span:last-child,.run-records .run-up{color:#07685b}
+.run-records span:last-child{border-radius:20px;background:#dcf7ef;padding:3px 10px;margin-left:auto;font-size:13px}
+.run-target span{display:block;color:#516381;font-weight:500}
+@media(max-width:760px){
+ .shelf-progress{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px;font-size:13px}
+ .shelf-streak{gap:6px}
+ .shelf-streak svg{display:none}
+ .shelf-progress small{font-size:12px}
+ .shelf-retry{grid-column:1/-1}
+ .shelf-retry span{display:flex;flex-direction:row-reverse;gap:2px 10px;justify-content:space-between;align-items:center;flex-wrap:wrap;width:100%}
+ .run-records,.run-target{padding:10px 12px}
+ .run-records span:last-child{margin-left:0}
+ .circuit .result-actions{gap:8px 15px}
+ .circuit .result-actions .quiet{font-size:13px;white-space:normal}
+}
 .profile-heading{flex-wrap:wrap}
 .scale-hint{font-size:14px;margin:14px 0 0}
 .profile-grid{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:22px;margin:14px 0 24px}

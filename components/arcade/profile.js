@@ -1,4 +1,5 @@
 import { catalog } from "./catalog.js";
+import { isScore, practice, storageKey } from "./progress.js";
 
 // Explicit calibration anchors for an illustrative distribution. Never present
 // these as measured peer ranks. A supplied sample replaces this whole curve.
@@ -38,8 +39,6 @@ export function scoreAgainst(mark, sample) {
   const cap = sample && sample.length < 10000 ? 99 : 100;
   return Math.min(cap, rankScore(percentile(mark, sample)));
 }
-const isScore = (n) => Number.isFinite(n) && n >= 0 && n <= 100;
-const storageKey = "internity.practice.v1";
 const refKey = storageKey + ".sample";
 function read(key) {
   try {
@@ -59,15 +58,6 @@ function save(key, data) {
     return false;
   }
 }
-const readResults = () => {
-  const source = read(storageKey);
-  return Object.fromEntries(
-    catalog
-      .filter((g) => isScore(source[g.id]?.score))
-      .map((g) => [g.id, { score: source[g.id].score }]),
-  );
-};
-const results = readResults();
 function validSample(values) {
   return Array.isArray(values) && values.length >= 100 && values.every(isScore);
 }
@@ -79,12 +69,6 @@ function validate(data) {
   );
 }
 let samples = validate(read(refKey));
-export function remember(id, score) {
-  const row = { score: Math.round(score) };
-  // Keep marks earned in any other tab since this one opened.
-  Object.assign(results, readResults(), { [id]: row });
-  return save(storageKey, results);
-}
 const labels = {
   signal: "Reaction",
   filter: "Filtering",
@@ -144,6 +128,7 @@ function radar(rows) {
 export function profile(host, navigate, full) {
   let raw = false;
   function draw() {
+    const {results} = practice();
     const rows = catalog.map((g, i) => {
       const mark = results[g.id]?.score;
       const sample = samples[g.id];
@@ -193,7 +178,7 @@ export function profile(host, navigate, full) {
        : "<p>Visit the full skills profile to import your own reference scores.</p>"
    }
    </details>
-   <p class="scale-hint">Only the latest score per game and optional comparison scores are saved in this browser.</p></div>`;
+   <p class="scale-hint">This browser keeps your last two marks per game, personal bests, latest round counts, practice streak and any comparison scores you import.</p></div>`;
     host.querySelectorAll(".seg button").forEach(
       (b, i) =>
         (b.onclick = () => {

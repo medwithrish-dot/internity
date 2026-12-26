@@ -30,7 +30,7 @@ async function exercise([name,selector,limit],width){
    async function round(i,miss=false){
      // Step through the variable lead-in without losing response time.
      for(let n=0;n<56&&!(await board.count());n++)await step(16);
-     assert.equal(await board.count(),1,name);
+     assert.equal(await board.count(),1,name+" round "+(i+1)+" "+(await page.locator("main").first().innerText()).slice(0,250));
      assert.deepEqual(await page.locator(".speed-choices kbd").allTextContents(),["1","0"]);
      if(!i){
        const time=parseFloat(await page.locator(".clock-label").textContent());
@@ -81,10 +81,12 @@ async function exercise([name,selector,limit],width){
    assert.equal(await page.locator(".profile-rows button").count(),10);
    assert.equal(await page.locator(".spider circle").count(),1);
    assert.equal(await page.locator(".round-row").count(),6);
+   assert.match(await page.locator(".run-target b").textContent(),/Match your 100/);
    if(width===1280){
      await click("[data-replay]");
      for(let i=0;i<6;i++)await round(i,i<3);
      assert.equal(await page.locator(".mark strong").textContent(),"44");
+     assert.match(await page.locator(".run-records").textContent(),/Personal best · 100\/100\s*-56 vs previous 100/);
      assert.equal((await page.locator(".score-stats b").allTextContents()).at(-1),"1 / 3");
      assert.equal(await page.locator(".round-row").filter({hasText:"Double weight after miss"}).count(),3);
    }

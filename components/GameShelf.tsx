@@ -1,10 +1,12 @@
 "use client";
+import { useEffect, useState } from "react";
 import {
   ArrowLeft,
   ArrowRight,
   Check,
   Clock3,
   Gamepad2,
+  Flame,
   Play,
   Radar,
   RotateCcw,
@@ -12,6 +14,7 @@ import {
 } from "lucide-react";
 import { games, freeGames } from "@/lib/games";
 import { catalog, timedIds } from "./arcade/catalog";
+import { practice, retryGoal } from "./arcade/progress";
 import { picture } from "./arcade/art";
 import PracticeRoutes from "./PracticeRoutes";
 
@@ -256,6 +259,31 @@ export default function GameShelf({
   group: string;
   filter: (g: string) => void;
 }) {
+  const [progress, setProgress] = useState<ReturnType<typeof practice>>();
+  useEffect(() => {
+    let timer: number;
+    function refresh() {
+      const now = new Date();
+      setProgress(practice(now));
+      const next = new Date(now);
+      next.setHours(24, 0, 0, 0);
+      window.clearTimeout(timer);
+      timer = window.setTimeout(refresh, next.getTime() - now.getTime() + 50);
+    }
+    const frame = requestAnimationFrame(refresh);
+    window.addEventListener("storage", refresh);
+    window.addEventListener("focus", refresh);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.clearTimeout(timer);
+      window.removeEventListener("storage", refresh);
+      window.removeEventListener("focus", refresh);
+    };
+  }, []);
+  const marks: ReturnType<typeof practice>["results"] = progress?.results ?? {};
+  const played = Object.keys(marks).length;
+  const next = catalog.find((game) => !marks[game.id]);
+  const recent = progress?.recent;
   const visible = cards.filter(
     (card) => group === groups[0] || group === card.group,
   );
@@ -268,19 +296,76 @@ export default function GameShelf({
           </div>
           <h1>Cognitive games</h1>
           <p>
-            Play one game or try the {catalog.length}-game circuit. Your circuit scores
-            stay private in this browser.
+            Finish a circuit game each day to build a streak. Your scores stay
+            in this browser.
           </p>
         </div>
         <div className="shelfActions">
           <button className="btn" onClick={() => onSelect("Profile")}>
             <Radar size={19} aria-hidden /> Skills profile
           </button>
-          <button className="btn alt" onClick={() => onSelect(catalog[0].name)}>
-            Start circuit <ArrowRight size={17} aria-hidden />
+          <button
+            className="btn alt"
+            onClick={() => onSelect((next ?? catalog[0]).name)}
+          >
+            {!played
+              ? "Start circuit"
+              : next
+                ? "Continue circuit"
+                : "Replay circuit"}{" "}
+            <ArrowRight size={17} aria-hidden />
           </button>
         </div>
       </div>
+      {progress && played > 0 && (
+        <section className="shelf-progress" aria-label="Your circuit progress">
+          <div className="shelf-streak">
+            <Flame size={23} aria-hidden />
+            <div>
+              <b>
+                {progress.streak
+                  ? progress.streak + "-day streak"
+                  : "Start a streak"}
+              </b>
+              <small>
+                {progress.today
+                  ? "Practised today"
+                  : progress.streak
+                    ? "Play today to extend it"
+                    : "Play a circuit game today"}
+              </small>
+            </div>
+          </div>
+          <div className="shelf-meter">
+            <b>
+              {played} of {catalog.length} games played
+            </b>
+            <div aria-hidden>
+              {catalog.map((game) => (
+                <i key={game.id} className={marks[game.id] ? "played" : ""} />
+              ))}
+            </div>
+          </div>
+          {recent && (
+            <button
+              className="shelf-retry"
+              onClick={() => onSelect(recent.name)}
+            >
+              <span>
+                <small>
+                  {marks[recent.id].score === 100
+                    ? "Match 100"
+                    : "Aim for " +
+                      retryGoal(recent.id, marks[recent.id]) +
+                      " / 100"}
+                </small>
+                <b>Retry {recent.name}</b>
+              </span>
+              <ArrowRight size={17} aria-hidden />
+            </button>
+          )}
+        </section>
+      )}
       <PracticeRoutes />
       <div className="row spread filters">
         <div className="row" role="group" aria-label="Filter games by skill">
@@ -299,6 +384,7 @@ export default function GameShelf({
       <div className="shelfGrid">
         {visible.map((card) => {
           const { name, skill, copy, time } = card;
+          const row = card.kind === "circuit" ? marks[card.id] : undefined;
           const locked =
             card.kind === "classic" && !premium && card.index >= freeGames;
           return (
@@ -334,6 +420,26 @@ export default function GameShelf({
                 </span>
                 <strong>{name}</strong>
                 <span className="gameCopy">{copy}</span>
+                {row && card.kind === "circuit" && (
+                  <span className="game-personal">
+                    <span>
+                      Last {row.score}
+                      {row.prior != null && row.prior !== row.score && (
+                        <em title="Change since the previous run">
+                          {" "}
+                          ({row.score > row.prior ? "+" : ""}
+                          {row.score - row.prior})
+                        </em>
+                      )}
+                    </span>
+                    <span>Best {row.best}</span>
+                    <b>
+                      {row.score === 100
+                        ? "Match 100"
+                        : "Goal " + retryGoal(card.id, row)}
+                    </b>
+                  </span>
+                )}
                 <span className="row spread gameFoot">
                   <span>
                     <Clock3 size={15} />
