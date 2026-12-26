@@ -3,9 +3,11 @@ import { post } from "@/lib/post";
 import { useState } from "react";
 export default function UpgradeButton({
   portal = false,
+  tier = "premium",
   label = "Continue to Stripe",
 }: {
   portal?: boolean;
+  tier?: "premium" | "max";
   label?: string;
 }) {
   const [error, err] = useState(""),
@@ -20,7 +22,12 @@ export default function UpgradeButton({
           try {
             const s = await post(
               {},
-              "/api/stripe/" + (portal ? "portal" : "checkout"),
+              "/api/stripe/" +
+                (portal
+                  ? "portal"
+                  : tier === "max"
+                    ? "checkout?tier=max"
+                    : "checkout"),
             );
             location.assign(s.url);
           } catch (e) {

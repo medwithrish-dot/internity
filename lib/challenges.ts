@@ -1,3 +1,4 @@
+import { workshops } from "./challengeWorkshops.ts";
 export type Case = { args: unknown[]; expected: unknown };
 export const tracks = [
   "Foundations",
@@ -21,7 +22,7 @@ export type Task = {
   cost: string;
   probe: string;
 };
-function task(
+export function task(
   id: string,
   title: string,
   track: number,
@@ -61,7 +62,7 @@ function task(
     tests: cases.map(([args, expected]) => ({ args, expected })),
   };
 }
-export const challenges = [
+export const challenges: Task[] = [
   task(
     "ticket-budget",
     "Split a team budget",
@@ -599,5 +600,6 @@ return reports;`,
       [[40], 165580141],
     ],
   ),
-];
+  ...workshops(task),
+].sort((a, b) => a.track - b.track);
 export const findTask = (slug: string) => challenges.find((t) => t.id === slug);

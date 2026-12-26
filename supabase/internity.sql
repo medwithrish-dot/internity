@@ -32,7 +32,7 @@ begin
  if units<0 or units>50 then raise exception 'invalid_size'; end if;
  insert into prep_usage(owner,day) values (who,today) on conflict do nothing;
  update prep_usage u set units=u.units+start_prep.units,starts=starts+1
- where owner=who and day=today and (cap=-1 or u.units+start_prep.units<=cap) and starts<100;
+ where owner=who and day=today and (cap in (-1,-2) or u.units+start_prep.units<=cap) and (cap=-2 or starts<100);
  if not found then raise exception 'daily_limit'; end if;
  insert into prep_sessions(id,owner,payload) values(sid,who,body);
 end $$;

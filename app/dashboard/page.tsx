@@ -34,7 +34,7 @@ export default async function Page() {
     <main className="wrap workspace stack">
       <div className="row spread">
         <span className="eyebrow">
-          {v.user ? (v.premium ? "Premium" : "Free account") : "Guest practice"}{" "}
+          {v.user ? (v.max?"Max":v.premium ? "Premium" : "Free account") : "Guest practice"}{" "}
           {local ? " · Local preview" : ""}
         </span>
         <Link className="link" href="/account">

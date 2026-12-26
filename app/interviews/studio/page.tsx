@@ -1,3 +1,4 @@
+import {reviewAllowance} from "@/lib/plans";
 import { viewer, local, notebook } from "@/lib/store";
 import Interview from "@/components/Interview";
 import { publicStudyCards as studyCards } from "@/lib/content";
@@ -14,7 +15,7 @@ export default async function Page({
   }>;
 }) {
   const v = await viewer(),
-    cap = Number(process.env.INTERNITY_AI_MONTHLY_LIMIT);
+    cap = reviewAllowance(Number(process.env.INTERNITY_AI_MONTHLY_LIMIT),v.max);
   let credits = 0;
   if (
     !local &&

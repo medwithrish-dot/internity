@@ -1,3 +1,4 @@
+import { matchesPlan } from "@/lib/plans";
 import { stripe } from "@/lib/billing";
 import { admin } from "@/lib/supabase/admin";
 import { failure } from "@/lib/store";
@@ -30,20 +31,41 @@ export async function POST(req: Request) {
       ) {
         const customer = item.customer;
         // Read the current state so delayed and duplicate events converge.
-        const subs = await client.subscriptions.list({
-          customer,
-          price,
-          status: "all",
-          limit: 100,
-        });
-        const active = subs.data.find((s) =>
-          ["active", "trialing"].includes(s.status),
-        );
+        const maxPrice = process.env.STRIPE_MAX_PRICE_ID;
+        let plan: "free" | "premium" | "max" = "free";
+        let subscriptionId: string | null = null;
+        for (const [tier, id] of [
+          ["max", maxPrice],
+          ["premium", price],
+        ] as const) {
+          if (!id || (tier === "max" && id === price)) continue;
+          const subs = await client.subscriptions.list({
+            customer,
+            price: id,
+            status: "all",
+            limit: 100,
+          });
+          const active = subs.data.find(
+            (s) =>
+              ["active", "trialing"].includes(s.status) &&
+              s.items.data.some(
+                (item) =>
+                  item.price.id === id &&
+                  (tier === "premium" ||
+                    matchesPlan({ ...item.price, active: true }, tier)),
+              ),
+          );
+          if (active) {
+            plan = tier;
+            subscriptionId = active.id;
+            break;
+          }
+        }
         const { error } = await admin()
           .from("profiles")
           .update({
-            plan: active ? "premium" : "free",
-            stripe_subscription_id: active?.id ?? null,
+            plan,
+            stripe_subscription_id: subscriptionId,
           })
           .eq("stripe_customer_id", customer);
         if (error) throw error;

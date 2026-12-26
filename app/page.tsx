@@ -48,14 +48,10 @@ export default async function Home({
               consulting &amp; tech
             </div>
             <h1>
-              From spring week
-              <br />
-              to <em>graduate offer.</em>
+              Internships, spring weeks <br/>and <em>graduate schemes.</em>
             </h1>
             <p>
-              A spring week can lead to a summer internship and a graduate job.
-              Practise the tests and interviews for your chosen career before
-              you apply.
+              Choose your career and practise for the stage you’re at. Build your CV, take a mock assessment and rehearse an interview before you apply.
             </p>
             <CareerPicker
               key={career + ":" + company}

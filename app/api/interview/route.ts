@@ -1,3 +1,4 @@
+import {reviewAllowance} from "@/lib/plans";
 import { admin } from "@/lib/supabase/admin";
 import { body, failure, Issue, viewer, local } from "@/lib/store";
 import { competencies, validateFeedback } from "@/lib/interview";
@@ -23,7 +24,7 @@ export async function POST(req: Request) {
     const v = await viewer(),
       key = process.env.OPENAI_API_KEY,
       model = process.env.INTERNITY_AI_MODEL,
-      limit = Number(process.env.INTERNITY_AI_MONTHLY_LIMIT);
+      limit = reviewAllowance(Number(process.env.INTERNITY_AI_MONTHLY_LIMIT),v.max);
     if (!v.user || !v.premium)
       throw new Issue("Premium account required.", 403);
     if (local || !key || !model || !Number.isSafeInteger(limit) || limit <= 0)

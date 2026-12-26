@@ -39,7 +39,7 @@ export const viewer = cache(async () => {
   const owner =
     user?.id ??
     (token ? "g:" + createHash("sha256").update(token).digest("hex") : "");
-  let premium = false, complimentary = false;
+  let premium = false, max = false, complimentary = false;
   if (user && !local && storageReady) {
     const { data, error } = await db()
       .from("profiles")
@@ -47,7 +47,8 @@ export const viewer = cache(async () => {
       .eq("id", user.id)
       .maybeSingle();
     if (error) throw new Issue("Unable to verify your plan.", 503);
-    premium = data?.plan === "premium";
+    max = data?.plan === "max";
+    premium = max || data?.plan === "premium";
     if (!premium) {
       const grant = await db().from("prep_notebooks").select("owner")
         .eq("owner", grantKey(user.id)).maybeSingle();
@@ -55,7 +56,7 @@ export const viewer = cache(async () => {
       premium = complimentary;
     }
   }
-  return { owner, user, premium, complimentary };
+  return { owner, user, premium, max, complimentary };
 });
 export async function identity() {
   const v = await viewer();
@@ -180,7 +181,7 @@ export async function change(
       sid: s.id,
       body: s,
       units: cost,
-      cap: v.premium ? -1 : limit,
+      cap: v.max ? -2 : v.premium ? -1 : limit,
     });
     if (error?.message === "daily_limit") throw full;
     if (error?.code === "23505") throw conflict;

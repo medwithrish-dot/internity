@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { bank, exerciseId, sample, promptCount } from "../lib/bank.ts";
 import { build, focusSkills, view } from "../lib/assessment.ts";
 import { calculations } from "../lib/calculations.ts";
-import { matchesPlan } from "../lib/plans.ts";
+import { matchesPlan, reviewAllowance } from "../lib/plans.ts";
 const config = {
   mode: "Exam",
   cat: 0,
@@ -116,6 +116,14 @@ test("only the advertised monthly GBP plan matches checkout", () => {
     recurring: { interval: "month", interval_count: 1, usage_type: "licensed" },
   };
   assert.ok(matchesPlan(plan));
+  assert.equal(matchesPlan(plan, "max"), false);
+  const max = { ...plan, unit_amount: 9000 };
+  assert.equal(matchesPlan(max), false);
+  assert.ok(matchesPlan(max, "max"));
+  assert.equal(matchesPlan({ ...max, currency: "usd" }, "max"), false);
+  assert.equal(reviewAllowance(12, true), 60);
+  assert.equal(reviewAllowance(12, false), 12);
+  assert.equal(reviewAllowance(NaN, true), 0);
   for (const patch of [
     { active: false },
     { unit_amount: 999 },
