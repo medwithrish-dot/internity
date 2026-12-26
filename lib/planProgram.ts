@@ -46,6 +46,7 @@ export function assignments(
   const mock = (set: number, mode = "test") => {
     const params = new URLSearchParams({
       role: career.role,
+      fromPlan: career.id,
       set: String(set),
       mode,
     });
@@ -77,7 +78,7 @@ export function assignments(
         fields[career.role] +
         " library to work on " +
         career.focus +
-        ". Open the first listed set at each link. Both papers have 12 questions.",
+        ". Each paper has 12 questions. Choose the timed option when you’re ready.",
       activity:
         "Do " +
         label(a) +

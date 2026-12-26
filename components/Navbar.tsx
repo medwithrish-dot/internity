@@ -18,6 +18,7 @@ import {
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 const tools = [
+  ["#career", "Career plan", "Choose a role and try the free starter", Layers],
   ["practice", "Practice home", "Pick a topic or start a mixed set", Library],
   ["practice/library", "Question bank", "Browse individual exercises", Layers],
   [
@@ -106,6 +107,7 @@ export default function Navbar({ signedIn }: { signedIn: boolean }) {
               {tools.map(([slug, name, desc, Icon]) => (
                 <Link
                   key={slug}
+                  onClick={close}
                   aria-current={active(slug) ? "page" : undefined}
                   href={"/" + slug}
                 >

@@ -208,6 +208,7 @@ function InterviewReview({
 type Result = Attempt | { score: number; checks: boolean[][] };
 type Props = {
   initialCompany?: string;
+  backToPlan?: string;
   initialVideo?: boolean;
   initialRole?: Field;
   initialRegion?: Region;
@@ -216,6 +217,7 @@ type Props = {
 };
 export default function MockLibrary({
   initialCompany = "",
+  backToPlan,
   initialVideo = false,
   initialRole = "banking",
   initialRegion = "UK",
@@ -318,6 +320,11 @@ export default function MockLibrary({
   const storageNote = privateMode
     ? "Your browser blocked storage. Scores last until you leave this page."
     : "Only your latest scores are stored in this browser, by role and set.";
+  const planLink = backToPlan && (
+    <Link href={backToPlan} className={s.action}>
+      <ArrowLeft size={16} aria-hidden /> Back to your plan
+    </Link>
+  );
   if (active !== null)
     return (
       <main className={s.shell}>
@@ -326,6 +333,7 @@ export default function MockLibrary({
             <button className={s.action} onClick={() => launch(null)}>
               <ArrowLeft size={16} /> Back to library
             </button>
+            {planLink}
             <div className={s.card}>
               <span className={s.kicker}>
                 {fields[role]} / {formatSet(active)} /{" "}
@@ -400,6 +408,7 @@ export default function MockLibrary({
     );
   return (
     <main className={s.shell}>
+      {planLink}
       <div className={s.heading}>
         <div>
           <h1>Mock library</h1>
@@ -544,6 +553,14 @@ export default function MockLibrary({
               </select>
             </label>
           </div>
+          {backToPlan &&
+            initialRole === role &&
+            initialVideo === video &&
+            rows[0] === first && (
+              <p className={s.notice}>
+                Your plan starts with <b>{formatSet(first)}</b> below.
+              </p>
+            )}
           <ol className={s.list}>
             {rows.map((n) => (
               <li key={n}>

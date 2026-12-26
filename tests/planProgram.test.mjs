@@ -37,6 +37,7 @@ test("The next 24 questions on each plan differ from the starter and preserve em
         const p = new URL(href, "https://www.internityprep.com").searchParams;
         assert.equal(p.get("company") || "", company);
         assert.equal(p.get("role"), c.role);
+        assert.equal(p.get("fromPlan"), c.id);
         const n = Number(p.get("set"));
         assert.ok(n >= 1 && n <= 100);
         for (const q of assessmentSet(c.role, n)) {

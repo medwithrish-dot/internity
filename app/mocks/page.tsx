@@ -1,4 +1,4 @@
-import { cleanCompany } from "@/lib/careerPaths";
+import { cleanCompany, findCareer, planQuery } from "@/lib/careerPaths";
 import MockLibrary from "./MockLibrary";
 import { isField, regions } from "./paths";
 
@@ -13,6 +13,7 @@ export default async function Page({
   searchParams: Promise<{
     role?: string;
     company?: string;
+    fromPlan?: string;
     region?: string;
     set?: string;
     mode?: string;
@@ -23,10 +24,16 @@ export default async function Page({
   const region = regions.find((r) => r === params.region) ?? "UK";
   const set = Number(params.set);
   const first = Number.isInteger(set) && set >= 1 && set <= 100 ? set : 1;
+  const career = findCareer(params.fromPlan);
+  const backToPlan =
+    career.id === params.fromPlan && role === career.role
+      ? "/plan" + planQuery(career.id, params.company)
+      : undefined;
   return (
     <MockLibrary
       key={JSON.stringify(params)}
       initialRole={role}
+      backToPlan={backToPlan}
       initialCompany={cleanCompany(params.company)}
       initialRegion={region}
       initialVideo={params.mode === "video"}

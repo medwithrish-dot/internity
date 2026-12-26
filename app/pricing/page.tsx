@@ -57,8 +57,8 @@ export default async function Page() {
           How soon is your <em>next test?</em>
         </h1>
         <p>
-          Build a routine for free. Go Premium when you need a full mock before
-          a deadline.
+          Start with a free assessment and video question. Premium adds
+          a five-step plan for your chosen career.
         </p>
         <a className="mobileOffer link" href="#premium">
           See Premium · {monthlyPrice}/month <ArrowRight size={14} />
@@ -79,19 +79,20 @@ export default async function Page() {
           <div className="amount">
             <strong>£0</strong> / month
           </div>
-          <Link className="btn alt" href="/practice">
+          <Link className="btn alt" href="/#career">
             Start practising <ArrowRight size={16} />
           </Link>
           <small>No card needed</small>
           <List
             items={[
-              "7 daily questions with an account, 5 as a guest",
+              "Career starter with 20 questions and one video prompt",
+              "Question bank allowance of 7 a day with an account, 5 as a guest",
               bank.length + " exercises with worked solutions",
               "Practice in all " + games.length + " games and scores in " + freeGames,
               "Video mock interviews with self-review",
               "Coding challenges and hackathon projects",
               "First JavaScript course section with a mock test",
-              "Personal plan and application tracker",
+              "Study planner and application tracker",
             ]}
           />
         </article>
@@ -130,6 +131,8 @@ export default async function Page() {
           <List
             items={[
               "Everything in Free, plus",
+              "Role-specific CV exercises and recommended mock sets",
+              "Interview coaching and a worked assessment centre case",
               "All 8 JavaScript course sections and mock tests",
               "No daily question cap",
               "Up to 40 questions per mock",
