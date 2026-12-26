@@ -147,7 +147,7 @@ export default async function Page({
   const [href, action] = (
     {
       "finding-opportunities": ["/applications", "Start a shortlist"],
-      "cv-ats": ["/interviews/stories", "Outline an example for your CV"],
+      "cv-ats": ["/learn/cv", "Improve your CV and get the template"],
       "video-hirevue": ["/interviews/video", "Compare two interview takes"],
       "assessment-centres": [
         "/interviews/studio?topic=Case",
@@ -164,6 +164,16 @@ export default async function Page({
       </Link>
       <h1>{guide.title}</h1>
       <p>{guide.intro}</p>
+      {slug === "cv-ats" && (
+        <Link href="/learn/cv" className="link">
+          Open the interactive CV workshop →
+        </Link>
+      )}
+      {slug === "finding-opportunities" && (
+        <Link className="link" href="/learn/finance">
+          Compare finance divisions and plan a spring week →
+        </Link>
+      )}
       {guide.sections.map((s) => (
         <article key={s.heading} className="panel">
           <h3>{s.heading}</h3>
@@ -173,10 +183,12 @@ export default async function Page({
       <Link className="btn" href={href}>
         {action}
       </Link>
-      {storageReady && <GuideProgress
-        slug={slug}
-        initial={await notebook((await viewer()).owner)}
-      />}
+      {storageReady && (
+        <GuideProgress
+          slug={slug}
+          initial={await notebook((await viewer()).owner)}
+        />
+      )}
     </main>
   );
 }

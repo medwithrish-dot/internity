@@ -45,14 +45,36 @@ export default async function Page({
   searchParams: Promise<{ term?: string }>;
 }) {
   const read = new Set(
-    storageReady ? rows(await notebook((await viewer()).owner), "guide").map((x) => x.id) : [],
+    storageReady
+      ? rows(await notebook((await viewer()).owner), "guide").map((x) => x.id)
+      : [],
   );
   const count = stages.filter(([slug]) => read.has(slug)).length;
   return (
     <main className="page stack">
       <span className="eyebrow">Student guides</span>
       <h1>Your first application</h1>
-      <Glossary cards={await studyCards()} term={(await searchParams).term ?? ""} />
+      <div className="cards">
+        <Link className="panel tile" href="/learn/finance">
+          <span className="eyebrow">Spring weeks</span>
+          <h3>Explore finance careers</h3>
+          <p>
+            Compare 18 roles, solve ten worked cases and plan your application.
+          </p>
+        </Link>
+        <Link className="panel tile" href="/learn/cv">
+          <span className="eyebrow">CV workshop</span>
+          <h3>Improve a CV bullet</h3>
+          <p>
+            Check your wording, compare examples and download an editable A4
+            template.
+          </p>
+        </Link>
+      </div>
+      <Glossary
+        cards={await studyCards()}
+        term={(await searchParams).term ?? ""}
+      />
       <p>
         Start with the type of opportunity that fits your year. Check
         eligibility for every vacancy. Completing an insight programme or

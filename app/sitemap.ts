@@ -8,6 +8,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     "/",
     "/learn",
+    "/learn/finance",
+    "/learn/cv",
     "/pricing",
     "/practice",
     "/practice/library",
@@ -29,6 +31,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/coding/challenges",
     "/coding/hackathons",
     "/interviews",
+    "/interviews/video",
     "/interviews/questions",
     "/interviews/paths",
     "/interviews/stories",
