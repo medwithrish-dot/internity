@@ -9,12 +9,19 @@ import {
   History,
   CalendarDays,
   BriefcaseBusiness,
+  Video,
 } from "lucide-react";
 import { bank, byId, packs, topics } from "@/lib/studio";
 import { goalOf, rows, type Notebook } from "@/lib/notebook";
 import { roles } from "@/lib/types";
 import MicArt from "./MicArt";
-export default function InterviewOverview({ book }: { book: Notebook }) {
+export default function InterviewOverview({
+  book,
+  available = true,
+}: {
+  book: Notebook;
+  available?: boolean;
+}) {
   const goal = goalOf(book),
     history = rows(book, "interview"),
     stars = rows(book, "favourite");
@@ -57,14 +64,17 @@ export default function InterviewOverview({ book }: { book: Notebook }) {
     <main className="wrap workspace stack interviewHome">
       <section className="feature voiceHero">
         <div>
-          <span className="kicker">3 questions · About 8 minutes</span>
-          <h1>Try a mock interview</h1>
+          <span className="kicker">Interview practice</span>
+          <h1>Practise your interview</h1>
           <p>
-            Introduce yourself, share an example and talk about your strengths.
-            Type or record each answer, then review it.
+            Record a video answer, replay it and compare two takes of the same
+            question. Or try a three-question mock interview.
           </p>
           <div className="row">
-            <Link href="/interviews/studio?quick=1" className="btn">
+            <Link href="/interviews/video" className="btn">
+              <Video size={17} /> Video interview
+            </Link>
+            <Link href="/interviews/studio?quick=1" className="ghost">
               <Play size={15} fill="currentColor" />
               Start interview
             </Link>
@@ -78,6 +88,12 @@ export default function InterviewOverview({ book }: { book: Notebook }) {
         </div>
         <MicArt />
       </section>
+      {!available && (
+        <p role="status">
+          Saved history is unavailable. Video practice works without saved
+          history.
+        </p>
+      )}
       <div className="row spread">
         <h2>Practise one thing</h2>
         <Link className="link" href="/interviews/questions?saved=1">

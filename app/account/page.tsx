@@ -52,7 +52,9 @@ export default async function Page() {
           remove entries on the relevant pages.
         </p>
         <p>
-          Interview recordings and drafts stay in your tab. Only an explicit
+          Interview recordings and drafts stay in your tab. If you switch on
+          live transcription, your browser may send speech to its recognition
+          provider. You can leave it off and type instead. Only an explicit
           coaching request sends the typed answer, question, role and optional
           job context to OpenAI. Avoid personal or confidential details. AI
           feedback can be wrong. The app retains request counts and token usage.

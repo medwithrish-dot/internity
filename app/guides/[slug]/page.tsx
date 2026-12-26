@@ -148,7 +148,7 @@ export default async function Page({
     {
       "finding-opportunities": ["/applications", "Start a shortlist"],
       "cv-ats": ["/interviews/stories", "Outline an example for your CV"],
-      "video-hirevue": ["/interviews/studio", "Rehearse on camera"],
+      "video-hirevue": ["/interviews/video", "Compare two interview takes"],
       "assessment-centres": [
         "/interviews/studio?topic=Case",
         "Practise a case",
