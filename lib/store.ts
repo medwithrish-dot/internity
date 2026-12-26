@@ -5,7 +5,7 @@ import { cache } from "react";
 import { createHash, randomUUID } from "node:crypto";
 import { readFileSync, writeFileSync, renameSync, mkdirSync } from "node:fs";
 import { createClient } from "./supabase/server";
-import { admin } from "./supabase/admin";
+import { admin, hasServerKey } from "./supabase/admin";
 import type { Session } from "./types";
 export class Issue extends Error {
   status: number;
@@ -23,8 +23,9 @@ export const enabled = !!(
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY &&
   process.env.INTERNITY_LOCAL !== "1"
 );
+export const storageReady = local || (enabled && hasServerKey);
 const db = () => {
-  if (!process.env.SUPABASE_SERVICE_ROLE_KEY || !enabled)
+  if (!hasServerKey || !enabled)
     throw new Issue("Online storage is not configured.", 503);
   return admin();
 };
@@ -39,7 +40,7 @@ export const viewer = cache(async () => {
     user?.id ??
     (token ? "g:" + createHash("sha256").update(token).digest("hex") : "");
   let premium = false, complimentary = false;
-  if (user && !local) {
+  if (user && !local && storageReady) {
     const { data, error } = await db()
       .from("profiles")
       .select("plan")

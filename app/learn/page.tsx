@@ -1,4 +1,4 @@
-import { viewer, notebook } from "@/lib/store";
+import { viewer, notebook, storageReady } from "@/lib/store";
 import { rows } from "@/lib/notebook";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
@@ -45,7 +45,7 @@ export default async function Page({
   searchParams: Promise<{ term?: string }>;
 }) {
   const read = new Set(
-    rows(await notebook((await viewer()).owner), "guide").map((x) => x.id),
+    storageReady ? rows(await notebook((await viewer()).owner), "guide").map((x) => x.id) : [],
   );
   const count = stages.filter(([slug]) => read.has(slug)).length;
   return (

@@ -1,4 +1,6 @@
-import { viewer, history, allowance, used } from "@/lib/store";
+import { viewer, history, allowance, used, storageReady } from "@/lib/store";
+import Link from "next/link";
+import SampleExercise from "./SampleExercise";
 import { publicQuestions as published } from "@/lib/content";
 import { bank, mergeBank, promptCount } from "@/lib/bank";
 import {
@@ -29,6 +31,61 @@ export default async function Page({
 }) {
   const p = await searchParams,
     cat = categories[Number(p.cat)] ? Number(p.cat) : -1;
+  if (!storageReady) {
+    // Keep seven independent public examples usable without account storage.
+    // Never send the bank, private history or unpublished content to the client.
+    const pool = bank.filter(
+      (q) => !q.grid && !q.exhibits && (cat < 0 || q.cat === cat),
+    );
+    const daily = dailyPreview(pool, previewDay());
+    return (
+      <>
+        <main className="wrap workspace libraryPage stack">
+          <div className="row spread">
+            <h1>Daily preview</h1>
+            <Link className="btn" href="/mocks">
+              Try a free mock
+            </Link>
+          </div>
+          <p>
+            Try seven exercises with worked answers. Progress won’t be saved
+            while account storage is offline.
+          </p>
+          <div className="libraryGrid">
+            <aside className="panel stack">
+              <b>Full question bank</b>
+              <div className="subjects">
+                {["All subjects", ...categories].map((name, i) => (
+                  <Link
+                    key={name}
+                    aria-current={i - 1 === cat ? "page" : undefined}
+                    prefetch={false}
+                    href={"/practice/library?cat=" + (i - 1)}
+                  >
+                    {name}
+                    <span>
+                      {i === 0
+                        ? bank.length
+                        : bank.filter((q) => q.cat === i - 1).length}
+                    </span>
+                  </Link>
+                ))}
+              </div>
+              <small>
+                {bank.length} exercises · {promptCount.toLocaleString("en-GB")}{" "}
+                prompts including number variations.
+              </small>
+            </aside>
+            <div className="stack">
+              {daily.map((q) => (
+                <SampleExercise q={q} key={q.id} />
+              ))}
+            </div>
+          </div>
+        </main>
+      </>
+    );
+  }
   const v = await viewer();
   const [sessions, extra, units] = await Promise.all([
     history(v.owner, true),

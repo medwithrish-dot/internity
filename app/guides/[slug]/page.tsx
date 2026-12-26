@@ -1,5 +1,5 @@
 import GuideProgress from "@/components/GuideProgress";
-import { viewer, notebook } from "@/lib/store";
+import { viewer, notebook, storageReady } from "@/lib/store";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -173,10 +173,10 @@ export default async function Page({
       <Link className="btn" href={href}>
         {action}
       </Link>
-      <GuideProgress
+      {storageReady && <GuideProgress
         slug={slug}
         initial={await notebook((await viewer()).owner)}
-      />
+      />}
     </main>
   );
 }

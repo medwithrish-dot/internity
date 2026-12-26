@@ -6,7 +6,16 @@ import { promptCount } from "@/lib/bank";
 import { goalOf } from "@/lib/notebook";
 import Setup from "@/components/Setup";
 import { library, publicStudyCards as studyCards } from "@/lib/content";
-import { viewer, history, used, allowance, local, notebook } from "@/lib/store";
+import {
+  viewer,
+  history,
+  used,
+  allowance,
+  local,
+  notebook,
+  storageReady,
+} from "@/lib/store";
+import { redirect } from "next/navigation";
 export const metadata = { title: "Practice | Internity" };
 export default async function Practice({
   searchParams,
@@ -19,6 +28,12 @@ export default async function Practice({
     skill?: string;
   }>;
 }) {
+  if (!storageReady) {
+    const query = await searchParams;
+    if (query.custom === "1") redirect("/mocks");
+    const n = Number(query.cat ?? query.topic);
+    redirect("/practice/library?cat=" + (categories[n] ? n : -1));
+  }
   const v = await viewer(),
     p = await searchParams;
   const custom =
