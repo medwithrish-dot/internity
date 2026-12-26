@@ -7,6 +7,8 @@ import "./scale.css";
 import Navbar from "@/components/Navbar";
 import Link from "next/link";
 import { viewer } from "@/lib/store";
+import { sessionLimitsEnabled } from "@/lib/sessionPolicy";
+import SessionMeter from "@/components/SessionMeter";
 export const metadata = {
   title: "Internity | UK internship preparation",
   description:
@@ -34,6 +36,7 @@ export default async function RootLayout({
             <Link href="/applications">Applications</Link>
             <Link href="/pricing">Plans</Link>
             <Link href="/account">Account & privacy</Link>
+            {user && sessionLimitsEnabled() && <SessionMeter />}
             <a href="/library-notices.txt">Library licences</a>
           </div>
         </footer>

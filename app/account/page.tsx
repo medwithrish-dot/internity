@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { viewer, local } from "@/lib/store";
 import UpgradeButton from "@/components/UpgradeButton";
+import { devicesPage, sessionLimitsEnabled } from "@/lib/sessionPolicy";
 export default async function Page() {
   const v = await viewer();
   return (
@@ -9,14 +10,21 @@ export default async function Page() {
       <section className="panel stack">
         <h3>{v.user?.email || "Guest practice"}</h3>
         <p>
-          {v.premium
-            ? "Premium"
-            : v.user
-              ? "Free plan"
-              : "Your reports and workspace use a browser cookie that lasts 30 days. Anyone with access to this browser may see them."}{" "}
+          {v.max
+            ? "Max"
+            : v.premium
+              ? "Premium"
+              : v.user
+                ? "Free plan"
+                : "Your reports and workspace use a browser cookie that lasts 30 days. Anyone with access to this browser may see them."}{" "}
           {local ? "Local preview stores sessions on this computer." : ""}
         </p>
         <div className="row">
+          {v.user && sessionLimitsEnabled() && (
+            <Link href={devicesPage} prefetch={false} className="link">
+              Manage devices &amp; daily time
+            </Link>
+          )}
           {v.user ? (
             <form method="post" action="/auth/signout">
               <button className="btn alt">Log out</button>
@@ -26,7 +34,9 @@ export default async function Page() {
               Log in
             </Link>
           )}
-          {v.complimentary ? <span>Complimentary access · No renewal</span> : v.premium ? (
+          {v.complimentary ? (
+            <span>Complimentary access · No renewal</span>
+          ) : v.premium ? (
             <UpgradeButton portal />
           ) : (
             <Link href="/pricing" className="link">
