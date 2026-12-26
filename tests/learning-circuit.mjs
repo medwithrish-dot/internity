@@ -51,14 +51,14 @@ async function exercise(name, width, test) {
       assert.equal(await page.locator(".lr-demo .lr-history div span").count(), 5);
       assert.deepEqual(await page.locator(".lr-demo .lr-stamp span").allTextContents(), ["Circle","Square"]);
       await press(width < 500 ? "0" : "1");
-      assert.match(await text(".lr-lesson-note"), /Day was the best pick. Night appeared/);
+      assert.match(await text(".lr-lesson-note"), width < 500 ? /You matched Night, but Day was more likely/ : /Good pick. Day was more likely/);
       assert.match(await text(".lr-lesson-note"), /70%/);
       await press("0");
       assert.equal(await page.locator(".lr-picked").getAttribute("data-demo"), width < 500 ? "0" : "1");
       await click("[data-another]");
       assert.deepEqual(await page.locator(".lr-demo .lr-stamp span").allTextContents(), ["Clover","Circle"]);
       await click('[data-demo="0"]');
-      assert.match(await text(".lr-lesson-note"), /90% chance of Night/);
+      assert.match(await text(".lr-odds"), /10% Day · 90% Night/);
       await click("[data-another]");
       assert.equal(await page.locator(".lr-demo .lr-picked, .game-personal").count(), 0);
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));

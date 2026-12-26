@@ -23,12 +23,12 @@ export function forecastReport({pairs, earned, possible}) {
 // Illustrations only. No draws, scores or local progress are shared with a run.
 const examples = [
   {
-    pair: [0, 1], history: [1, 1, 0, 1, 1], likely: true, outcome: false,
-    explain: "This pair had a 70% chance of Day. Night still comes up about 3 times in 10. Day earns full credit either way."
+    pair: [0, 1], history: [1, 1, 0, 1, 1], dayChance: 70, outcome: false,
+    explain: "Seeing Day 4 times in 5 was a clue. The game set the odds before you played. Night can still appear about 3 times in 10. Choosing Day earns full credit either way."
   },
   {
-    pair: [7, 0], history: [0, 1, 0, 0, 0], likely: false, outcome: false,
-    explain: "This pair had a 90% chance of Night. The circle appears in both examples, but changing its partner changes the odds."
+    pair: [7, 0], history: [0, 1, 0, 0, 0], dayChance: 10, outcome: false,
+    explain: "Both pairs contain a circle. With a square, Day was more likely. With a clover, Night had a 90% chance. Keep a separate mental tally for each pair."
   }
 ];
 
@@ -37,7 +37,8 @@ export function teachDaybreak(panel, score) {
   const find = selector => panel.querySelector(selector);
   function show(index) {
     answered = false;
-    const {pair, history, likely, outcome, explain} = examples[index];
+    const {pair, history, dayChance, outcome, explain} = examples[index];
+    const likely = dayChance > 50;
     const days = history.filter(Boolean).length;
     panel.innerHTML = `
       <div class="lr-demo-heading"><span class="micro">Example ${index+1} of 2</span><span>Untimed · No points</span></div>
@@ -68,9 +69,17 @@ export function teachDaybreak(panel, score) {
         button.classList.toggle("lr-picked",button.dataset.demo === (day?"1":"0"));
       }
       find(".lr-sky").classList.add(outcome?"lr-day":"lr-night");
-      const best = likely?"Day":"Night";
+      const best=likely?"Day":"Night", picked=day?"Day":"Night", sky=outcome?"Day":"Night";
+      const feedback = day===likely
+        ? (day===outcome
+          ? `Good pick. ${best} was more likely and it appeared.`
+          : `Good pick. ${best} was more likely even though ${sky} appeared.`)
+        : (day===outcome
+          ? `You matched ${sky}, but ${best} was more likely.`
+          : `You picked ${picked}. ${best} was more likely and it appeared.`);
       find(".lr-lesson-note").innerHTML = `
-        <strong>${best} was the best pick. ${outcome?"Day":"Night"} appeared.</strong>
+        <strong>${feedback}</strong>
+        <span class="lr-odds">Hidden odds · ${dayChance}% Day · ${100-dayChance}% Night</span>
         <p>${explain}</p>`;
       const next = find("[data-another]");
       next.hidden = false;
