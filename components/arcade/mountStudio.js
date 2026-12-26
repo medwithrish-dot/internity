@@ -63,10 +63,10 @@ export function mountStudio(host,id,navigate,website=false){
        <h2>How to play</h2>
        ${last?`<div class="game-personal"><span>Last ${last.score}</span><span>Best ${last.best}</span><b>${last.score===100?'Match 100':'Goal '+retryGoal(id,last)}</b></div>`:''}
        <ol>${game.rules.map(rule=>'<li>'+rule+'</li>').join('')}</ol>
-       ${id==='forecast'?shapeGuide:''}
+       ${id==='forecast'?'<div><span class="micro">The eight shapes</span>'+shapeGuide+'</div>':''}
        ${id==='poker'?pokerGuide:''}
        ${timed?`<div class="run-length"><b>Rounds</b><div class="seg">${[6,12,40].map(n=>'<button aria-pressed="'+(count===n)+'">'+n+'</button>').join('')}</div></div>`:''}
-       <button class="primary launch">Start game ${arrow}</button>
+       <button class="primary launch">${id==='forecast'?'Start Daybreak':'Start game'} ${arrow}</button>
        ${classic?`<a href="/games?game=${encodeURIComponent(game.name)}&classic=1" class="original">Original drill &amp; account reports</a>`:''}
      </div>
    </section>
