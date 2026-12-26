@@ -207,6 +207,7 @@ function InterviewReview({
 }
 type Result = Attempt | { score: number; checks: boolean[][] };
 type Props = {
+  initialCompany?: string;
   initialVideo?: boolean;
   initialRole?: Field;
   initialRegion?: Region;
@@ -214,6 +215,7 @@ type Props = {
   fallback?: boolean;
 };
 export default function MockLibrary({
+  initialCompany = "",
   initialVideo = false,
   initialRole = "banking",
   initialRegion = "UK",
@@ -222,7 +224,7 @@ export default function MockLibrary({
 }: Props) {
   const [role, setRole] = useState<Field>(initialRole);
   const [region, setRegion] = useState<Region>(initialRegion);
-  const [company, change] = useState("");
+  const [company, change] = useState(initialCompany);
   const [timed, setTimed] = useState(true);
   const [incomplete, filter] = useState(false);
   const [offset, page] = useState(first - 1);

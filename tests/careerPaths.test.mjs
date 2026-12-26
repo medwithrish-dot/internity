@@ -1,0 +1,68 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  careers,
+  cleanCompany,
+  findCareer,
+  planQuery,
+} from "../lib/careerPaths.ts";
+import { fields } from "../app/mocks/paths.ts";
+import { markStep, readSteps } from "../lib/planProgress.ts";
+
+test("Career plans cover every mock family, with distinct consulting, audit, accounting and insurance paths", () => {
+  assert.equal(new Set(careers.map((c) => c.id)).size, 25);
+  assert.deepEqual(
+    new Set(careers.map((c) => c.role)),
+    new Set(Object.keys(fields)),
+  );
+  for (const c of careers) {
+    assert.equal(findCareer(c.id), c);
+    assert.ok(c.firms.length > 1 && c.focus.length && c.lab[1].startsWith("/"));
+  }
+  for (const id of [
+    "consulting",
+    "audit",
+    "accounting",
+    "actuarial",
+    "insurance",
+  ])
+    assert.equal(findCareer(id).id, id);
+});
+test("Employer stays a single optional text field, even with query delimiters", () => {
+  const company = "A&B / Partners?stage=2#today";
+  const params = new URLSearchParams(planQuery("quant", company));
+  assert.equal(params.get("career"), "quant");
+  assert.equal(params.get("company"), company);
+  assert.equal(planQuery("not-a-field", "  "), "?career=banking");
+  assert.equal(cleanCompany(["invalid"]), "");
+  assert.equal(cleanCompany("  Big   <firm>  "), "Big firm");
+  assert.equal(cleanCompany("A".repeat(100)).length, 64);
+});
+test("Progress is scoped to the career and employer and handles disabled storage", () => {
+  const data = new Map();
+  const previous = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
+  try {
+    Object.defineProperty(globalThis, "localStorage", {
+      configurable: true,
+      value: { getItem: (k) => data.get(k), setItem: (k, v) => data.set(k, v) },
+    });
+    markStep("audit", "One", "video");
+    markStep("audit", "ONE", "oa");
+    assert.deepEqual(readSteps("audit", "One"), { video: true, oa: true });
+    assert.deepEqual(readSteps("audit", "Two"), {});
+    assert.deepEqual(readSteps("risk", "One"), {});
+    markStep("audit", "One", "video", false);
+    assert.equal(readSteps("audit", "One").video, false);
+    Object.defineProperty(globalThis, "localStorage", {
+      configurable: true,
+      get() {
+        throw new Error("denied");
+      },
+    });
+    assert.deepEqual(readSteps("audit", "One"), {});
+    assert.equal(markStep("audit", "One", "cv"), false);
+  } finally {
+    if (previous) Object.defineProperty(globalThis, "localStorage", previous);
+    else delete globalThis.localStorage;
+  }
+});

@@ -1,3 +1,4 @@
+import { cleanCompany } from "@/lib/careerPaths";
 import MockLibrary from "./MockLibrary";
 import { isField, regions } from "./paths";
 
@@ -11,6 +12,7 @@ export default async function Page({
 }: {
   searchParams: Promise<{
     role?: string;
+    company?: string;
     region?: string;
     set?: string;
     mode?: string;
@@ -25,6 +27,7 @@ export default async function Page({
     <MockLibrary
       key={JSON.stringify(params)}
       initialRole={role}
+      initialCompany={cleanCompany(params.company)}
       initialRegion={region}
       initialVideo={params.mode === "video"}
       first={first}
