@@ -1,5 +1,25 @@
 import { landscape, tile, weather } from "./sky.js";
 
+// Only render the odds after the last prediction.
+export function forecastReport({pairs, earned, possible}) {
+  return `<details class="score-help lr-breakdown">
+    <summary>See the odds for all eight pairs</summary>
+    <p>Each pair kept its own odds throughout this game. The reveals include every round. A short run of results can look different from the odds.</p>
+    <table>
+      <thead><tr><th scope="col">Pair</th><th scope="col">More likely</th><th scope="col">Reveals</th><th scope="col">Best picks</th></tr></thead>
+      <tbody>${pairs.map(pair=>`<tr>
+        <th scope="row">${pair.name}</th>
+        <td>${pair.day===50?"50/50":pair.day>50?pair.day+"% Day":(100-pair.day)+"% Night"}</td>
+        <td>${pair.days} Day · ${pair.nights} Night</td>
+        <td>${pair.scored?pair.bestPicks+" / "+pair.scored:"Unscored"}</td>
+      </tr>`).join("")}</tbody>
+    </table>
+    <p><b>How you got ${Math.round(100*earned/possible)}/100</b></p>
+    <p>Each scored prediction is worth the gap between the two chances. A 70% Day, 30% Night pair is worth 40 points. A 90% Day, 10% Night pair is worth 80. A timeout earns zero.</p>
+    <p>You earned ${earned} of ${possible} possible points. We divide those numbers, multiply by 100 and round. The first 16 rounds, the 50/50 pair and confidence ratings are excluded.</p>
+  </details>`;
+}
+
 // Illustrations only. No draws, scores or local progress are shared with a run.
 const examples = [
   {

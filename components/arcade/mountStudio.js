@@ -5,7 +5,7 @@ import {playFocus} from './focus.js';
 import {memoryGames} from './memory.js';
 import {learningGames} from './learning.js';
 import {shapeGuide} from './sky.js';
-import {teachDaybreak} from './forecastLesson.js';
+import {teachDaybreak, forecastReport} from './forecastLesson.js';
 import {decisionsGames, pokerGuide} from './decisions.js';
 import {profile} from './profile.js';
 import {practice,remember,retryGoal} from './progress.js';
@@ -131,8 +131,9 @@ export function mountStudio(host,id,navigate,website=false){
    <div class="result-actions"><button class="primary" data-replay>Play again ${arrow}</button>
    <button class="quiet" data-next-game>${next?'Next · '+next.name:'View full profile'} ${arrow}</button>
    <button class="quiet" data-rules>Instructions</button></div>
+   ${result.forecast?forecastReport(result.forecast):''}
    <details class="score-help"><summary>Review ${result.rounds.length} rounds</summary>
-   ${result.rounds.map(r=>`<div class="round-row"><b>${r.label}</b><span>${r.detail}</span><strong>${r.points}/100</strong></div>`).join('')}</details>
+   ${result.rounds.map(r=>`<div class="round-row"><b>${r.label}</b><span>${r.detail}</span><strong>${r.points===null?'Unscored':r.points+'/'+(r.maxPoints??100)}</strong></div>`).join('')}</details>
    </div><div class="studio-profile"></div><button class="quiet full-profile">Open full profile ${arrow}</button>`;
    host.querySelectorAll('.recap-card .round-row').forEach((row,i)=>{
      const review=result.rounds[i].review;

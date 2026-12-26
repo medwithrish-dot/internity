@@ -84,6 +84,17 @@
   font-weight: 590;
 }
 .lr-reminder { max-width: min(90%, 44ch); text-align: center; font-size: 14px; }
+.lr-breakdown table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.lr-breakdown :is(th,td) { padding: 9px 5px; text-align: left; border-bottom: 1px solid var(--line); }
+.lr-breakdown thead { background: #eff4ff; }
+.lr-breakdown tr > :last-child { text-align: right; }
+@media(max-width: 580px) {
+  .lr-breakdown table { font-size: 12px; table-layout: fixed; }
+  .lr-breakdown :is(th,td) { padding: 8px 3px; overflow-wrap: anywhere; }
+  .lr-breakdown tr > :first-child { width: 29%; }
+  .lr-breakdown tr > :last-child { width: 23%; }
+  .lr-breakdown + .score-help .round-row { grid-template-columns: 1fr auto; }
+}
 .lr-response { margin: 14px auto 0; }
 /* Daybreak puts a no-stakes example alongside the instructions. */
 .circuit .lr-intro {

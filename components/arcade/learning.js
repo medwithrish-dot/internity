@@ -51,7 +51,8 @@ export function pinSet(previous = []) {
     const pairDefs = [[0,1],[2,3],[1,4],[2,5],[5,6],[7,3],[6,4],[7,0]];
     const odds = mix([95,90,70,50,40,30,15,10]);
     const pairs = pairDefs.map(([a,b],i)=>({
-      name: forms[a][0] + " + " + forms[b][0], html:tile(a) + tile(b), day:odds[i]
+      name: forms[a][0] + " + " + forms[b][0], html:tile(a) + tile(b), day:odds[i],
+      days:0, nights:0, scored:0, bestPicks:0
     }));
     const deck = [];
     for (let block=0; block<9; block++) {
@@ -74,8 +75,9 @@ export function pinSet(previous = []) {
       const confidence = ratings.length ? mean(ratings).toFixed(1)+'/10' : '—';
       c.end({
         score,
-        stats:[["Likely picks",correct+" / "+judgements],["Matches",matched+" / 77"],["Confidence",confidence],["Timeouts",String(misses)]],
-        note:"The first 16 calls were for learning. Later choices earn credit for the more likely sky, weighted by the gap between day and night. Even odds and confidence ratings do not affect your score. Matches count actual draws, which include chance.",
+        stats:[["Best picks",correct+" / "+judgements],["Sky matches",matched+" / 77"],["Avg. confidence",confidence],["Timeouts",String(misses)]],
+        forecast:{pairs, earned, possible},
+        note:"Best picks count how often you chose the more likely sky on scored rounds. Sky matches count how often you guessed what appeared across all 77 rounds, including the warm-up. Only best picks earn points.",
         rounds
       });
     }
@@ -112,11 +114,14 @@ export function pinSet(previous = []) {
         c.keys(()=>false);
         const late=choice===null, even=pair.day===50, optimal=!late && choice===(pair.day>50);
         const gap=Math.abs(2*pair.day-100);
-        const points=late?0:even?50:optimal?100:0;
+        const points=learn||even ? null : optimal ? gap : 0;
+        if(outcome) pair.days++;
+        else pair.nights++;
         if (!learn && !even) {
           possible+=gap;
           judgements++;
-          if (optimal) {correct++;earned+=gap;}
+          pair.scored++;
+          if (optimal) {correct++;pair.bestPicks++;earned+=gap;}
         }
         if (late) misses++;
         if (choice===outcome) matched++;
@@ -124,10 +129,10 @@ export function pinSet(previous = []) {
         const label=late?"No answer":choice?"Day":"Night";
         const observed=outcome?"Day":"Night";
         const ratingText=rating===null?"":" · Confidence "+rating+"/10";
-        const annotation=learn?" · Learning only":even?" · Even odds, unscored":"";
+        const annotation=learn?" · Warm-up":even?" · Even odds":optimal && choice!==outcome?" · Best pick despite the reveal":"";
         rounds.push({
           label:(final?"Prediction "+(i-71):"Round "+(i+1))+" · "+pair.name,
-          points, detail:(late?label:label+" chosen")+" · "+observed+" drawn · "+pair.day+"% day"+ratingText+annotation
+          points, maxPoints:gap, detail:(late?label:label+" chosen")+" · "+observed+" drawn · "+pair.day+"% day"+ratingText+annotation
         });
         sky.classList.add(outcome?"lr-day":"lr-night");
         title.innerHTML=weather(outcome)+" appeared";

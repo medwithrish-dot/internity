@@ -133,6 +133,11 @@ async function daybreak({ page, width, step, click, press, text, fits }) {
     assert.equal(pairs.slice(0, 72).filter((p) => p === pair).length, 9);
   const details = await page.locator(".round-row span").allTextContents();
   assert.equal(details.length, 77);
+  const marks=await page.locator(".round-row strong").allTextContents();
+  await click(".lr-breakdown summary");
+  const breakdown=await page.locator(".lr-breakdown tbody tr").allTextContents();
+  assert.equal(breakdown.length, 8);
+  assert.equal(breakdown.filter(line=>line.includes("Unscored")).length,1);
   const odds = new Map();
   let possible = 0,
     earned = 0,
@@ -148,10 +153,21 @@ async function daybreak({ page, width, step, click, press, text, fits }) {
       i === 18 ? "No answer" : i % 3 === 0 || i % 2 === 0 ? "Night" : "Day";
     assert.ok(line.startsWith(choice));
     if (line.includes(choice + " drawn")) matches++;
+    assert.equal(marks[i]==="Unscored",i<16 || chance===50);
     if (i < 16) continue;
     const weight = Math.abs(100 - 2 * chance);
+    const bestPick=choice === (chance > 50 ? "Day" : "Night");
+    if(weight) assert.equal(marks[i],(bestPick ? weight : 0)+"/"+weight);
     possible += weight;
-    if (choice === (chance > 50 ? "Day" : "Night")) earned += weight;
+    if (bestPick) earned += weight;
+  }
+  assert.ok((await text(".lr-breakdown")).includes(earned+" of "+possible+" possible points"));
+  for(const [name,day] of odds) {
+    const row=breakdown.find(s=>s.includes(name));
+    const outcomes=details.filter((_,i)=>pairs[i]===name);
+    const days=outcomes.filter(line=>line.includes("Day drawn")).length;
+    assert.ok(row.includes(days+" Day · "+(outcomes.length-days)+" Night"));
+    assert.ok(row.includes(day===50?"50/50":day>50?day+"% Day":(100-day)+"% Night"));
   }
   assert.deepEqual(
     [...odds.values()].sort((a, b) => a - b),
