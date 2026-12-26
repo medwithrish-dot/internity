@@ -124,8 +124,8 @@
   font-family: inherit;
   user-select: none;
 }
-.lr-pins { display: flex; gap: 3px; align-items: center; margin-top: 4px; }
-.lr-pins i { display: block; width: clamp(9px,3vw,14px); height: 7px; border-radius: 3px; background: #c0cde9; }
+.lr-pins { width: min(94%, 430px); display: flex; gap: 2px; align-items: center; margin-top: 4px; }
+.lr-pins i { display: block; flex: 1; width: clamp(9px,3vw,14px); height: 7px; border-radius: 3px; background: #c0cde9; }
 .lr-pins i:nth-child(2n+1):not(:first-child) { margin-left: 6px; }
 .lr-pins i.lr-current { background: var(--lr-accent); }
 .lr-pins i.lr-hit { background: #148867; }

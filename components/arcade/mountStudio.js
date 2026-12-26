@@ -87,7 +87,7 @@ export function mountStudio(host,id,navigate,website=false){
      <div class="run-hud"><b class="run-label"></b><span class="clock-label"></span><span class="run-status"></span></div>
      <div class="run-meter"><i></i></div>
      <div class="round-stage" tabindex="-1"></div>
-     <div class="clock-base"><i class="clock-fill"></i></div>
+     <div class="clock-base" ${id==='safe'?'hidden':''}><i class="clock-fill"></i></div>
    </div>
    <div class="hold-mask" hidden role="dialog" aria-label="Paused"><h2>Game paused</h2><p>Resume when you’re ready.</p><button class="primary" data-resume>Resume game</button><button class="quiet" data-exit>Leave game</button></div>
    </div>

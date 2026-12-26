@@ -52,12 +52,12 @@ export const catalog = [
    'Each player uses the best five of their seven cards. A tie splits the pot. Your share of the pot on average is your chance of winning plus half your chance of tying.',
    'Press 1 to call if that share exceeds the call cost divided by the final pot. Otherwise press 0 to fold. All chips are fictional.'],
    score:'Each decision earns 100 for choosing the higher average return across every possible hidden hand and river. You see the cards and the maths after each choice.',tip:'Compare your share of possible wins with the cost as a fraction of the final pot.'},
-  {id:'safe',name:'Pin Point',group:'Speed',skill:'Timing',time:'6 locks',tone:'blue',
+  {id:'safe',name:'Pin Point',group:'Speed',skill:'Timing',time:'Open-ended',tone:'blue',
    copy:'Read the changing rhythm and stop the marker in a shrinking target.',
    rules:['Press 1 or Space, or tap the stop button as the pointer crosses the mint zone.',
-   'Set two pins per lock. A miss or timeout resets all six locks. You have 18 attempts in total.',
-   'The first lock moves steadily. Later locks speed up and slow down in a repeating pattern. You get two turns per pin.'],
-   score:'Your highest-scoring streak counts. A hit earns 70 points plus up to 30 for accuracy. Add those points and divide by 12, the total number of pins.',tip:'Watch the rhythm on the first turn. The second turn repeats it exactly.'}
+   'Set two pins per level. Watch as many turns as you like. A miss restarts level 1 with the same patterns.',
+   'Clear level 15 to start a fresh set. Finish whenever you like. Try 9–10 minutes if you want a practice goal.'],
+   score:'Your best run in a set counts. Each hit earns 70 points plus up to 30 for precision. Divide your best total by 30 pins.',tip:'Watch a full turn to learn when the marker slows down.'}
 ];
 export const timedIds=['signal','filter','switch'];
 export const classicIds=[...timedIds,'trail'];

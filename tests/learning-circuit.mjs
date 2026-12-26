@@ -161,31 +161,23 @@ async function safe({ page, width, step, click, press, text, fits }) {
   const target = () => angle(".lr-dial > g[transform]:not(.lr-hand)");
   await fits(".lr-stop");
   await fits(".lr-finish");
+  const original = [await target(), await hand()];
   await press("1");
   assert.equal(await text(".lr-display"), "Miss");
   await step(1010);
+  assert.deepEqual([await target(), await hand()], original);
+  await step(600000);
+  assert.equal(await text(".clock-label"), "");
   assert.equal(await text(".lr-display"), "Pin 1");
-  await step(4410);
-  assert.equal(await text(".lr-turn"), "Out of time");
-  await step(1010);
-  assert.equal(await text(".lr-readout"), "LOCK 01");
   await page.locator(".lr-finish").focus();
   await press("Space");
   assert.equal(await text(".mark strong"), "0");
-  assert.equal(await page.locator(".round-row").count(), 2);
+  assert.equal(await page.locator(".round-row").count(), 1);
   await click("[data-replay]");
-  if (width < 500) {
-    for (let i = 0; i < 18; i++) {
-      await step(4410);
-      await step(1010);
-    }
-    assert.equal(await page.locator(".round-row").count(), 18);
-    assert.equal(await text(".mark strong"), "0");
-    return;
-  }
+  const start = [await target(), await hand()];
   async function hit(pin) {
     const lock = Math.floor(pin / 2);
-    const period = 2200 - 180 * lock;
+    const period = 2200 - 70 * lock;
     const origin = await hand();
     const distance = (await target()) - origin;
     assert.equal(Math.sign(distance), pin % 2 ? -1 : 1);
@@ -203,7 +195,7 @@ async function safe({ page, width, step, click, press, text, fits }) {
       if(offset<smallest) {bestTime=ms; smallest=offset;}
     }
     await step(bestTime+(second ? period : 0));
-    if (second) assert.equal(await text(".lr-turn"), "Last turn");
+    assert.equal(await text(".lr-turn"), "of 2");
     if (pin % 3 === 0) await press("Space");
     else if (pin % 3 === 1) await click(".lr-stop");
     else await press("1");
@@ -214,21 +206,27 @@ async function safe({ page, width, step, click, press, text, fits }) {
   for(let i=0;i<3;i++)await hit(i);
   await press("1");
   assert.equal(await text(".lr-display"), "Miss");
-  assert.match(await text(".lr-stop-note"), /Back to lock 1/);
+  assert.match(await text(".lr-stop-note"), /Back to level 1/);
   assert.equal(await page.locator(".lr-hit").count(), 0);
   await step(1010);
-  assert.equal(await text(".lr-readout"), "LOCK 01");
+  assert.equal(await text(".lr-readout"), "LEVEL 01");
   assert.equal(await text(".lr-display"), "Pin 1");
+  assert.deepEqual([await target(), await hand()], start);
   await hit(0);
   await click(".lr-finish");
-  assert.equal(await text(".mark strong"), "25");
-  assert.deepEqual(await page.locator(".score-stats b").allTextContents(), [
-    "1 / 6", "3 / 12", "5 / 18", "80%"
+  assert.equal(await text(".mark strong"), "10");
+  assert.deepEqual((await page.locator(".score-stats b").allTextContents()).slice(0,3), [
+    "0", "3 / 30", "4 / 5"
   ]);
   await click("[data-replay]");
-  for (let pin = 0; pin < 12; pin++) await hit(pin);
+  const first = await target();
+  for (let pin = 0; pin < 30; pin++) await hit(pin);
+  assert.equal(await text(".run-status"), "Set 2");
+  assert.equal(await text(".lr-readout"), "LEVEL 01");
+  assert.notEqual(await target(), first);
+  await click(".lr-finish");
   assert.equal(await text(".mark strong"), "100");
-  assert.equal(await page.locator(".round-row").count(), 12);
+  assert.equal(await page.locator(".round-row").count(), 30);
 }
 try {
   await Promise.all(
