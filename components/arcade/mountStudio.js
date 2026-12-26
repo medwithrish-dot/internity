@@ -99,6 +99,7 @@ export function mountStudio(host,id,navigate,website=false){
    else games[id](session);
  }
  function end(result){
+   if(id==='safe' && !result.rounds.length){scroll();intro();return;}
    scroll();
    const progress=remember(id,result.score,count);
    const next=catalog[catalog.indexOf(game)+1];

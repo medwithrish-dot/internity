@@ -247,18 +247,24 @@ export function pinSet(previous = []) {
   learningGames.safe = function(c) {
     const stage=c.stage, el=selector=>stage.querySelector(selector);
     const sessionStart=c.now(), rounds=[];
+    // Count each obstacle once per set, even after several misses on it.
+    const missed=new Map();
+    let obstacles=0, recovered=0;
     let set=pinSet(), cleared=0, pins=0, hits=0, best=0, points=0, longest=0;
     let ended=false;
     function finish() {
       if(ended) return;
       ended=true;
       const attempts=rounds.length;
+      const recovery=obstacles
+        ? "You later cleared "+recovered+" of "+obstacles+" previously missed "+(obstacles===1?"pin. ":"pins. ")
+        : "You cleared every pin you attempted. ";
       const seconds=Math.floor((c.now()-sessionStart)/1000);
       const duration=Math.floor(seconds/60)+":"+TWO(seconds%60);
       c.end({
         score:Math.round(best/pinsPerSet),
         stats:[["Sets cleared",cleared],["Best run",longest+" / 30"],["Hits",hits+" / "+attempts],["Active time",duration]],
-        note:"Your best run earned "+best+" points across 30 possible pins. Each hit earns 70 plus up to 30 for precision. Time spent watching the dial does not affect your score.",
+        note:recovery+"Your best run earned "+best+" points. Divide by 30 pins for your score out of 100. Time spent watching the dial does not affect your score.",
         rounds
       });
     }
@@ -267,6 +273,7 @@ export function pinSet(previous = []) {
       if(pins===pinsPerSet) {
         pins=0;
         points=0;
+        missed.clear();
         set=pinSet(set);
       }
       const {level,dir,target,initial,width,turn}=set[pins];
@@ -304,6 +311,10 @@ export function pinSet(previous = []) {
         const error=Math.round(Math.abs(offset))+"° "+(hit?"off centre":offset*dir>0?"late":"early");
         const score=hit?Math.round(70+30*accuracy):0;
         if(hit) {
+          if(missed.get(pins)===false) {
+            missed.set(pins,true);
+            recovered++;
+          }
           pins++;
           hits++;
           longest=Math.max(longest,pins);
@@ -312,6 +323,10 @@ export function pinSet(previous = []) {
           if(pins===pinsPerSet) cleared++;
           el(".lr-current").className="lr-hit";
         } else {
+          if(!missed.has(pins)) {
+            missed.set(pins,false);
+            obstacles++;
+          }
           pins=0;
           points=0;
           el(".lr-pins").querySelectorAll("i").forEach(dot=>dot.className="");

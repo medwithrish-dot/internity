@@ -150,7 +150,7 @@ async function daybreak({ page, width, step, click, press, text, fits }) {
   );
 }
 
-async function safe({ page, width, step, click, press, text, fits }) {
+async function safe({ page, step, click, press, text, fits }) {
   const angle = async (selector) =>
     Number(
       (await page.locator(selector).getAttribute("transform")).match(
@@ -161,6 +161,9 @@ async function safe({ page, width, step, click, press, text, fits }) {
   const target = () => angle(".lr-dial > g[transform]:not(.lr-hand)");
   await fits(".lr-stop");
   await fits(".lr-finish");
+  await click(".lr-finish");
+  assert.equal(await page.locator(".game-personal").count(),0);
+  await click(".launch");
   const original = [await target(), await hand()];
   await press("1");
   assert.equal(await text(".lr-display"), "Miss");
@@ -215,18 +218,24 @@ async function safe({ page, width, step, click, press, text, fits }) {
   await hit(0);
   await click(".lr-finish");
   assert.equal(await text(".mark strong"), "10");
+  assert.match(await text(".recap-card"), /0 of 1 previously missed pin/);
   assert.deepEqual((await page.locator(".score-stats b").allTextContents()).slice(0,3), [
     "0", "3 / 30", "4 / 5"
   ]);
   await click("[data-replay]");
   const first = await target();
+  for(let i=0;i<2;i++) {
+    await press("1");
+    await step(1010);
+  }
   for (let pin = 0; pin < 30; pin++) await hit(pin);
   assert.equal(await text(".run-status"), "Set 2");
   assert.equal(await text(".lr-readout"), "LEVEL 01");
   assert.notEqual(await target(), first);
   await click(".lr-finish");
   assert.equal(await text(".mark strong"), "100");
-  assert.equal(await page.locator(".round-row").count(), 30);
+  assert.equal(await page.locator(".round-row").count(), 32);
+  assert.match(await text(".recap-card"), /1 of 1 previously missed pin/);
 }
 try {
   await Promise.all(
