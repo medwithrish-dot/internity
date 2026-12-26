@@ -5,10 +5,31 @@ export let shapeGuide;
 // pattern. The combined amplitude stays below 1 so travel never reverses.
 export function dialTravel(lock, turns) {
   if (lock===1) return turns*360;
-  const wave=lock-1, depth=.5+.11*(lock-2);
+  const wave=1+(lock-2)%5, depth=Math.min(.95,.5+.11*(lock-2));
   const phase=2*Math.PI*turns;
   const surge=.68*Math.sin(wave*phase)/wave + .32*Math.sin((wave+2)*phase)/(wave+2);
   return 360*(turns+depth*surge/(2*Math.PI));
+}
+
+export const levelsPerSet = 15;
+export const pinsPerSet = 2 * levelsPerSet;
+
+// Generate once per set. Replaying a pin uses its original starting angle,
+// target, direction and rhythm, even after returning to the first level.
+export function pinSet(previous = []) {
+  return Array.from({length:pinsPerSet}, (_,i) => {
+    const level = Math.floor(i/2)+1;
+    const dir = i%2 ? -1 : 1;
+    const target = previous[i]
+      ? (previous[i].target + 15*(1 + Math.floor(Math.random()*23))) % 360
+      : 15*Math.floor(Math.random()*24);
+    return {
+      level, dir, target,
+      initial:target-dir*(125+Math.random()*110),
+      width:84-4*(level-1),
+      turn:2200-70*(level-1)
+    };
+  });
 }
 
 /* Standalone games. The host owns pause-aware scheduling and global controls. */

@@ -11,7 +11,7 @@ import {
   playFocus,
   speedMark,
 } from "../components/arcade/focus.js";
-import { dialTravel } from "../components/arcade/learning.js";
+import { dialTravel, pinSet } from "../components/arcade/learning.js";
 import { percentile, rankScore, scoreAgainst } from "../components/arcade/profile.js";
 
 function draws(...values) {
@@ -137,8 +137,19 @@ test("each round straight after a miss carries double weight, including another 
   assert.deepEqual(score(0, 0), { score: 0, afterMiss: 1, recovered: 0, longest: 2 });
 });
 
+test("Pin Point keeps 15 pairs of pins and replaces every target after a clear", () => {
+  const first = pinSet(), next = pinSet(first);
+  assert.equal(first.length,30);
+  first.forEach((pin,i)=>{
+    assert.equal(pin.level,1+Math.floor(i/2));
+    assert.equal(pin.dir,i%2?-1:1);
+    assert.ok(pin.width>=28 && pin.turn>=1200);
+    assert.notEqual(pin.target,next[i].target);
+  });
+});
+
 test("Pin Point is steady on lock 1 then surges and slows on the same path each lap", () => {
-  for (let lock=1; lock<=6; lock++) {
+  for (let lock=1; lock<=15; lock++) {
     const speeds=[];
     let last=0;
     for (let i=1; i<=360; i++) {
