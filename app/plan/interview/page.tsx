@@ -1,0 +1,28 @@
+import { cleanCompany, findCareer, planQuery } from "@/lib/careerPaths";
+import Interview from "./Interview";
+import { interviewFor } from "./questions";
+
+export const metadata = {
+  title: "Your practice interview | Internity",
+  robots: { index: false },
+};
+
+export default async function Page({
+  searchParams,
+}: {
+  searchParams: Promise<{ career?: string; company?: string }>;
+}) {
+  const params = await searchParams;
+  const career = findCareer(params.career);
+  const company = cleanCompany(params.company);
+  const query = planQuery(career.id, company);
+  return (
+    <Interview
+      key={query}
+      query={query}
+      career={career.id}
+      company={company}
+      {...interviewFor(career.id, career.name, company)}
+    />
+  );
+}

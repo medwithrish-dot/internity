@@ -14,6 +14,8 @@ import {
 } from "lucide-react";
 import London from "@/components/London";
 import Sampler from "@/components/Sampler";
+import CareerPicker from "@/components/CareerPicker";
+import { cleanCompany, findCareer } from "@/lib/careerPaths";
 import s from "./home.module.css";
 
 const tools = [
@@ -27,7 +29,14 @@ const tools = [
   ["Application tracker", "/applications", CalendarDays],
 ] as const;
 
-export default function Home() {
+export default async function Home({
+  searchParams,
+}: {
+  searchParams: Promise<{ career?: string; company?: string }>;
+}) {
+  const p = await searchParams;
+  const career = findCareer(p.career).id,
+    company = cleanCompany(p.company);
   return (
     <main className={s.home}>
       <section className={s.hero}>
@@ -48,14 +57,11 @@ export default function Home() {
               Practise the tests and interviews for your chosen career before
               you apply.
             </p>
-            <div className="row">
-              <Link className="btn" href="/mocks">
-                Explore role mocks <ArrowRight size={17} />
-              </Link>
-              <a className="link" href="#sample">
-                Try one question
-              </a>
-            </div>
+            <CareerPicker
+              key={career + ":" + company}
+              initialCareer={career}
+              initialCompany={company}
+            />
           </div>
         </div>
       </section>

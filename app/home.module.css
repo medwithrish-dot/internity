@@ -46,6 +46,134 @@
   color: #3c536e;
   margin: 0 0 24px;
 }
+.picker {
+  scroll-margin-top: 100px;
+}
+.fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 14px;
+}
+.fields label {
+  min-width: 0;
+  display: block;
+  font-size: 15px;
+  font-weight: 700;
+}
+.fields span {
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 500;
+}
+.fields select,
+.fields input {
+  display: block;
+  margin-top: 6px;
+  color: var(--ink);
+  height: 49px;
+  font-size: 16px;
+  border: 1px solid #b7c9e7;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background-color: white;
+  max-width: 100%;
+  width: 100%;
+  box-shadow: 0 2px 4px #0e244009;
+}
+.fields input::placeholder {
+  color: #607390;
+}
+.choose,
+.free,
+.free a {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+.choose {
+  margin: 18px 0;
+}
+.choose button:first-child {
+  font-size: 17px;
+  padding: 13px 26px;
+}
+.choose button:last-child {
+  min-height: 44px;
+  cursor: pointer;
+}
+.free {
+  gap: 10px 18px;
+  font-size: 14px;
+  color: #1d665c;
+}
+.free a {
+  gap: 6px;
+  font-weight: 650;
+  color: #2648b9;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: #9baee9;
+}
+.free a:hover {
+  text-decoration-color: currentColor;
+}
+@media (max-width: 890px) {
+  .fields {
+    gap: 10px;
+  }
+  .fields select,
+  .fields input {
+    font-size: 15px;
+    padding-inline: 8px;
+  }
+}
+@media (max-width: 760px) {
+  .hero :global(.london) {
+    display: none;
+  }
+  .fields select,
+  .fields input {
+    font-size: 16px;
+  }
+}
+@media (max-width: 510px) {
+  .fields {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .fields select,
+  .fields input {
+    margin-top: 3px;
+    height: 45px;
+    padding-inline: 12px;
+  }
+  .choose {
+    gap: 5px 16px;
+    margin-block: 14px;
+  }
+  .choose button:first-child {
+    font-size: 16px;
+    padding: 11px 16px;
+  }
+  .choose button:last-child {
+    font-size: 14px;
+  }
+  .free {
+    gap: 5px 15px;
+  }
+  .free strong {
+    width: 100%;
+  }
+}
+@media (max-width: 355px) {
+  .choose button {
+    width: 100%;
+  }
+  .choose button:last-child {
+    min-height: 35px;
+  }
+}
 .shortcuts {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));

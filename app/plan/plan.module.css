@@ -1,0 +1,272 @@
+.shell {
+  width: min(840px, 91%);
+  margin: 0 auto;
+  padding: 36px 0 60px;
+  overflow-wrap: anywhere;
+}
+.back,
+.links a,
+.note a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #2949bf;
+  font-weight: 650;
+  font-size: 15px;
+}
+.back:hover,
+.links a:hover,
+.note a:hover {
+  text-decoration: underline;
+}
+.title {
+  margin: 25px 0 16px;
+}
+.title h1 {
+  margin: 6px 0;
+  font-size: clamp(32px, 4vw, 46px);
+}
+.title p {
+  font-size: 17px;
+  margin: 0;
+}
+.explain > summary,
+.task > summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 720;
+  list-style: none;
+}
+.shell summary::-webkit-details-marker {
+  display: none;
+}
+.explain > summary {
+  color: #2749c9;
+  width: fit-content;
+  padding: 6px 0;
+}
+.explain[open] > summary svg,
+.task[open] > summary > svg {
+  transform: rotate(180deg);
+}
+.guide {
+  margin: 9px 0 10px;
+  background: #ffffffcf;
+  padding: 12px 24px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+}
+.guide p {
+  margin: 8px 0 14px;
+}
+.guide strong {
+  color: var(--ink);
+}
+.links {
+  display: flex;
+  gap: 8px 20px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin: 16px 0;
+}
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.row span {
+  font-size: 14px;
+  color: #14705b;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 680;
+}
+.row h2 {
+  font-size: 23px;
+  letter-spacing: -0.035em;
+}
+.starter {
+  margin: 26px auto;
+}
+.activities {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  margin: 15px 0;
+}
+.activities > a,
+.full {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 25px;
+  box-shadow: 0 5px 18px #21366706;
+}
+.activities > a {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+}
+.activities > a:hover {
+  border-color: #829bf0;
+}
+.activities .row {
+  width: 100%;
+  color: var(--blue);
+}
+.activities h3 {
+  font-size: 21px;
+  margin-top: 14px;
+}
+.activities p {
+  margin: 7px 0 18px;
+}
+.activities strong {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #294bc9;
+  font-weight: 700;
+}
+.note,
+.disclaimer,
+.note a {
+  color: var(--muted);
+  font-size: 14px;
+}
+.note a {
+  color: #2346bb;
+}
+.full .row span {
+  color: #5341a3;
+  background: #efedff;
+  border-radius: 7px;
+  padding: 4px 11px;
+}
+.full ul {
+  margin: 16px 0 18px;
+  display: grid;
+  gap: 0;
+  list-style: none;
+}
+.full li {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 10px 0;
+  border-bottom: 1px solid #edf0f7;
+}
+.full li svg {
+  flex: none;
+  color: #71809a;
+}
+.task {
+  margin-top: 14px;
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+}
+.task > summary {
+  font-size: 17px;
+}
+.task > summary span {
+  background: #eef3ff;
+  color: #2446b1;
+  border-radius: 50%;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.task > summary > svg {
+  flex: none;
+}
+.task > summary small {
+  margin-left: auto;
+  white-space: nowrap;
+  font-weight: 500;
+}
+.body {
+  padding-left: 40px;
+}
+.body p {
+  margin: 12px 0;
+}
+.body .exercise {
+  padding: 15px 18px;
+  color: var(--ink);
+  background: #f3f7ff;
+  border-radius: 10px;
+}
+.body label {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-weight: 680;
+  cursor: pointer;
+}
+.body input[type="checkbox"] {
+  margin: 0;
+  width: 18px;
+  height: 18px;
+  accent-color: var(--blue);
+}
+.debrief summary {
+  font-weight: 680;
+}
+.disclaimer {
+  margin-top: 18px;
+  line-height: 1.45;
+}
+@media (max-width: 640px) {
+  .shell {
+    padding: 24px 0 38px;
+  }
+  .title p {
+    font-size: 16px;
+  }
+  .activities {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .activities > a,
+  .full {
+    padding: 19px;
+  }
+  .activities h3 {
+    margin-top: 11px;
+  }
+  .activities p {
+    margin-bottom: 12px;
+  }
+  .guide {
+    padding: 8px 16px;
+  }
+  .body {
+    padding-left: 0;
+  }
+  .row h2 {
+    font-size: 21px;
+  }
+  .task > summary {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 4px 10px;
+    font-size: 16px;
+  }
+  .task > summary small {
+    grid-area: 2/2;
+    margin: 0;
+  }
+  .task > summary span {
+    grid-area: 1/1/3;
+  }
+  .task > summary > svg {
+    grid-area: 1/3/3;
+  }
+}

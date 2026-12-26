@@ -12,6 +12,7 @@ type Phase = "prep" | "answer" | "review";
 type Props = {
   prompt: MockPrompt;
   index?: number;
+  single?: boolean;
   complete: (checks: boolean[]) => void;
   seconds?: number;
   reference?: string;
@@ -109,6 +110,7 @@ function Feedback({
 export default function VideoAnswer({
   prompt,
   index,
+  single = false,
   complete,
   seconds = 120,
   reference,
@@ -471,7 +473,7 @@ export default function VideoAnswer({
               Try the same question again
             </button>
           )}
-          {index !== undefined && (
+          {(single || index !== undefined) && (
             <>
               {!clip && !text.trim() && !saving && (
                 <label className={s.check}>
@@ -489,11 +491,14 @@ export default function VideoAnswer({
               <fieldset disabled={!answered}>
                 <legend>
                   Self-review ·{" "}
-                  {answered ? checks.filter(Boolean).length * 5 : 0}/20
+                  {single
+                    ? `${answered ? checks.filter(Boolean).length : 0} of ${checks.length} covered`
+                    : `${answered ? checks.filter(Boolean).length * 5 : 0}/20`}
                 </legend>
                 <p>
-                  Tick each point you covered in your latest take for five marks
-                  toward the interview total. Transcript scores are separate.
+                  {single
+                    ? "Tick the points you covered in your latest answer. These are separate from your transcript score."
+                    : "Tick each point you covered in your latest take for five marks toward the interview total. Transcript scores are separate."}
                 </p>
                 {prompt.criteria.map((point, i) => (
                   <label key={i} className={s.check}>
@@ -515,15 +520,15 @@ export default function VideoAnswer({
             <button
               type="button"
               className="btn"
-              disabled={saving}
+              disabled={saving || (single && !answered)}
               onClick={() =>
                 complete(answered ? checks : checks.map(() => false))
               }
             >
-              {index === undefined
-                ? "Choose another question"
-                : index === 4
-                  ? "Finish interview"
+              {single || index === 4
+                ? "Finish interview"
+                : index === undefined
+                  ? "Choose another question"
                   : "Next question"}{" "}
               <ArrowRight size={17} aria-hidden />
             </button>

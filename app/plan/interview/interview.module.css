@@ -1,0 +1,61 @@
+.shell {
+  width: min(880px, 92%);
+  margin: clamp(18px, 5vw, 60px) auto 60px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  overflow-wrap: anywhere;
+}
+.shell > div > span {
+  color: #465975;
+  font-size: 14px;
+  font-weight: 600;
+}
+.shell header {
+  border: 0;
+  background: transparent;
+}
+.shell h1:focus {
+  outline: none;
+}
+.shell .lead {
+  margin: 0;
+  font-size: 16px;
+  max-width: 70ch;
+}
+.steps,
+.coach {
+  padding: 20px;
+  background: #f6f8ff;
+  border-radius: 16px;
+}
+.steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: #475a77;
+}
+.steps b {
+  display: block;
+  color: #162746;
+  font-size: 15px;
+  margin-bottom: 4px;
+}
+.coach {
+  background: #effaf6;
+}
+.coach strong {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  color: #08634e;
+}
+@media (max-width: 680px) {
+  .steps {
+    grid-template-columns: 1fr;
+    gap: 14px;
+    padding: 16px;
+  }
+}
