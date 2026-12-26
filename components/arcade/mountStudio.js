@@ -3,7 +3,9 @@ import {picture,signalIcon} from './art.js';
 import {runClock} from './clock.js';
 import {playFocus} from './focus.js';
 import {memoryGames} from './memory.js';
-import {learningGames, shapeGuide} from './learning.js';
+import {learningGames} from './learning.js';
+import {shapeGuide} from './sky.js';
+import {teachDaybreak} from './forecastLesson.js';
 import {decisionsGames, pokerGuide} from './decisions.js';
 import {profile} from './profile.js';
 import {practice,remember,retryGoal} from './progress.js';
@@ -34,6 +36,7 @@ function challenge(game,{previous,row,streak}){
 
 export function mountStudio(host,id,navigate,website=false){
  const game=catalog.find(g=>g.id===id);
+ let releaseLesson;
  let session,count=practice().results[id]?.rounds??12;
  const q=selector=>host.querySelector(selector);
  const scroll=()=>window.scrollTo({top:0,behavior:'instant'});
@@ -50,7 +53,18 @@ export function mountStudio(host,id,navigate,website=false){
    const timed=timedIds.includes(id);
    const last=practice().results[id];
    const classic=website&&classicIds.includes(id);
-   host.innerHTML=title(game.name,game.skill)+`
+   const personal=last?`<div class="game-personal"><span>Last ${last.score}</span><span>Best ${last.best}</span><b>${last.score===100?'Match 100':'Goal '+retryGoal(id,last)}</b></div>`:'';
+   const steps='<ol>'+game.rules.map(rule=>'<li>'+rule+'</li>').join('')+'</ol>';
+   host.innerHTML=title(game.name,game.skill)+(id==='forecast'?`
+   <section class="preflight lr-intro">
+     <div class="briefing"><h2>How to play</h2>${personal}${steps}</div>
+     <div class="lr-wrap lr-demo" role="region" aria-label="Untimed Daybreak practice"></div>
+     <div class="lr-start">
+       <span class="micro">The eight shapes</span>${shapeGuide}
+       <button class="primary launch">Start Daybreak ${arrow}</button>
+       <p>The game starts with fresh odds. Only the examples show past results.</p>
+     </div>
+   </section>`:`
    <section class="preflight">
      <div class="art-slab">
        <div class="gameArt ${game.tone}">${picture(id)}</div>
@@ -61,18 +75,17 @@ export function mountStudio(host,id,navigate,website=false){
      </div>
      <div class="briefing">
        <h2>How to play</h2>
-       ${last?`<div class="game-personal"><span>Last ${last.score}</span><span>Best ${last.best}</span><b>${last.score===100?'Match 100':'Goal '+retryGoal(id,last)}</b></div>`:''}
-       <ol>${game.rules.map(rule=>'<li>'+rule+'</li>').join('')}</ol>
-       ${id==='forecast'?'<div><span class="micro">The eight shapes</span>'+shapeGuide+'</div>':''}
+       ${personal}${steps}
        ${id==='poker'?pokerGuide:''}
        ${timed?`<div class="run-length"><b>Rounds</b><div class="seg">${[6,12,40].map(n=>'<button aria-pressed="'+(count===n)+'">'+n+'</button>').join('')}</div></div>`:''}
-       <button class="primary launch">${id==='forecast'?'Start Daybreak':'Start game'} ${arrow}</button>
+       <button class="primary launch">Start game ${arrow}</button>
        ${classic?`<a href="/games?game=${encodeURIComponent(game.name)}&classic=1" class="original">Original drill &amp; account reports</a>`:''}
      </div>
-   </section>
+   </section>`)+`
    <div class="under-note">Practice scores stay in this browser. <button class="quiet" data-scores>Skills profile ${arrow}</button></div>`;
    q('.leave').onclick=leave;
    q('[data-scores]').onclick=()=>navigate('Profile');
+   if(id==='forecast') releaseLesson=teachDaybreak(q('.lr-demo'), game.score);
    q('.launch').onclick=start;
    host.querySelectorAll('.seg button').forEach(btn=>btn.onclick=()=>{
      q('.seg [aria-pressed=true]').setAttribute('aria-pressed','false');
@@ -80,6 +93,8 @@ export function mountStudio(host,id,navigate,website=false){
    });
  }
  function start(){
+   releaseLesson?.();
+   releaseLesson=undefined;
    scroll();
    host.innerHTML=`<div class="run-shell">
    <div class="run-title"><h1>${game.name}</h1><button class="quiet" data-pause>${pauseIcon} Pause</button></div>
@@ -129,5 +144,5 @@ export function mountStudio(host,id,navigate,website=false){
    profile(q('.studio-profile'),navigate,false);
  }
  intro();
- return ()=>{session?.dispose();host.replaceChildren()};
+ return ()=>{releaseLesson?.();session?.dispose();host.replaceChildren()};
 }

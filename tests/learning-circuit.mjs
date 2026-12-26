@@ -44,6 +44,25 @@ async function exercise(name, width, test) {
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     }
     await page.clock.pauseAt(base + 3600000);
+    if (name === "Daybreak") {
+      // The examples must never advance automatically or record a score.
+      await step(60000);
+      assert.equal(await page.locator(".clock-label").count(), 0);
+      assert.equal(await page.locator(".lr-demo .lr-history div span").count(), 5);
+      assert.deepEqual(await page.locator(".lr-demo .lr-stamp span").allTextContents(), ["Circle","Square"]);
+      await press(width < 500 ? "0" : "1");
+      assert.match(await text(".lr-lesson-note"), /Day was the best pick. Night appeared/);
+      assert.match(await text(".lr-lesson-note"), /70%/);
+      await press("0");
+      assert.equal(await page.locator(".lr-picked").getAttribute("data-demo"), width < 500 ? "0" : "1");
+      await click("[data-another]");
+      assert.deepEqual(await page.locator(".lr-demo .lr-stamp span").allTextContents(), ["Clover","Circle"]);
+      await click('[data-demo="0"]');
+      assert.match(await text(".lr-lesson-note"), /90% chance of Night/);
+      await click("[data-another]");
+      assert.equal(await page.locator(".lr-demo .lr-picked, .game-personal").count(), 0);
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    }
     await click(".launch");
     await test({ page, width, step, click, press, text, fits });
     console.log(name, width, "px passed");

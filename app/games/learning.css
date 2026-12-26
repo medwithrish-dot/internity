@@ -84,6 +84,58 @@
   font-weight: 590;
 }
 .lr-response { margin: 14px auto 0; }
+/* Daybreak puts a no-stakes example alongside the instructions. */
+.circuit .lr-intro {
+  grid-template-columns: minmax(0,1.04fr) minmax(0,1fr);
+  grid-template-rows: auto 1fr;
+}
+.lr-intro .briefing { padding-bottom: 0; gap: 14px; }
+.lr-intro .briefing ol { gap: 12px; }
+.lr-start { padding: 20px clamp(19px,3vw,32px) 26px; }
+.lr-start .launch { width: 100%; }
+.lr-start p { font-size: 13px; margin-top: 12px; line-height: 1.45; }
+.lr-intro .lr-guide { margin-block: 8px 18px; gap: 12px 4px; }
+.lr-intro .lr-guide .lr-stamp svg { width: min(80%, 40px); }
+.lr-demo {
+  grid-area: 1/2/3/3;
+  padding: clamp(18px, 2.4vw, 28px);
+  background: #f5f8ff;
+  border-left: 1px solid var(--line);
+  text-align: left;
+}
+.lr-demo-heading { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 5px; align-items: center; color: var(--muted); font-size: 13px; }
+.lr-demo h3 { font-size: clamp(19px,2.2vw,24px); margin-block: 10px 14px; line-height: 1.2; }
+.lr-demo .lr-stamp { width: clamp(80px, 14vw, 103px); }
+.lr-demo .lr-sky { gap: 18px; padding: 18px 8px 14px; min-height: 0; }
+.lr-demo .choices { gap: 9px; margin-top: 12px; }
+.circuit .lr-demo .choices button { font-size: 15px; padding: 6px; gap: 5px; min-height: 46px; }
+.circuit .lr-demo .choices button:disabled:not(.lr-picked) { background: #e2e9f9; color: #455678; box-shadow: none; }
+.circuit .lr-demo .choices button.lr-picked:disabled { opacity: 1; }
+.lr-history { display: grid; text-align: center; gap: 6px; font-size: 13px; font-weight: 600; }
+.lr-history div { display: flex; gap: 5px; }
+.lr-history div span { display: grid; justify-items: center; padding: 5px 0 4px; font-size: 11px; border-radius: 9px; width: clamp(37px,5vw,46px); }
+.lr-history svg { width: 18px; height: 18px; }
+.lr-history .sun { background: #ffecb9; color: #7e4308; }
+.lr-history .moon { background: #243968; color: white; }
+.lr-lesson-note { margin-top: 19px; font-size: 14px; }
+.lr-lesson-note strong { display: block; margin-bottom: 4px; font-size: 15px; }
+.lr-demo .quiet { margin-top: 4px; }
+.lr-teach-score { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 14px; }
+.lr-teach-score p { margin-top: 3px; }
+@media(max-width:720px) {
+  .circuit .lr-intro { display: block; }
+  .lr-intro .briefing { padding-bottom: 18px; }
+  .lr-demo { border: solid var(--line); border-width: 1px 0; padding: 16px; }
+  .lr-demo .lr-pair { gap: 14px; }
+  .lr-demo .lr-sky { padding-block: 12px; gap: 10px; }
+  .lr-demo .lr-stamp { width: 80px; }
+  .lr-history div { gap: 4px; }
+  .lr-demo .lr-weather { display: block; }
+}
+@media(max-width:380px) {
+  .lr-demo .choices .lr-weather { display:none; }
+}
+
 .lr-response .choices { margin: 0; }
 .lr-response .choices button { display:flex; align-items:center; justify-content:center; gap: .45em; }
 .lr-response .choices button:disabled { opacity:.6; }
