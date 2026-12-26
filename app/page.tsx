@@ -1,178 +1,127 @@
 import Link from "next/link";
 import {
-  ArrowRight,
   ArrowUpRight,
-  ChartNoAxesColumn,
-  Check,
+  ArrowRight,
+  BookOpen,
   Gamepad2,
-  MessagesSquare,
-  Timer,
   Code2,
   CalendarDays,
+  FileText,
+  MessagesSquare,
+  Timer,
+  Library,
   GraduationCap,
 } from "lucide-react";
 import London from "@/components/London";
 import Sampler from "@/components/Sampler";
+import s from "./home.module.css";
+
 const tools = [
-  [
-    "Question bank",
-    "Choose exercises across eight subjects, with hints and worked answers.",
-    "practice/library",
-    ChartNoAxesColumn,
-  ],
-  [
-    "Mock assessments",
-    "Pick a role and try one of 100 original mocks. Check the working after each test.",
-    "mocks",
-    Timer,
-  ],
-  [
-    "Cognitive games",
-    "Train your focus, memory and decision-making.",
-    "games",
-    Gamepad2,
-  ],
-  [
-    "Mock interviews",
-    "Record two takes, compare your transcripts and decide what to keep.",
-    "interviews/video",
-    MessagesSquare,
-  ],
+  ["Try a free mock", "/mocks", Timer],
+  ["Question bank", "/practice/library", Library],
+  ["Video interviews", "/interviews/video", MessagesSquare],
+  ["Cognitive games", "/games", Gamepad2],
+  ["CV workshop", "/learn/cv", FileText],
+  ["Finance handbook", "/learn/finance", BookOpen],
+  ["Coding practice", "/coding", Code2],
+  ["Application tracker", "/applications", CalendarDays],
 ] as const;
+
 export default function Home() {
   return (
-    <main>
-      <section className="hero">
+    <main className={s.home}>
+      <section className={s.hero}>
         <London />
         <div className="wrap">
-          <div className="heroText">
-            <span className="flag">
-              <GraduationCap size={19} />
-              Finance and tech · UK internships
-            </span>
+          <div className={s.lead}>
+            <div className={s.label}>
+              <GraduationCap size={19} aria-hidden /> UK students · Finance,
+              consulting &amp; tech
+            </div>
             <h1>
-              Practise the tests
+              From spring week
               <br />
-              and <em>interviews.</em>
+              to <em>graduate offer.</em>
             </h1>
             <p>
-              Prepare for 16 roles including investment banking and software
-              development. Take a timed mock, check the working and rehearse
-              your answers.
+              A spring week can lead to a summer internship and a graduate job.
+              Practise the tests and interviews for your chosen career before
+              you apply.
             </p>
             <div className="row">
               <Link className="btn" href="/mocks">
-                Try a free mock <ArrowRight size={19} />
+                Explore role mocks <ArrowRight size={17} />
               </Link>
               <a className="link" href="#sample">
                 Try one question
               </a>
             </div>
-            <div className="row checks">
-              <span>
-                <Check />
-                No sign-up needed
-              </span>
-              <span>
-                <Check />
-                No card required
-              </span>
-            </div>
           </div>
         </div>
       </section>
-      <section className="wrap toolkit" id="my-internship-journey">
-        <Sampler />
-        <section className="homeReason">
-          <div>
-            <span className="eyebrow">Why Internity?</span>
-            <h2>Can you explain the answer when someone asks why?</h2>
-          </div>
-          <div>
-            <p>
-              Try a banking mock. If you miss a valuation question, work through
-              the numbers in the finance guide. Then explain the deal on camera,
-              watch it back and try a clearer answer using the same facts.
-            </p>
-            <p>
-              That practice matters when the rules require you to work
-              independently. An AI-written answer can cost you the opportunity
-              if it breaks the employer’s rules. Check the instructions before
-              each test or interview.
-            </p>
-            <div className="row">
-              <Link className="link" href="/learn/finance">
-                Explore finance →
-              </Link>
-              <Link className="link" href="/learn/cv">
-                Improve my CV →
-              </Link>
-            </div>
-          </div>
-        </section>
-        <div className="row spread">
-          <h2>Choose what to practise</h2>
-          <Link className="link" href="/dashboard">
-            View dashboard <ArrowRight size={17} />
-          </Link>
-        </div>
-        <div className="cards four">
-          {tools.map(([name, copy, path, Icon], i) => (
-            <Link key={name} className="panel tile" href={"/" + path}>
-              <div className="row spread">
-                <span className={"icon c" + i}>
-                  <Icon size={26} strokeWidth={2} />
-                </span>
-                <ArrowUpRight className="arrow" size={20} />
-              </div>
-              <h3>{name}</h3>
-              <p>{copy}</p>
+      <div className="wrap" id="my-internship-journey">
+        <section className={s.shortcuts} aria-label="Practice library">
+          {tools.map(([name, href, Icon]) => (
+            <Link href={href} key={name}>
+              <Icon size={19} aria-hidden />
+              <span>{name}</span>
+              <ArrowUpRight size={16} aria-hidden />
             </Link>
           ))}
-        </div>
-        <div className="cards homeFeatures">
-          <Link className="feature codeHero" href="/coding">
-            <div>
-              <span className="kicker">Code lab</span>
-              <h2>Run your first function</h2>
+        </section>
+        <Sampler />
+        <section className={s.timeline} id="uk-recruitment">
+          <h2>When should I apply?</h2>
+          <div className={s.stages}>
+            <article>
+              <span>First year of a three-year degree</span>
+              <h3>Spring week</h3>
               <p>
-                Work through JavaScript challenges, test your code and try a
-                hackathon brief.
+                Spend a few days exploring a team. Some firms fast-track you to
+                a summer internship interview. On a four-year course, check
+                second-year eligibility.
               </p>
-              <b className="row">
-                Start coding <ArrowRight size={18} />
-              </b>
-            </div>
-            <Code2 size={74} />
-          </Link>
-          <Link className="feature voiceHero" href="/applications">
-            <div>
-              <span className="kicker">Application tracker</span>
-              <h2>Stay ahead of deadlines</h2>
+            </article>
+            <article>
+              <span>Penultimate year</span>
+              <h3>Summer internship</h3>
               <p>
-                Save roles, track each stage and jump straight into practice for
-                your next interview.
+                Apply in the year before your final year. You’ll work on real
+                projects, and a strong placement can lead to a graduate offer.
               </p>
-              <b className="row">
-                Build a shortlist <ArrowRight size={18} />
-              </b>
-            </div>
-            <CalendarDays size={64} />
-          </Link>
-        </div>
-        <div className="panel row spread banner">
+            </article>
+            <article>
+              <span>Final year</span>
+              <h3>Graduate scheme</h3>
+              <p>
+                Apply for a full-time role with training after graduation. You
+                can apply directly even if you missed the earlier programmes.
+              </p>
+            </article>
+          </div>
+          <p>
+            Eligibility and deadlines vary by employer. Check the graduation
+            dates in each listing.{" "}
+            <a href="https://careers.db.com/students-graduates/your-application/">
+              See Deutsche Bank’s criteria as an example
+            </a>
+            .
+          </p>
+        </section>
+        <section className={s.reason}>
           <div>
-            <h3>Still missing the same type of question?</h3>
+            <h2>Why practise with Internity?</h2>
             <p>
-              Start with a free role mock. With Premium, use your custom test
-              history to target weak skills in mocks of up to 40 questions.
+              Find out where you lose marks in a mock, work through the
+              solution, then explain it on camera in your own words. Start free.
+              Premium adds targeted practice based on your results.
             </p>
           </div>
-          <Link href="/pricing" className="btn alt">
-            Compare plans <ArrowRight size={18} />
+          <Link href="/pricing" className="link">
+            Compare plans <ArrowRight size={16} />
           </Link>
-        </div>
-      </section>
+        </section>
+      </div>
     </main>
   );
 }
