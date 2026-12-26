@@ -89,8 +89,11 @@ async function daybreak({ page, width, step, click, press, text, fits }) {
         ? "Prediction " + (i - 71) + " of 5"
         : "Round " + (i + 1) + " of 72",
     );
+    assert.equal(await text(".run-status"), i < 16 ? "Warm-up · Unscored" : final ? "Pick, then rate" : "Scoring on");
+    if(i === 16) assert.match(await text(".lr-outcome"), /Scoring starts now/);
     if (i === 0) {
       await press("Escape");
+      assert.match(await text(".lr-reminder"), /Day \(1\) or Night \(0\)/);
       await step(4000);
       await press("Escape");
       await step(100);
@@ -103,6 +106,7 @@ async function daybreak({ page, width, step, click, press, text, fits }) {
     else await press(i % 2 ? "1" : "0");
     if (final) {
       const n = confidence[i - 72];
+      assert.equal(await text(".run-status"), "Untimed rating");
       assert.equal(await page.locator(".lr-scale button").count(), 11);
       assert.ok(await page.locator(".lr-save").isDisabled());
       assert.equal(await text(".clock-label"), "");

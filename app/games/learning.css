@@ -83,6 +83,7 @@
   line-height: 1.3;
   font-weight: 590;
 }
+.lr-reminder { max-width: min(90%, 44ch); text-align: center; font-size: 14px; }
 .lr-response { margin: 14px auto 0; }
 /* Daybreak puts a no-stakes example alongside the instructions. */
 .circuit .lr-intro {

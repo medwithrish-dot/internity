@@ -104,7 +104,9 @@ export function mountStudio(host,id,navigate,website=false){
      <div class="round-stage" tabindex="-1"></div>
      <div class="clock-base" ${id==='safe'?'hidden':''}><i class="clock-fill"></i></div>
    </div>
-   <div class="hold-mask" hidden role="dialog" aria-label="Paused"><h2>Game paused</h2><p>Resume when you’re ready.</p><button class="primary" data-resume>Resume game</button><button class="quiet" data-exit>Leave game</button></div>
+   <div class="hold-mask" hidden role="dialog" aria-label="Paused"><h2>Game paused</h2>${id==='forecast'?
+     '<p class="lr-reminder">Remember the two shapes together. Pick Day (1) or Night (0) within 3 seconds. The reveal is a clue for next time. You score for the more likely sky, even when the other one appears.</p>':
+     '<p>Resume when you’re ready.</p>'}<button class="primary" data-resume>Resume game</button><button class="quiet" data-exit>Leave game</button></div>
    </div>
    <div class="under-note"><button class="quiet" data-leave>Leave game</button><span>Esc to pause</span></div></div>`;
    q('[data-exit]').onclick=leave;

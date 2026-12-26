@@ -83,13 +83,18 @@ export function pinSet(previous = []) {
       if (i===deck.length) return summary();
       const pair=deck[i], final=i>=72, learn=i<16;
       const outcome = Math.random()*100 < pair.day;
-      c.hud(final ? "Prediction "+(i-71)+" of 5" : "Round "+(i+1)+" of 72",i/deck.length,learn?"Learn the pairs":final?"Confidence check":"Pattern learning");
+      c.hud(final ? "Prediction "+(i-71)+" of 5" : "Round "+(i+1)+" of 72",i/deck.length,learn?"Warm-up · Unscored":final?"Pick, then rate":"Scoring on");
+      const hint = i < pairs.length ? "New pair. Guess and watch the reveal."
+        : learn ? "What appeared last time for these two?"
+        : final ? "Choose first. Then rate your confidence."
+        : i===16 ? "Scoring starts now. Use what you remember."
+        : "Think back to this exact pair.";
       stage.innerHTML=`<div class="lr-wrap lr-forecast">
         <div class="lr-sky">
           ${landscape}
           <div class="lr-sky-question">Which sky is more likely?</div>
           <div class="lr-pair" role="group" aria-label="${pair.name}">${pair.html}</div>
-          <div class="lr-outcome" role="status">${learn?"Learn the odds from each reveal.":final?"Rate your confidence after this choice.":"Each pair keeps the same odds."}</div>
+          <div class="lr-outcome" role="status">${hint}</div>
         </div>
         <div class="lr-response">
           <div class="choices">
@@ -126,13 +131,14 @@ export function pinSet(previous = []) {
         });
         sky.classList.add(outcome?"lr-day":"lr-night");
         title.innerHTML=weather(outcome)+" appeared";
-        result.textContent=late?"Time ran out · "+observed+" appeared":label+" chosen · "+(choice===outcome?"Matched":observed+" appeared");
+        result.textContent=late?"Time ran out · Remember "+observed:"You picked "+label+" · "+observed+" appeared";
         if (final && !late) actions.innerHTML='<div class="lr-post">Confidence recorded · '+rating+'/10</div>';
-        c.after(()=>{i++;trial();},final?1000:learn?770:600);
+        c.after(()=>{i++;trial();},1000);
       }
       function rate(choice) {
+        c.hud("Prediction "+(i-71)+" of 5",i/deck.length,"Untimed rating");
         title.textContent="How sure are you?";
-        result.textContent=(choice?"Day":"Night")+" chosen · Take your time.";
+        result.textContent=(choice?"Day":"Night")+" chosen · Pick a rating, then confirm.";
         actions.innerHTML=`<div class="lr-confidence">
           <div class="lr-scale" role="group" aria-label="Confidence from zero to ten">${Array.from({length:11},(_,x)=>`<button type="button" data-rating="${x}" aria-pressed="false">${x}</button>`).join("")}</div>
           <div class="lr-anchors"><span>0 · Guessing</span><span>10 · Certain</span></div>
