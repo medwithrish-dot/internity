@@ -3,7 +3,7 @@ import {picture,signalIcon} from './art.js';
 import {runClock} from './clock.js';
 import {playFocus} from './focus.js';
 import {memoryGames} from './memory.js';
-import {learningGames} from './learning.js';
+import {learningGames, shapeGuide} from './learning.js';
 import {decisionsGames, pokerGuide} from './decisions.js';
 import {profile} from './profile.js';
 import {practice,remember,retryGoal} from './progress.js';
@@ -63,6 +63,7 @@ export function mountStudio(host,id,navigate,website=false){
        <h2>How to play</h2>
        ${last?`<div class="game-personal"><span>Last ${last.score}</span><span>Best ${last.best}</span><b>${last.score===100?'Match 100':'Goal '+retryGoal(id,last)}</b></div>`:''}
        <ol>${game.rules.map(rule=>'<li>'+rule+'</li>').join('')}</ol>
+       ${id==='forecast'?shapeGuide:''}
        ${id==='poker'?pokerGuide:''}
        ${timed?`<div class="run-length"><b>Rounds</b><div class="seg">${[6,12,40].map(n=>'<button aria-pressed="'+(count===n)+'">'+n+'</button>').join('')}</div></div>`:''}
        <button class="primary launch">Start game ${arrow}</button>

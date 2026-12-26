@@ -54,6 +54,24 @@
   font-weight: 690;
   line-height: 1.2;
 }
+.lr-guide {
+  display: grid;
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  gap: 10px 4px;
+  margin: 12px 0 20px;
+}
+.lr-guide .lr-stamp {
+  width: 100%;
+  aspect-ratio: auto;
+  color: #152652;
+  box-shadow: none;
+  font-size: clamp(11px,2.6vw,14px);
+  gap: 4px;
+}
+.lr-guide .lr-stamp svg { width: min(90%,48px); }
+@media(max-width: 350px) {
+  .lr-guide {grid-template-columns: repeat(2,minmax(0,1fr));}
+}
 .lr-stamp svg { display: block; height: auto; width: 59%; aspect-ratio: 1; }
 .lr-outcome {
   max-width: 100%;

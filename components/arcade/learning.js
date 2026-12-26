@@ -1,4 +1,5 @@
 export const learningGames = {};
+export let shapeGuide;
 
 // Integrating two whole-number harmonics gives a smooth, repeating speed
 // pattern. The combined amplitude stays below 1 so travel never reverses.
@@ -40,6 +41,7 @@ export function dialTravel(lock, turns) {
     const [name, color, art] = forms[i];
     return `<div class="lr-stamp"><svg viewBox="0 0 80 80" aria-hidden="true" color="${color}" fill="currentColor">${art}</svg><span>${name}</span></div>`;
   }
+  shapeGuide = '<div class="lr-guide" role="group" aria-label="All eight shapes">'+forms.map((_,i)=>tile(i)).join("")+'</div>';
   function weather(day) {
     const art = day
       ? '<circle cx="12" cy="12" r="4.5" fill="currentColor"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'

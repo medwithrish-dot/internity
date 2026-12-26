@@ -38,6 +38,11 @@ async function exercise(name, width, test) {
     await page.clock.install({ time: base });
     await page.goto("/games?game=" + encodeURIComponent(name));
     await page.locator(".launch").waitFor();
+    if (name === "Daybreak") {
+      const shapes = await page.locator(".lr-guide .lr-stamp span").allTextContents();
+      assert.equal(new Set(shapes).size, 8);
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    }
     await page.clock.pauseAt(base + 3600000);
     await click(".launch");
     await test({ page, width, step, click, press, text, fits });
