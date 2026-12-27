@@ -1,0 +1,197 @@
+.shell {
+  gap: 22px;
+}
+.shell section {
+  scroll-margin-top: 80px;
+}
+.shell h2,
+.shell h1 {
+  margin-top: 6px;
+}
+.shell h3 {
+  margin-top: 4px;
+}
+.hero {
+  border-radius: 22px;
+  padding: clamp(22px, 4vw, 45px);
+  border: 1px solid #d1def4;
+  background: linear-gradient(115deg, #fff 20%, #e3ecff 75%, #e6e2ff);
+}
+.hero p {
+  max-width: 660px;
+  font-size: 17px;
+  margin-bottom: 24px;
+}
+.routes,
+.fields {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.fields {
+  grid-template-columns: 3fr 2fr;
+}
+.fields label {
+  min-width: 0;
+}
+.employer,
+.lesson {
+  border-top: 1px solid var(--line);
+}
+.employer summary,
+.lesson summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: space-between;
+  list-style: none;
+  padding: 16px 2px;
+  font-size: 16px;
+  line-height: 1.35;
+}
+.employer summary::-webkit-details-marker,
+.lesson summary::-webkit-details-marker {
+  display: none;
+}
+.employer summary:hover,
+.lesson summary:hover {
+  color: var(--blue);
+}
+.employer small {
+  display: block;
+  font-size: 14px;
+  font-weight: 500;
+  margin-top: 4px;
+}
+.employer summary svg,
+.lesson summary svg {
+  flex: none;
+}
+.employer[open] summary svg,
+.lesson[open] summary svg {
+  transform: rotate(180deg);
+}
+.badge {
+  margin-left: auto;
+  flex: none;
+  background: #edf2fe;
+  color: #304d99;
+  border-radius: 7px;
+  padding: 5px 9px;
+  font-size: 13px;
+}
+.body,
+.quiz {
+  display: grid;
+  gap: 16px;
+  padding-bottom: 18px;
+}
+.body > p {
+  margin: 0;
+}
+.body > p,
+.lesson > p,
+.quiz legend {
+  max-width: 750px;
+}
+.task {
+  background: #f1f6ff;
+  border-left: 3px solid #4c65ce;
+  padding: 15px 17px;
+  border-radius: 0 11px 11px 0;
+}
+.task p {
+  margin-top: 4px;
+  color: #334866;
+}
+.task a {
+  margin-top: 8px;
+}
+.quiz {
+  background: #f8faff;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: clamp(13px, 3vw, 23px);
+}
+.quiz fieldset {
+  min-width: 0;
+}
+.quiz legend {
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.5;
+  padding-bottom: 7px;
+}
+.quiz fieldset button {
+  display: block;
+  text-align: left;
+  padding: 12px;
+  border-radius: 9px;
+  border: 1px solid #c8d3e5;
+  background: white;
+  width: 100%;
+  margin-top: 8px;
+  font-weight: 600;
+}
+.quiz fieldset button:enabled:hover {
+  border-color: var(--blue);
+  color: var(--blue);
+}
+.quiz fieldset button:disabled {
+  opacity: 1;
+  cursor: default;
+}
+.quiz fieldset button.right {
+  background: #e4f8f2;
+  border-color: #148364;
+  color: #085844;
+}
+.quiz fieldset button.wrong {
+  background: #ffeef0;
+  border-color: #aa2846;
+  color: #9e1237;
+}
+.quiz progress {
+  height: 7px;
+  accent-color: var(--blue);
+  width: 100%;
+}
+.quiz > div:empty {
+  display: none;
+}
+@media (max-width: 720px) {
+  .routes,
+  .fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .routes {
+    gap: 10px;
+  }
+  .routes article {
+    padding: 16px;
+  }
+  .routes h3 {
+    display: inline;
+    margin-left: 8px;
+  }
+  .employer summary {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 22px;
+    gap: 7px;
+  }
+  .badge {
+    margin: 0;
+    justify-self: start;
+    font-size: 12px;
+  }
+  .employer summary svg {
+    grid-row: 1;
+    grid-column: 2;
+  }
+  .shell {
+    gap: 15px;
+  }
+  .hero p {
+    font-size: 16px;
+  }
+}

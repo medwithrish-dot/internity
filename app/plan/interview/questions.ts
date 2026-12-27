@@ -4,6 +4,56 @@ import type { MockPrompt } from "@/lib/mockInterviews";
 // to the job. No part of the question assumes the student has worked there.
 type Question = [story: string, followUp: string, example: string];
 const questions: Record<string, Question> = {
+  law: [
+    "Explain a time two people understood a promise differently. How did you help both agree what would happen next?",
+    "A supplier promises a fast response. What would you clarify before relying on that promise?",
+    "Pin down what counts as a request, how the clock starts and stops, and whether the promise covers a first reply or a fix.",
+  ],
+  disputes: [
+    "Tell me about two conflicting accounts you had to reconcile. What did you check before drawing a conclusion?",
+    "How would you test a claim that a shipment arrived late?",
+    "Separate the agreed deadline from recollections. Compare the signed contract, any agreed changes and a time-stamped delivery record.",
+  ],
+  "corporate-law": [
+    "Describe a handover where multiple people had to sign off before you could proceed. What kept the project moving?",
+    "What would you check before telling a buyer that a deal is ready to complete?",
+    "Create a list of the agreed conditions, owners and supporting documents. Escalate any missing approval rather than assuming silence means consent.",
+  ],
+  "public-law": [
+    "When have you applied the same criteria to competing proposals despite pressure to favour one?",
+    "How would you check a selection panel used its published criteria consistently?",
+    "Compare the advertised criteria, score sheets and written reasons. Identify a discrepancy and ask for evidence before inferring unfairness.",
+  ],
+  civil: [
+    "Describe a project where a practical constraint changed your design. How did you explain the trade-off?",
+    "How would you check whether a proposed cycle route could cope at peak time?",
+    "Compare observed peak counts and forecast demand with the narrowest section’s capacity. Check junction queues too.",
+  ],
+  mechanical: [
+    "When did an early prototype fail to behave as you expected? What did you change and how did you test it?",
+    "How would you tell whether a drivetrain change improved efficiency?",
+    "Measure input and output power at matching loads and speeds. Repeat the test and compare the spread with the improvement.",
+  ],
+  electrical: [
+    "Tell me about a time an instrument or dataset gave a surprising result. How did you validate the reading?",
+    "What information would you need to estimate a device’s battery life?",
+    "Start with usable energy in watt-hours and typical power in watts. Include sleep and active periods, then allow for losses.",
+  ],
+  chemical: [
+    "Describe a task where a small change in inputs affected the result. How did you trace the cause?",
+    "How would you check an unexplained gap in a material balance?",
+    "Define the boundary and time window. Account for all inlet and outlet streams and any accumulation before suspecting a measurement error.",
+  ],
+  aerospace: [
+    "Tell me about a time you had to meet two conflicting performance targets. How did you prioritise them?",
+    "How would you compare two lighter materials for a prototype?",
+    "Compare mass for equivalent performance, then review stiffness, fatigue data and manufacturing constraints. State what needs testing.",
+  ],
+  systems: [
+    "Give an example of a problem that appeared only when separate parts of a project came together. What did you do?",
+    "How would you turn a vague requirement for a responsive system into a test?",
+    "Define the action, load, timing boundaries and pass rate. For example, time 1,000 requests at the agreed peak load and report the share within target.",
+  ],
   banking: [
     "Tell me about a time you challenged a number the team was relying on. How did you raise it and what changed?",
     "Before using another company to value a business, what would you compare?",

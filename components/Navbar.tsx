@@ -24,7 +24,7 @@ const tools = [
   [
     "mocks",
     "Mock library",
-    "Finance and tech tests and interviews",
+    "Role-specific tests and interviews",
     ClipboardList,
   ],
   ["assessments", "Mock assessments", "Build a timed test", Timer],

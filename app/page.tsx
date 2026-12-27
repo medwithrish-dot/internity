@@ -24,7 +24,7 @@ const tools = [
   ["Video interviews", "/interviews/video", MessagesSquare],
   ["Cognitive games", "/games", Gamepad2],
   ["CV workshop", "/learn/cv", FileText],
-  ["Finance handbook", "/learn/finance", BookOpen],
+  ["Career guides", "/learn", BookOpen],
   ["Coding practice", "/coding", Code2],
   ["Application tracker", "/applications", CalendarDays],
 ] as const;
@@ -44,14 +44,17 @@ export default async function Home({
         <div className="wrap">
           <div className={s.lead}>
             <div className={s.label}>
-              <GraduationCap size={19} aria-hidden /> UK students · Finance,
-              consulting &amp; tech
+              <GraduationCap size={19} aria-hidden /> Finance, consulting, tech,
+              law &amp; engineering
             </div>
             <h1>
-              Internships, spring weeks <br/>and <em>graduate schemes.</em>
+              Internships, spring weeks <br />
+              and <em>graduate schemes.</em>
             </h1>
             <p>
-              Choose your career and practise for the stage you’re at. Build your CV, take a mock assessment and rehearse an interview before you apply.
+              Applying for an internship, vacation scheme or graduate role?
+              Choose your field for a CV guide, practice tests and interviews
+              tailored to your next step.
             </p>
             <CareerPicker
               key={career + ":" + company}
@@ -102,7 +105,15 @@ export default async function Home({
             </article>
           </div>
           <p>
-            Eligibility and deadlines vary by employer. Check the graduation
+            Law firms also offer{" "}
+            <Link href="/learn/sectors/law">
+              vacation schemes and training contracts
+            </Link>
+            . For a year in industry, explore{" "}
+            <Link href="/learn/sectors/engineering">
+              engineering placements
+            </Link>
+            . Eligibility and deadlines vary by employer. Check the graduation
             dates in each listing.{" "}
             <a href="https://careers.db.com/students-graduates/your-application/">
               See Deutsche Bank’s criteria as an example

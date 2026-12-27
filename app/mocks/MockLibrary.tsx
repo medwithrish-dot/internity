@@ -30,6 +30,7 @@ import Assessment, {
   formatSet,
   type Attempt,
 } from "./Assessment";
+import { directory } from "../learn/sectors/directory";
 import s from "./mocks.module.css";
 
 type Scores = Record<string, number>;
@@ -63,6 +64,53 @@ function Programme({
   setRegion: (region: Region) => void;
 }) {
   const sector = sectorOf(role);
+  if (role === "law" || role === "engineering") {
+    const firms = directory[role];
+    const current = firms.find(
+      (e) => e.name.toLowerCase() === company.trim().toLowerCase(),
+    );
+    return (
+      <div className={s.context}>
+        <h3>UK employer research</h3>
+        <label>
+          Employer
+          <input
+            type="text"
+            autoComplete="off"
+            list="employers"
+            value={company}
+            placeholder="Choose or type a firm"
+            maxLength={64}
+            onChange={(e) => change(e.target.value)}
+          />
+        </label>
+        <datalist id="employers">
+          {firms.map((e) => (
+            <option key={e.name} value={e.name} />
+          ))}
+        </datalist>
+        {current ? (
+          <div className={s.source}>
+            <p>{current.process}</p>
+            <a href={current.sources[0]} target="_blank" rel="noreferrer">
+              View source <ArrowUpRight size={15} />
+            </a>
+          </div>
+        ) : (
+          <p>
+            Set a target for your interview. The practice questions follow your
+            field.
+          </p>
+        )}
+        <Link
+          className={s.tracker}
+          href={"/learn/sectors/" + role + "#directory"}
+        >
+          Explore {firms.length} employers <ArrowRight size={15} />
+        </Link>
+      </div>
+    );
+  }
   const available = programmes.filter(
     (p) => p.region === region && p.sector === sector,
   );
@@ -314,9 +362,11 @@ export default function MockLibrary({
       ? ["Banking data & logic", "/games/banking/exhibits"]
       : role === "quant" || role === "markets"
         ? ["Trading & probability", "/games/markets/trader"]
-        : sector === "Tech"
-          ? ["Coding practice", "/coding"]
-          : ["Reasoning lab", "/games/reasoning"];
+        : role === "law" || role === "engineering"
+          ? ["Worked cases", "/learn/sectors/" + role + "#practice"]
+          : sector === "Tech"
+            ? ["Coding practice", "/coding"]
+            : ["Reasoning lab", "/games/reasoning"];
   const storageNote = privateMode
     ? "Your browser blocked storage. Scores last until you leave this page."
     : "Only your latest scores are stored in this browser, by role and set.";
@@ -431,18 +481,28 @@ export default function MockLibrary({
         <aside className={s.side}>
           <div>
             <div className={s.segment}>
-              {(["Finance", "Tech"] as const).map((name) => (
-                <button
-                  key={name}
-                  aria-pressed={sector === name}
-                  onClick={() => {
-                    if (sector !== name)
-                      select(name === "Finance" ? "banking" : "software");
-                  }}
-                >
-                  {name}
-                </button>
-              ))}
+              {(["Finance", "Tech", "Law", "Engineering"] as const).map(
+                (name) => (
+                  <button
+                    key={name}
+                    aria-pressed={sector === name}
+                    onClick={() => {
+                      if (sector !== name)
+                        select(
+                          name === "Finance"
+                            ? "banking"
+                            : name === "Tech"
+                              ? "software"
+                              : name === "Law"
+                                ? "law"
+                                : "engineering",
+                        );
+                    }}
+                  >
+                    {name}
+                  </button>
+                ),
+              )}
             </div>
             <label>
               Role

@@ -16,6 +16,278 @@ function cases(id: string, r: Random): Calculation[] {
     y = r(6, 10),
     p = 5 * r(3, 7);
   switch (id) {
+    case "law":
+      return [
+        [
+          "Service credits",
+          `A fictional service contract awards £${x} per full hour of disruption after the first two hours. A disruption lasts ${y} full hours. How many pounds does the customer receive?`,
+          x * (y - 2),
+          `Only hours beyond the two-hour allowance count. (${y} − 2) × ${x}`,
+        ],
+        [
+          "Licence royalties",
+          `Under a draft licence, the first £500 of sales each month earns no royalty. The royalty rate on the balance is ${y}%. Monthly sales reach £${x * 100}. How much is due in pounds?`,
+          (x - 5) * y,
+          `Subtract the monthly allowance before applying the rate. (${x * 100} − 500) × ${y}%`,
+        ],
+        [
+          "Renewal notice",
+          `For this exercise, a contract renews on project day ${x + 40}. Notice must arrive at least ${y} calendar days before renewal. Delivery takes three calendar days. What is the latest project day to send it?`,
+          x + 40 - y - 3,
+          `Work back from renewal by both the notice period and delivery time. ${x + 40} − ${y} − 3`,
+        ],
+        [
+          "Purchase commitment",
+          `A supply contract requires ${x * 100} units this year. The buyer has accepted ${(x - y) * 100} units and pays £4 for each unit short of the commitment. What is the shortfall charge in pounds?`,
+          y * 400,
+          `Apply the charge to the units missing. (${x * 100} − ${(x - y) * 100}) × 4`,
+        ],
+      ];
+    case "disputes":
+      return [
+        [
+          "Disclosure workload",
+          `A case file contains ${x * 100} emails. The review platform removes ${p}% as duplicates. How many emails remain to be reviewed?`,
+          x * (100 - p),
+          `Keep the non-duplicate share. ${x * 100} × ${100 - p}%`,
+        ],
+        [
+          "Settlement instalments",
+          `A settlement of £${x * 10}k includes £${y * 10}k due on signing. The rest is split into five equal payments. How much is each payment in £k?`,
+          (x - y) * 2,
+          `Divide the unpaid portion into five. (${x * 10} − ${y * 10}) ÷ 5`,
+        ],
+        [
+          "Hearing timetable",
+          `A mock hearing has ${y} witnesses, each with ${x} minutes for evidence and 12 minutes for questions. Include one 30-minute break. How long is the session in minutes?`,
+          y * (x + 12) + 30,
+          `Add question time for each witness but take the break only once. ${y} × (${x} + 12) + 30`,
+        ],
+        [
+          "Shared expert fees",
+          `Three parties split a £${x * 600} expert invoice in the ratio 3 to 2 to 1. The second party already paid £${y * 100}. What does that party still owe in pounds?`,
+          x * 200 - y * 100,
+          `The second party bears two of six shares. ${x * 600} × 2 ÷ 6 − ${y * 100}`,
+        ],
+      ];
+    case "corporate-law":
+      return [
+        [
+          "Written approvals",
+          `A fictional agreement requires support from holders of at least 75% of ${x * 100} voting shares. So far ${x * 60} shares support it. How many more supporting shares are needed?`,
+          x * 15,
+          `Use the total issued voting shares, then deduct votes secured. ${x * 100} × 75% − ${x * 60}`,
+        ],
+        [
+          "Escrow release",
+          `From a £${x * 100}k purchase price, ${p}% goes into escrow. Under the agreement £${y * 10}k is paid out for accepted claims and the rest goes to the seller. What does the seller receive from escrow in £k?`,
+          x * p - y * 10,
+          `Deduct the claims from the retained amount. ${x * 100} × ${p}% − ${y * 10}`,
+        ],
+        [
+          "Share subscription",
+          `A founder holds ${x * 8} of ${x * 20} shares. A new investor receives ${x * 5} newly issued shares. The founder buys none. What percentage of the enlarged share capital does the founder hold?`,
+          32,
+          `Keep the founder’s numerator unchanged and increase the denominator. 100 × ${x * 8} ÷ (${x * 20} + ${x * 5})`,
+          [40, 20, 25],
+        ],
+        [
+          "Completion documents",
+          `A deal checklist has ${x} documents. Every document needs two signatures, and ${y} of the documents need one extra signature each. Eleven signatures have arrived. How many are still missing?`,
+          2 * x + y - 11,
+          `Start with two per document and add only the extra signatures. 2 × ${x} + ${y} − 11`,
+        ],
+      ];
+    case "public-law":
+      return [
+        [
+          "Consultation responses",
+          `A public consultation receives ${x * 100} submissions. Reviewers set aside ${y * 10} duplicate submissions, then split the remaining submissions equally among five analysts. How many does each analyst receive?`,
+          x * 20 - y * 2,
+          `Remove duplicates before allocating work. (${x * 100} − ${y * 10}) ÷ 5`,
+        ],
+        [
+          "Records release",
+          `A fictional records request covers ${x * 20} pages. ${y} pages are withheld in full. Another ${p} pages are supplied with redactions. How many pages are supplied without redactions?`,
+          x * 20 - y - p,
+          `The withheld and redacted groups do not overlap. ${x * 20} − ${y} − ${p}`,
+        ],
+        [
+          "Committee attendance",
+          `For this fictional committee, a meeting needs at least two thirds of its ${x * 3} members present. Only ${x + y} are present. How many further members are needed?`,
+          x - y,
+          `Compare actual attendance with two thirds of the membership. ${x * 3} × 2 ÷ 3 − ${x + y}`,
+        ],
+        [
+          "Review timetable",
+          `An internal review starts at the beginning of day 1. It takes ${x} active days. The clock stops for ${y} full days during the review, and the team publishes two days after finishing. On which day does it publish?`,
+          x + y + 2,
+          `The review ends on day ${x + y} including the pause. ${x} + ${y} + 2`,
+        ],
+      ];
+    case "civil":
+      return [
+        [
+          "Paving area",
+          `A rectangular courtyard measures ${x} m by ${y} m. A 12 square metre planting bed takes no paving. How many square metres need paving?`,
+          x * y - 12,
+          `Subtract the planting bed from the whole rectangle. ${x} × ${y} − 12`,
+        ],
+        [
+          "Excavation volume",
+          `A straight trench has constant rectangular cross-section. It is ${x} m long, 2 m wide and ${y * 10} cm deep. What volume is removed in cubic metres?`,
+          (x * y) / 5,
+          `Convert depth from centimetres to metres first. ${x} × 2 × ${y * 10} ÷ 100`,
+        ],
+        [
+          "Survey gradient",
+          `A survey records a vertical rise of ${y} m over a horizontal run of ${y * x} m. Express the gradient as 1 in N. What is N?`,
+          x,
+          `Divide horizontal distance by vertical rise. ${y * x} ÷ ${y}`,
+        ],
+        [
+          "Material order",
+          `A drawing shows ${x * 100} identical tiles. The estimate adds ${p}% of that quantity for cutting waste. If ${y * 10} unused tiles are already on site, how many more should be ordered?`,
+          x * (100 + p) - y * 10,
+          `Include the waste allowance before deducting existing stock. ${x * 100} × ${100 + p}% − ${y * 10}`,
+        ],
+      ];
+    case "mechanical":
+      return [
+        [
+          "Lever torque",
+          `A force of ${x} N acts at right angles to a lever, ${y * 10} cm from the pivot. Torque equals force times perpendicular distance in metres. What is the torque in N·m?`,
+          (x * y) / 10,
+          `Convert the lever arm to metres. ${x} × ${y * 10} ÷ 100`,
+        ],
+        [
+          "Gear speed",
+          `A ${x}-tooth gear turns at ${y * 100} rpm. It drives a gear with ${x * 4} teeth. Assume speed is inversely proportional to tooth count. What is the driven speed in rpm?`,
+          y * 25,
+          `Multiply by driver teeth divided by driven teeth. ${y * 100} × ${x} ÷ ${x * 4}`,
+        ],
+        [
+          "Useful power",
+          `A test rig takes ${x * 100} W and loses ${p}% as heat. There are no other losses. What useful output remains in watts?`,
+          x * (100 - p),
+          `Only the remaining share becomes useful output. ${x * 100} × ${100 - p}%`,
+        ],
+        [
+          "Cycle time",
+          `A demonstrator completes one cycle every ${y} seconds. It runs for ${x * y} minutes without stopping. How many complete cycles does it perform?`,
+          x * 60,
+          `Convert minutes to seconds before dividing. ${x * y} × 60 ÷ ${y}`,
+        ],
+      ];
+    case "electrical":
+      return [
+        [
+          "Series resistance",
+          `In an ideal circuit, two resistors of ${x} and ${y} ohms are in series. The voltage is ${(x + y) * (p / 5)} V. Divide voltage by total resistance to find current in amperes. What is the current?`,
+          p / 5,
+          `Series resistances add. ${(x + y) * (p / 5)} ÷ (${x} + ${y})`,
+        ],
+        [
+          "Constant load",
+          `A constant ${x * 100} W load runs for ${y} hours. What energy does it consume in kilowatt-hours? One kilowatt equals 1,000 watts.`,
+          (x * y) / 10,
+          `Convert watts to kilowatts, then multiply by time. ${x * 100} ÷ 1000 × ${y}`,
+        ],
+        [
+          "Pulse duty",
+          `A test signal is high for ${y} milliseconds in every ${y * 5} millisecond cycle. What percentage of each cycle is high?`,
+          20,
+          `Duty is the high duration as a share of total time. 100 × ${y} ÷ ${y * 5}`,
+          [5, 25, 80],
+        ],
+        [
+          "Sample storage",
+          `A sensor generates ${x * 1000} samples per second for ${y} seconds. Each sample occupies two bytes. How many kilobytes are stored if one kilobyte is 1,000 bytes and there is no overhead?`,
+          x * y * 2,
+          `Multiply sample rate, duration and bytes per sample. ${x * 1000} × ${y} × 2 ÷ 1000`,
+        ],
+      ];
+    case "chemical":
+      return [
+        [
+          "Blend composition",
+          `A ${x * 100} kg batch of fruit drink contains ${p}% juice by mass. Another ${y * 10} kg of water is added with no losses. How many kilograms of juice are now present?`,
+          x * p,
+          `Water changes the concentration but adds no juice. ${x * 100} × ${p}%`,
+        ],
+        [
+          "Tank inventory",
+          `A tank initially holds 100 litres of water. Water enters at ${x} litres per minute and leaves at ${y} litres per minute for five minutes. With no other flows or overflow, how many litres remain?`,
+          100 + 5 * (x - y),
+          `Add the net flow over five minutes. 100 + 5 × (${x} − ${y})`,
+        ],
+        [
+          "Dry solids",
+          `A dryer takes ${x * 100} kg of wet paper containing ${p}% water by mass. All solids remain and the finished paper is 90% solids. What is the finished mass in kg, rounded to two decimal places?`,
+          Math.round((x * (100 - p) * 100) / 0.9) / 100,
+          `The incoming solid mass equals 90% of the finished mass. ${x * 100} × ${100 - p}% ÷ 0.90`,
+        ],
+        [
+          "Recovery yield",
+          `A sorting line receives ${x * 100} kg of mixed plastic. Of this, ${p}% is the target polymer. The line recovers 80% of the target. How many kilograms of target polymer does it recover?`,
+          x * p * 0.8,
+          `Apply the recovery fraction only to the target polymer. ${x * 100} × ${p}% × 80%`,
+        ],
+      ];
+    case "aerospace":
+      return [
+        [
+          "Wind tunnel sampling",
+          `A wind tunnel session lasts ${x} seconds. Sensors record ${y} readings per second during the final part of the session, skipping the first four seconds. How many readings are recorded?`,
+          (x - 4) * y,
+          `Subtract the warm-up time before multiplying. (${x} − 4) × ${y}`,
+        ],
+        [
+          "Model scale",
+          `A museum builds a 1 to ${x} scale model of an aircraft with a wingspan of ${x * y} metres. What is the model wingspan in centimetres?`,
+          y * 100,
+          `Divide by the scale factor then convert metres to centimetres. ${x * y} ÷ ${x} × 100`,
+        ],
+        [
+          "Telemetry delay",
+          `A simulated telemetry packet spends ${x} milliseconds in transmission and ${y} milliseconds in processing. The next packet starts after both stages finish. How long do 50 packets take in milliseconds?`,
+          (x + y) * 50,
+          `The stages do not overlap. (${x} + ${y}) × 50`,
+        ],
+        [
+          "Test mass",
+          `A display model weighs ${x * 10} kg including ${y} identical panels weighing 3 kg each. A new set of panels weighs 2 kg each. What is the updated total mass in kg?`,
+          x * 10 - y,
+          `Each panel loses one kilogram. ${x * 10} − ${y} × (3 − 2)`,
+        ],
+      ];
+    case "systems":
+      return [
+        [
+          "Requirement traceability",
+          `A system has ${x * 10} requirements. Of these, ${y} lack an owner and another five lack a linked test. All others have both. How many have both an owner and a test?`,
+          x * 10 - y - 5,
+          `The two missing groups are separate. ${x * 10} − ${y} − 5`,
+        ],
+        [
+          "Integration interfaces",
+          `Each of ${y} modules needs one interface with every other module. An interface works both ways. How many distinct interfaces are required?`,
+          (y * (y - 1)) / 2,
+          `Each module meets ${y - 1} others. Each pair appears twice in that count. ${y} × ${y - 1} ÷ 2`,
+        ],
+        [
+          "Parallel integration",
+          `Two tasks start together. One takes ${x} days and the other takes ${x + y} days. A four-day integration task can start only after both finish. What is the minimum elapsed time in days?`,
+          x + y + 4,
+          `Use the longer parallel duration and add the shared task. ${x + y} + 4`,
+        ],
+        [
+          "Buffer occupancy",
+          `A data buffer starts empty. It receives ${x} messages per second and forwards ${y} per second for 30 seconds. With no drops or other traffic, how many messages remain?`,
+          (x - y) * 30,
+          `Multiply the net inflow by the duration. (${x} − ${y}) × 30`,
+        ],
+      ];
     case "audit":
       return [
         [

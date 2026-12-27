@@ -4,7 +4,7 @@ import { fields } from "../app/mocks/paths.ts";
 import { interviewSet, interviewPoints } from "../lib/mockInterviews.ts";
 
 test("every role has 100 deterministic interview sets with five distinct questions and worked criteria", () => {
-  assert.equal(Object.keys(fields).length, 16);
+  assert.equal(Object.keys(fields).length, 18);
   for (const role of Object.keys(fields)) {
     const seen = new Set();
     for (let set = 1; set <= 100; set++) {
@@ -42,7 +42,7 @@ test("every role has 100 deterministic interview sets with five distinct questio
 });
 
 test("examples have the right numerical checks for each scenario", () => {
-  // First set uses the first numerical family and input 1 in all 16 tracks.
+  // First set uses the first numerical family and input 1 in each track.
   const references = {
     banking: "£48m",
     markets: "£10.",
@@ -60,6 +60,8 @@ test("examples have the right numerical checks for each scenario", () => {
     product: "1 percentage point",
     security: "99%",
     cloud: "£18.",
+    law: "£6k higher",
+    engineering: "196 acceptable parts",
   };
   for (const [role, expected] of Object.entries(references)) {
     const technical = interviewSet(role, 1, "Firm")[3];
@@ -67,6 +69,21 @@ test("examples have the right numerical checks for each scenario", () => {
       technical.criteria[2].includes(expected),
       role + ": " + technical.criteria[2],
     );
+  }
+});
+
+test("law and engineering include five distinct practice cases with worked calculations", () => {
+  for (const [role, answers] of [
+    ["law", ["£6k higher", "6 hours", "£12.6m", "£1100 remains", "£1450."]],
+    [
+      "engineering",
+      ["196 acceptable parts", "24.15 mm", "13.5 kWh", "40 litres", "13%."],
+    ],
+  ]) {
+    for (const [index, answer] of answers.entries()) {
+      const worked = interviewSet(role, index + 1, "Example Firm")[3];
+      assert.ok(worked.criteria[2].includes(answer), worked.criteria[2]);
+    }
   }
 });
 

@@ -3,9 +3,9 @@ import MockLibrary from "./MockLibrary";
 import { isField, regions } from "./paths";
 
 export const metadata = {
-  title: "Finance and tech assessments and video interviews | Internity",
+  title: "Career assessments and video interviews | Internity",
   description:
-    "Try timed assessments and recorded or typed practice interviews for 16 finance and technology roles. Each role has 100 paired sets.",
+    "Try timed assessments and recorded or typed practice interviews for 18 tracks in finance, technology, law and engineering. Each role has 100 paired sets.",
 };
 export default async function Page({
   searchParams,

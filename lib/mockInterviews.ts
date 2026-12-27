@@ -21,6 +21,92 @@ type Role = {
 };
 
 const roles: Record<string, Role> = {
+  law: {
+    name: "commercial law",
+    audience: "the supervising solicitor",
+    duties: [
+      "a vacation scheme client briefing",
+      "a trainee handover between seats",
+      "a chronology for a commercial dispute",
+      "a signing checklist for a share purchase",
+      "a comparison of two supplier agreements",
+    ],
+    technical: (n) => [
+      [
+        "a liability cap comparison",
+        `Two draft contracts cap liability at either £${n + 35}k or twice the annual fee of £${n + 20}k. For a claim covered by either cap, which draft allows the larger maximum payment and by how much?`,
+        `Twice the fee is £${2 * (n + 20)}k. The second cap is £${n + 5}k higher.`,
+        "What would you ask the supervisor to check before reporting this figure to the client?",
+      ],
+      [
+        "a disclosure timetable",
+        `A review team has ${n * 60 + 120} documents. Two trainees each review 30 different documents per hour. If they work in parallel at that pace, how many hours should you reserve before quality checks?`,
+        `Together they review 60 documents per hour. Allow ${n + 2} hours before checks.`,
+        "How would you revise the plan if some records needed specialist review?",
+      ],
+      [
+        "a purchase price retention",
+        `A draft sale agreement holds back 10% of a £${n + 7}m price at completion. The buyer pays the balance immediately. How much goes to the seller on completion, ignoring other adjustments?`,
+        `The immediate payment is 90% of £${n + 7}m, or £${((n + 7) * 9) / 10}m.`,
+        "Which release conditions would you check in the draft before describing the remaining payment?",
+      ],
+      [
+        "a matter budget update",
+        `A client has agreed a fee cap of £${(n + 10) * 200}. The team has recorded ${n + 2} hours at £200 per hour plus a fixed £400 review fee. If the fee counts towards the cap, how many pounds remain before a further £${n * 10} filing charge within the cap, and how much after it?`,
+        `Subtract the time cost and £400 fee to leave £1,200. After the filing charge, £${1200 - n * 10} remains.`,
+        "How would you flag a likely budget overrun to the matter lead?",
+      ],
+      [
+        "a service credit schedule",
+        `A draft supplier agreement offers £100 per hour of downtime after the first 2 hours, subject to a £${n * 100 + 150} maximum. This month there were ${n + 4} hours of downtime. What credit would this wording give?`,
+        `The uncapped amount is £${(n + 2) * 100}. Apply the lower cap to give £${n * 100 + 150}.`,
+        "What would you clarify about planned maintenance before finalising the wording?",
+      ],
+    ],
+  },
+  engineering: {
+    name: "engineering",
+    audience: "the project engineer",
+    duties: [
+      "a prototype design review",
+      "a manufacturing placement handover",
+      "a graduate rotation through a site team",
+      "a materials trial report",
+      "a drawing revision for a supplier",
+    ],
+    technical: (n) => [
+      [
+        "a production trial",
+        `A test line produces ${n + 24} parts per hour for 8 hours. Quality checks reject 4 parts. How many acceptable parts did the trial produce?`,
+        `Multiply the hourly output by 8 and subtract four rejects to get ${8 * (n + 24) - 4} acceptable parts.`,
+        "Which measurement would help distinguish a machine fault from a materials problem?",
+      ],
+      [
+        "a dimensional inspection",
+        `A prototype drawing specifies ${n + 20}.00 mm with a tolerance of ±0.15 mm. An instrument reads ${n + 20}.19 mm. How far does this reading sit beyond the upper limit?`,
+        `The upper limit is ${n + 20}.15 mm. The difference is 0.04 mm.`,
+        "How would you account for measurement uncertainty before reporting a defect?",
+      ],
+      [
+        "a laboratory energy estimate",
+        `A test rig draws a steady ${n + 2} kW for 90 minutes. How many kilowatt-hours does the test consume?`,
+        `Convert 90 minutes to 1.5 hours and multiply by the power to obtain ${(n + 2) * 1.5} kWh.`,
+        "How would you check the estimate if power varied during the test?",
+      ],
+      [
+        "a process flow check",
+        `A test tank starts with ${n + 10} litres. The measured inflow is ${n + 4} litres per minute and the outflow is ${n} litres per minute. With ample capacity and no other losses, how much is in the tank after 5 minutes?`,
+        `Net flow is 4 litres per minute. Add 20 litres to the opening volume to get ${n + 30} litres.`,
+        "If the measured volume is lower, what would you check first?",
+      ],
+      [
+        "a lightweight design comparison",
+        `A bracket originally weighed 200 g. A revised prototype weighs ${200 - n * 2} g. What percentage of the original mass has been removed?`,
+        `Divide the ${n * 2} g reduction by 200 g and multiply by 100 to get ${n}%.`,
+        "What other evidence would you request before recommending the redesign?",
+      ],
+    ],
+  },
   banking: {
     name: "investment banking",
     audience: "the deal team",

@@ -3,6 +3,99 @@ import assert from "node:assert/strict";
 import { careers, findCareer } from "../lib/careerPaths.ts";
 import { planAssessment } from "../lib/planAssessment.ts";
 
+test("law and engineering starters include four independently checked specialist calculations", () => {
+  const specialist = {
+    law: {
+      "Service credits": ([price, hours]) => price * (hours - 2),
+      "Licence royalties": ([free, rate, sales]) =>
+        ((sales - free) * rate) / 100,
+      "Renewal notice": ([day, notice]) => day - notice - 3,
+      "Purchase commitment": ([target, bought, fee]) => (target - bought) * fee,
+    },
+    disputes: {
+      "Disclosure workload": ([total, duplicates]) =>
+        total - (total * duplicates) / 100,
+      "Settlement instalments": ([total, deposit]) => (total - deposit) / 5,
+      "Hearing timetable": ([witnesses, evidence, questions, pause]) =>
+        witnesses * (evidence + questions) + pause,
+      "Shared expert fees": ([total, , share, , paid]) =>
+        (total * share) / 6 - paid,
+    },
+    "corporate-law": {
+      "Written approvals": ([pct, total, held]) => (total * pct) / 100 - held,
+      "Escrow release": ([price, pct, claims]) => (price * pct) / 100 - claims,
+      "Share subscription": ([held, total, issued]) =>
+        (100 * held) / (total + issued),
+      "Completion documents": ([documents, extra]) =>
+        2 * documents + extra - 11,
+    },
+    "public-law": {
+      "Consultation responses": ([all, duplicates]) => (all - duplicates) / 5,
+      "Records release": ([all, withheld, edited]) => all - withheld - edited,
+      "Committee attendance": ([members, present]) =>
+        (members * 2) / 3 - present,
+      "Review timetable": ([, duration, pause]) => duration + pause + 2,
+    },
+    civil: {
+      "Paving area": ([width, height, bed]) => width * height - bed,
+      "Excavation volume": ([length, width, depth]) =>
+        (length * width * depth) / 100,
+      "Survey gradient": ([rise, run]) => run / rise,
+      "Material order": ([tiles, extra, stock]) =>
+        tiles + (tiles * extra) / 100 - stock,
+    },
+    mechanical: {
+      "Lever torque": ([force, cm]) => (force * cm) / 100,
+      "Gear speed": ([driver, rpm, driven]) => (rpm * driver) / driven,
+      "Useful power": ([watts, loss]) => (watts * (100 - loss)) / 100,
+      "Cycle time": ([seconds, minutes]) => (60 * minutes) / seconds,
+    },
+    electrical: {
+      "Series resistance": ([a, b, v]) => v / (a + b),
+      "Constant load": ([watts, hours]) => (watts * hours) / 1000,
+      "Pulse duty": ([high, period]) => (high * 100) / period,
+      "Sample storage": ([samples, time]) => (2 * samples * time) / 1000,
+    },
+    chemical: {
+      "Blend composition": ([mass, pct]) => (mass * pct) / 100,
+      "Tank inventory": ([start, add, out]) => start + (add - out) * 5,
+      "Dry solids": ([mass, water, solids]) =>
+        Math.round((mass * (100 - water) * 100) / solids) / 100,
+      "Recovery yield": ([mass, target, recovered]) =>
+        (mass * target * recovered) / 10000,
+    },
+    aerospace: {
+      "Wind tunnel sampling": ([length, rate]) => (length - 4) * rate,
+      "Model scale": ([, scale, span]) => (span * 100) / scale,
+      "Telemetry delay": ([send, process, n]) => n * (send + process),
+      "Test mass": ([start, n, before, after]) => start - n * (before - after),
+    },
+    systems: {
+      "Requirement traceability": ([total, owner]) => total - owner - 5,
+      "Integration interfaces": ([n]) => (n * (n - 1)) / 2,
+      "Parallel integration": ([a, b]) => Math.max(a, b) + 4,
+      "Buffer occupancy": ([add, out, time]) => (add - out) * time,
+    },
+  };
+  for (const [id, answers] of Object.entries(specialist)) {
+    const role = ["law", "corporate-law", "public-law", "disputes"].includes(id)
+      ? "law"
+      : "engineering";
+    for (let seed = 0; seed < 8; seed++) {
+      const paper = planAssessment({ id, role }, "Example " + seed);
+      assert.equal(paper.length, 20);
+      assert.equal(paper.filter((q) => q.technical).length, 12);
+      assert.equal(paper[0].skill, Object.keys(answers)[0]);
+      for (const [skill, calc] of Object.entries(answers)) {
+        const q = paper.find((item) => item.skill === skill);
+        assert.ok(q?.technical, skill);
+        const values = q.prompt.match(/\d+/g).map(Number);
+        assert.equal(Number(q.choices[q.answer]), calc(values), q.prompt);
+      }
+    }
+  }
+});
+
 test("each career and company gives a reproducible 20-question paper with worked answers", () => {
   for (const career of careers) {
     for (const company of ["", ...career.firms]) {

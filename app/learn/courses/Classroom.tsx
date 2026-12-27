@@ -1,0 +1,292 @@
+"use client";
+
+import { useState, useSyncExternalStore } from "react";
+import Link from "next/link";
+import {
+  ArrowLeft,
+  ArrowRight,
+  CheckCircle2,
+  Circle,
+  ChevronRight,
+  Code2,
+  ChartColumn,
+} from "lucide-react";
+import type { Course } from "./lessons";
+import s from "./courses.module.css";
+
+type Listing = Pick<Course, "id" | "title" | "group" | "level" | "summary"> & {
+  count: number;
+};
+const key = "internity.courses.v1";
+function subscribe(fn: () => void) {
+  window.addEventListener("storage", fn);
+  return () => window.removeEventListener("storage", fn);
+}
+function read() {
+  try {
+    return localStorage.getItem(key) ?? "";
+  } catch {
+    return "";
+  }
+}
+const server = () => "";
+const url = (id: string) => "/learn/courses?course=" + id;
+
+export default function Classroom({
+  catalogue,
+  active,
+}: {
+  catalogue: Listing[];
+  active?: Course;
+}) {
+  const memory = useSyncExternalStore(subscribe, read, server);
+  const [session, setSession] = useState<string[]>([]);
+  const [offline, warn] = useState(false);
+  const [position, move] = useState<number | null>(null);
+  const [choice, choose] = useState<number | null>(null);
+  const passed = new Set([...memory.split(","), ...session]);
+  const done = (id: string, i: number) => passed.has(id + "-" + i);
+  function count(c: Listing) {
+    return Array.from({ length: c.count }, (_, i) => done(c.id, i)).filter(
+      Boolean,
+    ).length;
+  }
+  const total = catalogue.reduce((n, c) => n + c.count, 0);
+  const solved = catalogue.reduce((n, c) => n + count(c), 0);
+  const index =
+    position ??
+    Math.max(0, active?.steps.findIndex((_, i) => !done(active.id, i)) ?? 0);
+  const lesson = active?.steps[index];
+  function check(n: number) {
+    if (!active || !lesson) return;
+    move(index);
+    choose(n);
+    if (n !== lesson.answer || done(active.id, index)) return;
+    const stamp = active.id + "-" + index;
+    setSession([...session, stamp]);
+    try {
+      localStorage.setItem(
+        key,
+        [...new Set([...read().split(",").filter(Boolean), stamp])].join(","),
+      );
+    } catch {
+      warn(true);
+    }
+  }
+  function jump(i: number) {
+    move(i);
+    choose(null);
+    window.scrollTo({ top: 0 });
+  }
+  const next =
+    active?.steps.findIndex((_, i) => i !== index && !done(active.id, i)) ?? -1;
+  return (
+    <main className={s.shell}>
+      <Link className="link" href={active ? "/learn/courses" : "/learn"}>
+        <ArrowLeft size={16} aria-hidden />
+        {active ? "All crash courses" : "Student guides"}
+      </Link>
+      {active && lesson ? (
+        <>
+          <div className={s.intro}>
+            <div>
+              <span>
+                {active.group} · {active.level}
+              </span>
+              <h1>{active.title}</h1>
+            </div>
+            <small>
+              {active.steps.filter((_, i) => done(active.id, i)).length} of{" "}
+              {active.steps.length} checks passed
+            </small>
+          </div>
+          <div className={s.reader}>
+            <aside aria-label="Course chapters">
+              {active.steps.map((l, i) => {
+                const Icon = done(active.id, i) ? CheckCircle2 : Circle;
+                return (
+                  <button
+                    key={l.title}
+                    type="button"
+                    aria-current={index === i ? "step" : undefined}
+                    onClick={() => jump(i)}
+                  >
+                    <Icon
+                      aria-label={done(active.id, i) ? "Passed" : "To try"}
+                      size={17}
+                    />
+                    {l.title}
+                  </button>
+                );
+              })}
+            </aside>
+            <article className={s.sheet} key={index}>
+              <span>
+                Lesson {index + 1} of {active.steps.length}
+              </span>
+              <h2>{lesson.title}</h2>
+              <p>{lesson.idea}</p>
+              <figure>
+                <figcaption>Worked example</figcaption>
+                <pre>{lesson.worked}</pre>
+              </figure>
+              <fieldset>
+                <legend>{lesson.question}</legend>
+                {lesson.options.map((o, i) => (
+                  <button
+                    key={o}
+                    type="button"
+                    onClick={() => check(i)}
+                    disabled={choice === lesson.answer}
+                    data-mark={
+                      choice !== i
+                        ? ""
+                        : choice === lesson.answer
+                          ? "yes"
+                          : "no"
+                    }
+                  >
+                    <b>{String.fromCharCode(65 + i)}</b>
+                    {o}
+                  </button>
+                ))}
+              </fieldset>
+              {choice !== null && (
+                <div
+                  className={s.answer}
+                  role="status"
+                  data-correct={choice === lesson.answer}
+                >
+                  <b>
+                    {choice === lesson.answer ? "Correct" : "Take another look"}
+                  </b>
+                  <p>{lesson.why}</p>
+                  {choice !== lesson.answer && (
+                    <small>
+                      Choose another option to check your reasoning.
+                    </small>
+                  )}
+                </div>
+              )}
+              {offline && (
+                <small>
+                  This browser couldn’t save your progress. Your checks remain
+                  visible until you leave this page.
+                </small>
+              )}
+              {(choice === lesson.answer || done(active.id, index)) && (
+                <div className={s.actions}>
+                  {next < 0 ? (
+                    <>
+                      <strong>Course complete</strong>
+                      <Link className="btn" href={active.practice[1]}>
+                        {active.practice[0]}{" "}
+                        <ArrowRight size={17} aria-hidden />
+                      </Link>
+                    </>
+                  ) : (
+                    <button
+                      type="button"
+                      className="btn"
+                      onClick={() => jump(next)}
+                    >
+                      Next unfinished lesson{" "}
+                      <ArrowRight size={17} aria-hidden />
+                    </button>
+                  )}
+                </div>
+              )}
+            </article>
+          </div>
+        </>
+      ) : (
+        <>
+          <div className={s.intro}>
+            <div>
+              <span>Independent study · {catalogue.length} short courses</span>
+              <h1>Finance and tech crash courses</h1>
+              <p>
+                Work through an example, check your reasoning and take the next
+                step in the practice lab.
+              </p>
+            </div>
+            <div className={s.score}>
+              <strong>
+                {solved} / {total}
+              </strong>
+              <small>Checks passed in this browser</small>
+              <progress
+                aria-label="All checks passed"
+                max={total}
+                value={solved}
+              />
+            </div>
+          </div>
+          {(["Finance", "Technology"] as const).map((group) => {
+            const Icon = group === "Finance" ? ChartColumn : Code2;
+            return (
+              <section key={group} className={s.group}>
+                <h2>
+                  <Icon size={23} aria-hidden />
+                  {group}
+                </h2>
+                <div className={s.grid}>
+                  {catalogue
+                    .filter((c) => c.group === group)
+                    .map((c) => (
+                      <Link className={s.card} key={c.id} href={url(c.id)}>
+                        <span>{c.level}</span>
+                        <h3>{c.title}</h3>
+                        <p>{c.summary}</p>
+                        <div>
+                          {count(c) === c.count
+                            ? "Review course"
+                            : count(c)
+                              ? `Resume · ${count(c)} of ${c.count} passed`
+                              : `Start · ${c.count} lessons`}
+                          <ChevronRight size={17} aria-hidden />
+                        </div>
+                      </Link>
+                    ))}
+                </div>
+              </section>
+            );
+          })}
+        </>
+      )}
+      <div className={s.resources}>
+        <Link href="/learn/finance" className="link">
+          Finance handbook <ArrowRight size={16} />
+        </Link>
+        <Link href="/coding/challenges" className="link">
+          Coding challenges <ArrowRight size={16} />
+        </Link>
+        <Link href="/coding/course" className="link">
+          JavaScript course <ArrowRight size={16} />
+        </Link>
+      </div>
+      <details>
+        <summary>Further reading</summary>
+        <p>
+          Explore the{" "}
+          <a href="https://www.sec.gov/investor/pubs/begfinstmtguide.htm">
+            SEC guide to financial statements
+          </a>
+          ,{" "}
+          <a href="https://www.investor.gov/introduction-investing">
+            Investor.gov introduction to investing
+          </a>
+          ,{" "}
+          <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide">
+            MDN JavaScript Guide
+          </a>{" "}
+          and{" "}
+          <a href="https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/">
+            MIT Introduction to Algorithms
+          </a>
+          . Internity’s examples use fictional companies and figures.
+        </p>
+      </details>
+    </main>
+  );
+}

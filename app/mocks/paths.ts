@@ -19,9 +19,16 @@ export const paths = {
     security: "Cybersecurity",
     cloud: "Cloud & infrastructure",
   },
+  Law: { law: "Law & legal services" },
+  Engineering: { engineering: "Engineering" },
 } as const;
 export type Sector = keyof typeof paths;
-export const fields = { ...paths.Finance, ...paths.Tech };
+export const fields = {
+  ...paths.Finance,
+  ...paths.Tech,
+  ...paths.Law,
+  ...paths.Engineering,
+};
 export type Field = keyof typeof fields;
 export const regions = [
   "UK",
@@ -36,6 +43,8 @@ export function isField(field: unknown): field is Field {
   return typeof field === "string" && Object.hasOwn(fields, field);
 }
 export function sectorOf(field: Field): Sector {
+  if (field === "law") return "Law";
+  if (field === "engineering") return "Engineering";
   return Object.hasOwn(paths.Finance, field) ? "Finance" : "Tech";
 }
 // A listing is a source for a single programme, never a firm-wide test specification.

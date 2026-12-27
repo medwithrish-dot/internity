@@ -1,3 +1,12 @@
+import { directory } from "../app/learn/sectors/directory.ts";
+function employersFor(sector: "law" | "engineering", id: string) {
+  const list = directory[sector]
+    .filter((f) => f.career === id)
+    .map((f) => f.name);
+  if (id === "public-law")
+    list.push("Government Legal Department", "Crown Prosecution Service");
+  return list;
+}
 import type { Field } from "../app/mocks/paths.ts";
 
 export interface Career {
@@ -287,6 +296,96 @@ export const careers: Career[] = [
     "payment reliability and user trust",
     fintech,
     analysis,
+  ),
+  track(
+    "Law",
+    "law",
+    "Commercial law",
+    "law",
+    "reading agreements and interpreting client priorities",
+    employersFor("law", "law"),
+    ["Legal reasoning", "/learn/sectors/law#practice"],
+  ),
+  track(
+    "Law",
+    "disputes",
+    "Dispute resolution",
+    "law",
+    "weighing evidence and resolving conflicting accounts",
+    employersFor("law", "disputes"),
+    ["Legal reasoning", "/learn/sectors/law#practice"],
+  ),
+  track(
+    "Law",
+    "corporate-law",
+    "Corporate transactions",
+    "law",
+    "checking deal conditions and ownership",
+    employersFor("law", "corporate-law"),
+    ["Legal reasoning", "/learn/sectors/law#practice"],
+  ),
+  track(
+    "Law",
+    "public-law",
+    "Public law",
+    "law",
+    "fair processes and reasoned recommendations",
+    employersFor("law", "public-law"),
+    ["Legal reasoning", "/learn/sectors/law#practice"],
+  ),
+  track(
+    "Engineering",
+    "civil",
+    "Civil engineering",
+    "engineering",
+    "capacity estimates and project constraints",
+    employersFor("engineering", "civil"),
+    ["Engineering cases", "/learn/sectors/engineering#practice"],
+  ),
+  track(
+    "Engineering",
+    "mechanical",
+    "Mechanical engineering",
+    "engineering",
+    "power, torque and prototype testing",
+    employersFor("engineering", "mechanical"),
+    ["Engineering cases", "/learn/sectors/engineering#practice"],
+  ),
+  track(
+    "Engineering",
+    "electrical",
+    "Electrical engineering",
+    "engineering",
+    "power budgets and measurement uncertainty",
+    employersFor("engineering", "electrical"),
+    ["Engineering cases", "/learn/sectors/engineering#practice"],
+  ),
+  track(
+    "Engineering",
+    "chemical",
+    "Chemical & process engineering",
+    "engineering",
+    "material balances and process yield",
+    employersFor("engineering", "chemical"),
+    ["Engineering cases", "/learn/sectors/engineering#practice"],
+  ),
+  track(
+    "Engineering",
+    "aerospace",
+    "Aerospace engineering",
+    "engineering",
+    "mass budgets and design trade-offs",
+    employersFor("engineering", "aerospace"),
+    ["Engineering cases", "/learn/sectors/engineering#practice"],
+  ),
+  track(
+    "Engineering",
+    "systems",
+    "Systems engineering",
+    "engineering",
+    "requirements, interfaces and validation",
+    employersFor("engineering", "systems"),
+    ["Engineering cases", "/learn/sectors/engineering#practice"],
   ),
 ];
 

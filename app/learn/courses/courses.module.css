@@ -1,0 +1,249 @@
+.shell {
+  max-width: 1080px;
+  width: 91%;
+  margin: 34px auto 66px;
+  overflow-wrap: anywhere;
+}
+.intro,
+.resources,
+.actions,
+.group h2,
+.card div,
+.reader button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.intro,
+.resources,
+.actions {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.intro {
+  margin: 26px 0 32px;
+}
+.intro > div:first-child {
+  flex: 1 1 520px;
+}
+.intro h1,
+.sheet h2,
+.card h3 {
+  margin: 7px 0 12px;
+}
+.shell p,
+.shell small {
+  color: #465978;
+  line-height: 1.58;
+}
+.intro p {
+  font-size: 17px;
+  max-width: 620px;
+}
+.intro span,
+.sheet > span,
+.card > span,
+.sheet figcaption {
+  font-size: 12px;
+  letter-spacing: 0.07em;
+  font-weight: 760;
+  text-transform: uppercase;
+  color: #3452ae;
+}
+.score,
+.card,
+.sheet {
+  background: white;
+  border: 1px solid #d8e1f0;
+  border-radius: 18px;
+  box-shadow: 0 6px 16px #11295908;
+}
+.score {
+  display: grid;
+  padding: 16px 22px;
+  gap: 3px;
+  min-width: 230px;
+}
+.score strong {
+  font-size: 25px;
+  line-height: 1.1;
+}
+.score progress {
+  width: 100%;
+  height: 9px;
+  accent-color: #2159c5;
+}
+.group {
+  margin: 32px 0;
+}
+.group h2 {
+  margin: 0 0 14px;
+}
+.group:nth-of-type(2) .card span {
+  color: #087161;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 21px;
+}
+.card:hover {
+  border-color: #7194ef;
+}
+.card p {
+  font-size: 14px;
+  margin-bottom: 24px;
+}
+.card div {
+  margin-top: auto;
+  font-size: 14px;
+  font-weight: 700;
+  color: #254bc7;
+}
+.reader {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+.reader aside {
+  display: grid;
+  gap: 4px;
+}
+.reader aside button,
+.sheet fieldset button {
+  padding: 12px;
+  text-align: left;
+  color: #263e69;
+  border-radius: 11px;
+  line-height: 1.4;
+  font-weight: 570;
+}
+.reader button svg {
+  flex: none;
+}
+.reader aside button:hover,
+.reader aside button[aria-current] {
+  background: #e0eafa;
+  color: #163baf;
+}
+.sheet {
+  padding: clamp(16px, 3vw, 36px);
+}
+.sheet figure {
+  padding: 18px;
+  background: #10244d;
+  color: #fff;
+  border-radius: 12px;
+  margin: 20px 0;
+}
+.sheet figcaption {
+  color: #a4f5dd;
+  margin-bottom: 12px;
+}
+.sheet pre {
+  font-size: clamp(12px, 1.45vw, 15px);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.6;
+}
+.sheet fieldset {
+  min-width: 0;
+}
+.sheet legend {
+  font-weight: 700;
+  font-size: 17px;
+  line-height: 1.4;
+}
+.sheet fieldset button {
+  margin-top: 9px;
+  width: 100%;
+  border: 1px solid #d3deef;
+}
+.sheet fieldset button b {
+  color: #4262bb;
+}
+.sheet fieldset button:enabled:hover {
+  border-color: #486cec;
+}
+.sheet fieldset button:disabled {
+  opacity: 1;
+  cursor: default;
+}
+.sheet fieldset button[data-mark="yes"],
+.answer[data-correct="true"] {
+  border-color: #57aa8a;
+  background: #e8f8f1;
+  color: #066144;
+}
+.sheet fieldset button[data-mark="no"],
+.answer {
+  border-color: #eaaa75;
+  background: #fff6ec;
+  color: #924720;
+}
+.answer {
+  padding: 15px;
+  margin-top: 14px;
+  border-radius: 12px;
+}
+.answer p {
+  margin: 3px 0;
+}
+.actions {
+  margin-top: 16px;
+}
+.resources {
+  margin: 30px 0 22px;
+  border-top: 1px solid #d5dfee;
+  padding-top: 20px;
+}
+.shell details {
+  font-size: 14px;
+  color: #506080;
+}
+.shell details a {
+  text-decoration: underline;
+}
+.shell details p {
+  margin-top: 8px;
+}
+@media (max-width: 850px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .reader {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .reader aside {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .intro {
+    margin: 16px 0;
+  }
+}
+@media (max-width: 580px) {
+  .grid,
+  .reader aside {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .reader aside button {
+    padding: 8px 10px;
+    font-size: 14px;
+  }
+  .score {
+    width: 100%;
+  }
+  .sheet figure {
+    padding: 12px;
+  }
+  .shell {
+    margin-top: 20px;
+  }
+}

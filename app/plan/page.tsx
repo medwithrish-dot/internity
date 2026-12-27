@@ -20,6 +20,32 @@ export default async function Plan({
   const params = await searchParams;
   const career = findCareer(params.career),
     company = cleanCompany(params.company);
+  const law = career.role === "law",
+    engineering = career.role === "engineering";
+  const courses: Record<string, string> = {
+    software: "javascript",
+    data: "data",
+    ai: "algorithms",
+    product: "data",
+    cloud: "systems",
+    security: "systems",
+    quant: "quant",
+    asset: "investing",
+    markets: "markets",
+    accounting: "accounting",
+    private: "valuation",
+    research: "investing",
+    wealth: "investing",
+    risk: "quant",
+    insurance: "quant",
+  };
+  const lesson =
+    law || engineering
+      ? "/learn/sectors/" + career.role
+      : "/learn/courses?course=" +
+        (career.id === "consulting"
+          ? "consulting"
+          : (courses[career.role] ?? "valuation"));
   const query = planQuery(career.id, company);
   const { premium } = await viewer();
   // A server-side entitlement is the only way to load paid instructions.
@@ -56,10 +82,12 @@ export default async function Plan({
         </summary>
         <div className={s.guide}>
           <p>
-            <strong>Choose a programme.</strong> For UK spring weeks, look in
-            year one of a three-year degree or year two of a four-year degree.
-            Look for summer internships in your penultimate year and graduate
-            schemes in your final year.
+            <strong>Choose a programme.</strong>{" "}
+            {law
+              ? "Look for open days and insight schemes early in your degree. Check each vacation scheme’s eligibility and whether the firm also accepts direct training contract applications."
+              : engineering
+                ? "Compare summer internships with longer industrial placements. Check that your degree allows time in industry and look for graduate roles in your final year."
+                : "For UK spring weeks, look in year one of a three-year degree or year two of a four-year degree. Look for summer internships in your penultimate year and graduate schemes in your final year."}
           </p>
           <p>
             <strong>Show your fit.</strong> Find a vacancy at{" "}
@@ -73,12 +101,16 @@ export default async function Plan({
             can add a group task, case or presentation.
           </p>
           <p>
-            <strong>Work towards an offer.</strong> A spring week can lead to an
-            internship interview and a summer placement can lead to a graduate
-            job. You can also apply directly. Check the advert for exact stages
-            and eligibility.
+            <strong>Work towards an offer.</strong>{" "}
+            {law
+              ? "Some firms assess vacation scheme participants for training contracts."
+              : engineering
+                ? "Use a placement to build evidence of design, testing and teamwork for graduate interviews."
+                : "A spring week can lead to an internship interview and a summer placement can lead to a graduate job. You can also apply directly."}{" "}
+            Check the advert for exact stages and eligibility.
           </p>
           <div className={s.links}>
+            <Link href={lesson}>Start a crash course</Link>
             <Link href="/learn/cv">CV workshop</Link>
             <Link href="/guides/online-assessments">Online tests</Link>
             <Link href="/guides/video-hirevue">Video interviews</Link>

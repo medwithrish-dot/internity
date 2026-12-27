@@ -2,6 +2,93 @@ export const coaching: Record<
   string,
   { cv: string; interview: string; exercise: string; debrief: string }
 > = {
+  law: {
+    cv: "Rewrite an ambiguous club booking condition in plain English. Show the ambiguity you resolved and who checked the new version.",
+    interview:
+      "A supplier promises a fast response. What would you clarify before relying on that promise?",
+    exercise:
+      "A retailer can pay £600 extra for next-day replacement. One day of lost sales costs £400. What evidence would justify the upgrade?",
+    debrief:
+      "The extra cover must save more than 1.5 days of lost sales on average to pay for itself. Ask about failure rates, exclusions and backup stock before recommending it.",
+  },
+  disputes: {
+    cv: "Build a chronology from three contradictory reports. Explain how you distinguished confirmed events from gaps in the evidence.",
+    interview: "How would you test a claim that a shipment arrived late?",
+    exercise:
+      "A fictional claim has a 60% chance of recovering £100k, with costs of £20k either way. The other side offers £45k now, with no further costs. What do you recommend?",
+    debrief:
+      "Expected net recovery is £40k. The offer is £5k higher and immediate. Ask whether the probability estimate or a non-financial objective changes the decision.",
+  },
+  "corporate-law": {
+    cv: "Draft a closing checklist for a simulated acquisition. Assign owners and show how one missing consent changes the sequence.",
+    interview:
+      "What would you check before telling a buyer that a deal is ready to complete?",
+    exercise:
+      "A buyer offers £8m today plus £2m if sales hit a target. Another offers £9m today. How likely must the target be to favour the first offer?",
+    debrief:
+      "Ignoring time and risk preferences, £8m + £2m × probability exceeds £9m above 50%. Check how sales are measured and who controls the business after closing.",
+  },
+  "public-law": {
+    cv: "Evaluate two fictional grant proposals with a published rubric. Summarise one judgement that required additional evidence.",
+    interview:
+      "How would you check a selection panel used its published criteria consistently?",
+    exercise:
+      "A panel weights impact 60% and cost efficiency 40%. A scores 9 and 5. B scores 7 and 9. A panel member proposes switching the weights after seeing the results. What should the team do?",
+    debrief:
+      "A scores 7.4 and B 7.8. Use the agreed weights, record the request to change them and refer any process concern for review before announcing a result.",
+  },
+  civil: {
+    cv: "Map a short route and estimate peak demand from timed counts. Show one limitation of sampling only a single morning.",
+    interview:
+      "How would you check whether a proposed cycle route could cope at peak time?",
+    exercise:
+      "A site needs 480 deliveries in 8 days. Gate A can process 8 per hour for 8 hours a day but loses one hour daily. What is the shortfall?",
+    debrief:
+      "Seven productive hours give 56 deliveries a day or 448 in total. Find 32 extra slots, then check booking, access and traffic constraints.",
+  },
+  mechanical: {
+    cv: "Record three trials of a simple mechanism. State the load, your measurement method and the variation across trials.",
+    interview:
+      "How would you tell whether a drivetrain change improved efficiency?",
+    exercise:
+      "A drive delivers 600 W. Its efficiency rises from 75% to 80%. How much energy does it save over 100 operating hours at the same output?",
+    debrief:
+      "Input falls from 800 W to 750 W. Saving 50 W for 100 hours saves 5 kWh. Compare this with the cost and downtime of a retrofit.",
+  },
+  electrical: {
+    cv: "Build a power budget for a fictional sensor using its data sheet. Label assumed duty cycles and compare against a measurement if available.",
+    interview:
+      "What information would you need to estimate a device’s battery life?",
+    exercise:
+      "A sensor uses 2 W for 15 minutes each hour and 0.2 W otherwise. Is 12 Wh enough for 20 hours, ignoring conversion losses?",
+    debrief:
+      "It needs 0.5 + 0.15 = 0.65 Wh per hour, or 13 Wh over 20 hours. Reduce active time or revisit capacity and include a margin for losses.",
+  },
+  chemical: {
+    cv: "Draw a material balance for a fictional process. Specify units and account for losses and remaining stock.",
+    interview: "How would you check an unexplained gap in a material balance?",
+    exercise:
+      "A process receives 500 kg per hour. Product leaves at 420 kg per hour and waste at 65. Stock rises by 12 kg per hour. What remains unexplained?",
+    debrief:
+      "500 − 420 − 65 − 12 leaves 3 kg per hour. Check the time basis, meter uncertainty and any unmeasured streams.",
+  },
+  aerospace: {
+    cv: "Prepare a fictional mass budget and show how one design revision affected the remaining reserve.",
+    interview: "How would you compare two lighter materials for a prototype?",
+    exercise:
+      "A prototype has a 20 kg mass budget including 2 kg reserve. Parts total 17.7 kg. A revision adds 0.6 kg. Can it keep its full reserve?",
+    debrief:
+      "The revised parts total 18.3 kg, leaving 1.7 kg. The full reserve needs a 0.3 kg saving or an agreed change to the budget.",
+  },
+  systems: {
+    cv: "Map three requirements to acceptance tests. Describe a case where each component passes but the interface fails.",
+    interview:
+      "How would you turn a vague requirement for a responsive system into a test?",
+    exercise:
+      "A service must finish 95% of 2,000 requests within two seconds. 80 were slow and 40 more failed. Does it pass if failures count as misses?",
+    debrief:
+      "Only 1,880 met the target, or 94%. Find at least 20 extra successes and investigate slow requests separately from failures.",
+  },
   banking: {
     cv: "Build a valuation of a fictional retailer using comparable businesses. In one bullet, name the multiple you used and show how excluding an outlier changed your valuation range.",
     interview:

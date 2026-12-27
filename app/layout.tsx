@@ -10,9 +10,9 @@ import { viewer } from "@/lib/store";
 import { sessionLimitsEnabled } from "@/lib/sessionPolicy";
 import SessionMeter from "@/components/SessionMeter";
 export const metadata = {
-  title: "Internity | UK internship preparation",
+  title: "Internity | Internships, vacation schemes and graduate jobs",
   description:
-    "Track UK internship applications, practise aptitude tests, play cognitive games, learn to code and rehearse interviews.",
+    "Prepare for UK spring weeks, internships, vacation schemes and graduate roles across finance, tech, law, consulting and engineering.",
   icons: { icon: "/mark.svg" },
 };
 export default async function RootLayout({

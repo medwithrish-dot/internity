@@ -26,7 +26,7 @@ try {
     );
   await page.goto("/");
   const fields = page.locator('select[name="career"]');
-  assert.equal(await fields.locator("option").count(), 25);
+  assert.equal(await fields.locator("option").count(), 35);
   await fields.selectOption("consulting");
   await page.locator('input[name="company"]').fill(company);
   for (const width of [320, 375, 768, 1024, 1440]) {

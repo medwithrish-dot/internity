@@ -10,9 +10,12 @@ import {
 import { financeCases } from "./mockItemsFinance.ts";
 import { techCases } from "./mockItemsTech.ts";
 import { extensions } from "./mockExtensions.ts";
+import { sectorItems } from "./sectorItems.ts";
 export type { MockQuestion } from "./mockItemsCore.ts";
 
 const work: Record<string, [string, string, string]> = {
+  law: ["legal team", "client briefing", "completion date"],
+  engineering: ["design team", "prototype test report", "measured output"],
   banking: ["deal team", "valuation model", "net debt figure"],
   markets: ["trading desk", "position report", "closing quote"],
   quant: ["quant team", "strategy backtest", "execution cost assumption"],
@@ -465,7 +468,7 @@ function judgement(
 // Within each three-set block use every one of the twelve technical
 // families once. Keep the final four fixed so the next block needs only
 // one look back to avoid repetition at the boundary.
-function technicalMix(role: string, set: number, cases: Calculation[]) {
+function technicalMix<T>(role: string, set: number, cases: T[]) {
   const block = Math.floor((set - 1) / 3);
   const offset = ((set - 1) % 3) * 4;
   const deck = (index: number) =>
@@ -490,13 +493,16 @@ export function assessmentSet(role: string, set: number): MockQuestion[] {
   const location = ((set - 1) * 37 + role.length * 13) % 100;
   const site = towns[location % 10],
     client = groups[Math.floor(location / 10)] + " " + site;
-  const cases = technology.has(role)
-    ? techCases(role, r)
-    : financeCases(role, r);
-  const technical = technicalMix(role, set, [
-    ...cases,
-    ...extensions(role, r),
-  ]).map((item) => ({ ...calc(r, item), technical: true }));
+  const specialist =
+    role === "law" || role === "engineering"
+      ? technicalMix(role, set, sectorItems(role, r, client))
+      : technicalMix(role, set, [
+          ...(technology.has(role)
+            ? techCases(role, r)
+            : financeCases(role, r)),
+          ...extensions(role, r),
+        ]).map((item) => calc(r, item));
+  const technical = specialist.map((q) => ({ ...q, technical: true }));
   // Rotate each section independently and keep the first item of a new
   // cycle distinct from the previous cycle's last item.
   const pick: PickItem = (items, section) => {

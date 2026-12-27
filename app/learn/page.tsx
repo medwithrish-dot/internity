@@ -35,7 +35,7 @@ const stages = [
   ],
 ];
 export const metadata = {
-  title: "UK internship and spring week guides | Internity",
+  title: "UK career guides and crash courses | Internity",
 };
 import { publicStudyCards as studyCards } from "@/lib/content";
 import Glossary from "@/components/Study";
@@ -53,8 +53,29 @@ export default async function Page({
   return (
     <main className="page stack">
       <span className="eyebrow">Student guides</span>
-      <h1>Your first application</h1>
+      <h1>Prepare for your next application</h1>
       <div className="cards">
+        <Link className="panel tile" href="/learn/courses">
+          <span className="eyebrow">12 crash courses</span>
+          <h3>Learn finance and tech</h3>
+          <p>
+            Work through valuations, data, coding and algorithms with examples
+            and short tests.
+          </p>
+        </Link>
+        <Link className="panel tile" href="/learn/sectors/law">
+          <span className="eyebrow">Law</span>
+          <h3>Vacation schemes and training contracts</h3>
+          <p>Practise critical reasoning, compare firms and brief a client.</p>
+        </Link>
+        <Link className="panel tile" href="/learn/sectors/engineering">
+          <span className="eyebrow">Engineering</span>
+          <h3>Placements and graduate schemes</h3>
+          <p>
+            Compare employers and tackle project choices, tolerances and
+            trade-offs.
+          </p>
+        </Link>
         <Link className="panel tile" href="/learn/finance">
           <span className="eyebrow">Spring weeks</span>
           <h3>Explore finance careers</h3>
