@@ -139,11 +139,11 @@ try {
   await p.getByRole("link", { name: /Saved questions 1/ }).click();
   await p.getByText("1 match", { exact: true }).waitFor();
   await open("/practice?topic=7");
-  await p.getByRole("button", { name: /SQL and data/ }).click();
+  await p.getByRole("button", { name: /Python and data/ }).click();
   await button("1").click();
   await button("Start practice").click();
   await p.waitForURL("**/session/*");
-  await p.getByText(/Question 1 \/ 1 · SQL and data/).waitFor();
+  await p.getByText(/Question 1 \/ 1 · Python and data/).waitFor();
   assert.deepEqual(errors, []);
   console.log(
     "Onboarding, menu, custom set, review, mock, mobile pricing, topic search, diagram, save and resume, single question and skill drill passed.",

@@ -1,0 +1,38 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { courses } from "../app/learn/courses/lessons.ts";
+import { findTask } from "../lib/challenges.ts";
+import { desks } from "../app/learn/finance/desks.ts";
+import { profiles } from "../app/learn/roles/profiles.ts";
+
+test("crash courses use unique links and valid checks", () => {
+  assert.equal(new Set(courses.map((c) => c.id)).size, courses.length);
+  assert.ok(courses.some((c) => c.id === "python"));
+  for (const course of courses) {
+    const path = course.practice[1];
+    if (path.startsWith("/coding/")) {
+      assert.match(path, /^\/coding\/python\//);
+      assert.ok(findTask(path.split("/").at(-1)), path);
+    }
+    for (const step of course.steps) {
+      assert.ok(step.options[step.answer], step.title);
+      assert.equal(new Set(step.options).size, step.options.length);
+      assert.ok(step.why.length > 25);
+    }
+  }
+});
+test("coding examples are Python and have output explanations", () => {
+  assert.doesNotMatch(
+    JSON.stringify([courses, profiles, desks]),
+    /javascript|typescript|\b(?:MATLAB|SQL)\b|function solve|Math\.max|new Set\(/i,
+  );
+  for (const id of ["python", "algorithms", "dynamic", "graphs"]) {
+    const course = courses.find((c) => c.id === id);
+    assert.ok(course);
+    for (const step of course.steps) {
+      assert.match(step.worked, /print\(/);
+      assert.ok(step.trace.output);
+      assert.ok(step.trace.explanation.length > 60);
+    }
+  }
+});

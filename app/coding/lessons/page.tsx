@@ -1,67 +1,68 @@
 import Link from "next/link";
-import Walkthrough from "../python/Walkthrough";
+import { isFreeChallenge } from "@/lib/challenges";
+import { codingProgress } from "../python/progress";
 import { ArrowRight } from "lucide-react";
 const lessons = [
   [
-    "A function is a small contract",
-    "The names inside the brackets are inputs. A function runs when you call it. A return ends the call and sends a value to the caller. Logging a value only prints it, so our tests need a return.",
-    "function double(x) {\n  return x * 2;\n}\nconsole.log(double(6)); // 12",
+    "Return a result",
+    "A function takes inputs between the brackets. Indent each line inside it by four spaces. Use return to send the result back to the caller. Use print to see it on screen.",
+    "def share(total, people):\n    return total // people\n\nprint(share(17, 3))  # 5 whole pounds",
     "ticket-budget",
   ],
   [
-    "Decide what should happen",
-    "Use const for a name that keeps its value and let for one that changes. === asks whether values are equal. && needs both sides to be true. Think about whether the boundary itself should pass.",
-    "const age = 18;\nconst adult = age >= 18; // true\nif (adult) console.log('Welcome');",
+    "Check the boundary",
+    "Use = to store a value and == to test equality. Both tests joined by and must pass. Change age to 17, then try 18 with no ticket.",
+    'age, ticket = 18, True\nif age >= 18 and ticket:\n    print("Welcome")',
     "doors",
   ],
   [
-    "Read every item",
-    "Array positions start at zero. Use for...of if you only need values. Put totals before the loop and return after it. Try tracing the values on paper for an empty list.",
-    "const sizes = [2, 4, 1];\nlet total = 0;\nfor (const n of sizes) {\n  total += n; // 2, 6, 7\n}",
+    "Build a running total",
+    "Put the starting value before the loop. Each pass adds one value. What would print for an empty list?",
+    "total = 0\nfor size in [2, 4, 1]:\n    total += size\nprint(total)  # 7",
     "sum",
   ],
   [
-    "Transform data",
-    "Objects group fields. A callback is a function you pass to another function. With map, each element goes into that callback and the returned value becomes a new element.",
-    "const people = [{name:'Jo'}, {name:'Ali'}];\npeople.map(p => p.name); // ['Jo', 'Ali']",
+    "Select items",
+    "The test after if runs for each item. The expression before for tells Python what to put in the new list.",
+    "prices = [9, 3, 5]\nkept = [p for p in prices if p >= 5]\nprint(kept)  # [9, 5]",
     "filter",
   ],
   [
-    "Remember what you’ve seen",
-    "Use a Set for existence and a Map for an associated value, like a count. Think about whether case matters, which entry wins a tie and how duplicates should behave.",
-    "const counts = new Map();\nfor (const c of 'tea') {\n  counts.set(c, (counts.get(c) ?? 0) + 1);\n}",
+    "Find a position",
+    "enumerate supplies the index and value together. Indices start at zero. Returning inside the loop stops as soon as the first match is found.",
+    "def find(items, target):\n    for i, item in enumerate(items):\n        if item == target:\n            return i\n    return -1\n\nprint(find([8, 5, 5], 5))  # 1",
     "first",
   ],
   [
-    "Explain complexity",
-    "Big O describes growth with input size. A single scan of n items takes O(n). Comparing every pair takes O(n²). Repeatedly halving a sorted search range takes O(log n). Discuss extra memory separately from time.",
-    "// For 16 items, four halvings reach one item.\n// For 32, it takes only one more halving.",
+    "Halve the search area",
+    "On a sorted list you can discard half the remaining values at each step. Keep the lower bound inclusive and the upper bound exclusive. Here we seek the first position where 6 would fit.",
+    "items = [1, 4, 7, 8]\nlo, hi = 0, len(items)\nwhile lo < hi:\n    mid = (lo + hi) // 2\n    if items[mid] < 6:\n        lo = mid + 1\n    else:\n        hi = mid\nprint(lo)  # 2",
     "search",
   ],
   [
-    "Test your assumptions",
-    "Start with an ordinary case and say the intended result before running it. Try a boundary, empty input where allowed, and a counterexample. Reduce a failure to the smallest input that explains it.",
-    "// If best starts at zero, this returns 0.\n// But the largest reading is actually -2.\nconst readings = [-2, -8];",
+    "Keep the best so far",
+    "For a non-empty list, begin with its first value. Starting at zero would give a misleading answer when every value is negative.",
+    "temps = [-8, -2, -4]\nbest = temps[0]\nfor t in temps[1:]:\n    best = max(best, t)\nprint(best)  # -2",
     "peak",
   ],
   [
-    "Explain a design",
-    "Work from a user action. Describe the data you need, how it changes, what happens if two people act at once and how to test the decision. A sketch with clear boundaries can be enough for a first discussion.",
-    "Student → request a seat → check capacity\n        → reserve atomically → confirm",
+    "Visit each neighbour once",
+    "Store each stop’s neighbours in a dictionary. Track visited stops in a set to avoid walking a cycle forever. Try adding a disconnected stop.",
+    "links = {1: [2], 2: [1, 3], 3: []}\nseen, todo = {1}, [1]\nwhile todo:\n    for stop in links[todo.pop()]:\n        if stop not in seen:\n            seen.add(stop)\n            todo.append(stop)\nprint(len(seen))  # 3",
     "network",
   ],
 ];
 export const metadata = {
-  title: "JavaScript handbook for beginners | Internity",
+  title: "Python handbook for beginners | Internity",
 };
-export default function Page() {
+export default async function Page() {
+  const { premium } = await codingProgress();
   return (
     <main className="page narrow stack">
-      <span className="eyebrow">JavaScript essentials</span>
+      <span className="eyebrow">Python essentials</span>
       <h1>Coding handbook</h1>
-      <Walkthrough javascript />
       <Link className="link" href="/coding/course">
-        Try the guided JavaScript course <ArrowRight size={17} />
+        Try the guided Python course <ArrowRight size={17} />
       </Link>
       <p>
         Read in order if you’re new to coding. Each chapter leads to a practical
@@ -74,18 +75,21 @@ export default function Page() {
           </summary>
           <p>{body}</p>
           <pre className="snippet">{code}</pre>
-          <Link className="link" href={"/coding/challenges/" + id}>
-            Practise this <ArrowRight size={17} />
+          <Link className="link" href={"/coding/python/" + id}>
+            {premium || isFreeChallenge(id)
+              ? "Practise this"
+              : "Preview Premium exercise"}{" "}
+            <ArrowRight size={17} />
           </Link>
         </details>
       ))}
       <section className="panel">
         <h3>Before a technical assessment</h3>
         <p>
-          Check the employer’s allowed languages, editor and rules. These
-          examples use JavaScript. You can also{" "}
+          Check the employer’s editor, allowed languages and rules. For a dry
+          run,{" "}
           <Link href="/coding/python" className="link">
-            practise in Python
+            try a Python challenge
           </Link>
           .
         </p>

@@ -23,7 +23,7 @@ export default async function Plan({
   const law = career.role === "law",
     engineering = career.role === "engineering";
   const courses: Record<string, string> = {
-    software: "javascript",
+    software: "python",
     data: "data",
     ai: "algorithms",
     product: "data",

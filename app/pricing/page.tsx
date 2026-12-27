@@ -95,8 +95,9 @@ export default async function Page() {
                 " games and scores in " +
                 freeGames,
               "Video mock interviews with self-review",
-              "Coding challenges and hackathon projects",
-              "First JavaScript course section with a mock test",
+              "All crash courses and the CV workshop for every career",
+              "All 8 Python lessons and 10 walkthroughs",
+              "8 Python challenges, a practice task and a mock test",
               "Study planner and application tracker",
               ...(sessionLimitsEnabled()
                 ? ["2 hours of practice per day with a Free account"]
@@ -145,9 +146,9 @@ export default async function Page() {
           <List
             items={[
               "Everything in Free, plus",
-              "Role-specific CV exercises and recommended mock sets",
+              "Guided applications and 100 mock sets per career track",
               "Interview coaching and a worked assessment centre case",
-              "All 8 JavaScript course sections and mock tests",
+              "All 45 Python challenges and 8 practice tasks with mock tests",
               "Unlimited practice time and daily questions",
               "Up to 40 questions per mock",
               "Focus mocks tailored to past mistakes",

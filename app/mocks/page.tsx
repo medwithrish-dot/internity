@@ -1,17 +1,19 @@
 import { cleanCompany, findCareer, planQuery } from "@/lib/careerPaths";
-import MockLibrary from "./MockLibrary";
+import { Issue, storageReady, viewer } from "@/lib/store";
+import FreeMockPreview, { PremiumMockLibrary } from "./FreeMockPreview";
 import { isField, regions } from "./paths";
 
 export const metadata = {
   title: "Career assessments and video interviews | Internity",
   description:
-    "Try timed assessments and recorded or typed practice interviews for 18 tracks in finance, technology, law and engineering. Each role has 100 paired sets.",
+    "Try a free 20-question assessment and a video interview. Premium includes 100 paired sets per track in finance, technology, law and engineering.",
 };
 export default async function Page({
   searchParams,
 }: {
   searchParams: Promise<{
     role?: string;
+    career?: string;
     company?: string;
     fromPlan?: string;
     region?: string;
@@ -20,6 +22,23 @@ export default async function Page({
   }>;
 }) {
   const params = await searchParams;
+  const account = storageReady
+    ? await viewer().catch((error: unknown) => {
+        if (error instanceof Issue && error.status === 503) return null;
+        throw error;
+      })
+    : null;
+  if (!account?.premium) {
+    return (
+      <FreeMockPreview
+        key={JSON.stringify(params)}
+        role={params.role}
+        career={params.fromPlan ?? params.career}
+        company={cleanCompany(params.company)}
+        video={params.mode === "video"}
+      />
+    );
+  }
   const role = isField(params.role) ? params.role : "banking";
   const region = regions.find((r) => r === params.region) ?? "UK";
   const set = Number(params.set);
@@ -30,7 +49,7 @@ export default async function Page({
       ? "/plan" + planQuery(career.id, params.company)
       : undefined;
   return (
-    <MockLibrary
+    <PremiumMockLibrary
       key={JSON.stringify(params)}
       initialRole={role}
       backToPlan={backToPlan}

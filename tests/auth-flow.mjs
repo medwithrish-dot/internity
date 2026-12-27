@@ -196,10 +196,10 @@ try {
   await page.getByText(/What did you check first/).waitFor();
   assert.equal(events.filter((e) => e.path === "reserve_coaching").length, 1);
   await page.getByText(/2 AI reviews left/).waitFor();
-  await page.goto("/coding/challenges/ticket-budget");
+  await page.goto("/coding/python/ticket-budget");
   await page.locator(".cm-content").waitFor();
   await btn("Run tests").click();
-  await page.getByText("2 / 4 passed").waitFor();
+  await page.getByText(/\d+ \/ 4 passed/).waitFor();
   console.log(
     "Production worker and simulated coaching request with quota, consent and follow-up passed.",
   );

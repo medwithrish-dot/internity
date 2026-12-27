@@ -17,8 +17,8 @@ import {
   Expand,
   Shrink,
 } from "lucide-react";
-import { challenges, tracks, type Task } from "@/lib/challenges";
-import type { TestOutput } from "@/lib/runCode";
+import type { Task } from "@/lib/challenges";
+import type { TestOutput } from "@/lib/runPython";
 import { rows, type Notebook } from "@/lib/notebook";
 import { useNotebook } from "@/lib/useNotebook";
 import { format } from "@/lib/types";
@@ -26,30 +26,38 @@ const Editor = dynamic(() => import("./CodeEditor"), {
   ssr: false,
   loading: () => <div className="codeMirror">Loading editor…</div>,
 });
-function display(value: unknown, isPython: boolean): string {
-  if (!isPython) return JSON.stringify(value);
+function display(value: unknown): string {
   if (typeof value === "boolean") return value ? "True" : "False";
   if (value === null) return "None";
-  if (Array.isArray(value))
-    return "[" + value.map((x) => display(x, true)).join(", ") + "]";
+  if (Array.isArray(value)) return "[" + value.map(display).join(", ") + "]";
+  if (typeof value === "object")
+    return (
+      "{" +
+      Object.entries(value)
+        .map(([k, v]) => JSON.stringify(k) + ": " + display(v))
+        .join(", ") +
+      "}"
+    );
   return JSON.stringify(value);
 }
 export default function CodeLab({
   q,
   initial,
-  isPython = false,
+  canSync,
+  track,
+  next,
 }: {
   q: Task;
   initial: Notebook;
-  isPython?: boolean;
+  canSync: boolean;
+  track: string;
+  next?: Pick<Task, "id" | "title">;
 }) {
   const { book, save, error, saving } = useNotebook(initial);
-  const pySolved = usePythonProgress(isPython);
-  const done = isPython
-    ? pySolved.has(q.id)
-    : rows(book, "code").some((i) => i.id === q.id);
-  const home = isPython ? "/coding/python" : "/coding/challenges";
-  const next = challenges[challenges.findIndex((t) => t.id === q.id) + 1];
+  const local = usePythonProgress(!canSync);
+  const synced = rows(book, "code").some((i) => i.id === q.id);
+  const done = synced || local.has(q.id);
+  const home = "/coding/python";
   const [source, write] = useState(q.starter),
     [version, reset] = useState(0),
     [taskTab, tab] = useState("Problem"),
@@ -60,11 +68,12 @@ export default function CodeLab({
     [full, expand] = useState(false);
   const [deadline, clock] = useState(0),
     [left, tick] = useState(0);
-  const { runCode, running, cancel } = useCodeRunner(isPython);
+  const { runCode, running, cancel } = useCodeRunner();
   function record(solved: boolean) {
-    if (!isPython) void save("code", q.id, solved ? true : null);
-    else if (!setPythonProgress(q.id, solved))
+    if (!canSync && !setPythonProgress(q.id, solved))
       notice("This browser couldn’t save your progress.");
+    if (canSync && solved !== synced)
+      void save("code", q.id, solved ? true : null);
   }
   useEffect(() => {
     if (!deadline) return;
@@ -112,7 +121,13 @@ export default function CodeLab({
       cases,
       (results) => {
         show(results);
-        if (!one && !done && results.every((x) => x.passed)) record(true);
+        if (
+          !one &&
+          (!done || (canSync && !synced)) &&
+          results.length === q.tests.length &&
+          results.every((x) => x.passed)
+        )
+          record(true);
       },
       notice,
     );
@@ -124,16 +139,9 @@ export default function CodeLab({
     <main className="lab wrap stack">
       <div className="row spread">
         <Link className="link" href={home}>
-          <ArrowLeft size={17} /> {isPython ? "Python" : "JavaScript"}{" "}
-          challenges
+          <ArrowLeft size={17} /> Python challenges
         </Link>
         <div className="row">
-          <Link
-            className="link"
-            href={(isPython ? "/coding/challenges/" : "/coding/python/") + q.id}
-          >
-            Try in {isPython ? "JavaScript" : "Python"}
-          </Link>
           {done && (
             <>
               <span className="row good">
@@ -172,7 +180,7 @@ export default function CodeLab({
       </div>
       <div>
         <span className="eyebrow">
-          {tracks[q.track]} · {q.concept}
+          {track} · {q.concept}
         </span>
         <h1>{q.title}</h1>
       </div>
@@ -197,8 +205,8 @@ export default function CodeLab({
                   <div key={i}>
                     <b>Example {i + 1}</b>
                     <pre>
-                      solve({t.args.map((x) => display(x, isPython)).join(", ")}
-                      ){"\n"}→ {display(t.expected, isPython)}
+                      solve({t.args.map(display).join(", ")}){"\n"}→{" "}
+                      {display(t.expected)}
                     </pre>
                   </div>
                 ))}
@@ -221,15 +229,11 @@ export default function CodeLab({
                   <p>{q.hint}</p>
                 </div>
                 <p>
-                  Use {isPython ? "print(value)" : "console.log(value)"} to
-                  inspect a variable. Return your final answer from solve. The
-                  examples use {isPython ? "Python" : "JavaScript"}.
+                  Use print(value) to inspect a variable. Return your final
+                  answer from solve.
                 </p>
-                <Link
-                  href={isPython ? "/coding/python" : "/coding/lessons"}
-                  className="link"
-                >
-                  Open the {isPython ? "Python" : "coding"} handbook
+                <Link href="/coding/python" className="link">
+                  Open the Python walkthrough
                 </Link>
               </>
             ) : (
@@ -250,7 +254,7 @@ export default function CodeLab({
           <div className="editorBox">
             <div className="row spread codeTop">
               <span className="row">
-                <CodeXml size={18} /> {isPython ? "solution.py" : "solution.js"}
+                <CodeXml size={18} /> solution.py
               </span>
               <span className="row">
                 <button
@@ -276,16 +280,9 @@ export default function CodeLab({
                 </button>
               </span>
             </div>
-            <Editor
-              key={version}
-              initial={q.starter}
-              change={change}
-              isPython={isPython}
-            />
+            <Editor key={version} initial={q.starter} change={change} />
             <div className="row spread runBar">
-              <span>
-                {isPython ? "MicroPython" : "JavaScript"} · Runs locally
-              </span>
+              <span>MicroPython · Runs locally</span>
               {running && (
                 <button type="button" className="link" onClick={cancel}>
                   Stop run
@@ -318,9 +315,10 @@ export default function CodeLab({
               <small>
                 Run all {q.tests.length} tests with Ctrl or ⌘ + Enter. Edits
                 stay on this page.{" "}
-                {isPython
-                  ? "Only completion is saved in this browser. This Python runtime supports a subset of the standard library."
-                  : "Only completion is saved."}
+                {canSync
+                  ? "Only completion syncs to your notebook."
+                  : "Only completion is saved in this browser."}{" "}
+                MicroPython supports a subset of the standard library.
               </small>
             )}
             {(message || error) && <p role="alert">{message || error}</p>}
@@ -330,9 +328,9 @@ export default function CodeLab({
                 <p>{q.probe}</p>
                 <Link
                   className="link"
-                  href={next ? home + "/" + next.id : "/coding/hackathons"}
+                  href={next ? home + "/" + next.id : home + "#exercises"}
                 >
-                  {next ? "Next · " + next.title : "Try a hackathon brief"}{" "}
+                  {next ? "Next · " + next.title : "Review your challenges"}{" "}
                   <ArrowRight size={16} />
                 </Link>
               </div>
@@ -351,11 +349,11 @@ export default function CodeLab({
                 <pre>
                   {!customMode &&
                     "Arguments  " +
-                      JSON.stringify(q.tests[i].args) +
+                      display(q.tests[i].args) +
                       "\nExpected   " +
-                      JSON.stringify(q.tests[i].expected) +
+                      display(q.tests[i].expected) +
                       "\n"}
-                  {o.error || "Returned   " + o.actual}
+                  {o.error || "Returned   " + display(JSON.parse(o.actual))}
                   {o.logs.length ? "\nConsole    " + o.logs.join("\n") : ""}
                 </pre>
               </details>

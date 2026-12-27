@@ -18,10 +18,9 @@ import {
 } from "lucide-react";
 const code = [
   ["", "Overview", LayoutGrid],
-  ["/course", "JavaScript", GraduationCap],
-  ["/python", "Python", Code2],
+  ["/course", "Python course", GraduationCap],
   ["/lessons", "Handbook", BookOpen],
-  ["/challenges", "Challenges", SquareTerminal],
+  ["/python", "Challenges", SquareTerminal],
   ["/hackathons", "Hackathons", FolderKanban],
 ] as const;
 const interview = [

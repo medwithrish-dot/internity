@@ -145,7 +145,7 @@ export const desks = [
     "Simulate a biased coin, vary transaction costs, then explain why a profitable strategy may lose ten times in a row.",
     "quant",
     "Turn a hypothesis into a testable rule, reserve unseen observations and present a chart showing performance under several cost assumptions.",
-    "Probability, conditional expectation, statistics and programming. Python or another numerical language lets you repeat trials and measure uncertainty.",
+    "Probability, conditional expectation, statistics and programming. Use Python to repeat trials and measure uncertainty.",
     "With independent trials and a 45% loss chance, ten losses from a specified starting point have probability 0.45¹⁰, about 0.034%. A long record offers many possible starting points.",
   ),
   desk(
@@ -223,7 +223,7 @@ export const desks = [
     "Double the probability above, then change the loss severity. Explain why the expected loss alone cannot describe the worst case.",
     "risk",
     "Investigate a limit alert, reconcile the underlying positions and prepare a short explanation of the largest exposure under a more severe scenario.",
-    "Expected losses, probability and sensitivity analysis. A SQL extract or spreadsheet can reveal concentrated exposures hidden by separate account names.",
+    "Expected losses, probability and sensitivity analysis. Grouping records in Python can reveal concentrated exposures hidden by separate account names.",
     "Doubling the default chance to 4% gives £16,000 expected loss. A further rise in severity to 60% takes it to £24,000. The loss in an actual default could be much larger.",
   ),
   desk(
@@ -274,8 +274,8 @@ export const desks = [
     "Correct-looking output can hide incomplete data. Changes need careful testing and documentation.",
     "Create a tiny invoice table with two partial payments. Show the incorrect total, fix it and write a test that catches a repeat.",
     "data",
-    "Agree the definition of revenue with finance, write a query reconciling invoice and payment totals and document the rule used to flag unmatched items.",
-    "SQL joins, data types and aggregation. Work at the correct level of detail, and represent money consistently in pence when checking totals.",
+    "Agree the definition of revenue with finance, write a Python script reconciling invoice and payment totals and document the rule used to flag unmatched items.",
+    "Python dictionaries, data types and aggregation. Total payments by invoice ID and represent money consistently in pence when checking the result.",
     "One £100 invoice with £40 and £60 payment rows becomes two rows after a direct join. Group payments by invoice first. Assert both £100 total revenue and exactly one output row.",
   ),
 ];

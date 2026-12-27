@@ -1,24 +1,34 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
-import { challenges, tracks } from "@/lib/challenges";
+import type { ChallengePreview } from "@/lib/challenges";
+import s from "@/app/coding/python/teaching.module.css";
 import { usePythonProgress } from "@/lib/usePythonProgress";
-import { CheckCircle2, Circle, ChevronRight } from "lucide-react";
+import { CheckCircle2, Circle, ChevronRight, LockKeyhole } from "lucide-react";
 export default function ChallengeList({
   start,
   solved,
-  isPython = false,
+  canSync,
+  challenges,
+  tracks,
+  premium,
   children,
 }: {
   start: number;
   solved: string[];
-  isPython?: boolean;
+  canSync: boolean;
+  challenges: ChallengePreview[];
+  tracks: string[];
+  premium: boolean;
   children?: React.ReactNode;
 }) {
-  const progress = usePythonProgress(isPython);
-  const completed = isPython ? progress : new Set(solved);
-  const home = isPython ? "/coding/python/" : "/coding/challenges/";
-  const next = challenges.find((t) => !completed.has(t.id));
+  const progress = usePythonProgress(!canSync);
+  const completed = new Set(
+    challenges
+      .filter((q) => progress.has(q.id) || solved.includes(q.id))
+      .map((q) => q.id),
+  );
+  const home = "/coding/python/";
   const [group, filter] = useState(start),
     [text, search] = useState(""),
     [todo, only] = useState(false);
@@ -30,44 +40,36 @@ export default function ChallengeList({
         .toLowerCase()
         .includes(text.toLowerCase().trim()),
   );
+  const next = visible.find((t) => (premium || t.free) && !completed.has(t.id));
   return (
     <main className="wrap workspace stack">
       <div className="row spread">
-        <h1>{isPython ? "Learn Python" : "Coding challenges"}</h1>
-        <Link
-          href={isPython ? "/coding/challenges" : "/coding/python"}
-          className="link"
-        >
-          {isPython ? "JavaScript" : "Python"} practice{" "}
-          <ChevronRight size={16} />
+        <h1>Learn Python</h1>
+        <Link href="#exercises" className="link">
+          Skip to challenges <ChevronRight size={16} />
         </Link>
       </div>
-      {isPython && (
-        <p>
-          Start by predicting one short programme’s output. Then write a
-          function, run the tests and compare your reasoning with a worked
-          solution.
-        </p>
-      )}
+      <p>
+        Predict the output in 10 free walkthroughs. Then write a function, run
+        the tests and compare your reasoning with a worked solution. The first
+        two challenges in every track are free.
+      </p>
       {children}
-      {isPython && (
-        <>
-          <div className="row spread">
-            <h2>Python challenges</h2>
-            {next && (
-              <Link className="link" href={home + next.id}>
-                {completed.size ? "Continue" : "Start"} · {next.title}
-                <ChevronRight size={16} />
-              </Link>
-            )}
-          </div>
-          <p>
-            {completed.size} of {challenges.length} solved in this browser. Each
-            challenge runs locally in MicroPython, with core Python syntax and a
-            limited standard library. Code stays on this page.
-          </p>
-        </>
-      )}
+      <div className="row spread">
+        <h2 id="exercises">Python challenges</h2>
+        {next && (
+          <Link className="link" href={home + next.id}>
+            {completed.size ? "Continue" : "Start"} · {next.title}
+            <ChevronRight size={16} />
+          </Link>
+        )}
+      </div>
+      <p>
+        {completed.size} of {challenges.length} solved
+        {canSync ? "" : " in this browser"}. Each challenge runs locally in
+        MicroPython, with core Python syntax and a limited standard library.
+        Code stays on this page.
+      </p>
       <div className="filters row">
         {["All", ...tracks].map((t, i) => (
           <button
@@ -107,10 +109,16 @@ export default function ChallengeList({
               <Circle size={20} className="muted" />
             )}
             <span>
-              <b>{q.title}</b>
+              <b>{q.title}</b>{" "}
+              {!q.free && (
+                <span className={s.premium}>
+                  {!premium && <LockKeyhole size={12} aria-hidden />}Premium
+                </span>
+              )}
               <small>
                 {q.concept} · {tracks[q.track]}
               </small>
+              <small className={s.description}>{q.description}</small>
             </span>
             <small>{q.minutes} min</small>
             <ChevronRight size={18} />

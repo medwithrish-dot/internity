@@ -3,9 +3,16 @@ import assert from "node:assert/strict";
 import { course, taster, canStudy, lessonFor } from "../lib/course.ts";
 import { progressOf, assess, nextSection } from "../lib/courseProgress.ts";
 import { revise } from "../lib/notebook.ts";
-import { runCode } from "../lib/runCode.ts";
+import { readFileSync } from "node:fs";
+import { runPython } from "../lib/runPython.ts";
 
-test("the course has one complete taster, distinct exercises and working solutions", async () => {
+const wasm = new WebAssembly.Module(
+  readFileSync(
+    new URL("../public/python/micropython-0.1a2.wasm", import.meta.url),
+  ),
+);
+
+test("the Python course has one complete taster and sixteen working exercises", () => {
   assert.equal(course.length, 8);
   assert.equal(new Set(course.map((s) => s.slug)).size, course.length);
   assert.deepEqual(
@@ -13,6 +20,10 @@ test("the course has one complete taster, distinct exercises and working solutio
     [taster],
   );
   for (const section of course) {
+    assert.doesNotMatch(
+      JSON.stringify(section),
+      /javascript|function solve|console\.log|\.length\b|\.push\(|undefined|=>|===|&&|\|\|/i,
+    );
     assert.ok(canStudy(section, true));
     const view = lessonFor(section);
     assert.ok(!("solution" in view.mock));
@@ -24,15 +35,44 @@ test("the course has one complete taster, distinct exercises and working solutio
     }
     for (const task of [section.practice, section.mock]) {
       assert.ok(task.tests.length >= 4);
-      const data = await runCode(task.solution, task.tests);
+      assert.match(task.starter, /^def solve\(.*\):\n    /);
+      const data = runPython(wasm, task.solution, task.tests);
       assert.ok(
         data.every((r) => r.passed),
         task.title + " " + JSON.stringify(data),
       );
       assert.ok(
-        (await runCode(task.starter, task.tests)).some((r) => !r.passed),
+        runPython(wasm, task.starter, task.tests).some((r) => !r.passed),
       );
     }
+  }
+});
+
+test("all eight worked examples produce the results described in the notes", () => {
+  const examples = [
+    [[3, 4], 14],
+    [[16, true], true],
+    [[[6, 2, 5]], 11],
+    [[[{ city: "York", open: true }]], ["York"]],
+    [[["Lee", "Sam", " LEE "]], 2],
+    [[[2, 5, 5, 8], 5], 1],
+    [[[4, 3, 8], 2], 11],
+    [
+      [
+        [
+          { id: 3, cost: 40, open: true },
+          { id: 1, cost: 40, open: true },
+          { id: 2, cost: 35, open: true },
+        ],
+        2,
+      ],
+      [2, 1],
+    ],
+  ];
+  for (const [i, section] of course.entries()) {
+    const [args, expected] = examples[i];
+    const [result] = runPython(wasm, section.example, [{ args, expected }]);
+    assert.ok(result.passed, section.title + " " + JSON.stringify(result));
   }
 });
 test("ordered checkpoints, coding requirement, stored best and no regression on retry", () => {

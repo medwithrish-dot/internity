@@ -53,7 +53,7 @@ const fintech = ["Wise", "Revolut", "Monzo", "Stripe", "Starling Bank"];
 const valuation = ["Banking cases", "/games/banking"] as const;
 const exhibits = ["Financial data cases", "/games/banking/exhibits"] as const;
 const analysis = ["Reasoning lab", "/games/reasoning"] as const;
-const coding = ["Coding challenges", "/coding/challenges"] as const;
+const coding = ["Coding challenges", "/coding/python"] as const;
 const market = ["Trading drills", "/games/markets/trader"] as const;
 
 function track(

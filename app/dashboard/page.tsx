@@ -46,7 +46,7 @@ export default async function Page() {
           Account & privacy
         </Link>
       </div>
-      <Plan book={book} sessions={rows} weak={next} />
+      <Plan premium={v.premium} book={book} sessions={rows} weak={next} />
       {!v.user && (
         <p>
           Guest sessions are linked to this browser for 30 days. Signing in

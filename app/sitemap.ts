@@ -34,7 +34,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/coding/course",
     "/coding/course/functions",
     "/coding/lessons",
-    "/coding/challenges",
     "/coding/hackathons",
     "/interviews",
     "/interviews/video",
@@ -49,7 +48,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       "assessment-centres",
       "final-interviews",
     ].map((slug) => "/guides/" + slug),
-    ...challenges.map((t) => "/coding/challenges/" + t.id),
+    "/games/leaderboard",
     ...challenges.map((t) => "/coding/python/" + t.id),
     ...projects.map((p) => "/coding/hackathons/" + p.slug),
   ].map((path) => ({ url: root + path }));

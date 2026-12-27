@@ -115,7 +115,9 @@ try {
   await open("/guides/cv-ats");
   await btn("Mark guide as read").click();
   await btn("Read · mark as unread").waitFor();
-  await page.getByText("Outline an example for your CV").click();
+  await page.getByText("Improve your CV and get the template").click();
+  await page.getByRole("heading", { name: "Build a one-page CV" }).waitFor();
+  await open("/interviews/stories");
   await page.locator("textarea").first().fill("A sample story");
   await page.getByText("1 / 4 parts").waitFor();
   await btn("Teamwork").click();
@@ -126,12 +128,12 @@ try {
     "A sample story",
   );
   assert.ok(!JSON.stringify(await workspace()).includes("A sample story"));
-  await open("/coding/challenges/ticket-budget");
+  await open("/coding/python/ticket-budget");
   const editor = page.locator(".cm-content");
   await editor.click();
   await page.keyboard.press("Control+a");
   await page.keyboard.insertText(
-    "function solve(budget, people) {return Math.floor(budget/people)}",
+    "def solve(budget, people):\n    return budget // people",
   );
   await btn("Run tests").click();
   await page.getByText("4 / 4 passed").waitFor();
@@ -158,7 +160,7 @@ try {
     await page.keyboard.insertText(code);
   };
   await typeCode(
-    "function solve(budget,price,count){return budget-price*count}",
+    "def solve(budget, price, count):\n    return budget - price * count",
   );
   await btn("Run tests").click();
   await btn("Start mock test").click();
@@ -180,7 +182,7 @@ try {
   await btn("Retake mock").click();
   await answerQuiz();
   await typeCode(
-    "function solve(days,outward,home){return days*(outward+home)}",
+    "def solve(days, outward, home):\n    return days * (outward + home)",
   );
   await btn("Submit mock").click();
   await page.getByText("4 / 4 · Section passed").waitFor();
@@ -237,8 +239,8 @@ try {
     "/coding/course/functions",
     "/coding/course/decisions",
     "/coding/lessons",
-    "/coding/challenges",
-    "/coding/challenges/ticket-budget",
+    "/coding/python",
+    "/coding/python/ticket-budget",
     "/coding/hackathons",
     "/coding/hackathons/campus-kitchen",
     "/interviews/studio",

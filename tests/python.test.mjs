@@ -2,11 +2,14 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import fs from "node:fs";
 import { createHash } from "node:crypto";
-import { challenges } from "../lib/challenges.ts";
-import { pythonTask } from "../lib/pythonTasks.ts";
+import {
+  challenges,
+  tracks,
+  isFreeChallenge,
+  challengeCatalogue,
+} from "../lib/challenges.ts";
 import { runPython } from "../lib/runPython.ts";
 import { topics } from "../app/coding/python/topics.ts";
-import { runCode } from "../lib/runCode.ts";
 
 const bytes = fs.readFileSync(
   new URL("../public/python/micropython-0.1a2.wasm", import.meta.url),
@@ -26,8 +29,35 @@ test("pinned Python binary has bounded memory and a narrow host interface", () =
     ),
   );
 });
-test("every Python solution passes the same cases as JavaScript", () => {
-  for (const q of challenges.map(pythonTask)) {
+test("two free challenges per track and no private data on catalogue entries", () => {
+  const catalogue = challengeCatalogue();
+  assert.equal(catalogue.length, challenges.length);
+  assert.equal(isFreeChallenge("unknown"), false);
+  for (const q of catalogue) {
+    assert.deepEqual(Object.keys(q).sort(), [
+      "concept",
+      "description",
+      "free",
+      "id",
+      "minutes",
+      "title",
+      "track",
+    ]);
+    assert.ok(q.description && q.title && tracks[q.track]);
+    assert.equal(q.free, isFreeChallenge(q.id));
+  }
+  tracks.forEach((_, i) => {
+    const all = challenges.filter((q) => q.track === i);
+    assert.ok(all.length > 2);
+    assert.deepEqual(
+      all.filter((q) => isFreeChallenge(q.id)),
+      all.slice(0, 2),
+    );
+  });
+});
+test("every Python solution passes and each starter can run", () => {
+  for (const q of challenges) {
+    assert.match(q.solution, /^def solve\(/);
     const solved = runPython(wasm, q.solution, q.tests);
     assert.ok(
       solved.every((result) => result.passed),
@@ -44,16 +74,13 @@ test("every Python solution passes the same cases as JavaScript", () => {
     );
   }
 });
-test("worked examples actually print the advertised values in both languages", async () => {
+test("all 10 walkthroughs print the advertised output", () => {
+  assert.equal(topics.length, 10);
   for (const t of topics) {
     const py = runPython(wasm, t.python + "\ndef solve():\n    return 0", [
       { args: [], expected: 0 },
     ]);
-    const js = await runCode(t.javascript + "\nfunction solve(){return 0}", [
-      { args: [], expected: 0 },
-    ]);
-    for (const result of [py, js])
-      assert.deepEqual(result[0].logs, [t.choices[t.answer]], t.title);
+    assert.deepEqual(py[0].logs, [t.choices[t.answer]], t.title);
     assert.ok(challenges.some((q) => q.id === t.exercise));
   }
 });

@@ -1,7 +1,6 @@
 import type { Task } from "./challenges.ts";
 
-// Reuse the language-independent input/output cases. Each exercise has a
-// separate Python explanation, nudge, reference implementation and scaffold.
+// A lesson, hint and runnable solution for each Python exercise.
 type Notes = [
   lesson: string,
   hint: string,
@@ -245,14 +244,10 @@ const notes: Record<string, Notes> = {
   ],
 };
 
-export function pythonTask(task: Task): Task {
+type Prompt = Omit<Task, "lesson" | "hint" | "starter" | "solution">;
+export function pythonTask(task: Prompt): Task {
   const [lesson, hint, body, start, cost] = notes[task.id];
-  const params =
-    task.id === "network"
-      ? "graph, start, end"
-      : task.id === "count"
-        ? "scores, threshold"
-        : task.params;
+  const { params } = task;
   const wrap = (code: string) =>
     "def solve(" +
     params +
@@ -267,14 +262,6 @@ export function pythonTask(task: Task): Task {
     lesson,
     hint,
     cost: cost ?? task.cost,
-    brief: task.brief
-      .replace(/\btrue\b/g, "True")
-      .replace(/\bfalse\b/g, "False")
-      .replace(
-        "Starting at from, return the fewest introductions to reach to",
-        "Starting at start, return the fewest introductions to reach end",
-      )
-      .replace("Each object", "Each dictionary"),
     starter: wrap(start ?? "# Write your answer here\nreturn None"),
     solution: wrap(body),
   };

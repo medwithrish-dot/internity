@@ -1,6 +1,6 @@
 import { body, identity, putBook, notebook, failure, Issue } from "@/lib/store";
 import { byId } from "@/lib/studio";
-import { challenges } from "@/lib/challenges";
+import { challenges, isFreeChallenge } from "@/lib/challenges";
 import { projects } from "@/lib/projects";
 import { revise } from "@/lib/notebook";
 export async function POST(request: Request) {
@@ -24,7 +24,9 @@ export async function POST(request: Request) {
           ));
       if (invalid) throw new Issue("This exercise is unavailable.");
     }
-    const { owner } = await identity();
+    const { owner, premium } = await identity();
+    if (kind === "code" && value !== null && !premium && !isFreeChallenge(id))
+      throw new Issue("Premium is required for this challenge.", 403);
     const before = await notebook(owner);
     if (before.rev !== rev)
       throw new Issue(

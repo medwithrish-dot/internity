@@ -54,7 +54,7 @@ export default function ProjectDesk({
           >
             Download sample data
           </a>
-          <Link className="btn alt" href={"/coding/challenges/" + p.drill}>
+          <Link className="btn alt" href={"/coding/python/" + p.drill}>
             Practise the core logic
           </Link>
           <div className="notice">

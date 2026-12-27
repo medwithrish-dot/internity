@@ -1,5 +1,10 @@
 import type { Case } from "./challenges.ts";
-import type { TestOutput } from "./runCode.ts";
+export type TestOutput = {
+  actual: string;
+  passed: boolean;
+  logs: string[];
+  error?: string;
+};
 
 // Each test gets a fresh 16 MiB-capped WASM guest. Only the arguments and
 // bounded stdout/stderr cross the boundary. No JS, device, network or file

@@ -1,0 +1,114 @@
+.page {
+  width: min(800px, 90%);
+  margin: clamp(30px, 5vw, 64px) auto 72px;
+}
+.page h1 {
+  margin: 8px 0 12px;
+}
+.intro {
+  max-width: 60ch;
+  font-size: 17px;
+}
+.notice {
+  margin-top: 16px;
+  font-weight: 600;
+}
+.form {
+  margin: 25px 0;
+  padding: clamp(18px, 4vw, 32px);
+  border: 1px solid var(--line);
+  background: white;
+  border-radius: 20px;
+}
+.inputs {
+  display: grid;
+  gap: 18px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.inputs label {
+  display: block;
+  min-width: 0;
+}
+.inputs label span {
+  color: var(--muted);
+  font-weight: 400;
+}
+.inputs input,
+.inputs select {
+  height: 48px;
+  margin-top: 7px;
+  font-size: 16px;
+  font-weight: 450;
+  text-overflow: ellipsis;
+}
+.note {
+  margin-top: 15px;
+  font-size: 14px;
+}
+.choices {
+  display: grid;
+  gap: 10px;
+  margin: 22px 0;
+}
+.choices button {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 16px;
+  align-items: center;
+  color: var(--ink);
+  border: 1px solid #cbd8f9;
+  border-radius: 13px;
+  padding: 17px 19px;
+  text-align: left;
+}
+.choices button:first-child {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: white;
+}
+.choices button:hover {
+  background: #f0f5ff;
+  border-color: var(--blue);
+}
+.choices button:first-child:hover {
+  background: #173bc5;
+}
+.choices b,
+.choices small {
+  display: block;
+}
+.choices b {
+  font-size: 17px;
+}
+.choices small {
+  color: inherit;
+  font-size: 14px;
+  font-weight: 450;
+  margin-top: 3px;
+}
+.more {
+  display: flex;
+  gap: 15px 28px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.more h2 {
+  font-size: 20px;
+  margin-bottom: 5px;
+}
+.more p {
+  font-size: 14px;
+}
+@media (max-width: 620px) {
+  .inputs {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .choices button {
+    padding: 14px 12px;
+    gap: 10px;
+  }
+  .choices small {
+    font-size: 13px;
+  }
+}

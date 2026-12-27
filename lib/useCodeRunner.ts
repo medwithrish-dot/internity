@@ -1,9 +1,9 @@
 "use client";
 import { useCallback, useRef, useEffect, useState } from "react";
 import type { Case } from "./challenges";
-import type { TestOutput } from "./runCode";
+import type { TestOutput } from "./runPython";
 
-export function useCodeRunner(isPython = false) {
+export function useCodeRunner() {
   const active = useRef<Worker | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const [running, wait] = useState(false);
@@ -29,13 +29,12 @@ export function useCodeRunner(isPython = false) {
       );
     }
     try {
-      const worker = isPython
-        ? new Worker(new URL("./python.worker.ts", import.meta.url), {
-            type: "module",
-          })
-        : new Worker(new URL("./code.worker.ts", import.meta.url), {
-            type: "module",
-          });
+      const worker = new Worker(
+        new URL("./python.worker.ts", import.meta.url),
+        {
+          type: "module",
+        },
+      );
       active.current = worker;
       timer.current = setTimeout(fail, 8000);
       worker.onerror = fail;

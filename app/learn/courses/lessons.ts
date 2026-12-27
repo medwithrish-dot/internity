@@ -2,6 +2,7 @@ type Step = {
   title: string;
   idea: string;
   worked: string;
+  trace?: { output: string; explanation: string };
   question: string;
   options: string[];
   answer: number;
@@ -17,6 +18,22 @@ function step(
   why: string,
 ): Step {
   return { title, idea, worked, question, options, answer, why };
+}
+function pythonStep(
+  title: string,
+  idea: string,
+  worked: string,
+  output: string,
+  explanation: string,
+  question: string,
+  options: string[],
+  answer: number,
+  why: string,
+): Step {
+  return {
+    ...step(title, idea, worked, question, options, answer, why),
+    trace: { output, explanation },
+  };
 }
 export type Course = {
   id: string;
@@ -152,7 +169,7 @@ export const courses: Course[] = [
     group: "Finance",
     level: "Intermediate",
     summary: "Read a quote and calculate the cost of completing a trade.",
-    practice: ["Code a trading cost", "/coding/challenges/spread"],
+    practice: ["Code a trading cost in Python", "/coding/python/spread"],
     steps: [
       step(
         "Read both sides",
@@ -264,35 +281,45 @@ export const courses: Course[] = [
     ],
   },
   {
-    id: "javascript",
-    title: "Your first JavaScript function",
+    id: "python",
+    title: "Your first Python function",
     group: "Technology",
     level: "Beginner",
-    summary: "Read inputs, branch on a condition and add up a list.",
-    practice: ["Write a running balance", "/coding/challenges/cash-warning"],
+    summary:
+      "Trace a function call, choose a branch and add up a list using indentation.",
+    practice: [
+      "Write a running balance in Python",
+      "/coding/python/cash-warning",
+    ],
     steps: [
-      step(
+      pythonStep(
         "Return a value",
-        "A function names an operation. The values in parentheses are its inputs. The return statement hands one result back to the caller. Try tracing the example by replacing each parameter with a number.",
-        "function solve(price, count) {\n  return price * count;\n}\nsolve(4, 3)  // 12",
+        "Start a function with def, followed by a name and the input names in parentheses. A colon introduces the body. Indent its lines by four spaces. The return statement sends a result to the caller. Here print displays that result.",
+        "def solve(price, count):\n    total = price * count\n    return total\n\nprint(solve(4, 3))",
+        "12",
+        "The call gives price the value 4 and count the value 3. The function multiplies them, stores 12 in total and returns 12. The final line prints it.",
         "What does solve(7, 0) return?",
         ["7", "0", "Nothing"],
         1,
         "The second argument is zero. Multiplication produces zero and return passes it back.",
       ),
-      step(
+      pythonStep(
         "Choose a branch",
-        "An if statement runs its block when a condition is true. Returning early ends the function. In a check such as n <= 10, the equality sign includes the boundary.",
-        "function solve(n) {\n  if (n <= 10) return 0;\n  return (n - 10) * 2;\n}",
+        "The first ten units are free. Each extra unit costs £2. The if condition includes ten because <= means less than or equal to. The indented return runs only when that condition holds. The second return sits one level further out.",
+        "def solve(n):\n    if n <= 10:\n        return 0\n    return (n - 10) * 2\n\nprint(solve(10))\nprint(solve(11))",
+        "0\n2",
+        "The first call stops at return 0. For 11, the condition is false, so the calculation is (11 − 10) × 2. Testing both sides of the boundary helps catch an accidental < in place of <=.",
         "What fee does solve(13) return?",
         ["26", "3", "6"],
         2,
         "Only three units exceed the free ten. Multiplying those three by two gives six.",
       ),
-      step(
+      pythonStep(
         "Visit a list",
-        "An array keeps values in order. A for…of loop visits them one by one. Use let for a changing total and keep return outside the loop so every item contributes.",
-        "let total = 0;\nfor (const x of [4, -2, 3]) {\n  total += x;\n}\n// total moved from 0 to 4, 2, then 5",
+        "A list stores items in order. Each time through the for loop, change takes the next value. The += operation adds it to the running total. Align return with for so it runs after the whole loop.",
+        "def solve(changes):\n    total = 0\n    for change in changes:\n        total += change\n    return total\n\nprint(solve([4, -2, 3]))",
+        "5",
+        "Start at zero. After each entry the balance is 4, then 2, then 5. For an empty list the loop would skip straight to return and give zero.",
         "If a function returned total immediately after the first addition inside that loop, what would it return?",
         ["4", "5", "0"],
         0,
@@ -306,30 +333,36 @@ export const courses: Course[] = [
     group: "Technology",
     level: "Intermediate",
     summary: "Recognise when to index, sort or shrink a search range.",
-    practice: ["Search the quote history", "/coding/challenges/first-quote"],
+    practice: ["Search quote history in Python", "/coding/python/first-quote"],
     steps: [
-      step(
+      pythonStep(
         "Count repeated work",
-        "A linear search may inspect every item. Performing that search for each of n queries against n rows can take n² comparisons. Big O describes growth as the input grows.",
-        "100 × 100 = 10,000 comparisons\n200 × 200 = 40,000 comparisons",
+        "A linear search may inspect every item. Answering n queries by scanning n rows each time can take n² comparisons. Big O describes how the work grows. Count the comparisons in this example, where neither requested ID appears.",
+        "rows = [5, 6, 7]\nqueries = [8, 9]\nchecks = 0\nfor target in queries:\n    for row in rows:\n        checks += 1\n        if row == target:\n            break\nprint(checks)",
+        "6",
+        "For target 8 the inner loop checks all three rows. It repeats for 9. If a target matches, break exits only the inner loop so Python can try the next target.",
         "Triple both the row and query counts. How does the worst-case work scale?",
         ["3×", "6×", "9×"],
         2,
         "Both factors triple, so the product grows by 3 × 3.",
       ),
-      step(
+      pythonStep(
         "Index by key",
-        "For exact membership, a Set can hold the keys you have seen. With typical constant-time lookup, one pass to build a set and one pass through queries avoids repeated scans. You trade memory for speed.",
-        "const ids = new Set([8, 2, 8]);\nids.has(8)  // true\nids.size    // 2",
-        "You also need the number of times each id occurs. What fits best?",
-        ["A Map from id to count", "A Set alone", "A single boolean"],
+        "A Python set stores distinct values. Build one from a list, then use in to check membership. A set typically gives constant-time membership checks in exchange for extra memory.",
+        "rows = [8, 2, 8]\nseen = set(rows)\nprint(8 in seen)\nprint(len(seen))",
+        "True\n2",
+        "Membership succeeds for 8. The set contains just 8 and 2 because the second 8 adds no new value. len counts those two distinct entries.",
+        "You also need the number of times each ID occurs. Which Python structure fits best?",
+        ["A dictionary of counts", "A set alone", "A single boolean"],
         0,
-        "A Map can store a separate total for every id. A Set drops duplicate occurrences.",
+        "Use a dictionary such as counts = {} and update counts[key] = counts.get(key, 0) + 1 for each entry. The default zero starts a new count. A set only records whether the key occurs.",
       ),
-      step(
+      pythonStep(
         "Find the first match",
-        "For a sorted array, binary search can locate the first time at or after a target. Keep the answer between low and high. If the midpoint qualifies, keep it as a candidate and search to its left.",
-        "Times [2, 5, 5, 9]   target 5\nlow 0   high 4   mid 2 → high 2\nlow 0   high 2   mid 1 → high 1\nlow 0   high 1   mid 0 → low 1",
+        "For a sorted list, binary search can locate the first time at or after a target. Start high one past the last index. Use // for integer division. If the midpoint qualifies, keep it as a candidate while checking earlier entries.",
+        "times = [2, 5, 5, 9]\ntarget = 5\nlow, high = 0, len(times)\nwhile low < high:\n    mid = (low + high) // 2\n    if times[mid] >= target:\n        high = mid\n    else:\n        low = mid + 1\nprint(low)",
+        "1",
+        "Index 2 holds 5, so high becomes 2. Index 1 also qualifies, reducing high to 1. Index 0 holds 2, so low becomes 1. Both bounds agree. If every time were earlier, the result would equal len(times).",
         "With times [1, 2, 7, 7, 8], what zero-based index is the first time at or after 6?",
         ["1", "2", "3"],
         1,
@@ -344,32 +377,38 @@ export const courses: Course[] = [
     level: "Advanced",
     summary: "Turn a project selection problem into small reusable decisions.",
     practice: [
-      "Build a portfolio optimiser",
-      "/coding/challenges/project-hours",
+      "Build a portfolio optimiser in Python",
+      "/coding/python/project-hours",
     ],
     steps: [
-      step(
+      pythonStep(
         "Define a state",
         "Pick projects under a time budget. Each can be done once. Store the best score at every whole-hour capacity, starting with zero when nothing is available. A state is the answer to one smaller version of the problem.",
-        "Capacity       0  1  2  3  4\nNo projects    0  0  0  0  0\nA costs 2h, earns 3 points\nAfter A        0  0  3  3  3",
+        "limit = 4\nbest = [0] * (limit + 1)\nfor hours in range(2, limit + 1):\n    best[hours] = 3\nprint(best)",
+        "[0, 0, 3, 3, 3]",
+        "Project A costs two hours and earns three points. The first two entries stay zero because A cannot fit. Python excludes the stop value from range, so the loop visits capacities 2, 3 and 4.",
         "With A alone, what is the best score in six hours?",
         ["3", "6", "9"],
         0,
         "A can be selected only once. Spare hours do not earn points.",
       ),
-      step(
+      pythonStep(
         "Compare two choices",
-        "For each new project, skip it or take it. Taking it leaves fewer hours for the previous projects. Compare the two scores and keep the better one.",
-        "B costs 3h, earns 5 points\nWith 5 hours available\nSkip B → 3\nTake B → 5 + best previous score at 2h = 8",
+        "A costs two hours and earns three points. B costs three hours and earns five. For a five-hour budget, either skip B or take it and use the time left for earlier projects. The list below records scores with A alone.",
+        "previous = [0, 0, 3, 3, 3, 3]\nhours = 5\nskip = previous[hours]\ntake = 5 + previous[hours - 3]\nprint(max(skip, take))",
+        "8",
+        "Skipping B gives three. Taking it leaves two hours for A, so the combined score is five plus three. max keeps the larger score.",
         "What is the best score for A and B with four hours available?",
         ["3", "5", "8"],
         1,
         "Both need five hours. B alone scores five, beating A’s three.",
       ),
-      step(
+      pythonStep(
         "Prevent accidental reuse",
-        "A single array can replace a whole table if you update it backwards. Reading a smaller capacity then gives the previous round’s answer. Going forwards could reuse the same project.",
-        "for (let h = limit; h >= cost; h--) {\n  best[h] = Math.max(best[h],\n    points + best[h - cost]);\n}",
+        "A single list can replace a whole table if you update it backwards. Each smaller capacity then still contains the previous round’s answer. Use a step of −1 in range and stop just below the project cost.",
+        "limit = 4\nbest = [0] * (limit + 1)\ncost, points = 2, 3\nfor h in range(limit, cost - 1, -1):\n    take = points + best[h - cost]\n    best[h] = max(best[h], take)\nprint(best)",
+        "[0, 0, 3, 3, 3]",
+        "At four hours, best[2] still holds zero. Adding the project gives three. Only afterwards does the loop visit three hours and then two, so the project cannot be counted twice.",
         "With A alone and an ascending loop, which impossible value appears at four hours?",
         ["0", "3", "6"],
         2,
@@ -424,30 +463,36 @@ export const courses: Course[] = [
     group: "Technology",
     level: "Advanced",
     summary: "Search a network and discover when a launch plan is impossible.",
-    practice: ["Schedule dependent tasks", "/coding/challenges/chapter-order"],
+    practice: ["Schedule tasks in Python", "/coding/python/chapter-order"],
     steps: [
-      step(
+      pythonStep(
         "Draw the dependency",
-        "Represent tasks as nodes. A directed edge A → B means A must happen before B. An adjacency list records what each task unlocks without storing a full square table.",
-        "Design → Build → Release\nDesign → Review → Release\nDesign unlocks [Build, Review]",
+        "Represent each task as a node. A directed edge A → B means A must happen before B. Here a Python dictionary maps each task to the list of tasks it unlocks. This representation is called an adjacency list.",
+        "next_tasks = {\n    'Design': ['Build', 'Review'],\n    'Build': ['Release'],\n    'Review': ['Release'],\n    'Release': [],\n}\nprint(next_tasks['Design'])",
+        "['Build', 'Review']",
+        "Looking up Design returns its two immediate successors. Release appears in both of their lists and has no successors of its own.",
         "How many direct prerequisites does Release have?",
         ["1", "2", "3"],
         1,
         "Build and Review point directly to Release. Design is an indirect prerequisite.",
       ),
-      step(
+      pythonStep(
         "Search by distance",
-        "In a network where every link costs one step, breadth-first search explores immediate neighbours before moving farther away. Mark each node when it enters the queue so two routes cannot enqueue it twice.",
-        "Layer 0     A\nLayer 1     B, C\nLayer 2     D, E",
+        "Breadth-first search uses a queue to explore immediate neighbours first. For equal-cost links this finds shortest paths. A deque supports adding on the right and taking from the left. Record distances when adding nodes so a second route cannot enqueue the same node again.",
+        "from collections import deque\n\nedges = {'A': ['B', 'C'],\n         'B': ['D'], 'C': ['D', 'E']}\nqueue = deque(['A'])\ndistance = {'A': 0}\nwhile queue:\n    node = queue.popleft()\n    for nxt in edges.get(node, []):\n        if nxt not in distance:\n            distance[nxt] = distance[node] + 1\n            queue.append(nxt)\nprint(distance['D'])",
+        "2",
+        "A starts at zero. B and C enter the queue at distance one. B first reaches D at distance two. When C also reaches D, its distance is already recorded. A missing dictionary key here means the node has no outgoing links.",
         "If E appears first in layer 2, how many links are in a shortest path from A?",
         ["2", "3", "5"],
         0,
         "The starting node uses no link. Every layer adds one link.",
       ),
-      step(
+      pythonStep(
         "Find a cycle",
-        "For scheduling, count incoming requirements. Process tasks with zero remaining requirements. Each finished task removes one requirement from its successors. If work remains and no task is ready, a cycle prevents completion.",
-        "A → B, B → C, C → B\nComplete A. B still waits for C.\nC still waits for B.",
+        "For scheduling, count incoming requirements. Process tasks with zero remaining requirements. Each finished task removes one requirement from its successors. If work remains and no task is ready, a cycle prevents completion. Here A unlocks B, B unlocks C and C is also required for B.",
+        "edges = {'A': ['B'], 'B': ['C'],\n         'C': ['B']}\nneeds = {'A': 0, 'B': 2, 'C': 1}\nready = ['A']\ndone = []\nwhile ready:\n    node = ready.pop()\n    done.append(node)\n    for nxt in edges[node]:\n        needs[nxt] -= 1\n        if needs[nxt] == 0:\n            ready.append(nxt)\nprint(done)",
+        "['A']",
+        "A finishes first, reducing the count for B from two to one. B still needs C and C still needs B, so the ready list empties with two tasks unfinished.",
         "Which change would make the schedule feasible?",
         ["Run A twice", "Add A → C", "Remove C → B"],
         2,
@@ -461,7 +506,7 @@ export const courses: Course[] = [
     group: "Technology",
     level: "Intermediate",
     summary: "Estimate capacity, diagnose delays and avoid duplicate payments.",
-    practice: ["Plan server capacity", "/coding/challenges/batch-cap"],
+    practice: ["Plan server capacity in Python", "/coding/python/batch-cap"],
     steps: [
       step(
         "Size the peak",

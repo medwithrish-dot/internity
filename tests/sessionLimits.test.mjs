@@ -15,7 +15,18 @@ test("billing and sign-out remain available, prefetches never exempt API request
   assert.equal(sessionAction("/games", "GET", new Headers()), "use");
   assert.equal(sessionAction("/api/attempts", "POST", prefetch), "use");
   assert.equal(sessionAction("/api/notebook", "GET", prefetch), "use");
-  for (const path of ["/", "/account", "/pricing"]) {
+  for (const path of [
+    "/",
+    "/account",
+    "/pricing",
+    "/learn/cv",
+    "/learn/courses",
+    "/guides/cv-ats",
+    "/coding/course/decisions",
+    "/coding/lessons",
+    "/coding/python",
+    "/plan",
+  ]) {
     assert.equal(sessionAction(path, "GET", new Headers()), "check");
     assert.equal(allowSession("full", path), false);
     assert.equal(allowSession("limited", path), true);
@@ -43,6 +54,8 @@ test("billing and sign-out remain available, prefetches never exempt API request
   for (const path of [
     "/games",
     "/api/attempts",
+    "/api/course",
+    "/coding/python/doors",
     "/plan/assessment",
     "/plan/interview",
     "/practice/",

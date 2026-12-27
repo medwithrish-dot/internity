@@ -1,25 +1,45 @@
-import { body, failure, identity, Issue, notebook, putBook } from "@/lib/store";
+import {
+  body,
+  failure,
+  identity,
+  Issue,
+  notebook,
+  putBook,
+  storageReady,
+} from "@/lib/store";
 import { canStudy, course } from "@/lib/course";
 import { assess, progressOf } from "@/lib/courseProgress";
-import { revise } from "@/lib/notebook";
+import { revise, validItem } from "@/lib/notebook";
 
 export async function POST(request: Request) {
   try {
-    const { slug, action, answers, codePassed } = await body(request);
+    const { slug, action, answers, codePassed, preview } = await body(request);
     const section = course.find((s) => s.slug === slug);
     if (!section) throw new Issue("Section unavailable.", 404);
-    const { owner, premium } = await identity();
+    const { owner, premium } = storageReady
+      ? await identity()
+      : { owner: "", premium: false };
     if (!canStudy(section, premium))
-      throw new Issue("This section needs Premium.", 403);
-    const book = await notebook(owner);
-    const previous = progressOf(book, slug);
+      throw new Issue(
+        "Practice and mock tests for this section need Premium.",
+        403,
+      );
+    // An unconfigured deployment can grade the free taster in the current
+    // tab. Never use client-supplied progress for a stored result.
+    const book = storageReady ? await notebook(owner) : null;
+    const previous = book
+      ? progressOf(book, slug)
+      : validItem("course", slug, preview)
+        ? preview
+        : { step: 0, best: null };
     // Coding tests run locally for self-study. Only the pass flag and quiz choices travel to the server.
     const result = assess(section, previous, action, answers, codePassed);
     if (!result)
       throw new Issue("Complete each step and answer every question first.");
     if (
-      result.progress.step !== previous.step ||
-      result.progress.best !== previous.best
+      book &&
+      (result.progress.step !== previous.step ||
+        result.progress.best !== previous.best)
     ) {
       const next = revise(
         book,

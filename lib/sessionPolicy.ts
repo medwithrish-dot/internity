@@ -59,7 +59,20 @@ const account = new Set([
 export function sessionRoute(pathname: string) {
   const path = pathname.replace(/\/$/, "") || "/";
   if (recovery.has(path)) return "recovery";
-  if (account.has(path)) return "account";
+  // Reading and company research remain available after the practice allowance.
+  if (
+    account.has(path) ||
+    path === "/learn" ||
+    path.startsWith("/learn/") ||
+    path.startsWith("/guides/") ||
+    path === "/coding" ||
+    path === "/coding/course" ||
+    path.startsWith("/coding/course/") ||
+    path === "/coding/lessons" ||
+    path === "/coding/python" ||
+    path === "/plan"
+  )
+    return "account";
   return "metered";
 }
 

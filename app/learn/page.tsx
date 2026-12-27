@@ -67,7 +67,7 @@ export default async function Page({
           <span className="eyebrow">12 crash courses</span>
           <h3>Learn finance and tech</h3>
           <p>
-            Work through valuations, data, coding and algorithms with examples
+            Work through valuations, data, Python and algorithms with examples
             and short tests.
           </p>
         </Link>
@@ -178,9 +178,9 @@ export default async function Page({
           <h3>Build a STAR answer</h3>
           <p>Turn a university experience into a timed interview answer.</p>
         </Link>
-        <Link href="/coding/lessons" className="panel tile">
+        <Link href="/coding/python" className="panel tile">
           <span className="eyebrow">Code lab</span>
-          <h3>Learn to code</h3>
+          <h3>Learn Python</h3>
           <p>
             Start with your first function, then work up to interview
             challenges.

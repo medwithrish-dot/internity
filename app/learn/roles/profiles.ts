@@ -76,7 +76,7 @@ export const profiles: Record<string, Profile> = {
     routine:
       "Clean a time series, code a baseline, separate earlier training data from a later test period and explain why a promising result faded when costs were included.",
     maths:
-      "Probability, distributions, conditional expectation and statistics. Use Python or another numerical language to simulate outcomes and measure how noisy estimates are.",
+      "Probability, distributions, conditional expectation and statistics. Use Python to simulate outcomes and measure how noisy estimates are.",
     question:
       "A simulated rule gains £3 with probability 0.4 and loses £1.50 otherwise. Each attempt costs 20p. What is its expected net result?",
     solution:
@@ -166,7 +166,7 @@ export const profiles: Record<string, Profile> = {
     routine:
       "Map the existing process in a workshop, compare proposed data fields with old records and agree acceptance checks with the operations manager.",
     maths:
-      "Cost comparisons, time estimates and data reconciliation. Combine process diagrams, spreadsheets and basic SQL to reveal exceptions a new system must handle.",
+      "Cost comparisons, time estimates and data reconciliation. Combine process diagrams, spreadsheets and Python checks to reveal exceptions a new system must handle.",
     question:
       "A migration has 80,000 records. A sample of 400 contains 10 incompatible entries. How much manual review might be needed at three minutes each?",
     solution:
@@ -241,7 +241,7 @@ export const profiles: Record<string, Profile> = {
     routine:
       "Validate a claims extract, compare actual payments with an earlier forecast, investigate unusual cohorts and present a range to a senior actuary.",
     maths:
-      "Probability, distributions, present value and statistical modelling. Spreadsheets, R or Python help you model both how often claims arise and how large they are.",
+      "Probability, distributions, present value and statistical modelling. Use Python or spreadsheets to model both how often claims arise and how large they are.",
     question:
       "For 5,000 policies, expected frequency is 0.04 claims per policy and mean cost is £900. What if frequency rises 10% and severity rises 5%?",
     solution:
@@ -271,7 +271,7 @@ export const profiles: Record<string, Profile> = {
     routine:
       "Investigate a dashboard alert, check that related borrowers are grouped correctly and write a short update on how the position changes under stress.",
     maths:
-      "Probability, expected loss and stress scenarios. Use spreadsheets or SQL to reconcile exposures before modelling how severe losses could be under different conditions.",
+      "Probability, expected loss and stress scenarios. Use spreadsheets or Python to reconcile exposures before modelling how severe losses could be under different conditions.",
     question:
       "A £4m exposure has a 3% chance of default over a year and a 40% loss if default occurs. What if that chance doubles?",
     solution:
@@ -286,22 +286,22 @@ export const profiles: Record<string, Profile> = {
     routine:
       "Reproduce a bug, agree expected behaviour with product, implement a fix and respond to a teammate’s code review before checking the rollout.",
     maths:
-      "Logic, data structures and algorithm complexity. Use a language such as Python or JavaScript with Git and automated tests. More specialised fields can demand additional maths.",
+      "Logic, data structures and algorithm complexity. Use Python with Git and automated tests. More specialised fields can demand additional maths.",
     question:
       "A program checks every distinct unordered pair of 1,000 bookings for a clash. How many comparisons does that make, and what could reduce the work?",
     solution:
       "1,000 × 999 ÷ 2 = 499,500 pairs. For one room, sort by start time and scan for overlap with the latest end seen. Decide whether touching time slots count as clashes.",
     fit: "You enjoy debugging and changing an idea after feedback. Much of the job involves understanding existing code and edge cases.",
     project:
-      "Write a booking checker in Python or JavaScript. Add tests for overlapping, adjacent and invalid times, then compare a simple and a faster approach.",
+      "Write a booking checker in Python. Add tests for overlapping, adjacent and invalid times, then compare a simple and a faster approach.",
   },
   data: {
     purpose:
       "Answer a decision-maker’s question with reliable data. The output might be a dashboard or a short recommendation explaining why a metric changed.",
     routine:
-      "Agree what counts as an active user, write a SQL query, check joins for duplicated rows and walk a product manager through the result.",
+      "Agree what counts as an active user, combine records in Python, check for duplicated rows and walk a product manager through the result.",
     maths:
-      "Rates, distributions, sampling and uncertainty. SQL retrieves data, while spreadsheets, Python or a visualisation tool help explore trends and test explanations.",
+      "Rates, distributions, sampling and uncertainty. Use Python to clean data, plot changes over time and test whether differences in the sample could explain a trend.",
     question:
       "A campaign generated 100 sign-ups from 500 visits. Another generated 45 from 100. What is the combined conversion rate?",
     solution:
@@ -376,7 +376,7 @@ export const profiles: Record<string, Profile> = {
     routine:
       "Reconcile payment references, examine failed or repeated events and agree with support how to communicate an uncertain status to customers.",
     maths:
-      "Integer arithmetic, percentages and reconciliation. Use SQL and a ledger to track money in minor units. Test time zones, rounding, refunds and duplicate messages.",
+      "Integer arithmetic, percentages and reconciliation. Use Python to track money in pence in a sample ledger. Test time zones, rounding, refunds and duplicate messages.",
     question:
       "A mock ledger has 1,200 successful payments averaging £15. The provider keeps 20p each and deducts £350 of refunds. What payout would you expect?",
     solution:
@@ -511,7 +511,7 @@ export const profiles: Record<string, Profile> = {
     routine:
       "Review test conditions, compare a predicted result with measured data and prepare a chart explaining the difference to a multidisciplinary design team.",
     maths:
-      "Mechanics, vectors, fluid dynamics and numerical methods. Simulation and Python or MATLAB plots help you compare runs under consistent conditions.",
+      "Mechanics, vectors, fluid dynamics and numerical methods. Plot simulated data in Python to compare runs under consistent conditions.",
     question:
       "Two model tests give drag readings of 12 N and 15 N. The second run was at a higher speed. Can you call the second design 25% worse?",
     solution:

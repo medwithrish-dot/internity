@@ -5,14 +5,9 @@ import { ArrowRight } from "lucide-react";
 import { topics } from "./topics";
 import s from "./teaching.module.css";
 
-export default function Walkthrough({
-  javascript = false,
-}: {
-  javascript?: boolean;
-}) {
+export default function Walkthrough({ available }: { available: string[] }) {
   const [index, select] = useState(0);
   const [answer, choose] = useState<number | null>(null);
-  const language = javascript ? "JavaScript" : "Python";
   const item = topics[index];
   const correct = answer === item.answer;
   function open(i: number) {
@@ -20,10 +15,10 @@ export default function Walkthrough({
     select(i);
   }
   return (
-    <section className={s.lesson} aria-label={language + " walkthrough"}>
+    <section className={s.lesson} aria-label="Python walkthrough">
       <div className={s.head}>
         <label>
-          {language} walkthrough
+          Python walkthrough
           <select value={index} onChange={(e) => open(Number(e.target.value))}>
             {topics.map((t, i) => (
               <option key={t.title} value={i}>
@@ -33,7 +28,7 @@ export default function Walkthrough({
           </select>
         </label>
         <p>{item.idea}</p>
-        <pre>{javascript ? item.javascript : item.python}</pre>
+        <pre>{item.python}</pre>
       </div>
       <div className={s.check}>
         <span>
@@ -66,14 +61,11 @@ export default function Walkthrough({
           </div>
         )}
         <div className={s.next}>
-          <Link
-            className="btn"
-            href={
-              (javascript ? "/coding/challenges/" : "/coding/python/") +
-              item.exercise
-            }
-          >
-            Write code <ArrowRight size={16} aria-hidden />
+          <Link className="btn" href={"/coding/python/" + item.exercise}>
+            {available.includes(item.exercise)
+              ? "Write code"
+              : "Preview Premium challenge"}{" "}
+            <ArrowRight size={16} aria-hidden />
           </Link>
           {index < topics.length - 1 && (
             <button

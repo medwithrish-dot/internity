@@ -915,18 +915,18 @@ cases(
   "Distinguish rows, groups, missing values and population size.",
   [
     [
-      "Which SQL clause filters groups after aggregation?",
-      "HAVING",
-      "WHERE",
-      "ORDER BY",
-      "HAVING evaluates conditions on grouped results.",
+      "A dictionary totals maps teams to points. Which Python expression gives only those team names with more than 10 points?",
+      "[team for team in totals if totals[team] > 10]",
+      "[p for p in totals.values() if p > 10]",
+      "[team for team in totals if totals[team] >= 10]",
+      "Test each team’s points against a strict threshold and keep its name.",
     ],
     [
-      "Which SQL expression counts rows including those with a missing email?",
-      "COUNT(*)",
-      "COUNT(email)",
-      "COUNT(DISTINCT email)",
-      "The wildcard counts rows. Counting a column excludes null values.",
+      "A Python list emails contains one entry per user and None for missing emails. Which expression counts every user?",
+      "len(emails)",
+      "len(set(emails))",
+      "sum(e is not None for e in emails)",
+      "len counts every position, even repeated addresses or missing values.",
     ],
     [
       "A report must keep all customers even when they have no orders. Which join from customers to orders fits?",

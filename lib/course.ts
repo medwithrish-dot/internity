@@ -12,20 +12,19 @@ function exercise(
     args,
     expected,
   }));
-  const signature = "function solve(" + params + ") {\n";
+  const signature = "def solve(" + params + "):\n";
   return {
     title,
     brief,
     tests,
-    starter: signature + "  // Write your answer here\n}",
+    starter: signature + "    # Write your answer here\n    pass",
     hint,
     solution:
       signature +
       solution
         .split("\n")
-        .map((line) => "  " + line)
-        .join("\n") +
-      "\n}",
+        .map((line) => "    " + line)
+        .join("\n"),
   };
 }
 
@@ -41,29 +40,29 @@ function question(
 export const course = [
   {
     slug: "functions",
-    title: "Your first function",
+    title: "Your first Python function",
     minutes: 15,
     goal: "Turn a word problem into a calculation and return a result.",
     notes: [
       [
         "Start with the inputs",
-        "JavaScript runs instructions in order. A function groups instructions under a name so you can run them again with new values. In solve(price, count), the names in brackets are parameters. Calling solve(3, 4) gives price the value 3 and count the value 4.",
+        "Suppose a ticket costs £3 and you need four. A function lets you solve the same problem for any price and quantity. In def solve(price, count), the names are parameters. Calling solve(3, 4) gives price the value 3 and count the value 4.",
       ],
       [
         "Calculate in small steps",
-        "Use + to add, - to subtract, * to multiply and / to divide. Multiplication happens before addition. Put a sum in round brackets if it needs to happen first. Use const to give a value a name you will not reassign.",
+        "Give the cost a name with subtotal = price * count. Python evaluates the right side first, then stores the result. Use + to add, - to subtract, * to multiply and / to divide. Multiplication comes before addition. Use brackets to group a sum when it needs to happen first.",
       ],
       [
         "Return the answer",
-        "The braces contain the function body. A return statement ends the call and gives a value back to the caller. Internity calls solve with several inputs and checks each returned value. Keep the function name and parameter order as supplied.",
+        "End the def line with a colon and indent the function body by four spaces. The line return subtotal + 2 adds a booking fee and sends the result back. Internity calls solve with several inputs, so keep its name and parameter order. Replace pass with your calculation.",
       ],
     ],
     example:
-      "function solve(price, count) {\n  const subtotal = price * count;\n  return subtotal + 2;\n}\n\nsolve(3, 4);",
+      "def solve(price, count):\n    subtotal = price * count\n    return subtotal + 2\n\nsolve(3, 4)",
     trace:
       "Four £3 tickets cost £12. A single £2 booking fee brings the result to 14. Try tracing solve(5, 1) yourself. You should get 7.",
     pitfall:
-      "console.log shows a value while you debug. A function with no return gives the caller undefined, even when the log looks right.",
+      "print(14) writes to the screen. A function that finishes without a return statement gives the caller None. The tests check the value you return.",
     practice: exercise(
       "Society budget",
       "budget, price, count",
@@ -75,20 +74,20 @@ export const course = [
         [[16, 7, 0], 16],
       ],
       "Multiply price by count first. Subtract that cost from the starting budget.",
-      "const cost = price * count;\nreturn budget - cost;",
+      "cost = price * count\nreturn budget - cost",
     ),
     questions: [
       question(
-        "What is the result of 3 + 4 * 2 in JavaScript?",
+        "What is the value of 3 + 4 * 2 in Python?",
         ["14", "11", "9"],
         1,
         "Multiplication comes first. Add 3 to 8 to get 11.",
       ),
       question(
-        "A function only runs console.log(12). What value does its caller receive?",
-        ["12", "0", "undefined"],
+        "A function only runs print(12). What does it return?",
+        ["12", "0", "None"],
         2,
-        "Printing and returning are separate operations. The implicit return is undefined.",
+        "The screen shows 12. The function reaches the end without a return statement, so its caller receives None.",
       ),
       question(
         "A group splits the total of food and travel equally. Which expression gives each person’s share?",
@@ -112,7 +111,7 @@ export const course = [
         [[5, 95, 75], 850],
       ],
       "Work out the cost of a single day, then scale it.",
-      "return days * (outward + home);",
+      "return days * (outward + home)",
     ),
   },
   {
@@ -123,27 +122,27 @@ export const course = [
     notes: [
       [
         "Compare values",
-        "A comparison produces a Boolean value, true or false. The operators < and > exclude equality. Use <= or >= for inclusive limits and === for an exact match, including the type of the value.",
+        "A comparison gives one of two Boolean values, True or False. The operators < and > exclude equality. Use <= or >= for inclusive limits. Python also lets you chain two comparisons, as in 16 <= age < 18.",
       ],
       [
         "Combine requirements",
-        "Use && when both checks must pass, || when either is enough and ! to reverse a Boolean. A string is text between quotes. The string '18' and the number 18 have different types.",
+        "Use and when both checks must pass, or when either is enough and not to reverse a Boolean. Group alternative routes in brackets so a hard limit applies to both. In places > 0 and (member or invited), even an invited visitor needs a space.",
       ],
       [
         "Deal with exceptions first",
-        "An if block runs when its condition is true. A return inside it ends the function immediately. Check hard limits first so that later rules cannot override them. Try inputs just below, on and just above each limit.",
+        "Put a colon after the if condition and indent the lines that run when it holds. A return inside that block ends the function. To check a boundary, try one value below it, the boundary itself and one above it.",
       ],
     ],
     example:
-      "function solve(age, hasPass) {\n  if (age < 16) return false;\n  return age >= 18 || hasPass;\n}\n\nsolve(16, true);",
+      "def solve(age, has_pass):\n    if age < 16:\n        return False\n    return age >= 18 or has_pass\n\nsolve(16, True)",
     trace:
-      "At 16 the first comparison is false. The age check on the next line fails, but the pass satisfies the second condition, giving true.",
+      "At 16 the first comparison is False. On the last line, the visitor is under 18 but has a pass, so the result is True. At 15 the function returns False before reaching the pass check.",
     pitfall:
-      "A single = assigns a value. Use === to compare values in a condition.",
+      "A single = assigns a value. Use == to compare two values. Quotation marks matter because '18' is text and 18 is a number.",
     practice: exercise(
       "Workshop entry",
       "places, member, invited",
-      "Return true only when there is at least one place and the student is a member or has an invitation. member and invited are Booleans.",
+      "Return True if there is a place available and the student is either a member or invited. Otherwise return False. Both member and invited are Booleans.",
       [
         [[1, true, false], true],
         [[0, true, true], false],
@@ -152,24 +151,20 @@ export const course = [
         [[0, false, true], false],
       ],
       "Reject a full workshop before checking the two ways to qualify.",
-      "if (places < 1) return false;\nreturn member || invited;",
+      "if places < 1:\n    return False\nreturn member or invited",
     ),
     questions: [
       question(
         "Which check accepts scores from 50 to 80 inclusive?",
-        [
-          "score >= 50 || score <= 80",
-          "score > 50 && score < 80",
-          "score >= 50 && score <= 80",
-        ],
+        ["score >= 50 or score <= 80", "50 < score < 80", "50 <= score <= 80"],
         2,
         "Both bounds must hold. Equality is allowed at each end.",
       ),
       question(
-        "What is the result of '5' === 5?",
-        ["false", "true", "5"],
+        "What is the value of '5' == 5?",
+        ["False", "True", "5"],
         0,
-        "The quoted value is a string. Strict equality requires the same type.",
+        "The first value is text. Python does not convert the string to a number for this comparison.",
       ),
       question(
         "An office closes at 17. The code accepts hour <= 17. Which test exposes the mistake?",
@@ -191,22 +186,22 @@ export const course = [
         [[10, false], 350],
       ],
       "Test the universal threshold, then the member threshold.",
-      "if (total >= 4000) return 0;\nif (member && total >= 2000) return 0;\nreturn 350;",
+      "if total >= 4000:\n    return 0\nif member and total >= 2000:\n    return 0\nreturn 350",
     ),
   },
   {
     slug: "loops",
-    title: "Arrays and loops",
+    title: "Lists and loops",
     minutes: 22,
     goal: "Scan a list once to count matches, add values or find a maximum.",
     notes: [
       [
         "Read an ordered list",
-        "An array holds values in order. For const marks = [6, 9, 5], marks[0] is 6 and marks.length is 3. The final index is marks.length - 1. An empty array has length zero.",
+        "A list holds values in order. For marks = [6, 9, 5], marks[0] gives 6 and len(marks) gives 3. The last index is len(marks) - 1. Python also counts backwards from the end, so marks[-1] gives 5.",
       ],
       [
         "Carry a running result",
-        "Use let for a value that changes. A for...of loop takes each value in turn. Start a total at zero, then write total += mark to add the current mark. To count matches, add 1 only when your condition holds.",
+        "A for loop visits each value in turn. In for mark in marks, mark takes the first value, then the next, until the list ends. Start a total at zero. The line total += mark adds the current mark. To count matches instead, add 1 when the condition holds.",
       ],
       [
         "Choose an initial value",
@@ -214,7 +209,7 @@ export const course = [
       ],
     ],
     example:
-      "function solve(marks) {\n  let total = 0;\n  for (const mark of marks) {\n    if (mark >= 5) total += mark;\n  }\n  return total;\n}\n\nsolve([6, 2, 5]);",
+      "def solve(marks):\n    total = 0\n    for mark in marks:\n        if mark >= 5:\n            total += mark\n    return total\n\nsolve([6, 2, 5])",
     trace:
       "The total starts at 0, becomes 6, stays at 6 for the rejected mark and ends at 11. An empty list returns 0.",
     pitfall:
@@ -230,14 +225,14 @@ export const course = [
         [[[5, 5, 8]], 3],
       ],
       "Start at zero. Add one to the count for each qualifying delay.",
-      "let count = 0;\nfor (const delay of delays) {\n  if (delay >= 5) count += 1;\n}\nreturn count;",
+      "count = 0\nfor delay in delays:\n    if delay >= 5:\n        count += 1\nreturn count",
     ),
     questions: [
       question(
-        "Which expression reads the final value of a non-empty array a?",
-        ["a[a.length - 1]", "a[a.length]", "a[-1]"],
+        "Which expression always reads the last item in a non-empty list a?",
+        ["a[-1]", "a[len(a)]", "a[0]"],
         0,
-        "Indexing starts at zero, so four elements occupy indices 0 to 3.",
+        "Negative indexing starts at the end. For a four-item list, a[-1] and a[3] read the same item. Index 4 is outside the list.",
       ),
       question(
         "A maximum starts at zero. Which input reveals the bug?",
@@ -264,22 +259,22 @@ export const course = [
         [[[650, 270]], 170],
       ],
       "Add the excess for each individual shift longer than 480 minutes.",
-      "let extra = 0;\nfor (const minutes of shifts) {\n  if (minutes > 480) extra += minutes - 480;\n}\nreturn extra;",
+      "extra = 0\nfor minutes in shifts:\n    if minutes > 480:\n        extra += minutes - 480\nreturn extra",
     ),
   },
   {
     slug: "records",
-    title: "Working with records",
+    title: "Reading dictionaries",
     minutes: 22,
     goal: "Select useful fields from real-world data while preserving the original order.",
     notes: [
       [
         "Name the fields",
-        "An object groups related values under named keys. For const job = { city: 'Leeds', open: true }, job.city reads the city. An array of objects lets you handle many records with the same fields.",
+        "A dictionary groups related values under named keys. If job = {'city': 'Leeds', 'open': True}, then job['city'] gives 'Leeds'. You can put several job dictionaries in a list and visit each with a loop.",
       ],
       [
         "Build a result list",
-        "Create a fresh array with const result = []. Each call to result.push(value) adds a value to the end. const prevents reassigning result but still lets you add to it.",
+        "Start with an empty list using result = []. Each call to result.append(value) adds one item to the end. Create the list before the loop so each new item joins the earlier ones.",
       ],
       [
         "Separate selection from output",
@@ -287,11 +282,11 @@ export const course = [
       ],
     ],
     example:
-      "function solve(jobs) {\n  const cities = [];\n  for (const job of jobs) {\n    if (job.open) cities.push(job.city);\n  }\n  return cities;\n}\n\nsolve([{city: 'York', open: true}]);",
+      "def solve(jobs):\n    cities = []\n    for job in jobs:\n        if job['open']:\n            cities.append(job['city'])\n    return cities\n\nsolve([{'city': 'York', 'open': True}])",
     trace:
       "The only job is open, so the function appends its city to the new list. The result is ['York']. The original job still has both fields.",
     pitfall:
-      "push returns the new length. Call it as a statement, then return the finished list after the loop.",
+      "append changes the list in place and returns None. Writing cities = cities.append('York') would replace the name cities with None.",
     practice: exercise(
       "Affordable rooms",
       "rooms, budget",
@@ -320,21 +315,21 @@ export const course = [
         ],
         [[[{ name: "B", rent: 30 }], 29], []],
       ],
-      "Compare room.rent with budget before appending room.name.",
-      "const names = [];\nfor (const room of rooms) {\n  if (room.rent <= budget) names.push(room.name);\n}\nreturn names;",
+      "Compare room['rent'] with budget before appending room['name'].",
+      "names = []\nfor room in rooms:\n    if room['rent'] <= budget:\n        names.append(room['name'])\nreturn names",
     ),
     questions: [
       question(
-        "Given a non-empty array of jobs, which expression reads the first city?",
-        ["jobs.city[0]", "jobs[0].city", "jobs[1].city"],
+        "Given a non-empty list of job dictionaries, how do you read the first city?",
+        ["jobs['city'][0]", "jobs[0]['city']", "jobs[1]['city']"],
         1,
-        "Select the first object by index, then read its field.",
+        "Index 0 selects the first dictionary. The key 'city' reads the field from that dictionary.",
       ),
       question(
-        "After const a = ['A']; what does a.push('B') return?",
-        ["2", "'B'", "['A', 'B']"],
+        "If a = ['A'], what does a.append('B') return?",
+        ["None", "'B'", "['A', 'B']"],
         0,
-        "The array has two items after the append. The return value is its new length.",
+        "The list now contains two items, but the append method itself returns None.",
       ),
       question(
         "A scan keeps every open job in input order. The cities are York, Bath, York and all jobs are open. What comes back?",
@@ -381,34 +376,34 @@ export const course = [
         ],
       ],
       "Both tests belong in the same condition. Append only the code.",
-      "const codes = [];\nfor (const event of events) {\n  if (event.places > 0 && event.fee <= limit) codes.push(event.code);\n}\nreturn codes;",
+      "codes = []\nfor event in events:\n    if event['places'] > 0 and event['fee'] <= limit:\n        codes.append(event['code'])\nreturn codes",
     ),
   },
   {
     slug: "lookups",
-    title: "Strings, sets and maps",
+    title: "Strings, sets and counts",
     minutes: 25,
     goal: "Clean messy text, spot duplicates and count repeated keys.",
     notes: [
       [
         "Make a consistent key",
-        "A string is a sequence of characters. The method trim() removes spaces at the ends. toLowerCase() returns a lower-case copy. Chain these methods so that ' Lee ' and 'LEE' have the same key. Only combine values when the brief says they are equivalent.",
+        "The string method strip() removes spaces from both ends. The method lower() gives a lower-case copy. Chaining them in name.strip().lower() turns both ' Lee ' and 'LEE' into 'lee'. Only combine spellings when the brief calls for it.",
       ],
       [
         "Remember what you have seen",
-        "Use const seen = new Set() for membership. seen.add(key) stores a key once, seen.has(key) tests membership and seen.size counts distinct keys. A set is useful when you only need to know whether something occurred.",
+        "Create an empty set with seen = set(). The method seen.add(key) stores a key once. Test membership with key in seen and count distinct entries with len(seen). The expression if key skips empty strings.",
       ],
       [
-        "Count with a map",
-        "A Map pairs each key with a value. counts.get(key) returns undefined for a missing key. Use ?? 0 to supply zero in that case. Then counts.set(key, value) writes the new count. One scan with typical constant-time lookups avoids a second scan per item.",
+        "Count with a dictionary",
+        "Start with counts = {}. For each name, counts.get(key, 0) reads its count or gives zero for a new key. Add one and save the result in counts[key]. Each update costs constant time on average, so you can count a list in one pass.",
       ],
     ],
     example:
-      "function solve(names) {\n  const counts = new Map();\n  for (const name of names) {\n    const key = name.trim().toLowerCase();\n    counts.set(key, (counts.get(key) ?? 0) + 1);\n  }\n  return counts.get('lee') ?? 0;\n}\n\nsolve(['Lee', 'Sam', ' LEE ']);",
+      "def solve(names):\n    counts = {}\n    for name in names:\n        key = name.strip().lower()\n        counts[key] = counts.get(key, 0) + 1\n    return counts.get('lee', 0)\n\nsolve(['Lee', 'Sam', ' LEE '])",
     trace:
       "The keys are lee, sam and lee. The first lee starts with zero. The second reads one and writes two. The result is 2.",
     pitfall:
-      "String methods return new strings. Calling name.trim() on its own leaves name unchanged.",
+      "String methods return new strings. Calling name.strip() on its own leaves name unchanged.",
     practice: exercise(
       "Unique attendees",
       "emails",
@@ -419,27 +414,31 @@ export const course = [
         [[[" ", ""]], 0],
         [[["x", "X", " y "]], 2],
       ],
-      "Add each non-empty cleaned address to a Set, then read its size.",
-      "const seen = new Set();\nfor (const email of emails) {\n  const key = email.trim().toLowerCase();\n  if (key !== '') seen.add(key);\n}\nreturn seen.size;",
+      "Add each non-empty cleaned address to a set, then call len on it.",
+      "seen = set()\nfor email in emails:\n    key = email.strip().lower()\n    if key:\n        seen.add(key)\nreturn len(seen)",
     ),
     questions: [
       question(
         "Which structure directly stores a frequency for every name?",
-        ["A single Boolean", "A Set of names", "A Map from name to count"],
+        [
+          "A single Boolean",
+          "A set of names",
+          "A dictionary of counts by name",
+        ],
         2,
-        "A map lets each distinct key carry its own running value.",
+        "A dictionary keeps a separate count for each distinct key.",
       ),
       question(
-        "What is the size of a Set after adding 'A', 'a', 'A' without cleaning?",
+        "How many items are in a set after adding 'A', 'a', 'A' without cleaning?",
         ["1", "2", "3"],
         1,
         "The two capital versions share one key. The lower-case version has its own key.",
       ),
       question(
-        "What does counts.get('x') ?? 0 give when x is missing?",
-        ["0", "1", "undefined"],
+        "What does counts.get('x', 0) return when the key 'x' is missing?",
+        ["0", "1", "None"],
         0,
-        "The lookup gives undefined, so the fallback supplies zero.",
+        "The second argument tells get which value to use for a missing key.",
       ),
     ],
     mock: exercise(
@@ -454,7 +453,7 @@ export const course = [
         [[["x", "x", "y", "y"]], "x"],
       ],
       "Check membership before adding a key. You can return as soon as you find a repeat.",
-      "const seen = new Set();\nfor (const code of codes) {\n  const key = code.trim().toLowerCase();\n  if (key === '') continue;\n  if (seen.has(key)) return key;\n  seen.add(key);\n}\nreturn '';",
+      "seen = set()\nfor code in codes:\n    key = code.strip().lower()\n    if not key:\n        continue\n    if key in seen:\n        return key\n    seen.add(key)\nreturn ''",
     ),
   },
   {
@@ -465,11 +464,11 @@ export const course = [
     notes: [
       [
         "Check the ordering",
-        "Binary search needs a condition that goes from false to true at most once. In a list sorted from smallest to largest, every value after the first qualifying entry must also qualify. This lets you discard a whole group after checking one value.",
+        "Binary search needs a boundary. With prices in ascending order, entries below your target come first and those at or above it follow. Checking just one price rules out a whole group. If the input is unsorted, you lose that guarantee.",
       ],
       [
         "Keep two boundaries",
-        "Start lo at 0 and hi at the array length. Positions below lo are too small. Positions from hi onwards qualify. While lo < hi, round (lo + hi) / 2 down with Math.floor to get a valid middle index.",
+        "Start lo at 0 and hi at len(values). Positions below lo are too small. Positions from hi onwards qualify. The loop while lo < hi runs as long as there are candidates left. Use (lo + hi) // 2 to round the middle index down to an integer.",
       ],
       [
         "Shrink the unknown range",
@@ -477,7 +476,7 @@ export const course = [
       ],
     ],
     example:
-      "function solve(values, target) {\n  let lo = 0;\n  let hi = values.length;\n  while (lo < hi) {\n    const mid = Math.floor((lo + hi) / 2);\n    if (values[mid] >= target) hi = mid;\n    else lo = mid + 1;\n  }\n  return lo;\n}\n\nsolve([2, 5, 5, 8], 5);",
+      "def solve(values, target):\n    lo = 0\n    hi = len(values)\n    while lo < hi:\n        mid = (lo + hi) // 2\n        if values[mid] >= target:\n            hi = mid\n        else:\n            lo = mid + 1\n    return lo\n\nsolve([2, 5, 5, 8], 5)",
     trace:
       "The middle indices are 2, 1 and 0. Both fives qualify, so hi falls to 1. The value 2 fails, moving lo to 1. The result points to the first five.",
     pitfall:
@@ -494,7 +493,7 @@ export const course = [
         [[[1, 4, 4], 2], 1],
       ],
       "Change the comparison in the worked example to >. Translate a final index equal to the length into -1.",
-      "let lo = 0;\nlet hi = times.length;\nwhile (lo < hi) {\n  const mid = Math.floor((lo + hi) / 2);\n  if (times[mid] > now) hi = mid;\n  else lo = mid + 1;\n}\nif (lo === times.length) return -1;\nreturn lo;",
+      "lo = 0\nhi = len(times)\nwhile lo < hi:\n    mid = (lo + hi) // 2\n    if times[mid] > now:\n        hi = mid\n    else:\n        lo = mid + 1\nif lo == len(times):\n    return -1\nreturn lo",
     ),
     questions: [
       question(
@@ -527,8 +526,8 @@ export const course = [
         [[[4, 4], 4], 2],
         [[[1, 3, 9], 8], 2],
       ],
-      "The first unaffordable fare has an index equal to the number of affordable fares. The array length works if all qualify.",
-      "let lo = 0;\nlet hi = fares.length;\nwhile (lo < hi) {\n  const mid = Math.floor((lo + hi) / 2);\n  if (fares[mid] > budget) hi = mid;\n  else lo = mid + 1;\n}\nreturn lo;",
+      "The first unaffordable fare has an index equal to the number of affordable fares. The list length works if all qualify.",
+      "lo = 0\nhi = len(fares)\nwhile lo < hi:\n    mid = (lo + hi) // 2\n    if fares[mid] > budget:\n        hi = mid\n    else:\n        lo = mid + 1\nreturn lo",
     ),
   },
   {
@@ -543,15 +542,15 @@ export const course = [
       ],
       [
         "Reuse the overlap",
-        "In a for loop, let i = 0 sets the starting index, i < values.length checks whether to continue, and i++ advances one place. Add the value at i. Once i reaches k, subtract the value at i - k because it has left the window.",
+        "The slice values[:k] takes the first k items. Use sum(values[:k]) for the first total. Then range(k, len(values)) gives each new index i from k to the end of the list. Add the value at i and subtract the one at i - k as it leaves the window.",
       ],
       [
         "Check only full windows",
-        "The first full window ends at index k - 1. From there keep the best sum with Math.max or Math.min. Start with the first complete sum or use -Infinity for a maximum and Infinity for a minimum. Each value enters and leaves at most once, so the work is O(n).",
+        "Set best to the first complete sum so an all-negative list still works. After each slide, keep the better total with max or min. Every item enters the window once and leaves at most once, so the full scan takes O(n) time.",
       ],
     ],
     example:
-      "function solve(values, k) {\n  let sum = 0;\n  let best = -Infinity;\n  for (let i = 0; i < values.length; i++) {\n    sum += values[i];\n    if (i >= k) sum -= values[i - k];\n    if (i >= k - 1) best = Math.max(best, sum);\n  }\n  return best;\n}\n\nsolve([4, 3, 8], 2);",
+      "def solve(values, k):\n    total = sum(values[:k])\n    best = total\n    for i in range(k, len(values)):\n        total += values[i] - values[i - k]\n        best = max(best, total)\n    return best\n\nsolve([4, 3, 8], 2)",
     trace:
       "The first full sum is 7. Add 8 and remove 4 to get 11. Keeping the larger total gives 11. Here k is always between 1 and the list length.",
     pitfall:
@@ -566,8 +565,8 @@ export const course = [
         [[[2, 2, 2, 9]], 6],
         [[[9, 1, 2, 0, 8]], 3],
       ],
-      "Use a fixed width of three. Compare full sums with Math.min.",
-      "let sum = 0;\nlet best = Infinity;\nfor (let i = 0; i < prices.length; i++) {\n  sum += prices[i];\n  if (i >= 3) sum -= prices[i - 3];\n  if (i >= 2) best = Math.min(best, sum);\n}\nreturn best;",
+      "Start with the first three days. Compare full sums with min after each slide.",
+      "total = sum(prices[:3])\nbest = total\nfor i in range(3, len(prices)):\n    total += prices[i] - prices[i - 3]\n    best = min(best, total)\nreturn best",
     ),
     questions: [
       question(
@@ -601,7 +600,7 @@ export const course = [
         [[[0, 0, 1, 2, 4], 3], 2],
       ],
       "Update the index only for a strictly larger sum. The start of a window ending at i is i - k + 1.",
-      "let best = -Infinity;\nlet start = 0;\nlet sum = 0;\nfor (let i = 0; i < visits.length; i++) {\n  sum += visits[i];\n  if (i >= k) sum -= visits[i - k];\n  if (i >= k - 1 && sum > best) {\n    start = i - k + 1;\n    best = sum;\n  }\n}\nreturn start;",
+      "total = sum(visits[:k])\nbest = total\nstart = 0\nfor i in range(k, len(visits)):\n    total += visits[i] - visits[i - k]\n    if total > best:\n        start = i - k + 1\n        best = total\nreturn start",
     ),
   },
   {
@@ -616,15 +615,15 @@ export const course = [
       ],
       [
         "Rank the candidates",
-        "The array method sort changes the array it runs on. Build a fresh shortlist first. In sort((a, b) => a.cost - b.cost), the arrow defines a comparison function. A negative result puts a first. Reverse the subtraction for descending order. If the result is zero, || can fall back to a second numeric comparison.",
+        "The list method sort rearranges the list in place. Pass a key function that gives each item a ranking. The expression lambda r: (r['cost'], r['id']) produces a pair of values called a tuple. Python compares costs first and uses the ID to break ties. To put higher scores first, use the negative score as your first key.",
       ],
       [
         "Return just the requested fields",
-        "slice(0, limit) copies at most limit items from the start. map(item => item.id) returns a new array containing one ID per item. Explain the cost to an interviewer. For n inputs and m qualifying records, a scan costs O(n) and a typical comparison sort costs O(m log m).",
+        "The slice ranked[:limit] keeps at most limit items from the front. A list comprehension such as [r['id'] for r in ranked] collects one ID per record. For n records and m matches, filtering costs O(n) and sorting the matches typically costs O(m log m).",
       ],
     ],
     example:
-      "function solve(rooms, limit) {\n  const open = [];\n  for (const room of rooms) {\n    if (room.open) open.push(room);\n  }\n  open.sort((a, b) => a.cost - b.cost || a.id - b.id);\n  return open.slice(0, limit).map(room => room.id);\n}",
+      "def solve(rooms, limit):\n    ranked = []\n    for room in rooms:\n        if room['open']:\n            ranked.append(room)\n    ranked.sort(key=lambda r: (r['cost'], r['id']))\n    return [r['id'] for r in ranked[:limit]]",
     trace:
       "Suppose rooms 3 and 1 both cost £40 and room 2 costs £35. If all are open, a limit of two returns [2, 1]. The lower ID breaks the tie.",
     pitfall:
@@ -658,29 +657,29 @@ export const course = [
         ],
         [[[{ id: 9, score: 3, submitted: true }], 0], []],
       ],
-      "Select submitted teams, compare b.score - a.score first, then use a.id - b.id.",
-      "const entries = [];\nfor (const team of teams) {\n  if (team.submitted) entries.push(team);\n}\nentries.sort((a, b) => b.score - a.score || a.id - b.id);\nreturn entries.slice(0, limit).map(team => team.id);",
+      "Keep submitted teams. Sort by negative score first and use the original ID as the second key.",
+      "teams_in = []\nfor team in teams:\n    if team['submitted']:\n        teams_in.append(team)\nteams_in.sort(key=lambda t: (-t['score'], t['id']))\nreturn [t['id'] for t in teams_in[:limit]]",
     ),
     questions: [
       question(
-        "Which comparison puts higher scores first, then smaller IDs?",
+        "Which sort key puts higher scores first, then smaller IDs?",
         [
-          "a.score - b.score || a.id - b.id",
-          "b.score - a.score || b.id - a.id",
-          "b.score - a.score || a.id - b.id",
+          "lambda t: (t['score'], t['id'])",
+          "lambda t: (-t['score'], -t['id'])",
+          "lambda t: (-t['score'], t['id'])",
         ],
         2,
-        "Reverse the score subtraction to rank high scores first. Keep IDs ascending.",
+        "A score of 9 becomes -9 and sorts before -8. Leaving the IDs positive keeps them in ascending order for tied teams.",
       ),
       question(
         "What happens when you sort a fresh shortlist of records?",
         [
           "The original list is also reordered",
           "Only the shortlist changes order",
-          "Both arrays become empty",
+          "Both lists become empty",
         ],
         1,
-        "The arrays have independent ordering, even when they reference the same objects.",
+        "The lists have independent ordering, even when both contain the same dictionaries.",
       ),
       question(
         "Which test best checks that ranking happens before a limit of one is applied?",
@@ -695,8 +694,8 @@ export const course = [
     ],
     mock: exercise(
       "Internship matches",
-      "roles, maxTravel, limit",
-      "Each role has a unique numeric id, travel time in minutes and a fit score. Keep roles within maxTravel inclusive. Sort by highest fit, then shortest travel, then lowest id. Return at most limit IDs. The limit is a non-negative integer.",
+      "roles, max_travel, limit",
+      "Each role has a unique numeric id, travel time in minutes and a fit score. Keep roles within max_travel inclusive. Sort by highest fit, then shortest travel, then lowest id. Return at most limit IDs. The limit is a non-negative integer.",
       [
         [
           [
@@ -737,8 +736,8 @@ export const course = [
         ],
         [[[{ id: 1, travel: 9, fit: 10 }], 8, 3], []],
       ],
-      "Filter on travel time first. Use three comparisons in priority order before slicing and mapping.",
-      "const selected = [];\nfor (const role of roles) {\n  if (role.travel <= maxTravel) selected.push(role);\n}\nselected.sort((a, b) => b.fit - a.fit || a.travel - b.travel || a.id - b.id);\nreturn selected.slice(0, limit).map(role => role.id);",
+      "Filter on travel time first. Sort by a tuple of three values in priority order, then slice and extract the IDs.",
+      "selected = []\nfor role in roles:\n    if role['travel'] <= max_travel:\n        selected.append(role)\nselected.sort(key=lambda r: (-r['fit'], r['travel'], r['id']))\nreturn [r['id'] for r in selected[:limit]]",
     ),
   },
 ];

@@ -11,13 +11,15 @@ import {
 import { timeline, due, londonDate } from "@/lib/planner";
 import { rows, goalOf, type Notebook } from "@/lib/notebook";
 import { roles, type Session } from "@/lib/types";
-import { challenges } from "@/lib/challenges";
+import { challenges, isFreeChallenge } from "@/lib/challenges";
 import { rolePool, packs } from "@/lib/studio";
 export default function Plan({
+  premium,
   book,
   sessions,
   weak,
 }: {
+  premium: boolean;
   book: Notebook;
   sessions: Session[];
   weak?: { skill: string; href: string };
@@ -28,7 +30,9 @@ export default function Plan({
   const answers = rows(book, "interview").flatMap((a) => a.value.answered),
     solved = new Set(rows(book, "code").map((x) => x.id)),
     question = rolePool(goal.role).find((q) => !answers.includes(q.id));
-  const task = challenges.find((t) => !solved.has(t.id)),
+  const task = challenges.find(
+      (t) => (premium || isFreeChallenge(t.id)) && !solved.has(t.id),
+    ),
     resume = sessions.find((s) => !s.end && !s.game);
   const today = londonDate(),
     days = new Set([
@@ -68,7 +72,7 @@ export default function Plan({
   };
   const code = {
     title: task ? task.title : "Start a team project",
-    href: task ? "/coding/challenges/" + task.id : "/coding/hackathons",
+    href: task ? "/coding/python/" + task.id : "/coding/hackathons",
     desc: task
       ? task.concept + " · " + task.minutes + " min"
       : "Choose a hackathon brief and rehearse your pitch.",

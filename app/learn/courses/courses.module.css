@@ -153,6 +153,22 @@
   overflow-wrap: anywhere;
   line-height: 1.6;
 }
+.sheet .trace {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid #536787;
+  color: #a4f5dd;
+}
+.trace pre {
+  margin: 10px 0;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: #081933;
+}
+.sheet .trace p {
+  color: #edf5ff;
+  font-size: 15px;
+}
 .sheet fieldset {
   min-width: 0;
 }

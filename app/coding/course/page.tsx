@@ -3,7 +3,6 @@ import {
   ArrowRight,
   ChevronRight,
   Check,
-  LockKeyhole,
   BookOpen,
   Code2,
   ClipboardCheck,
@@ -11,11 +10,15 @@ import {
 } from "lucide-react";
 import { course, canStudy, taster } from "@/lib/course";
 import { nextSection, progressOf } from "@/lib/courseProgress";
-import { notebook, viewer } from "@/lib/store";
+import { notebook, storageReady, viewer } from "@/lib/store";
 
 export default async function Page() {
-  const user = await viewer(),
-    book = await notebook(user.owner);
+  const user = storageReady
+    ? await viewer()
+    : { owner: "", premium: false, user: null };
+  const book = storageReady
+    ? await notebook(user.owner)
+    : { rev: 0, items: [] };
   const next = nextSection(book);
   const finished = course.filter(
     (s) => progressOf(book, s.slug).step === 3,
@@ -27,10 +30,11 @@ export default async function Page() {
       <div className="courseIntro">
         <div>
           <div className="eyebrow">Code lab · Guided course</div>
-          <h1>JavaScript for interviews</h1>
+          <h1>Python for interviews</h1>
           <p>
-            Start with your first function. Finish by building a tool that ranks
-            internship matches.
+            Go from writing your first function to ranking internship matches.
+            Read all eight lessons and worked examples for free. The first
+            practice task and mock test are free too.
           </p>
         </div>
         <div className="courseKey">
@@ -71,15 +75,15 @@ export default async function Page() {
             <h2>
               {next
                 ? upgrade
-                  ? "Taster complete"
+                  ? "Free mock passed"
                   : next.title
                 : "Course complete"}
             </h2>
             <p>
               {upgrade
-                ? "Continue with " +
+                ? "Read " +
                   next.title +
-                  " and work towards the final project."
+                  " next. Premium adds the remaining seven practice tasks and mock tests."
                 : next
                   ? progressOf(book, next.slug).step
                     ? "Pick up at " +
@@ -93,17 +97,13 @@ export default async function Page() {
             <Link
               className="btn"
               href={
-                !next
-                  ? "/coding/hackathons"
-                  : upgrade
-                    ? "/pricing#premium"
-                    : "/coding/course/" + next.slug
+                !next ? "/coding/hackathons" : "/coding/course/" + next.slug
               }
             >
               {!next
                 ? "Browse projects"
                 : upgrade
-                  ? "See Premium"
+                  ? "Read next lesson"
                   : progressOf(book, next.slug).step
                     ? "Resume section"
                     : user.premium
@@ -119,14 +119,21 @@ export default async function Page() {
               the mock, including the coding task. Retake it as often as you
               like.
             </p>
-            {!user.user && (
+            {!storageReady ? (
               <p>
-                Guest progress stays in this browser for 30 days.{" "}
-                <Link className="link" href="/signup">
-                  Create an account
-                </Link>{" "}
-                to start a separate synced record.
+                You can complete the free mock now. Progress lasts until you
+                leave or refresh the lesson.
               </p>
+            ) : (
+              !user.user && (
+                <p>
+                  Guest progress stays in this browser for 30 days.{" "}
+                  <Link className="link" href="/signup">
+                    Create an account
+                  </Link>{" "}
+                  to start a separate synced record.
+                </p>
+              )
             )}
           </div>
         </aside>
@@ -159,7 +166,7 @@ export default async function Page() {
                 <span className="courseTag">
                   {locked ? (
                     <>
-                      <LockKeyhole size={13} /> Premium
+                      <BookOpen size={13} /> Free notes
                     </>
                   ) : step === 3 ? (
                     "Review"

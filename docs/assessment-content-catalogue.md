@@ -15,7 +15,9 @@ The built-in bank contains 520 base exercises. There are 382 fixed questions and
 
 Focus mocks use submitted attempts. Rank eligible category and skill pairs by misses divided by attempts plus two, using the added two to dampen small samples. Reserve up to half the set, rounded up, for up to three skills with errors. Use normal pathway mixing for the remaining places. This is a study aid. It has no validated predictive score.
 
-The four level columns count base exercises. Easy means direct application or a single pattern. Medium combines conditions or transformations. Hard uses multi-stage reasoning, conditioning or discounting. Expert requires recurrences, continuous densities or stopping-time analysis. Pilot these assignments before use. Technical knowledge in the practice bank is separate from 32 spoken technical prompts. Interviews also have 60 behavioural, five motivation, five strengths and three case prompts. This gives 105 prompts across five types. Eight role packs select from the same bank. Code lab adds eight teaching chapters, 19 independent JavaScript challenges with test cases and four hackathon project briefs. These are counted separately from the assessment inventory.
+The four level columns count base exercises. Easy means direct application or a single pattern. Medium combines conditions or transformations. Hard uses multi-stage reasoning, conditioning or discounting. Expert requires recurrences, continuous densities or stopping-time analysis. Pilot these assignments before use. Technical knowledge in the practice bank is separate from 32 spoken technical prompts. Interviews also have 60 behavioural, five motivation, five strengths and three case prompts. This gives 105 prompts across five types. Eight role packs select from the same bank.
+
+The coding section is separate from the assessment inventory. It includes eight Python lessons, 10 free walkthroughs, 45 challenges with runnable tests and four hackathon briefs. The first two challenges in each of the four tracks are free. Premium unlocks the remaining 37 challenges.
 
 ## Examples and validation
 

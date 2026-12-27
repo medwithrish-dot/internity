@@ -78,8 +78,7 @@ export default function Classroom({
     choose(null);
     window.scrollTo({ top: 0 });
   }
-  const next =
-    active?.steps.findIndex((_, i) => i !== index && !done(active.id, i)) ?? -1;
+  const missing = active?.steps.findIndex((_, i) => !done(active.id, i)) ?? -1;
   return (
     <main className={s.shell}>
       <Link className="link" href={active ? "/learn/courses" : "/learn"}>
@@ -91,9 +90,13 @@ export default function Classroom({
           <div className={s.intro}>
             <div>
               <span>
-                {active.group} · {active.level}
+                Free course · {active.group} · {active.level}
               </span>
               <h1>{active.title}</h1>
+              <p>
+                Open any lesson for free. Answer the checks to track your
+                progress in this browser.
+              </p>
             </div>
             <small>
               {active.steps.filter((_, i) => done(active.id, i)).length} of{" "}
@@ -127,8 +130,23 @@ export default function Classroom({
               <h2>{lesson.title}</h2>
               <p>{lesson.idea}</p>
               <figure>
-                <figcaption>Worked example</figcaption>
-                <pre>{lesson.worked}</pre>
+                <figcaption>
+                  {lesson.trace
+                    ? "Python · Predict the output"
+                    : "Worked example"}
+                </figcaption>
+                <pre>
+                  <code>{lesson.worked}</code>
+                </pre>
+                {lesson.trace && (
+                  <details className={s.trace}>
+                    <summary>Show the output and trace</summary>
+                    <pre>
+                      <code>{lesson.trace.output}</code>
+                    </pre>
+                    <p>{lesson.trace.explanation}</p>
+                  </details>
+                )}
               </figure>
               <fieldset>
                 <legend>{lesson.question}</legend>
@@ -174,28 +192,29 @@ export default function Classroom({
                   visible until you leave this page.
                 </small>
               )}
-              {(choice === lesson.answer || done(active.id, index)) && (
-                <div className={s.actions}>
-                  {next < 0 ? (
-                    <>
-                      <strong>Course complete</strong>
-                      <Link className="btn" href={active.practice[1]}>
-                        {active.practice[0]}{" "}
-                        <ArrowRight size={17} aria-hidden />
-                      </Link>
-                    </>
-                  ) : (
-                    <button
-                      type="button"
-                      className="btn"
-                      onClick={() => jump(next)}
-                    >
-                      Next unfinished lesson{" "}
-                      <ArrowRight size={17} aria-hidden />
-                    </button>
-                  )}
-                </div>
-              )}
+              <div className={s.actions}>
+                {index + 1 < active.steps.length ? (
+                  <button
+                    type="button"
+                    className="btn"
+                    onClick={() => jump(index + 1)}
+                  >
+                    Next lesson <ArrowRight size={17} aria-hidden />
+                  </button>
+                ) : missing >= 0 && missing !== index ? (
+                  <button
+                    type="button"
+                    className="btn alt"
+                    onClick={() => jump(missing)}
+                  >
+                    Return to lesson {missing + 1}
+                  </button>
+                ) : null}
+                {missing < 0 && <strong>Course complete</strong>}
+                <Link className="link" href={active.practice[1]}>
+                  {active.practice[0]} <ArrowRight size={17} aria-hidden />
+                </Link>
+              </div>
             </article>
           </div>
         </>
@@ -203,11 +222,11 @@ export default function Classroom({
         <>
           <div className={s.intro}>
             <div>
-              <span>Independent study · {catalogue.length} short courses</span>
+              <span>Independent study · {catalogue.length} free courses</span>
               <h1>Finance and tech crash courses</h1>
               <p>
-                Work through an example, check your reasoning and take the next
-                step in the practice lab.
+                Every lesson, worked example and knowledge check is free. Choose
+                a topic and start anywhere.
               </p>
             </div>
             <div className={s.score}>
@@ -258,12 +277,14 @@ export default function Classroom({
         <Link href="/learn/finance" className="link">
           Finance handbook <ArrowRight size={16} />
         </Link>
-        <Link href="/coding/challenges" className="link">
-          Coding challenges <ArrowRight size={16} />
+        <Link href="/coding/python" className="link">
+          Python challenges <ArrowRight size={16} />
         </Link>
-        <Link href="/coding/course" className="link">
-          JavaScript course <ArrowRight size={16} />
-        </Link>
+        {active?.id !== "python" && (
+          <Link href="/learn/courses?course=python" className="link">
+            First Python function <ArrowRight size={16} />
+          </Link>
+        )}
       </div>
       <details>
         <summary>Further reading</summary>
@@ -276,10 +297,7 @@ export default function Classroom({
           <a href="https://www.investor.gov/introduction-investing">
             Investor.gov introduction to investing
           </a>
-          ,{" "}
-          <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide">
-            MDN JavaScript Guide
-          </a>{" "}
+          , <a href="https://docs.python.org/3/tutorial/">Python tutorial</a>{" "}
           and{" "}
           <a href="https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/">
             MIT Introduction to Algorithms

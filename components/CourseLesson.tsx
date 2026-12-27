@@ -10,7 +10,6 @@ import {
   Check,
   ClipboardCheck,
   Code2,
-  Lightbulb,
   LockKeyhole,
   Play,
   RotateCcw,
@@ -19,7 +18,8 @@ import {
 import type { Lesson } from "@/lib/course";
 import type { CourseResult } from "@/lib/courseProgress";
 import type { CourseProgress } from "@/lib/notebook";
-import type { TestOutput } from "@/lib/runCode";
+import type { TestOutput } from "@/lib/runPython";
+import CourseNotes from "@/app/coding/course/CourseNotes";
 import { post } from "@/lib/post";
 import { format } from "@/lib/types";
 import { useCodeRunner } from "@/lib/useCodeRunner";
@@ -33,6 +33,7 @@ type Report = NonNullable<CourseResult["report"]>;
 type Props = {
   lesson: Lesson;
   initial: CourseProgress;
+  preview: boolean;
   number: number;
   total: number;
   next: { slug: string; title: string; locked: boolean } | null;
@@ -53,14 +54,33 @@ function Stopwatch({ started }: { started: number }) {
   );
 }
 
+// Match the literals learners can paste into Python, including nested records.
+function pythonLiteral(value: unknown): string {
+  if (value === true) return "True";
+  if (value === false) return "False";
+  if (value == null) return "None";
+  if (Array.isArray(value))
+    return "[" + value.map(pythonLiteral).join(", ") + "]";
+  if (typeof value === "object") {
+    return (
+      "{" +
+      Object.entries(value)
+        .map(([k, v]) => JSON.stringify(k) + ": " + pythonLiteral(v))
+        .join(", ") +
+      "}"
+    );
+  }
+  return JSON.stringify(value);
+}
+
 function Example({ task }: { task: Lesson["mock"] }) {
   const example = task.tests[0];
   return (
     <pre className="courseCode">
       {"solve(" +
-        example.args.map((x) => JSON.stringify(x)).join(", ") +
-        ")\n// Returns " +
-        JSON.stringify(example.expected)}
+        example.args.map(pythonLiteral).join(", ") +
+        ")\n# Returns " +
+        pythonLiteral(example.expected)}
     </pre>
   );
 }
@@ -88,11 +108,11 @@ function Results({
           </summary>
           <pre>
             {"solve(" +
-              task.tests[i].args.map((x) => JSON.stringify(x)).join(", ") +
+              task.tests[i].args.map(pythonLiteral).join(", ") +
               ")\nExpected " +
-              JSON.stringify(task.tests[i].expected) +
+              pythonLiteral(task.tests[i].expected) +
               "\n" +
-              (t.error || "Received " + t.actual) +
+              (t.error || "Received " + pythonLiteral(JSON.parse(t.actual))) +
               (t.logs.length ? "\n" + t.logs.join("\n") : "")}
           </pre>
         </details>
@@ -104,6 +124,7 @@ function Results({
 export default function CourseLesson({
   lesson,
   initial,
+  preview,
   number,
   total,
   next,
@@ -163,6 +184,7 @@ export default function CourseLesson({
       const result: CourseResult = await post(
         {
           slug: lesson.slug,
+          preview: preview ? progress : undefined,
           action,
           answers: action === "submit" ? answers : undefined,
           codePassed,
@@ -175,7 +197,7 @@ export default function CourseLesson({
         top.current?.focus({ preventScroll: true });
         top.current?.scrollIntoView({ block: "start" });
       } else if (action === "notes") go(1);
-      router.refresh();
+      if (!preview) router.refresh();
     } catch (error) {
       notice((error as Error).message);
     } finally {
@@ -223,6 +245,11 @@ export default function CourseLesson({
       <h1 ref={top} tabIndex={-1}>
         {lesson.title}
       </h1>
+      {preview && (
+        <small>
+          Free preview · Progress lasts until you leave or refresh this lesson.
+        </small>
+      )}
       <div className="courseTabs panel" role="group" aria-label="Section steps">
         {stages.map((label, i) => {
           const Icon =
@@ -256,30 +283,7 @@ export default function CourseLesson({
       <div className="courseBody" key={stage + "-" + !!report}>
         {stage === 0 ? (
           <div className="courseColumns">
-            <article className="panel stack courseNotes">
-              <span className="eyebrow">
-                Notes · {lesson.notes.length} key ideas
-              </span>
-              {lesson.notes.map(([title, text], i) => (
-                <div key={title}>
-                  <h2>
-                    {i + 1}. {title}
-                  </h2>
-                  <p>{text}</p>
-                </div>
-              ))}
-            </article>
-            <aside className="panel stack courseNotes">
-              <span className="eyebrow">Worked example</span>
-              <pre className="courseCode">{lesson.example}</pre>
-              <p>{lesson.trace}</p>
-              <div className="courseTip">
-                <b className="row">
-                  <Lightbulb size={18} /> Watch out
-                </b>
-                <p>{lesson.pitfall}</p>
-              </div>
-            </aside>
+            <CourseNotes lesson={lesson} />
             <div className="courseContinue">
               <button className="btn" disabled={busy} onClick={moveToPractice}>
                 Continue to practice <ArrowRight size={17} />
@@ -298,7 +302,7 @@ export default function CourseLesson({
                 {report.passed
                   ? next
                     ? next.locked
-                      ? "You’ve finished the free taster. Premium opens the remaining sections."
+                      ? "You’ve passed the free mock. All remaining lessons are free to read. Premium adds the practice tasks and mock tests."
                       : "Next up · " + next.title
                     : "You’ve passed every section. Try a team project next."
                   : "You need three marks, including a working solution. Review the explanations and try again."}
@@ -310,15 +314,13 @@ export default function CourseLesson({
                     href={
                       !next
                         ? "/coding/hackathons"
-                        : next.locked
-                          ? "/pricing#premium"
-                          : "/coding/course/" + next.slug
+                        : "/coding/course/" + next.slug
                     }
                   >
                     {!next
                       ? "Browse projects"
                       : next.locked
-                        ? "See Premium"
+                        ? "Read next lesson"
                         : "Next section"}{" "}
                     <ArrowRight size={16} />
                   </Link>
@@ -420,7 +422,7 @@ export default function CourseLesson({
             <section className="panel stack courseEditor">
               {practiceMode ? (
                 <div className="row spread">
-                  <b>practice.js</b>
+                  <b>practice.py</b>
                   <button
                     className="link"
                     disabled={busy}
@@ -446,7 +448,7 @@ export default function CourseLesson({
                 <small>
                   {!practiceMode && unanswered
                     ? unanswered + " more to answer"
-                    : "Your code runs in this browser."}
+                    : "Python runs in this browser."}
                 </small>
                 <button
                   className="btn"

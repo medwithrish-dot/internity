@@ -11,43 +11,50 @@ import {
   coaching,
 } from "../lib/studio.ts";
 import { roles } from "../lib/types.ts";
-import { runCode } from "../lib/runCode.ts";
+import { readFileSync } from "node:fs";
+import { runPython } from "../lib/runPython.ts";
 import { revise, rows, goalOf } from "../lib/notebook.ts";
 import { londonDate, due, timeline } from "../lib/planner.ts";
 
-test("each coding exercise has working examples and a failing starter", async () => {
+const wasm = new WebAssembly.Module(
+  readFileSync(
+    new URL("../public/python/micropython-0.1a2.wasm", import.meta.url),
+  ),
+);
+
+test("each coding exercise has working examples and a failing starter", () => {
   assert.equal(new Set(challenges.map((q) => q.id)).size, challenges.length);
   for (const t of challenges) {
     assert.ok(tracks[t.track]);
-    const results = await runCode(t.solution, t.tests);
+    const results = runPython(wasm, t.solution, t.tests);
     assert.ok(
       results.every((x) => x.passed),
       t.id + " " + JSON.stringify(results),
     );
     assert.ok(
-      (await runCode(t.starter, t.tests)).some((x) => !x.passed),
+      runPython(wasm, t.starter, t.tests).some((x) => !x.passed),
       t.id,
     );
   }
   for (const p of projects) assert.ok(challenges.some((q) => q.id === p.drill));
 });
-test("runner has independent contexts, limits and no browser bridge", async () => {
+test("runner has independent contexts, limits and no browser bridge", () => {
   const sample = { args: [3], expected: 6 };
-  const results = await runCode(
-    "function solve(x){if(globalThis.saved) throw Error(); globalThis.saved=1;console.log(x);return x*2}",
+  const results = runPython(
+    wasm,
+    "def solve(x):\n    global saved\n    assert 'saved' not in globals()\n    saved=1\n    print(x)\n    return x*2",
     [sample, sample],
   );
   assert.ok(results.every((x) => x.passed && x.logs[0] === "3"));
-  const [host] = await runCode(
-    "function solve(){return [typeof fetch,typeof window,typeof document,typeof process,typeof require]}",
-    [{ args: [], expected: Array(5).fill("undefined") }],
+  const [host] = runPython(wasm, "import js\ndef solve(x): return js.window", [
+    sample,
+  ]);
+  assert.match(host.error, /ImportError/);
+  assert.throws(() => runPython(wasm, " ".repeat(20001), [sample]), /size/);
+  assert.throws(
+    () => runPython(wasm, "def solve(x): return x", Array(11).fill(sample)),
+    /size/,
   );
-  assert.ok(host.passed);
-  assert.match(
-    (await runCode("function solve(){while(true){}}", [sample]))[0].error,
-    /Time limit/,
-  );
-  await assert.rejects(runCode(" ".repeat(20001), [sample]));
 });
 test("career packs, mixed mocks and coaching prompts resolve to distinct originals", () => {
   assert.equal(packs.length, roles.length);

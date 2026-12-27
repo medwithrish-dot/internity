@@ -1,0 +1,146 @@
+"use client";
+
+import dynamic from "next/dynamic";
+import Link from "next/link";
+import { useState } from "react";
+import { ArrowRight, ClipboardList, Video } from "lucide-react";
+import { careers, cleanCompany } from "@/lib/careerPaths";
+import styles from "./freeMock.module.css";
+
+// Only the entitled branch of the server page renders this lazy component.
+// Keep both question generators out of the free preview's initial JS.
+export const PremiumMockLibrary = dynamic(() => import("./MockLibrary"), {
+  loading: () => (
+    <main className="page" role="status">
+      Loading mock library…
+    </main>
+  ),
+});
+
+const groups = Array.from(new Set(careers.map((c) => c.group)));
+const assessment = {
+  name: "Start assessment",
+  detail: "20 questions · 20 minutes or untimed",
+  path: "/plan/assessment",
+  icon: ClipboardList,
+};
+const interview = {
+  name: "Try a video interview",
+  detail: "One question and a follow-up · Record or type",
+  path: "/plan/interview",
+  icon: Video,
+};
+
+type Props = {
+  role?: string;
+  career?: string;
+  company?: string;
+  video?: boolean;
+  fallback?: boolean;
+};
+
+export default function FreeMockPreview({
+  role,
+  career,
+  company,
+  video,
+  fallback,
+}: Props) {
+  const start =
+    careers.find((c) => c.id === career && (!role || c.role === role)) ??
+    careers.find((c) => c.id === role) ??
+    careers.find((c) => c.role === role) ??
+    careers[0];
+  const [selected, select] = useState(start.id);
+  const current = careers.find((c) => c.id === selected) ?? start;
+  const activities = video ? [interview, assessment] : [assessment, interview];
+  return (
+    <main className={styles.page}>
+      <div className="eyebrow">Mock library · Free practice</div>
+      <h1>{video ? "Rehearse your interview" : "Practise for your role"}</h1>
+      <p className={styles.intro}>
+        Choose a role to try an assessment with worked answers and a practice
+        interview. No account needed.
+      </p>
+      {fallback && (
+        <p className={styles.notice} role="status">
+          The custom test builder is unavailable. Both free activities below
+          still work.
+        </p>
+      )}
+      <form className={styles.form} method="get" action={activities[0].path}>
+        <div className={styles.inputs}>
+          <div>
+            <label htmlFor="mock-career">Role</label>
+            <select
+              id="mock-career"
+              name="career"
+              value={selected}
+              onChange={(e) => select(e.target.value)}
+            >
+              {groups.map((group) => (
+                <optgroup key={group} label={group}>
+                  {careers
+                    .filter((c) => c.group === group)
+                    .map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.name}
+                      </option>
+                    ))}
+                </optgroup>
+              ))}
+            </select>
+          </div>
+          <label>
+            Company <span>(optional)</span>
+            <input
+              type="text"
+              name="company"
+              defaultValue={cleanCompany(company)}
+              placeholder="Choose or type a company"
+              maxLength={64}
+              list="mock-firms"
+              autoComplete="off"
+            />
+          </label>
+          <datalist id="mock-firms">
+            {current.firms.map((firm) => (
+              <option key={firm} value={firm} />
+            ))}
+          </datalist>
+        </div>
+        <p className={styles.note}>
+          Your role sets the topics. Add a company for context. Internity writes
+          these practice questions independently.
+        </p>
+        <div className={styles.choices}>
+          {activities.map(({ path, name, detail, icon: Icon }) => (
+            <button key={path} type="submit" formAction={path}>
+              <Icon size={23} aria-hidden />
+              <span>
+                <b>{name}</b>
+                <small>{detail}</small>
+              </span>
+              <ArrowRight size={19} aria-hidden />
+            </button>
+          ))}
+        </div>
+        <button className="link" formAction="/plan" type="submit">
+          See my free preparation plan <ArrowRight size={15} aria-hidden />
+        </button>
+      </form>
+      <div className={styles.more}>
+        <div>
+          <h2>Want a fresh set each time?</h2>
+          <p>
+            Premium includes 100 assessments and 100 video interviews for each
+            of 18 tracks.
+          </p>
+        </div>
+        <Link className="link" href="/pricing#premium">
+          See Premium <ArrowRight size={16} aria-hidden />
+        </Link>
+      </div>
+    </main>
+  );
+}

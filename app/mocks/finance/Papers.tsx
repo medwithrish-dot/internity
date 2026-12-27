@@ -150,7 +150,7 @@ export default function Papers() {
           </button>
         </div>
         <div className={s.spread}>
-          <Link href="/coding/challenges/desk-ledger">
+          <Link href="/coding/python/desk-ledger">
             Code a trading ledger <ArrowRight size={16} />
           </Link>
           <Link href="/games/banking/exhibits">
