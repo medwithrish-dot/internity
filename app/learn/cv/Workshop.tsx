@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { reviewBullet, roles, type Role } from "./feedback";
 import s from "./cv.module.css";
+import Tailor, { type Options } from "./Tailor";
 
 const examples = [
   {
@@ -104,8 +105,16 @@ export function Examples() {
   );
 }
 
-export default function Workshop() {
-  const [role, setRole] = useState<Role>("Finance");
+export default function Workshop({
+  options,
+  children,
+}: {
+  options: Options;
+  children: React.ReactNode;
+}) {
+  const [role, setRole] = useState<Role>(
+    options.paths.find((p) => p.id === options.initialId)?.area ?? "Any role",
+  );
   const [requirement, setRequirement] = useState("");
   const [draft, setDraft] = useState("");
   const [active, setActive] = useState(false);
@@ -129,190 +138,205 @@ export default function Workshop() {
     }
   }
   return (
-    <section id="workshop" className={s.section}>
-      <div className={s.sectionTitle}>
-        <span>01</span>
-        <div>
-          <h2>Write one bullet</h2>
-          <p>
-            Pick one task you could explain in an interview. Start rough and
-            revise as you go.
-          </p>
+    <>
+      <section id="workshop" className={s.section}>
+        <div className={s.sectionTitle}>
+          <span>01</span>
+          <div>
+            <h2>Write one bullet</h2>
+            <p>
+              Pick one task you could explain in an interview. Start rough and
+              revise as you go.
+            </p>
+          </div>
         </div>
-      </div>
-      <div className={s.workshop}>
-        <div>
-          <div className={s.fields}>
-            <label>
-              Role area
-              <select
-                value={role}
+        <div className={s.workshop}>
+          <div>
+            <div className={s.fields}>
+              <label>
+                Role area
+                <select
+                  value={role}
+                  onChange={(e) => {
+                    setRole(e.target.value as Role);
+                    revised();
+                  }}
+                >
+                  {Object.keys(roles).map((name) => (
+                    <option key={name}>{name}</option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                Vacancy skill <small>Optional</small>
+                <input
+                  value={requirement}
+                  placeholder={
+                    role === "Finance"
+                      ? "e.g. financial analysis"
+                      : role === "Technology"
+                        ? "e.g. software testing"
+                        : "e.g. planning"
+                  }
+                  maxLength={70}
+                  onChange={(e) => {
+                    setRequirement(e.target.value);
+                    revised();
+                  }}
+                />
+              </label>
+            </div>
+            <label className={s.draft}>
+              Your bullet
+              <textarea
+                ref={input}
+                rows={5}
+                autoComplete="off"
+                spellCheck={false}
+                placeholder="What did you do? How did you do it? What happened next?"
+                value={draft}
+                maxLength={700}
                 onChange={(e) => {
-                  setRole(e.target.value as Role);
-                  revised();
-                }}
-              >
-                {Object.keys(roles).map((name) => (
-                  <option key={name}>{name}</option>
-                ))}
-              </select>
-            </label>
-            <label>
-              Vacancy skill <small>Optional</small>
-              <input
-                value={requirement}
-                placeholder={
-                  role === "Finance"
-                    ? "e.g. financial analysis"
-                    : role === "Technology"
-                      ? "e.g. software testing"
-                      : "e.g. planning"
-                }
-                maxLength={70}
-                onChange={(e) => {
-                  setRequirement(e.target.value);
+                  setDraft(e.target.value);
+                  if (!e.target.value.trim()) setActive(false);
                   revised();
                 }}
               />
             </label>
-          </div>
-          <label className={s.draft}>
-            Your bullet
-            <textarea
-              ref={input}
-              rows={5}
-              autoComplete="off"
-              spellCheck={false}
-              placeholder="What did you do? How did you do it? What happened next?"
-              value={draft}
-              maxLength={700}
-              onChange={(e) => {
-                setDraft(e.target.value);
-                if (!e.target.value.trim()) setActive(false);
-                revised();
-              }}
-            />
-          </label>
-          <div className={s.meta}>
-            <span>
-              {words} {words === 1 ? "word" : "words"}
-            </span>
-            <span>{draft.length} / 700 characters</span>
-          </div>
-          <div className={s.actions}>
-            <button
-              className="btn"
-              disabled={!words}
-              onClick={() => {
-                setActive(!active);
-                if (!active && window.matchMedia("(max-width:900px)").matches)
-                  requestAnimationFrame(() => {
-                    feedback.current?.focus({ preventScroll: true });
-                    feedback.current?.scrollIntoView({ block: "start" });
-                  });
-              }}
-              aria-controls="feedback"
-              aria-expanded={active && !!words}
-            >
-              <Search size={17} />
-              {active ? "Hide feedback" : "Review bullet"}
-            </button>
-            <button className="btn alt" onClick={copy} disabled={!words}>
-              <Clipboard size={17} />
-              Copy bullet
-            </button>
-          </div>
-          <div role="status" className={s.status}>
-            {copyState}
-          </div>
-          <p className={s.privacy}>
-            <ShieldCheck size={17} />
-            The workshop checks text on this page. It does not send or save your
-            draft. Leave out names, contact details and confidential figures.
-            Copy your work before leaving.
-          </p>
-        </div>
-        <div id="feedback" ref={feedback} tabIndex={-1} className={s.feedback}>
-          {active && words > 0 ? (
-            <>
-              <h3>
-                <PencilLine size={19} /> Editing notes
-              </h3>
-              <p role="status">
-                These writing prompts update as you edit. They cannot verify
-                facts or predict a recruiter’s decision.
-              </p>
-              {notes.map(({ topic, detail, kind }) => (
-                <div key={topic} data-kind={kind}>
-                  <b>{topic}</b>
-                  <p>{detail}</p>
-                </div>
-              ))}
-            </>
-          ) : (
-            <>
-              <h3>
-                <Lightbulb size={20} /> Find the evidence
-              </h3>
-              <p>
-                Imagine an interviewer asking how you did the work. Use the
-                answers to draft your first line.
-              </p>
-              <ol>
-                <li>
-                  <b>What did you own?</b>
-                  {roles[role].action}
-                </li>
-                <li>
-                  <b>How did you do it?</b>
-                  {roles[role].method}
-                </li>
-                <li>
-                  <b>What changed?</b>
-                  {roles[role].result}
-                </li>
-              </ol>
-            </>
-          )}
-        </div>
-      </div>
-      <fieldset className={s.checks}>
-        <legend>
-          Can you stand behind this bullet?{" "}
-          <span aria-live="polite">{checksDone.length} of 4 checked</span>
-        </legend>
-        <div>
-          {checks.map((label, i) => (
-            <label key={label}>
-              <input
-                type="checkbox"
-                checked={checksDone.includes(i)}
+            <div className={s.meta}>
+              <span>
+                {words} {words === 1 ? "word" : "words"}
+              </span>
+              <span>{draft.length} / 700 characters</span>
+            </div>
+            <div className={s.actions}>
+              <button
+                className="btn"
                 disabled={!words}
-                onChange={(e) =>
-                  setChecks(
-                    e.target.checked
-                      ? [...checksDone, i]
-                      : checksDone.filter((v) => v !== i),
-                  )
-                }
-              />
-              {label}
-            </label>
-          ))}
+                onClick={() => {
+                  setActive(!active);
+                  if (!active && window.matchMedia("(max-width:900px)").matches)
+                    requestAnimationFrame(() => {
+                      feedback.current?.focus({ preventScroll: true });
+                      feedback.current?.scrollIntoView({ block: "start" });
+                    });
+                }}
+                aria-controls="feedback"
+                aria-expanded={active && !!words}
+              >
+                <Search size={17} />
+                {active ? "Hide feedback" : "Review bullet"}
+              </button>
+              <button className="btn alt" onClick={copy} disabled={!words}>
+                <Clipboard size={17} />
+                Copy bullet
+              </button>
+            </div>
+            <div role="status" className={s.status}>
+              {copyState}
+            </div>
+            <p className={s.privacy}>
+              <ShieldCheck size={17} />
+              The workshop checks text on this page. It does not send or save
+              your draft. Leave out names, contact details and confidential
+              figures. Copy your work before leaving.
+            </p>
+          </div>
+          <div
+            id="feedback"
+            ref={feedback}
+            tabIndex={-1}
+            className={s.feedback}
+          >
+            {active && words > 0 ? (
+              <>
+                <h3>
+                  <PencilLine size={19} /> Editing notes
+                </h3>
+                <p role="status">
+                  These writing prompts update as you edit. They cannot verify
+                  facts or predict a recruiter’s decision.
+                </p>
+                {notes.map(({ topic, detail, kind }) => (
+                  <div key={topic} data-kind={kind}>
+                    <b>{topic}</b>
+                    <p>{detail}</p>
+                  </div>
+                ))}
+              </>
+            ) : (
+              <>
+                <h3>
+                  <Lightbulb size={20} /> Find the evidence
+                </h3>
+                <p>
+                  Imagine an interviewer asking how you did the work. Use the
+                  answers to draft your first line.
+                </p>
+                <ol>
+                  <li>
+                    <b>What did you own?</b>
+                    {roles[role].action}
+                  </li>
+                  <li>
+                    <b>How did you do it?</b>
+                    {roles[role].method}
+                  </li>
+                  <li>
+                    <b>What changed?</b>
+                    {roles[role].result}
+                  </li>
+                </ol>
+              </>
+            )}
+          </div>
         </div>
-        <p>
-          {checksDone.length === checks.length ? (
-            <>
-              <Check size={17} /> Ready to practise. Explain the details aloud
-              without reading your bullet.
-            </>
-          ) : words ? (
-            "Editing your bullet or role details resets these checks."
-          ) : (
-            "Add a bullet above to start your self-check."
-          )}
-        </p>
-      </fieldset>
-    </section>
+        <fieldset className={s.checks}>
+          <legend>
+            Can you stand behind this bullet?{" "}
+            <span aria-live="polite">{checksDone.length} of 4 checked</span>
+          </legend>
+          <div>
+            {checks.map((label, i) => (
+              <label key={label}>
+                <input
+                  type="checkbox"
+                  checked={checksDone.includes(i)}
+                  disabled={!words}
+                  onChange={(e) =>
+                    setChecks(
+                      e.target.checked
+                        ? [...checksDone, i]
+                        : checksDone.filter((v) => v !== i),
+                    )
+                  }
+                />
+                {label}
+              </label>
+            ))}
+          </div>
+          <p>
+            {checksDone.length === checks.length ? (
+              <>
+                <Check size={17} /> Ready to practise. Explain the details aloud
+                without reading your bullet.
+              </>
+            ) : words ? (
+              "Editing your bullet or role details resets these checks."
+            ) : (
+              "Add a bullet above to start your self-check."
+            )}
+          </p>
+        </fieldset>
+      </section>
+      {children}
+      <Tailor
+        options={options}
+        changeArea={(area) => {
+          setRole(area);
+          revised();
+        }}
+      />
+    </>
   );
 }

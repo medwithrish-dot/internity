@@ -114,7 +114,7 @@ export default async function Plan({
           </p>
           <div className={s.links}>
             <Link href={lesson}>Start a crash course</Link>
-            <Link href="/learn/cv">CV workshop</Link>
+            <Link href={"/learn/cv" + query + "#tailor"}>CV workshop</Link>
             <Link href="/guides/online-assessments">Online tests</Link>
             <Link href="/guides/video-hirevue">Video interviews</Link>
             <Link href="/guides/assessment-centres">Assessment centres</Link>

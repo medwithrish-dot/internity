@@ -220,7 +220,7 @@
 .workshop,
 .fields,
 .template,
-.tailoring,
+.focus,
 .links,
 .checks > div {
   display: grid;
@@ -491,8 +491,78 @@
 .template a {
   margin: 20px 0 8px;
 }
-.tailoring {
-  gap: 32px;
+.fields label,
+.fields select,
+.fields input {
+  min-width: 0;
+}
+.jumps,
+.sources {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 20px;
+  align-items: center;
+}
+.jumps {
+  margin-top: 10px;
+}
+.jumps a,
+.sources a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #254bbe;
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  overflow-wrap: anywhere;
+}
+.sources a:hover,
+.jumps a:hover {
+  color: #102457;
+}
+.focus {
+  margin-top: 25px;
+  align-items: start;
+  gap: 24px;
+}
+.focus h3 {
+  margin-top: 6px;
+}
+.sample {
+  padding: 18px 20px;
+  background: #ebf7f4;
+  border-radius: 14px;
+}
+.sample .kicker {
+  color: #006457;
+}
+.sample small {
+  display: block;
+  margin-top: 12px;
+  color: #345b5a;
+}
+.project {
+  border-block: 1px solid #dde6f3;
+  padding: 14px 0;
+  margin: 18px 0 24px;
+}
+.project summary {
+  color: #2446b4;
+  font-weight: 700;
+  cursor: pointer;
+}
+.research {
+  overflow-wrap: anywhere;
+}
+.research .aside {
+  margin-block: 14px;
+}
+.research .aside p {
+  margin-top: 0;
+}
+.focus {
   margin-bottom: 15px;
 }
 .links {
@@ -550,12 +620,12 @@
   .evidence,
   .template,
   .checks > div,
-  .tailoring,
+  .focus,
   .links {
     grid-template-columns: 1fr;
   }
   .evidence,
-  .tailoring {
+  .focus {
     gap: 17px;
   }
   .checks legend span {

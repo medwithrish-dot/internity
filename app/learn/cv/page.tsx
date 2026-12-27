@@ -9,6 +9,12 @@ import {
   PencilLine,
 } from "lucide-react";
 import Workshop, { Examples } from "./Workshop";
+import { careers, cleanCompany, findCareer } from "@/lib/careerPaths";
+import { profiles } from "../roles/profiles";
+import { directory } from "../sectors/directory";
+import { guides } from "@/app/mocks/paths";
+import { employerKey } from "./employers";
+import type { Role } from "./feedback";
 import s from "./cv.module.css";
 
 export const metadata = {
@@ -25,12 +31,22 @@ const proof = [
   [
     "Part-time work",
     "Reliability",
-    "Think of a busy shift. How did you handle a queue, balance a till or train a starter? Explain one check you performed and what it caught.",
+    "Ask the students’ union or campus shops about part-time shifts. Once you start, keep a note of one problem you solved, such as spotting a till discrepancy or improving a handover.",
   ],
   [
     "Personal project",
     "Technical skill",
-    "Show a working feature, the test you used and a limitation you found. A short README with setup steps can make a small project easy to assess.",
+    "Give yourself a weekend to answer one question. Compare two suppliers, test a small Python tool or summarise a public case. Keep a one-page explanation of your method, result and limits.",
+  ],
+  [
+    "Competitions",
+    "Judgement",
+    "Look for a student case competition, moot, design challenge or hackathon. Pick one part of the entry to own. Save the submission, your contribution and feedback. You can describe the work even if you didn’t win.",
+  ],
+  [
+    "Volunteering",
+    "Initiative",
+    "Ask a charity or society for one bounded task, such as improving a sign-up form. Agree what success looks like, test your change and ask the organiser what improved.",
   ],
   [
     "Societies or caring responsibilities",
@@ -60,7 +76,42 @@ const outline = [
     "List tools you could demonstrate, languages with an honest proficiency level and one specific interest you would be happy to discuss.",
   ],
 ];
-export default function Page() {
+function area(group: string): Role {
+  if (group === "Law" || group === "Engineering" || group === "Technology")
+    return group;
+  return group.startsWith("Consulting") ? "Consulting" : "Finance";
+}
+const paths = careers.map(({ name, id, group, firms }) => ({
+  name,
+  id,
+  group,
+  firms,
+  area: ["accounting", "audit", "tax", "deals"].includes(id)
+    ? ("Finance" as const)
+    : area(group),
+  project: profiles[id].project,
+}));
+const links = Object.fromEntries([
+  ...guides
+    .filter((g) => !g.region || g.region === "UK")
+    .map((g) => [employerKey(g.name), g.url]),
+  ...[...directory.law, ...directory.engineering].map((g) => [
+    employerKey(g.name),
+    g.sources[0],
+  ]),
+]);
+export default async function Page({
+  searchParams,
+}: {
+  searchParams: Promise<{ career?: string; company?: string }>;
+}) {
+  const { career, company } = await searchParams;
+  const options = {
+    initialId: career ? findCareer(career).id : "",
+    initialCompany: cleanCompany(company),
+    paths,
+    links,
+  };
   return (
     <main className={s.shell}>
       <Link className={s.back} href="/learn">
@@ -70,15 +121,15 @@ export default function Page() {
       <div className={s.hero}>
         <div>
           <span className={s.kicker}>
-            <FileText size={16} /> UK student applications
+            <FileText size={16} /> Free CV workshop · UK applications
           </span>
           <h1>
             Make every CV bullet <em>earn its place.</em>
           </h1>
           <p>
-            Give a recruiter one clear reason to believe each skill. A society
-            budget or a bug you fixed can do more for a spring week application
-            than a list of strengths.
+            Start with coursework, a project or a shift at work. Turn it into a
+            clear bullet, then choose what to highlight for a spring week,
+            internship, vacation scheme or graduate role.
           </p>
           <div className={s.actions}>
             <a href="#workshop" className="btn">
@@ -89,133 +140,111 @@ export default function Page() {
               CV template <ArrowRight size={16} />
             </a>
           </div>
+          <div className={s.jumps}>
+            <a href="#starting">No experience yet?</a>
+            <a href="#tailor">Tailor by role and company</a>
+          </div>
         </div>
         <Examples />
       </div>
-      <Workshop />
-      <section className={s.section}>
-        <div className={s.sectionTitle}>
-          <span>02</span>
-          <div>
-            <h2>Find evidence before your first internship</h2>
-            <p>
-              Start with something you can show or explain. Pick a skill in the
-              vacancy and work backwards.
-            </p>
-          </div>
-        </div>
-        <div className={s.evidence}>
-          {proof.map(([name, skill, detail]) => (
-            <div key={name}>
-              <small>{skill}</small>
-              <h3>{name}</h3>
-              <p>{detail}</p>
+      <Workshop options={options}>
+        <section id="starting" className={s.section}>
+          <div className={s.sectionTitle}>
+            <span>02</span>
+            <div>
+              <h2>Find evidence before your first internship</h2>
+              <p>
+                No work history yet? Pick one activity below. Start with your
+                education and projects, then add work experience once you have
+                it. Leave out empty sections.
+              </p>
             </div>
-          ))}
-        </div>
-        <div className={s.aside}>
-          <h3>When a number helps</h3>
-          <p>
-            Use a count for scale, a time period for pace or a before-and-after
-            measure for change. If you compared three suppliers, that count is
-            evidence. Claiming a saving needs a genuine baseline and a purchase
-            to compare it with. When neither exists, name the recommendation and
-            who used it.
-          </p>
-        </div>
-      </section>
-      <section id="template" className={s.section}>
-        <div className={s.sectionTitle}>
-          <span>03</span>
-          <div>
-            <h2>Build a one-page CV</h2>
+          </div>
+          <div className={s.evidence}>
+            {proof.map(([name, skill, detail]) => (
+              <div key={name}>
+                <small>{skill}</small>
+                <h3>{name}</h3>
+                <p>{detail}</p>
+              </div>
+            ))}
+          </div>
+          <div className={s.aside}>
+            <h3>When a number helps</h3>
             <p>
-              For a spring week or internship, start with a single A4 page
-              unless the firm asks for something different.
+              Use a count for scale, a time period for pace or a
+              before-and-after measure for change. If you compared three
+              suppliers, that count is evidence. Claiming a saving needs a
+              genuine baseline and a purchase to compare it with. When neither
+              exists, name the recommendation and who used it.
             </p>
           </div>
-        </div>
-        <div className={s.template}>
-          <div className={s.sheet}>
-            <span>Your name</span>
-            <p>City · Phone · Email · Portfolio</p>
-            <b>Education</b>
-            <strong>University · Degree</strong>
-            <p>Dates and result</p>
-            <b>Experience</b>
-            <strong>Organisation · Role</strong>
-            <p>Month year – Month year</p>
-            <ul>
-              <li>Action, method and result</li>
-              <li>Evidence of responsibility</li>
-            </ul>
-            <b>Projects and leadership</b>
-            <strong>Project · Contribution</strong>
-            <ul>
-              <li>Output and how you tested it</li>
-            </ul>
-            <b>Skills and interests</b>
-            <p>Tools in context · Languages · Interests</p>
+        </section>
+        <section id="template" className={s.section}>
+          <div className={s.sectionTitle}>
+            <span>03</span>
+            <div>
+              <h2>Build a one-page CV</h2>
+              <p>
+                Start with one A4 page, one column and a readable 11 or 12 point
+                font. Use consistent dates, 1.5 to 2 cm margins and the most
+                recent entry first in each section. Follow the employer’s
+                instructions if they differ.
+              </p>
+            </div>
           </div>
-          <div>
-            <h3>What goes where?</h3>
-            {outline.map(([name, detail], i) => (
-              <details key={name} open={i === 0}>
-                <summary>{name}</summary>
-                <p>{detail}</p>
-              </details>
-            ))}
-            <a
-              className="btn"
-              href="/learn/cv/template"
-              download="Internity-student-CV.rtf"
-            >
-              <Download size={17} />
-              Download editable CV
-            </a>
-            <small>
-              RTF · Open in Word or LibreOffice. Replace the brackets, delete
-              unused lines and check print preview. Export in the format
-              requested by the employer.
-            </small>
+          <div className={s.template}>
+            <div className={s.sheet}>
+              <span>Your name</span>
+              <p>City · Phone · Email · Portfolio</p>
+              <b>Education</b>
+              <strong>University · Degree</strong>
+              <p>Dates and result</p>
+              <b>Experience</b>
+              <strong>Organisation · Role</strong>
+              <p>Month year – Month year</p>
+              <ul>
+                <li>Action, method and result</li>
+                <li>Evidence of responsibility</li>
+              </ul>
+              <b>Projects and leadership</b>
+              <strong>Project · Contribution</strong>
+              <ul>
+                <li>Output and how you tested it</li>
+              </ul>
+              <b>Skills and interests</b>
+              <p>Tools in context · Languages · Interests</p>
+            </div>
+            <div>
+              <h3>What goes where?</h3>
+              {outline.map(([name, detail], i) => (
+                <details key={name} open={i === 0}>
+                  <summary>{name}</summary>
+                  <p>{detail}</p>
+                </details>
+              ))}
+              <a
+                className="btn"
+                href="/learn/cv/template"
+                download="Internity-student-CV.rtf"
+              >
+                <Download size={17} />
+                Download editable CV
+              </a>
+              <small>
+                RTF · Open in Word or LibreOffice. Replace the brackets, delete
+                unused lines and check print preview. Export in the format
+                requested by the employer.
+              </small>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      </Workshop>
       <section className={s.section}>
         <div className={s.sectionTitle}>
-          <span>04</span>
-          <div>
-            <h2>Tailor it to the role</h2>
-            <p>
-              Underline two or three tasks in the actual job description. Move
-              the strongest relevant evidence into the top half of your CV.
-            </p>
-          </div>
+          <span>05</span>
+          <h2>Check the file before sending</h2>
         </div>
-        <div className={s.tailoring}>
-          <div>
-            <h3>For a finance team</h3>
-            <p>
-              If the advert mentions financial modelling, describe the
-              assumptions you tested in a university model, how you checked the
-              result and what would change your conclusion. Label it as
-              coursework.
-            </p>
-          </div>
-          <div>
-            <h3>For a technology team</h3>
-            <p>
-              If the team builds reliable services, show how you reproduced an
-              error, chose a fix and tested it. Link to a public project only if
-              you can share the work and explain the code.
-            </p>
-          </div>
-        </div>
-        <p>
-          Use the firm’s terms when they describe your work accurately. You can
-          show why that particular team interests you in a separate motivation
-          question. Repeating the firm’s name in each bullet adds little.
-        </p>
         <div className={s.aside}>
           <h3>Check what the application system can read</h3>
           <p>

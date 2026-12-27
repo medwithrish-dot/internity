@@ -93,10 +93,10 @@ export default async function Page({
         </Link>
         <Link className="panel tile" href="/learn/cv">
           <span className="eyebrow">CV workshop</span>
-          <h3>Improve a CV bullet</h3>
+          <h3>Build a CV for your role</h3>
           <p>
-            Check your wording, compare examples and download an editable A4
-            template.
+            Explore 35 role examples, find a first project and download a
+            one-page template.
           </p>
         </Link>
       </div>

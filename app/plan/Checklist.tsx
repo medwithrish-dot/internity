@@ -100,7 +100,9 @@ export default function Checklist({
         </div>
         <div className={s.note}>
           Progress stays in this browser.{" "}
-          <Link href="/learn/cv">Open the free CV workshop</Link>
+          <Link href={"/learn/cv" + query + "#tailor"}>
+            Open the free CV workshop
+          </Link>
         </div>
       </section>
       <section className={s.full}>

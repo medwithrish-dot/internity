@@ -1,4 +1,4 @@
-import type { Career } from "./careerPaths.ts";
+import { planQuery, type Career } from "./careerPaths.ts";
 import { coaching } from "./planCoaching.ts";
 import { randomFor } from "./mockItemsCore.ts";
 import { assessmentSet } from "./mockQuestions.ts";
@@ -75,7 +75,10 @@ export function assignments(
         ". Pick two requirements and underline the evidence for each on your CV. If one is missing, try this exercise first.",
       activity: tips.cv,
       links: [
-        ["Open CV workshop", "/learn/cv"],
+        [
+          "Open CV workshop",
+          "/learn/cv" + planQuery(career.id, company) + "#tailor",
+        ],
         ["Track the application", "/applications"],
       ],
     },

@@ -111,6 +111,13 @@ export default function Explorer({
                         >
                           Build a plan <ArrowRight size={16} />
                         </Link>
+                        <Link
+                          className="link"
+                          prefetch={false}
+                          href={"/learn/cv?career=" + role.id + "#tailor"}
+                        >
+                          CV example
+                        </Link>
                         {role.group === "Law" ||
                         role.group === "Engineering" ? (
                           <Link

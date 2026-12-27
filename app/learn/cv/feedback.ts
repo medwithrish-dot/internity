@@ -13,6 +13,29 @@ export const roles = {
     result:
       "Which failure did the fix prevent? A test case can show the result without a usage figure.",
   },
+  Law: {
+    action:
+      "Start with your contribution, such as researched, drafted or summarised.",
+    method:
+      "What did you check against the brief? Identify the source and the uncertainty you flagged.",
+    result:
+      "Could someone act on your summary or ask a more precise question? Keep client details private.",
+  },
+  Engineering: {
+    action:
+      "Try a precise verb such as modelled, assembled, tested or measured.",
+    method: "Which constraint did you test and how did you measure it?",
+    result:
+      "What did you change after testing? Distinguish model predictions from measured performance.",
+  },
+  Consulting: {
+    action:
+      "Name your contribution, such as interviewed, prioritised or recommended.",
+    method:
+      "What did you compare across the options? Name the constraint and the evidence you used.",
+    result:
+      "How did your work help the team make a decision? Identify who used your recommendation.",
+  },
   "Any role": {
     action:
       "Try a specific verb such as arranged, trained, investigated or resolved.",
