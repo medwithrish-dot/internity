@@ -190,7 +190,7 @@ export const decisionMath = (() => {
           <p>Compared with banking ${loose} now, the change averages <b>(${100-p} × 10 − ${p} × ${loose}) ÷ 100 = ${signed(expectedGain)}</b>. ${expectedGain>0?'The extra points on surviving balloons outweigh the losses.':'The losses outweigh the extra points on surviving balloons.'}</p>
           <p><b>Best stop · ${best*10} points.</b> Each pump risks more points at higher odds for the same gain. At ${best*10}, the next pump is worth ${number((best+1)*10*(1-risk(best,step)/100))}. The best plan from the start averages ${number(values[0])}.</p>
           <p><b>${points}/100.</b> We add up the expected points forgone at each choice, allowing for the best later moves. You gave up ${number(regret)} of the starting plan’s ${number(values[0])} expected points. The remaining percentage, rounded down to a minimum of zero, gives your mark. A burst itself costs no marks.</p>`);
-        rounds.push({label:'Balloon '+(ix+1), points, detail:ending + ' at ' + loose + ' loose points. ' + explain + ' Best stop at ' + best*10 + '.',review});
+        rounds.push({replay:[step,count,action],label:'Balloon '+(ix+1), points, detail:ending + ' at ' + loose + ' loose points. ' + explain + ' Best stop at ' + best*10 + '.',review});
         progress(true);
         read.innerHTML = `<span class="dec-tag">${ending} · ${points}/100</span>
           <strong class="dec-big">${action ? 'Pop!' : '+'+gain}</strong>
@@ -295,6 +295,17 @@ export const decisionMath = (() => {
     const total=unseen.length*(unseen.length-1)*(unseen.length-2)/2;
     return {wins,ties,total,equity:(wins+ties/2)/total,endRanks};
   }
+  function pokerPrices(equity,shouldCall,index) {
+    const prices=[];
+    for (let pot=20;pot<=100;pot+=10) for (let cost=10;cost<=pot*.8;cost+=5) {
+      const diff=equity-cost/(pot+cost), margin=Math.abs(diff);
+      if ((diff>0)!==shouldCall || margin<.014) continue;
+      const ideal=index<4 ? .13 : index<7 ? .08 : .04;
+      prices.push({pot,cost,penalty:Math.abs(margin-ideal)});
+    }
+    prices.sort((a,b)=>a.penalty-b.penalty);
+    return prices.filter(p=>p.penalty<=prices[0].penalty+.025);
+  }
   // Choose the price using ONLY the six visible cards. Sample the hidden
   // hand and actual river afterwards from the full unseen deck.
   function deal(shouldCall,index) {
@@ -303,16 +314,8 @@ export const decisionMath = (() => {
       const visible=attempt===4 ? [5,14,35,47,26,8] : shuffle(deck.slice()).slice(0,6);
       const our=visible.slice(0,2),board=visible.slice(2);
       const odds=hiddenOdds(our,board);
-      const prices=[];
-      for (let pot=20;pot<=100;pot+=10) for (let cost=10;cost<=pot*.8;cost+=5) {
-        const diff=odds.equity-cost/(pot+cost), margin=Math.abs(diff);
-        if ((diff>0)!==shouldCall || margin<.014) continue;
-        const ideal=index<4 ? .13 : index<7 ? .08 : .04;
-        prices.push({pot,cost,penalty:Math.abs(margin-ideal)});
-      }
-      if (!prices.length) continue;
-      prices.sort((a,b)=>a.penalty-b.penalty);
-      const close=prices.filter(p=>p.penalty<=prices[0].penalty+.025);
+      const close=pokerPrices(odds.equity,shouldCall,index);
+      if (!close.length) continue;
       const price=close[random(close.length)];
       if (!best||price.penalty<best.penalty) best={our,board,...odds,...price};
       if (best.penalty<.07) break;
@@ -384,7 +387,7 @@ export const decisionMath = (() => {
           <p><b>${oddsText}.</b> We checked all 46 × 990 = 45,540 equally likely outcomes. You win ${pct(wins/total)} and tie ${pct(ties/total)}. A tie pays half, so your average share of the pot is <b>(${wins} + ${ties} ÷ 2) ÷ 45,540 ≈ ${pct(equity)}</b>.</p>
           <p><b>Is that enough?</b> Calling puts ${cost} chips into a pot of ${pot}, making ${open}. You need ${cost} ÷ ${open} ≈ ${pct(required)} to break even. Your share is worth about ${number(open*equity)} chips. Subtract the ${cost} you pay and that leaves <b>${signed(expected)} chips</b> on average. Folding costs zero, so ${recommended.toLowerCase()} is better.</p>
           <p><b>Your possible final hands.</b> ${[...endRanks].sort((a,b)=>b[1]-a[1]).map(([name,count])=>name+' · '+count+' of 46 ('+pct(count/46)+')').join(' &nbsp; / &nbsp; ')}. These chances describe your hand alone. Winning depends on the opponent’s cards too.</p>`);
-        rounds.push({label:'Hand '+(ix+1), points:correct?100:0, detail:verdict+'. '+recommended+' was best. '+maths,review});
+        rounds.push({replay:[[...our,...board],pot,cost,action],label:'Hand '+(ix+1), points:correct?100:0, detail:verdict+'. '+recommended+' was best. '+maths,review});
         progress(true);
         c.stage.querySelector('.dec-river').innerHTML=cardFace(river);
         c.stage.querySelector('.dec-seat:last-child .dec-pair').innerHTML=cardsRow(their);
@@ -408,5 +411,5 @@ export const decisionMath = (() => {
     };
     play();
   };
-  return { pokerValue, balloonValues, deal, hiddenOdds };
+  return { pokerValue, balloonValues, deal, hiddenOdds, pokerPrices };
 })();

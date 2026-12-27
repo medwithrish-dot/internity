@@ -1,3 +1,4 @@
+import {beginRanked,finishRanked} from './boardSync.js';
 import {catalog, timedIds, classicIds, band} from './catalog.js';
 import {picture,signalIcon} from './art.js';
 import {runClock} from './clock.js';
@@ -34,9 +35,9 @@ function challenge(game,{previous,row,streak}){
  </section>`;
 }
 
-export function mountStudio(host,id,navigate,website=false){
+export function mountStudio(host,id,navigate,website=false,canRank=false){
  const game=catalog.find(g=>g.id===id);
- let releaseLesson;
+ let releaseLesson,ticket;
  let session,count=practice().results[id]?.rounds??12;
  const q=selector=>host.querySelector(selector);
  const scroll=()=>window.scrollTo({top:0,behavior:'instant'});
@@ -82,7 +83,7 @@ export function mountStudio(host,id,navigate,website=false){
        ${classic?`<a href="/games?game=${encodeURIComponent(game.name)}&classic=1" class="original">Original drill &amp; account reports</a>`:''}
      </div>
    </section>`)+`
-   <div class="under-note">Practice scores stay in this browser. <button class="quiet" data-scores>Skills profile ${arrow}</button></div>`;
+   <div class="under-note"><a class="quiet" href="/games/leaderboard?game=${id}">Leaderboard</a> · Private unless you join. <button class="quiet" data-scores>Skills profile ${arrow}</button></div>`;
    q('.leave').onclick=leave;
    q('[data-scores]').onclick=()=>navigate('Profile');
    if(id==='forecast') releaseLesson=teachDaybreak(q('.lr-demo'), game.score);
@@ -111,6 +112,7 @@ export function mountStudio(host,id,navigate,website=false){
    <div class="under-note"><button class="quiet" data-leave>Leave game</button><span>Esc to pause</span></div></div>`;
    q('[data-exit]').onclick=leave;
    q('[data-leave]').onclick=leave;
+   ticket=beginRanked(id,canRank);
    session=runClock(host,end);
    if(timedIds.includes(id))playFocus(session,id,count);
    else games[id](session);
@@ -127,6 +129,7 @@ export function mountStudio(host,id,navigate,website=false){
    <div class="score-text"><span class="micro">Practice points</span><h2>${band(result.score)}</h2>
    <div class="score-stats">${result.stats.map(([a,b])=>`<div><small>${a}</small><b>${b}</b></div>`).join('')}</div></div></div>
    ${challenge(game,progress)}
+   <div class="under-note"><span data-standing></span><a class="quiet" href="/games/leaderboard?game=${id}">Leaderboard →</a></div>
    <p>${result.note}</p>${!progress.saved?'<p>Storage unavailable. Results will only last for this tab.</p>':''}
    <div class="result-actions"><button class="primary" data-replay>Play again ${arrow}</button>
    <button class="quiet" data-next-game>${next?'Next · '+next.name:'View full profile'} ${arrow}</button>
@@ -135,6 +138,7 @@ export function mountStudio(host,id,navigate,website=false){
    <details class="score-help"><summary>Review ${result.rounds.length} rounds</summary>
    ${result.rounds.map(r=>`<div class="round-row"><b>${r.label}</b><span>${r.detail}</span><strong>${r.points===null?'Unscored':r.points+'/'+(r.maxPoints??100)}</strong></div>`).join('')}</details>
    </div><div class="studio-profile"></div><button class="quiet full-profile">Open full profile ${arrow}</button>`;
+   void finishRanked(id,result,ticket,q('[data-standing]'));
    host.querySelectorAll('.recap-card .round-row').forEach((row,i)=>{
      const review=result.rounds[i].review;
      if(review)row.append(review);

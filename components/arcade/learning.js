@@ -131,6 +131,7 @@ export function pinSet(previous = []) {
         const ratingText=rating===null?"":" · Confidence "+rating+"/10";
         const annotation=learn?" · Warm-up":even?" · Even odds":optimal && choice!==outcome?" · Best pick despite the reveal":"";
         rounds.push({
+          replay:[pair.day,choice],
           label:(final?"Prediction "+(i-71):"Round "+(i+1))+" · "+pair.name,
           points, maxPoints:gap, detail:(late?label:label+" chosen")+" · "+observed+" drawn · "+pair.day+"% day"+ratingText+annotation
         });
@@ -278,8 +279,8 @@ export function pinSet(previous = []) {
       state.textContent="of 2";
       const started=c.now();
       let resolved=false;
-      function draw() {
-        const angle=initial+dir*dialTravel(level,((c.now()-started)%turn)/turn);
+      function draw(elapsed=c.now()-started) {
+        const angle=initial+dir*dialTravel(level,(elapsed%turn)/turn);
         hand.setAttribute("transform","rotate("+angle+" 150 150)");
         return angle;
       }
@@ -288,7 +289,8 @@ export function pinSet(previous = []) {
         resolved=true;
         c.keys(()=>false);
         button.disabled=true;
-        const offset=((draw()-target+180)%360+360)%360-180;
+        const elapsed=c.now()-started;
+        const offset=((draw(elapsed)-target+180)%360+360)%360-180;
         const accuracy=1-Math.abs(offset)/(width/2);
         const hit=accuracy>=0;
         const error=Math.round(Math.abs(offset))+"° "+(hit?"off centre":offset*dir>0?"late":"early");
@@ -317,7 +319,7 @@ export function pinSet(previous = []) {
         el(".lr-pins").setAttribute("aria-label",pins+" pins set of 30");
         c.hud("Level "+level+" of 15",pins/pinsPerSet,"Set "+series);
         const feedback=hit?(pin===2?"Unlocked":"Pin set"):"Miss";
-        rounds.push({label:"Set "+series+" · Level "+level+", pin "+pin,points:score,detail:feedback+" · "+error});
+        rounds.push({replay:[target,initial,elapsed],label:"Set "+series+" · Level "+level+", pin "+pin,points:score,detail:feedback+" · "+error});
         if(pins===pinsPerSet) desc.textContent="Set complete! New patterns next.";
         else if(!hit) desc.textContent="Back to level 1. Same patterns.";
         else desc.textContent=pin===2?"Level cleared. New rhythm next.":"One more pin. The direction will reverse.";

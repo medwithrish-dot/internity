@@ -64,10 +64,12 @@ function navigate(name: string) {
 }
 
 export default function Arcade({
+  canRank,
   premium,
   local,
   retry,
 }: {
+  canRank:boolean;
   premium: boolean;
   local: boolean;
   retry?: Retry;
@@ -79,7 +81,7 @@ export default function Arcade({
   // Saved retries always use the original engine, seed and round indices.
   const classic = game && (query.get("classic") === "1" || query.has("retry"));
   const id = name === "Profile" ? "profile" : catalog.find((g) => g.name === name)?.id;
-  if (id && !classic) return <Studio key={id} id={id} onNavigate={navigate} />;
+  if (id && !classic) return <Studio canRank={canRank} key={id} id={id} onNavigate={navigate} />;
   if (!game)
     return (
       <GameShelf

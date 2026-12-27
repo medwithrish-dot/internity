@@ -257,6 +257,8 @@ export const memoryGames = {};
       detail += ' Recall took ' + elapsed + ' s.';
       hud();
       history.push({
+        replay: rotation ? [targets,changed,pass ? selected[0] : wrong]
+          : [targets,pass ? selected : [...selected,wrong]],
         label: 'Round ' + (history.length + 1) + ' · ' + size + ' ' + noun,
         points: pass ? Math.round(90 * Math.sqrt(size / cap) + 10) : 0,
         detail,

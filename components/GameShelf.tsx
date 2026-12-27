@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import {
   ArrowLeft,
@@ -296,8 +297,7 @@ export default function GameShelf({
           </div>
           <h1>Cognitive games</h1>
           <p>
-            Finish a circuit game each day to build a streak. Your scores stay
-            in this browser.
+            Finish a circuit game each day to build a streak. <Link className="link" href="/games/leaderboard">View three-run leaderboard →</Link>
           </p>
         </div>
         <div className="shelfActions">

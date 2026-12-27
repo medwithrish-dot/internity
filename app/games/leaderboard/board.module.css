@@ -1,0 +1,212 @@
+.page {
+  width: min(92%, 1000px);
+  margin: 32px auto 72px;
+  display: grid;
+  gap: 22px;
+  color: var(--ink);
+}
+.page > a {
+  justify-self: start;
+}
+.intro :global(.eyebrow) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.page > * {
+  min-width: 0;
+}
+.page p {
+  font-size: 15px;
+  max-width: 70ch;
+  line-height: 1.6;
+}
+.page h1 {
+  font-size: clamp(35px, 5vw, 54px);
+  margin: 5px 0 10px;
+  letter-spacing: -0.05em;
+}
+.page h2 {
+  font-size: 22px;
+}
+.intro,
+.join {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+.intro > div {
+  flex: 1;
+  min-width: min(320px, 100%);
+}
+.card,
+.rules {
+  padding: clamp(16px, 3vw, 30px);
+  border: 1px solid #dae4f7;
+  background: #fff;
+  border-radius: 20px;
+  box-shadow: 0 5px 15px #1f408006;
+}
+.filters {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.filters label {
+  display: grid;
+  gap: 6px;
+  flex: 1;
+  min-width: min(220px, 100%);
+  font-weight: 600;
+  font-size: 14px;
+}
+.filters select {
+  min-width: 0;
+  width: 100%;
+  font: inherit;
+}
+.banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+  padding: 20px;
+  margin: 20px 0;
+  border-radius: 14px;
+  background: #edf4ff;
+  color: #162e73;
+}
+.banner strong,
+.banner small,
+.banner progress {
+  display: block;
+}
+.banner strong {
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+}
+.banner div:first-child strong {
+  font-size: 15px;
+}
+.banner progress {
+  margin-top: 8px;
+  height: 9px;
+  accent-color: var(--blue);
+  width: 100%;
+}
+.join {
+  padding-top: 16px;
+  margin-top: 16px;
+  border-top: 1px solid #dce5f8;
+}
+.join p {
+  font-size: 14px;
+}
+.table {
+  overflow-x: auto;
+}
+.table table {
+  border-collapse: collapse;
+  width: 100%;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.table caption {
+  text-align: left;
+  color: var(--muted);
+  margin-bottom: 10px;
+  white-space: normal;
+}
+.table td,
+.table th {
+  font-size: 14px;
+  padding: 12px;
+  text-align: right;
+  border-bottom: 1px solid #dae4f7;
+}
+.table :is(td, th):nth-child(-n + 2) {
+  text-align: left;
+}
+.table .you {
+  background: #edf9f6;
+}
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  align-items: center;
+  margin: 15px 0;
+}
+.grid > div {
+  min-width: 0;
+}
+.chart {
+  width: 100%;
+  max-width: 410px;
+  margin: auto;
+}
+.line {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px;
+  border-bottom: 1px solid #e4eaf5;
+  font-size: 14px;
+}
+.line b {
+  color: var(--muted);
+  min-width: 18px;
+  font-size: 12px;
+}
+.line span {
+  flex: 1;
+}
+.line strong {
+  min-width: 52px;
+  text-align: right;
+  color: #224ec7;
+}
+.line:hover {
+  background: #eff5ff;
+}
+.rules summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+.rules p {
+  margin-top: 12px;
+}
+@media (max-width: 730px) {
+  .grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .banner {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .banner div:first-child {
+    grid-column: 1/-1;
+  }
+  .banner strong {
+    font-size: 17px;
+  }
+  .line {
+    font-size: 13px;
+    gap: 5px;
+    padding: 9px 0;
+  }
+  .line strong {
+    min-width: 36px;
+  }
+  .page {
+    margin-top: 20px;
+  }
+  .table td,
+  .table th {
+    padding: 9px;
+  }
+}

@@ -54,6 +54,15 @@ export default async function Page() {
           on the server.
         </p>
         <p>
+          Joining the{" "}
+          <Link className="link" href="/games/leaderboard">
+            leaderboard
+          </Link>{" "}
+          shares practice averages, best scores and your chart under a random
+          player name. Leave there to delete your ranking and the stored
+          results. Local practice stays in your browser.
+        </p>
+        <p>
           Your workspace saves your preferences, application details, bookmarks,
           coding progress, project pitches and any interview summaries you
           choose to keep. Your account and guest history are separate. You can

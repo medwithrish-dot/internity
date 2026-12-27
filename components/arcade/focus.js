@@ -40,16 +40,16 @@ function prompt(id) {
    const {cells,answer}=makeSignal();
    const label=cells.map(d=>['left','right','blank'][d]).join(', ');
    const cue=cells.map(d=>`<span class="target-slot ${d===2?'empty':''}">${d===2?'':signalIcon(d)}</span>`).join('');
-   return {answer,options:['Left','Right'],condition:answer<0?'Centre alone · wait':label,html:`<div class="arrow-row" role="img" aria-label="${label}">${cue}</div>`};
+   return {answer,cue:cells,options:['Left','Right'],condition:answer<0?'Centre alone · wait':label,html:`<div class="arrow-row" role="img" aria-label="${label}">${cue}</div>`};
  }
  if(id==='filter'){
    const {shape,fill,answer}=makeFilter();
    const label=({bubble:'Bubbles',stripe:'Stripes',plain:'Solid fill'})[fill]+' · '+(shape==='disc'?'circle':'triangle');
-   return {answer,options:['Accept','Pass'],condition:label,html:`<div class="shape-card" role="img" aria-label="${label}">${parcel(shape,fill)}</div>`};
+   return {answer,cue:[shape,fill],options:['Accept','Pass'],condition:label,html:`<div class="shape-card" role="img" aria-label="${label}">${parcel(shape,fill)}</div>`};
  }
  const {top,sides,irregular,answer}=makeSwitch(), label=top?'Count sides':'Check regularity';
  const shape=`<div class="lane-poly"><svg viewBox="0 0 100 100" role="img" aria-label="Polygon">${polygon(sides,irregular)}</svg></div>`;
- return {answer,options:top?['Odd','Even']:['Irregular','Regular'],condition:(top?'Top · '+sides+' sides':'Bottom · '+(irregular?'irregular':'regular')),html:`<div class="lanes"><div class="${top?'current':''}"><span>Top<b>Odd or even?</b></span>${top?shape:''}</div><div class="${top?'':'current'}"><span>Bottom<b>Irregular or regular?</b></span>${top?'':shape}</div></div>`,label};
+ return {answer,cue:[top,sides,irregular],options:top?['Odd','Even']:['Irregular','Regular'],condition:(top?'Top · '+sides+' sides':'Bottom · '+(irregular?'irregular':'regular')),html:`<div class="lanes"><div class="${top?'current':''}"><span>Top<b>Odd or even?</b></span>${top?shape:''}</div><div class="${top?'':'current'}"><span>Bottom<b>Irregular or regular?</b></span>${top?'':shape}</div></div>`,label};
 }
 const instruction={signal:'Follow the middle arrow. If it’s alone, don’t press.',filter:'Only accept striped triangles.',switch:'Top · Count sides. Bottom · Check regularity.'};
 
@@ -89,7 +89,7 @@ export function playFocus(c,id,count) {
    if(ok){correct++; if(!held)times.push(ms)}
    const weight=rounds.at(-1)?.points===0?'Double weight after miss':'';
    const time=choice<0||early?'':Math.floor(ms)+' ms';
-   rounds.push({label:'Round '+(rounds.length+1),points:earned,detail:[early?'False start':item.condition,early?'':(choice<0?'No key':item.options[choice])+' · expected '+expected,time,weight].filter(Boolean).join(' / ')});
+   rounds.push({replay:[item.cue,choice,choice<0?limit:ms],label:'Round '+(rounds.length+1),points:earned,detail:[early?'False start':item.condition,early?'':(choice<0?'No key':item.options[choice])+' · expected '+expected,time,weight].filter(Boolean).join(' / ')});
    buttons.forEach(b=>{b.disabled=true});
    scene.innerHTML=`<div class="flash-score ${ok?'right':'wrong'}"><b>${note} · ${earned}/100</b><span>${early?'Wait for the cue':ok?time||'You left it alone':'Correct response · '+expected}</span></div>`;
    c.after(()=>{

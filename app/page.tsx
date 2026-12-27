@@ -52,9 +52,9 @@ export default async function Home({
               and <em>graduate schemes.</em>
             </h1>
             <p>
-              Applying for an internship, vacation scheme or graduate role?
-              Choose your field for a CV guide, practice tests and interviews
-              tailored to your next step.
+              Choose a career to get a plan for your CV, tests and interviews.
+              Explore 35 paths, including law vacation schemes and engineering
+              placements.
             </p>
             <CareerPicker
               key={career + ":" + company}

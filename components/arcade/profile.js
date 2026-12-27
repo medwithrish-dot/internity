@@ -159,7 +159,7 @@ export function profile(host, navigate, full) {
     host.innerHTML = `<div class="profile-box">
    <div class="profile-heading"><div><span class="micro">Practice circuit · ${played.length} / 10</span><h2>Skills profile</h2></div>
    <div class="seg"><button aria-pressed="${!raw}">Percentiles</button><button aria-pressed="${raw}">Points</button></div></div>
-   <p class="scale-hint">${desc}</p>
+   <p class="scale-hint">${desc} <a href="/games/leaderboard" class="quiet">Three-run chart and leaderboard →</a></p>
    ${full && next ? `<button class="quiet next-skill">${played.length ? "Continue" : "Start"} circuit · ${next.name} →</button>` : ""}
    <div class="profile-grid">${radar(rows)}<div class="profile-rows">${rows.map((r) => `<button data-name="${r.id}" title="Play ${r.name}"><span>${r.num}</span><b>${r.skill}</b><small>${r.val === null ? "Play ↗" : raw ? "Points" : samples[r.id] ? "Sample" : "Model"}</small><strong>${r.val ?? "–"}<em>/100</em></strong></button>`).join("")}</div></div>
    ${played.length ? `<h3>Top skills</h3><div class="ranks">${ranking}</div>` : "<p>Select a skill to play its game. Each completed game adds a point to your chart.</p>"}
@@ -178,7 +178,7 @@ export function profile(host, navigate, full) {
        : "<p>Visit the full skills profile to import your own reference scores.</p>"
    }
    </details>
-   <p class="scale-hint">This browser keeps your last two marks per game, personal bests, latest round counts, practice streak and any comparison scores you import.</p></div>`;
+   <p class="scale-hint">This browser keeps your three most recent circuit results per game, personal bests, latest round counts, practice streak and any comparison scores you import.</p></div>`;
     host.querySelectorAll(".seg button").forEach(
       (b, i) =>
         (b.onclick = () => {

@@ -1,5 +1,5 @@
 import Arcade from "@/components/Arcade";
-import { viewer, local, read } from "@/lib/store";
+import { viewer, local, read, storageReady } from "@/lib/store";
 import { gameMistakes } from "@/lib/gameEngine";
 import "./games.css";
 import "./circuit.css";
@@ -23,6 +23,7 @@ export default async function Page({
       : [];
   return (
     <Arcade
+      canRank={!!v.user && storageReady && !local}
       premium={v.premium || local}
       local={local}
       retry={
