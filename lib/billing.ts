@@ -13,18 +13,11 @@ export async function billing(req: Request, checkout: boolean) {
     const site = configuredSite();
     if (!site || req.headers.get("origin") !== site)
       throw new Issue("Invalid origin.", 403);
-    const { user, premium, complimentary } = await viewer();
+    const { user, premium } = await viewer();
     if (!user?.email) throw new Issue("Log in to continue.", 401);
-    const tier =
-      checkout && new URL(req.url).searchParams.get("tier") === "max"
-        ? "max"
-        : "premium";
     const client = stripe(),
       db = admin(),
-      price =
-        tier === "max"
-          ? process.env.STRIPE_MAX_PRICE_ID
-          : process.env.STRIPE_PRICE_ID;
+      price = process.env.STRIPE_PRICE_ID;
     const { data, error } = await db
       .from("profiles")
       .select("stripe_customer_id")
@@ -36,15 +29,11 @@ export async function billing(req: Request, checkout: boolean) {
       if (
         process.env.INTERNITY_CHECKOUT !== "enabled" ||
         !price ||
-        !process.env.STRIPE_PRICE_ID ||
         !process.env.STRIPE_WEBHOOK_SECRET ||
-        (premium && !(tier === "max" && complimentary)) ||
-        (tier === "max" &&
-          (price === process.env.STRIPE_PRICE_ID ||
-            process.env.INTERNITY_SESSION_LIMITS !== "1"))
+        premium
       )
         throw new Issue("Checkout is unavailable.", 409);
-      if (!matchesPlan(await client.prices.retrieve(price), tier))
+      if (!matchesPlan(await client.prices.retrieve(price)))
         throw new Issue(
           "This monthly plan is unavailable. No payment was taken.",
           409,
@@ -66,7 +55,7 @@ export async function billing(req: Request, checkout: boolean) {
         if (result.error)
           throw new Issue("Could not link customer. Please retry.", 409);
       }
-      // A subscriber changes tiers through the portal instead of buying twice.
+      // Avoid buying a subscription twice during webhook delays.
       const existing = await client.subscriptions.list({
         customer,
         status: "all",
@@ -76,16 +65,11 @@ export async function billing(req: Request, checkout: boolean) {
         existing.data.some(
           (s) =>
             !["canceled", "incomplete_expired"].includes(s.status) &&
-            s.items.data.some((item) =>
-              [
-                process.env.STRIPE_PRICE_ID,
-                process.env.STRIPE_MAX_PRICE_ID,
-              ].includes(item.price.id),
-            ),
+            s.items.data.some((item) => item.price.id === price),
         )
       )
         throw new Issue(
-          "Manage your existing subscription before changing plans.",
+          "Manage your existing subscription in your account.",
           409,
         );
       const pending = await client.checkout.sessions.list({
@@ -98,7 +82,7 @@ export async function billing(req: Request, checkout: boolean) {
         if (pendingPlan.metadata?.price === price && pendingPlan.url)
           return Response.json({ url: pendingPlan.url });
         throw new Issue(
-          "Another subscription checkout is open. Complete it or let it expire before switching plans.",
+          "Another subscription checkout is open. Complete it or let it expire before trying again.",
           409,
         );
       }

@@ -10,13 +10,11 @@ export default async function Page() {
       <section className="panel stack">
         <h3>{v.user?.email || "Guest practice"}</h3>
         <p>
-          {v.max
-            ? "Max"
-            : v.premium
-              ? "Premium"
-              : v.user
-                ? "Free plan"
-                : "Your reports and workspace use a browser cookie that lasts 30 days. Anyone with access to this browser may see them."}{" "}
+          {v.premium
+            ? "Premium"
+            : v.user
+              ? "Free plan"
+              : "Your reports and workspace use a browser cookie that lasts 30 days. Anyone with access to this browser may see them."}{" "}
           {local ? "Local preview stores sessions on this computer." : ""}
         </p>
         <div className="row">

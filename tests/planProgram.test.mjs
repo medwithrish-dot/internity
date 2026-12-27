@@ -1,11 +1,22 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { careers } from "../lib/careerPaths.ts";
-import { assignments } from "../lib/planProgram.ts";
+import { assignments, recommendedSets } from "../lib/planProgram.ts";
 import { planAssessment } from "../lib/planAssessment.ts";
 import { assessmentSet } from "../lib/mockQuestions.ts";
 import { coaching } from "../lib/planCoaching.ts";
 
+test("The extended schedule includes both initial Premium assignments", () => {
+  for (const career of careers) {
+    const papers = recommendedSets(career, career.firms[0], 10);
+    assert.equal(new Set(papers).size, 10);
+    assert.deepEqual(
+      papers.slice(0, 2),
+      recommendedSets(career, career.firms[0]),
+    );
+    assert.ok(papers.every((n) => n > 0 && n <= 100));
+  }
+});
 test("Only Premium plans get coaching, case debriefs and mock assignments", () => {
   assert.deepEqual(
     Object.keys(coaching).sort(),

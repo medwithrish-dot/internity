@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { PGlite } from "@electric-sql/pglite";
 import {
   allowSession,
@@ -14,6 +15,18 @@ test("billing and sign-out remain available, prefetches never exempt API request
   assert.equal(sessionAction("/games", "GET", new Headers()), "use");
   assert.equal(sessionAction("/api/attempts", "POST", prefetch), "use");
   assert.equal(sessionAction("/api/notebook", "GET", prefetch), "use");
+  for (const path of ["/", "/account", "/pricing"]) {
+    assert.equal(sessionAction(path, "GET", new Headers()), "check");
+    assert.equal(allowSession("full", path), false);
+    assert.equal(allowSession("limited", path), true);
+  }
+  for (const path of [
+    "/account/devices",
+    "/api/account/access",
+    "/login",
+    "/auth/signout",
+  ])
+    assert.ok(allowSession("full", path));
   for (const path of [
     "/account",
     "/account/devices",
@@ -22,7 +35,6 @@ test("billing and sign-out remain available, prefetches never exempt API request
     "/pricing",
   ]) {
     assert.ok(allowSession("limited", path));
-    assert.ok(allowSession("full", path));
   }
   for (const state of ["expired", "removed", "unavailable"]) {
     assert.equal(allowSession(state, "/api/export"), false);
@@ -58,6 +70,7 @@ test("account time is shared, survives refresh, respects London midnight and gat
     create table auth.users(id uuid primary key);
     create table auth.sessions(id uuid primary key, user_id uuid,not_after timestamptz);
     create table public.profiles(id uuid primary key, plan text);
+    create table public.prep_notebooks(owner text primary key);
   `);
   const sql = readFileSync("supabase/account_sessions.sql", "utf8");
   await db.exec(sql);
@@ -102,7 +115,7 @@ test("account time is shared, survives refresh, respects London midnight and gat
   }
   await db.exec("set role service_role");
   assert.equal((await access(7)).state, "expired");
-  assert.equal((await access(2, "check")).remaining, 7200);
+  assert.equal((await access(0, "check")).remaining, 7200);
   const initial = await access(0, "devices");
   assert.equal(initial.devices.length, 1);
   assert.equal(initial.remaining, 7200);
@@ -126,7 +139,6 @@ test("account time is shared, survives refresh, respects London midnight and gat
     "removed",
   );
   await db.exec("reset role");
-  await db.query("update profiles set plan='premium' where id=$1", [user]);
   await db.query(
     "update internity_private.daily_time set used_seconds=7198 where owner=$1",
     [user],
@@ -136,20 +148,28 @@ test("account time is shared, survives refresh, respects London midnight and gat
   assert.equal((await access(1)).state, "limited");
   await time("2026-07-03 12:11:02+00");
   assert.equal((await access(2)).state, "limited");
+  const grant =
+    "premium:account:" + createHash("sha256").update(user).digest("hex");
+  await db.query("insert into prep_notebooks values ($1)", [grant]);
+  assert.equal((await access(2)).state, "ok");
+  assert.equal((await access(1)).remaining, null);
+  assert.equal((await access(3, "check")).state, "full");
+  await db.query("delete from prep_notebooks where owner=$1", [grant]);
+  assert.equal((await access(2)).state, "limited");
   await time("2026-07-03 23:00:00+00");
   assert.equal((await access(2)).remaining, 7185);
   await time("2026-07-04 22:59:55+00");
   assert.equal((await access(2)).covered, 5);
-  await db.query("update profiles set plan='max' where id=$1", [user]);
-  for (const i of [1, 2, 3, 4, 5]) {
+  await db.query("update profiles set plan='premium' where id=$1", [user]);
+  for (const i of [1, 2]) {
     const data = await access(i);
     assert.equal(data.state, "ok");
     assert.equal(data.remaining, null);
-    assert.equal(data.slots, 5);
+    assert.equal(data.slots, 2);
   }
   assert.equal((await access(6)).state, "full");
-  await db.query("delete from auth.sessions where id=$1", [sessions[4]]);
-  assert.equal((await access(4)).state, "expired");
+  await db.query("delete from auth.sessions where id=$1", [sessions[1]]);
+  assert.equal((await access(1)).state, "expired");
   assert.equal((await access(6)).state, "ok");
   await time("2026-07-04 23:00:00+00");
   await access(2);

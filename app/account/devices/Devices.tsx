@@ -97,8 +97,8 @@ export default function Devices() {
       <section className="panel stack">
         {data.state === "full" && (
           <p role="alert">
-            All {data.slots} device slots are taken. Remove an old browser to
-            use this one.
+            Two browsers are already signed in. To continue here, remove one
+            below or log out on the other device.
           </p>
         )}
         {minutes === null ? (
@@ -136,9 +136,11 @@ export default function Devices() {
               View plans
             </Link>
           )}
-          <Link className="link" href="/account">
-            Account &amp; privacy
-          </Link>
+          {data.state !== "full" && (
+            <Link className="link" href="/account">
+              Account &amp; privacy
+            </Link>
+          )}
           {logout}
         </div>
       </section>

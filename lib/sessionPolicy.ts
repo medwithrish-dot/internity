@@ -30,7 +30,6 @@ export function sessionLimitsEnabled() {
 // Keep recovery paths available even if the quota service is down. The
 // devices API verifies the current session itself, including for removals.
 const recovery = new Set([
-  "/",
   "/login",
   "/signup",
   "/forgot-password",
@@ -39,7 +38,6 @@ const recovery = new Set([
   "/auth/callback/signout",
   "/auth/signout",
   "/help",
-  "/pricing",
   devicesPage,
   sessionEndpoint,
   "/api/stripe/webhook",
@@ -48,6 +46,8 @@ const recovery = new Set([
   "/sitemap.xml",
 ]);
 const account = new Set([
+  "/",
+  "/pricing",
   "/account",
   "/api/export",
   "/api/user/plan",
@@ -75,7 +75,9 @@ export function sessionAction(path: string, method: string, headers: Headers) {
       headers.get("sec-purpose") === "prefetch")
   )
     return "check";
-  return sessionRoute(path) === "account" ? "devices" : "use";
+  // The first destination after sign-in (including home or billing) must
+  // reserve a device even when that page spends no practice time.
+  return sessionRoute(path) === "account" ? "check" : "use";
 }
 
 export function allowSession(state: AccessState, path: string) {
@@ -83,7 +85,7 @@ export function allowSession(state: AccessState, path: string) {
   return (
     state === "ok" ||
     route === "recovery" ||
-    (route === "account" && (state === "limited" || state === "full"))
+    (route === "account" && state === "limited")
   );
 }
 

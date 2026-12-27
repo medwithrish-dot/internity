@@ -18,19 +18,29 @@ export type Task = {
 
 // Keep the Starter and both assigned papers distinct, even where one career
 // draws on a neighbouring mock family. Tests are deterministic for repeat visits.
-function recommendedSets(career: Career, company: string) {
+export function recommendedSets(
+  career: Career,
+  company: string,
+  count: 2 | 10 = 2,
+) {
   const starter = planAssessment(career, company);
   const used = new Set(starter.map((q) => q.prompt));
   const start =
     randomFor(career.id + "/" + company.toLowerCase(), 1)(0, 32) * 3 + 1;
   const selected: number[] = [];
-  for (let i = 3; i < 100 && selected.length < 2; i++) {
+  for (let i = 3; i < 100 && selected.length < count; i++) {
     const n = ((start - 1 + i) % 100) + 1;
     const paper = assessmentSet(career.role, n);
     if (paper.some((q) => used.has(q.prompt))) continue;
     selected.push(n);
     paper.forEach((q) => used.add(q.prompt));
   }
+  // Prefer fresh prompts. When a family repeats a stem, avoid repeating a paper.
+  if (selected.length < count)
+    for (let i = 3; i < 100 && selected.length < count; i++) {
+      const candidate = ((start - 1 + i) % 100) + 1;
+      if (!selected.includes(candidate)) selected.push(candidate);
+    }
   return selected;
 }
 

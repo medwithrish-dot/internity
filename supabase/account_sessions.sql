@@ -38,8 +38,8 @@ declare
   v_target timestamptz;
   v_charge int;
   v_used int;
-  v_max boolean;
-  v_limit int;
+  v_premium boolean;
+  v_limit constant int := 2;
   v_state text := 'ok';
   v_devices jsonb;
 begin
@@ -65,9 +65,13 @@ begin
   delete from internity_private.browser_sessions b where b.owner=p_owner
     and not exists(select 1 from auth.sessions s where s.id=b.auth_session
       and s.user_id=p_owner and (s.not_after is null or s.not_after > v_now));
-  v_max := exists(select 1 from public.profiles where id=p_owner and plan='max');
-  v_limit := case when v_max then 5 else 2 end;
-  -- On a downgrade retain the most recently active browsers.
+  -- Match viewer() and grantKey() in the app. PostgreSQL has built-in
+  -- SHA-256, so no extension or browser-supplied entitlement is needed.
+  v_premium := exists(select 1 from public.profiles where id=p_owner and plan='premium')
+    or exists(select 1 from public.prep_notebooks
+      where owner='premium:account:' || encode(sha256(convert_to(p_owner::text,'UTF8')),'hex'));
+  -- If upgrading a database with more than two existing sessions, keep
+  -- the two most recently active browsers. The same limit applies to all.
   update internity_private.browser_sessions set removed=true
     where owner=p_owner and auth_session in (
       select auth_session from internity_private.browser_sessions
@@ -87,7 +91,7 @@ begin
     if (select count(*) from internity_private.browser_sessions
         where owner=p_owner and not removed) >= v_limit then
       v_state := 'full';
-    elsif p_action <> 'check' then
+    else
       insert into internity_private.browser_sessions(owner,auth_session,first_seen,last_seen)
         values (p_owner,p_session,v_now,v_now);
     end if;
@@ -98,13 +102,13 @@ begin
   select covered_until into v_until from internity_private.browser_sessions
     where owner=p_owner and auth_session=p_session;
   v_until := greatest(v_now,coalesce(v_until,v_now));
-  if v_state='ok' and not v_max and v_used>=7200 and v_until<=v_now then
+  if v_state='ok' and not v_premium and v_used>=7200 and v_until<=v_now then
     v_state := 'limited';
   end if;
   if p_action='use' and v_state='ok' then
     -- Reserve only the uncovered part of a rolling 15-second window. Reloads,
     -- overlapping tabs and repeated calls cannot reset or multiply a lease.
-    if not v_max then
+    if not v_premium then
       v_target := least(v_now + interval '15 seconds',v_reset);
       v_charge := least(7200 - v_used,greatest(0,extract(epoch from (v_target-v_until))::integer));
       if v_charge > 0 then
@@ -114,7 +118,7 @@ begin
       end if;
     end if;
     update internity_private.browser_sessions
-      set last_seen=v_now, covered_until=case when v_max then null else v_until end
+      set last_seen=v_now, covered_until=case when v_premium then null else v_until end
       where owner=p_owner and auth_session=p_session;
   end if;
   if p_action in ('devices','remove') then
@@ -125,7 +129,7 @@ begin
   end if;
   return jsonb_build_object(
     'state',v_state, 'slots',v_limit, 'devices',v_devices,
-    'remaining',case when v_max then null else 7200-v_used end,
+    'remaining',case when v_premium then null else 7200-v_used end,
     'covered',extract(epoch from (v_until-v_now))::integer
   );
 end $$;

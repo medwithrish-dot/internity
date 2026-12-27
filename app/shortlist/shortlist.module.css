@@ -1,0 +1,63 @@
+.desk {
+  max-width: 1080px;
+  margin: 38px auto 70px;
+  overflow-wrap: anywhere;
+}
+.desk label {
+  display: grid;
+  gap: 7px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.desk :is(input, select, textarea) {
+  min-width: 0;
+  width: 100%;
+  accent-color: var(--blue);
+  font: inherit;
+}
+.desk textarea {
+  min-height: 80px;
+}
+.form,
+.week,
+.weights,
+.list {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+}
+.form {
+  align-items: end;
+}
+.desk .score,
+.drill,
+.drill label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.desk .score select,
+.drill select {
+  width: auto;
+}
+.desk progress {
+  width: 100%;
+  accent-color: var(--blue);
+}
+@media print {
+  .desk button,
+  .form {
+    display: none;
+  }
+  .desk section {
+    break-inside: avoid;
+  }
+  .desk textarea {
+    field-sizing: content;
+    overflow: visible;
+  }
+  .desk {
+    margin: 0 auto;
+  }
+}

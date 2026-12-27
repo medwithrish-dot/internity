@@ -34,8 +34,8 @@ test("migration, ownership boundary, profile protection and atomic quotas", asyn
   await db.query("update prep_usage set starts=100 where owner=$1", [id]);
   const paidStart = (cap) =>
     db.query("select start_prep($1,gen_random_uuid(),'{}',40,$2)", [id, cap]);
-  await assert.rejects(paidStart(-1), /daily_limit/);
-  await paidStart(-2);
+  await assert.rejects(paidStart(7), /daily_limit/);
+  await paidStart(-1);
   await db.query("select reserve_coaching($1,$2,1)", [id, crypto.randomUUID()]);
   await assert.rejects(
     db.query("select reserve_coaching($1,$2,1)", [id, crypto.randomUUID()]),

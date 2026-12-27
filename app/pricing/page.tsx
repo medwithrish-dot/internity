@@ -10,7 +10,8 @@ import {
   Gamepad2,
   MessagesSquare,
 } from "lucide-react";
-import { viewer, local } from "@/lib/store";
+import { sessionLimitsEnabled } from "@/lib/sessionPolicy";
+import { viewer, local, storageReady } from "@/lib/store";
 import { games, freeGames } from "@/lib/games";
 import { monthlyPrice } from "@/lib/plans";
 import { bank } from "@/lib/bank";
@@ -41,6 +42,7 @@ export default async function Page() {
     limit > 0;
   const open =
     !local &&
+    storageReady &&
     process.env.INTERNITY_CHECKOUT === "enabled" &&
     process.env.STRIPE_PRICE_ID &&
     process.env.STRIPE_SECRET_KEY &&
@@ -57,8 +59,8 @@ export default async function Page() {
           How soon is your <em>next test?</em>
         </h1>
         <p>
-          Start with a free assessment and video question. Premium adds
-          a five-step plan for your chosen career.
+          Start with a free assessment and video question. Premium adds a
+          five-step plan for your chosen career.
         </p>
         <a className="mobileOffer link" href="#premium">
           See Premium · {monthlyPrice}/month <ArrowRight size={14} />
@@ -88,11 +90,17 @@ export default async function Page() {
               "Career starter with 20 questions and one video prompt",
               "Question bank allowance of 7 a day with an account, 5 as a guest",
               bank.length + " exercises with worked solutions",
-              "Practice in all " + games.length + " games and scores in " + freeGames,
+              "Practice in all " +
+                games.length +
+                " games and scores in " +
+                freeGames,
               "Video mock interviews with self-review",
               "Coding challenges and hackathon projects",
               "First JavaScript course section with a mock test",
               "Study planner and application tracker",
+              ...(sessionLimitsEnabled()
+                ? ["2 hours of practice per day with a Free account"]
+                : []),
             ]}
           />
         </article>
@@ -110,7 +118,11 @@ export default async function Page() {
           <div className="amount">
             <strong>{monthlyPrice}</strong> / month
           </div>
-          {v.complimentary ? <Link className="btn" href="/assessments">Start a mock</Link> : v.premium ? (
+          {v.complimentary ? (
+            <Link className="btn" href="/assessments">
+              Start a mock
+            </Link>
+          ) : v.premium ? (
             <UpgradeButton portal />
           ) : !open ? (
             <Link className="btn" href="/assessments">
@@ -124,9 +136,11 @@ export default async function Page() {
             </Link>
           )}
           <small>
-            {v.complimentary ? "Complimentary access · No renewal" : !open && !v.premium
-              ? "Preview price · Paid signups are closed"
-              : "Monthly subscription · Renews until cancelled"}
+            {v.complimentary
+              ? "Complimentary access · No renewal"
+              : !open && !v.premium
+                ? "Preview price · Paid signups are closed"
+                : "Monthly subscription · Renews until cancelled"}
           </small>
           <List
             items={[
@@ -134,24 +148,44 @@ export default async function Page() {
               "Role-specific CV exercises and recommended mock sets",
               "Interview coaching and a worked assessment centre case",
               "All 8 JavaScript course sections and mock tests",
-              "No daily question cap",
+              "Unlimited practice time and daily questions",
               "Up to 40 questions per mock",
               "Focus mocks tailored to past mistakes",
-              "Up to 100 test and game starts a day",
+              "Unlimited test and game starts",
+              "Five weeks of practice with 10 papers and 5 interview sets",
+              "Compare employers by your priorities and print a shortlist",
               "Scores and round reports in all " + games.length + " games",
               ...(ai ? [limit + " opt-in AI answer reviews per month"] : []),
             ]}
           />
         </article>
       </div>
-      <section id="redeem" className="panel stack" style={{ marginTop: 24, scrollMarginTop: 100 }}>
-        <h2>{v.complimentary ? "Complimentary Premium is active" : "Premium code"}</h2>
-        {v.complimentary ? <p>No expiry date or recurring charge.</p> :
-          v.premium ? <p>You already have Premium.</p> :
-          v.user ? <RedeemPremium /> :
-          <Link className="link" href="/login?next=/pricing%23redeem">Sign in to redeem a code</Link>}
+      <section
+        id="redeem"
+        className="panel stack"
+        style={{ marginTop: 24, scrollMarginTop: 100 }}
+      >
+        <h2>
+          {v.complimentary ? "Complimentary Premium is active" : "Premium code"}
+        </h2>
+        {v.complimentary ? (
+          <p>No expiry date or recurring charge.</p>
+        ) : v.premium ? (
+          <p>You already have Premium.</p>
+        ) : v.user ? (
+          <RedeemPremium />
+        ) : (
+          <Link className="link" href="/login?next=/pricing%23redeem">
+            Sign in to redeem a code
+          </Link>
+        )}
       </section>
       <section className="priceGuide">
+        <p style={{ textAlign: "center", marginBottom: 24 }}>
+          <Link href="/shortlist" className="link">
+            See how the Premium shortlist works <ArrowRight size={15} />
+          </Link>
+        </p>
         <h2>Make the most of one month</h2>
         <div className="studySteps">
           {(
@@ -204,7 +238,7 @@ export default async function Page() {
           ],
           [
             "How many mocks can I take?",
-            "Premium includes up to 100 assessment and game session starts per UTC day. Each test can include up to 40 different questions depending on your filters. Free and guest plans reserve your question allowance when you start. Resume unfinished sessions from your dashboard.",
+            "Premium has no daily time or mock limit. Each test can include up to 40 different questions depending on your filters. Free and guest plans reserve your question allowance when you start. Resume unfinished sessions from your dashboard.",
           ],
           [
             "What happens after a month?",

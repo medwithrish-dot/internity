@@ -91,6 +91,11 @@ export default async function Plan({
           </div>
         </div>
       </details>
+      {premium && (
+        <Link className="link" href={"/shortlist" + query}>
+          Compare firms and open your five-week schedule →
+        </Link>
+      )}
       <Checklist
         key={query}
         career={career.id}
