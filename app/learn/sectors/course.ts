@@ -69,7 +69,13 @@ export const courses: Record<Sector, Course> = {
       [
         "Inference",
         "A club randomly selected 100 members from 2,000. Of these, 91 said they preferred evening workshops. Evaluate the claim that most of the club’s members prefer evenings.",
-        ["Certainly true", "Probably true", "Insufficient information", "Probably false", "Certainly false"],
+        [
+          "Certainly true",
+          "Probably true",
+          "Insufficient information",
+          "Probably false",
+          "Certainly false",
+        ],
         1,
         "The random sample strongly favours evenings. That makes a majority across the club likely, although we cannot be certain without knowing how the other members feel.",
       ],
@@ -118,50 +124,64 @@ export const courses: Record<Sector, Course> = {
       [
         "Recognising assumptions",
         "“Give trainees a checklist to reduce mistakes when files change hands.” Must the speaker believe every handover mistake comes from forgetting a step?",
-        ["Assumption made", "Assumption not made"],1,
-        "A checklist could prevent a few omissions and still be worthwhile. The speaker only needs some scope for improvement, so the word ‘every’ goes too far."
+        ["Assumption made", "Assumption not made"],
+        1,
+        "A checklist could prevent a few omissions and still be worthwhile. The speaker only needs some scope for improvement, so the word ‘every’ goes too far.",
       ],
       [
         "Interpretation",
         "In a survey sent to 500 staff, 100 responded and 80 favoured extending clinic hours. Does the survey establish that four in five staff support longer hours?",
-        ["Supported", "Not supported"],1,
-        "The figure describes respondents. Without information on the other 400 people, a self-selected group cannot establish the proportion across the whole office."
+        ["Supported", "Not supported"],
+        1,
+        "The figure describes respondents. Without information on the other 400 people, a self-selected group cannot establish the proportion across the whole office.",
       ],
       [
         "Evaluating arguments",
         "Should a library pay for an additional database licence to reduce queues? Consider the argument in favour. “The provider has just redesigned its logo and the website looks more modern.”",
-        ["Weak argument","Strong argument"],0,
-        "Appearance tells us nothing about waiting times, demand for simultaneous use or value for money. A useful argument would connect an extra licence to one of those outcomes."
+        ["Weak argument", "Strong argument"],
+        0,
+        "Appearance tells us nothing about waiting times, demand for simultaneous use or value for money. A useful argument would connect an extra licence to one of those outcomes.",
       ],
       [
         "Inference",
         "A register lists only verified attendees of Monday’s seminar. It contains 32 names, including Jordan. Did Jordan attend the seminar?",
-        ["Certainly true","Probably true","Insufficient information","Probably false","Certainly false"],0,
-        "Only verified attendees appear on this register, and Jordan appears. The number of attendees is irrelevant to that conclusion."
+        [
+          "Certainly true",
+          "Probably true",
+          "Insufficient information",
+          "Probably false",
+          "Certainly false",
+        ],
+        0,
+        "Only verified attendees appear on this register, and Jordan appears. The number of attendees is irrelevant to that conclusion.",
       ],
       [
         "Deduction",
         "At least one amended draft is marked confidential. Every confidential draft requires sign-off. Does at least one amended draft require sign-off?",
-        ["Follows","Does not follow"],0,
-        "Take the amended draft known to be confidential. It must satisfy the sign-off rule. The premises say nothing about how many other amended drafts require sign-off."
+        ["Follows", "Does not follow"],
+        0,
+        "Take the amended draft known to be confidential. It must satisfy the sign-off rule. The premises say nothing about how many other amended drafts require sign-off.",
       ],
       [
         "Recognising assumptions",
         "“Send the timetable by email today so every volunteer can see it before tomorrow’s shift.” Is the speaker relying on each volunteer having a way to read the email in time?",
-        ["Assumption made","Assumption not made"],0,
-        "If even one volunteer had no way to see the email before the shift, the stated purpose would fail. Whether everyone chooses to read it is a separate question."
+        ["Assumption made", "Assumption not made"],
+        0,
+        "If even one volunteer had no way to see the email before the shift, the stated purpose would fail. Whether everyone chooses to read it is a separate question.",
       ],
       [
         "Interpretation",
         "The same 12 advisers were measured twice. Average response time fell from six hours to four. Does this show that every adviser became faster?",
-        ["Supported","Not supported"],1,
-        "An average can fall even if some people slow down. For example, six advisers improving from six to two hours while six stay at six gives an average of four."
+        ["Supported", "Not supported"],
+        1,
+        "An average can fall even if some people slow down. For example, six advisers improving from six to two hours while six stay at six gives an average of four.",
       ],
       [
         "Evaluating arguments",
         "Should a team remove the option of booking by telephone to cut costs? Consider this objection. “A quarter of callers in our pilot could not use the online form and would have lost access.”",
-        ["Weak argument","Strong argument"],1,
-        "The effect on access is substantial and follows directly from the proposal. A strong objection deserves consideration even if the eventual decision also depends on costs."
+        ["Weak argument", "Strong argument"],
+        1,
+        "The effect on access is substantial and follows directly from the proposal. A strong objection deserves consideration even if the eventual decision also depends on costs.",
       ],
     ],
     accounts: [
@@ -290,50 +310,62 @@ export const courses: Record<Sector, Course> = {
       [
         "Civil · scale",
         "A drawing uses a scale of 1 to 250. A path measures 48 mm on the drawing. What length does this represent?",
-        ["12 m","1.2 m","120 m"],0,
-        "Multiply 48 mm by 250 to get 12,000 mm, then divide by 1,000 to convert to metres. A scale factor changes a length once, an area twice."
+        ["12 m", "1.2 m", "120 m"],
+        0,
+        "Multiply 48 mm by 250 to get 12,000 mm, then divide by 1,000 to convert to metres. A scale factor changes a length once, an area twice.",
       ],
       [
         "Mechanical · efficiency",
         "A motor takes 800 W of electrical input. Useful output is 600 W. If output stays constant and efficiency improves to 80%, what is the new input?",
-        ["640 W","750 W","780 W"],1,
-        "Efficiency is useful output divided by input. Rearranging gives 600 ÷ 0.8 = 750 W. The saving is 50 W for the same output."
+        ["640 W", "750 W", "780 W"],
+        1,
+        "Efficiency is useful output divided by input. Rearranging gives 600 ÷ 0.8 = 750 W. The saving is 50 W for the same output.",
       ],
       [
         "Electrical · duty cycle",
         "A sensor draws 40 mA while active and 2 mA while idle. It runs for 15 seconds out of every minute. What is its average current?",
-        ["10 mA","21 mA","11.5 mA"],2,
-        "It is active for one quarter of the time. Weight both states to get 0.25 × 40 + 0.75 × 2 = 11.5 mA. The idle period still uses power."
+        ["10 mA", "21 mA", "11.5 mA"],
+        2,
+        "It is active for one quarter of the time. Weight both states to get 0.25 × 40 + 0.75 × 2 = 11.5 mA. The idle period still uses power.",
       ],
       [
         "Chemical · blending",
         "A food producer blends 20 kg of syrup containing 30% sugar by mass with 40 kg containing 15%. No material is lost. What is the final sugar percentage?",
-        ["20%","22.5%","25%"],0,
-        "The two batches contribute 6 kg of sugar each. There are 12 kg of sugar in 60 kg of blend. Taking a simple mean would give equal weight to unequal batches."
+        ["20%", "22.5%", "25%"],
+        0,
+        "The two batches contribute 6 kg of sugar each. There are 12 kg of sugar in 60 kg of blend. Taking a simple mean would give equal weight to unequal batches.",
       ],
       [
         "Aerospace · data analysis",
         "A model travels 300 metres in 20 seconds and returns along the same path in 30 seconds. What is its average speed over the full trip?",
-        ["0 m/s","12.5 m/s","12 m/s"],2,
-        "Divide 600 metres travelled by 50 seconds elapsed. The net displacement is zero, so average velocity would be zero. Averaging the two speeds directly would give equal weight to unequal travel times."
+        ["0 m/s", "12.5 m/s", "12 m/s"],
+        2,
+        "Divide 600 metres travelled by 50 seconds elapsed. The net displacement is zero, so average velocity would be zero. Averaging the two speeds directly would give equal weight to unequal travel times.",
       ],
       [
         "Systems · project timing",
         "A two-day design review precedes two parallel tasks lasting five and three days. A four-day integration test starts once both finish. What is the earliest completion time?",
-        ["9 days","11 days","14 days"],1,
-        "Only the longer parallel task controls the start of integration. Add 2 + 5 + 4 = 11 days. The shorter task can slip two days without delaying completion."
+        ["9 days", "11 days", "14 days"],
+        1,
+        "Only the longer parallel task controls the start of integration. Add 2 + 5 + 4 = 11 days. The shorter task can slip two days without delaying completion.",
       ],
       [
         "Testing · tolerances",
         "A drawing accepts lengths from 19.95 to 20.05 mm inclusive. A reading is 20.04 mm with a possible measurement error of ±0.03 mm. What can you conclude from this reading alone?",
-        ["Definitely within tolerance","Definitely outside tolerance","More precise evidence needed"],2,
-        "The actual length might be anywhere from 20.01 to 20.07 mm. That spans the upper limit, so this reading alone cannot establish conformity. Check the measurement method."
+        [
+          "Definitely within tolerance",
+          "Definitely outside tolerance",
+          "More precise evidence needed",
+        ],
+        2,
+        "The actual length might be anywhere from 20.01 to 20.07 mm. That spans the upper limit, so this reading alone cannot establish conformity. Check the measurement method.",
       ],
       [
         "Project delivery · cost",
         "One design costs £4,000 upfront plus £6 per unit. Another costs £1,000 upfront plus £11 per unit. At what production volume do the total costs match?",
-        ["300 units","600 units","1,000 units"],1,
-        "The first design costs £3,000 more upfront but saves £5 per unit. At 600 units each costs £7,600. Above that volume the first design costs less, assuming unit prices stay fixed."
+        ["300 units", "600 units", "1,000 units"],
+        1,
+        "The first design costs £3,000 more upfront but saves £5 per unit. At 600 units each costs £7,600. Above that volume the first design costs less, assuming unit prices stay fixed.",
       ],
     ],
     accounts: [

@@ -24,7 +24,7 @@ const tools = [
   ["Video interviews", "/interviews/video", MessagesSquare],
   ["Cognitive games", "/games", Gamepad2],
   ["CV workshop", "/learn/cv", FileText],
-  ["Career guides", "/learn", BookOpen],
+  ["Compare roles", "/learn/roles", BookOpen],
   ["Coding practice", "/coding", Code2],
   ["Application tracker", "/applications", CalendarDays],
 ] as const;

@@ -1,0 +1,36 @@
+Internity Python practice
+
+The local browser runtime uses the WebAssembly artifact from Simon Willison's
+micropython-wasm 0.1a2 distribution. It implements MicroPython, a subset of
+Python 3. The experimental upstream WASI port is based on PR 13676.
+
+https://pypi.org/project/micropython-wasm/0.1a2/
+https://github.com/simonw/micropython-wasm
+https://github.com/micropython/micropython/pull/13676
+
+Origin: micropython_wasm-0.1a2-py3-none-any.whl
+Wheel SHA-256: a57989e2b56e9603438b98c55bb7edc6f275366a37a43dcd25952d465e01dc19
+Archive member: micropython_wasm/artifacts/micropython-wasi.wasm
+Original SHA-256: 1c054a4d21d4a6589bc568821ebf562889988ddaaf8a17a2e2985a56cf228051
+Modified by Internity: set the maximum linear memory to 256 pages (16 MiB).
+Replace the original memory section at offset 2875 (05 03 01 00 03) with
+05 05 01 01 03 80 02. No other changes were made to the binary.
+Modified SHA-256: 355afb9629bfb1f2113b05d6327aa87cdca16a54441db3c0c6cfab249f1e303b
+
+Licence texts hosted under /python/
+micropython-wasm          /python/apache-2.0.txt
+MicroPython               /python/micropython-license.txt
+WASI libc                 /python/wasi-license.txt
+                          /python/wasi-license-apache-llvm.txt
+                          /python/wasi-license-apache.txt
+                          /python/wasi-license-mit.txt
+                          /python/wasi-cloudlibc.txt
+                          /python/wasi-fts.txt
+                          /python/wasi-musl.txt
+                          /python/wasi-emmalloc.txt
+                          /python/emscripten.txt
+Source: https://github.com/WebAssembly/wasi-libc
+
+Python language support for the editor
+@codemirror/lang-python 6.2.1   /library-notices.txt
+@lezer/python 1.1.22            /python/lezer-python.txt

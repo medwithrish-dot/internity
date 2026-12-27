@@ -347,7 +347,8 @@ export const directory: Record<Sector, Employer[]> = {
         "https://www.amazon.jobs/en/jobs/10589681/operations-engineering-intern-early-careers-2027",
         "https://app.the-trackr.com/programme/iuc9f38emx/operations-engineering-intern-12-months-start-date-q2-2027",
       ],
-      process: "The operations engineering intern advert specifies a full-time year and lists possible teams including planning and reliability maintenance. Confirm which site hosts your intake.",
+      process:
+        "The operations engineering intern advert specifies a full-time year and lists possible teams including planning and reliability maintenance. Confirm which site hosts your intake.",
       task: "Compare two warehouse layouts by estimating how far an item travels.",
       career: "systems",
     },
@@ -427,7 +428,8 @@ export const directory: Record<Sector, Employer[]> = {
         "https://www.bamcareers.com/global/en/job/28150",
         "https://app.the-trackr.com/programme/spncj4qrv1/bam-graduate-programme-2027",
       ],
-      process: "The Newcastle mechanical and electrical graduate example lists an initial interview followed by an in-person assessment for shortlisted candidates. Check your own team’s location and format.",
+      process:
+        "The Newcastle mechanical and electrical graduate example lists an initial interview followed by an in-person assessment for shortlisted candidates. Check your own team’s location and format.",
       task: "How would you explain a change in site access to two groups with different needs?",
       career: "civil",
     },
@@ -552,7 +554,8 @@ export const directory: Record<Sector, Employer[]> = {
         "https://app.the-trackr.com/programme/9te3wnlvn2/engineering-intern-2027",
         "https://app.the-trackr.com/programme/i6w1kzsqq2/engineering-graduate-2027",
       ],
-      process: "The firm describes hands-on internships with coaching. Trackr lists UK engineering internship and graduate opportunities separately. Check the location and degree criteria for each.",
+      process:
+        "The firm describes hands-on internships with coaching. Trackr lists UK engineering internship and graduate opportunities separately. Check the location and degree criteria for each.",
       task: "Pick a moving component and explain how you would compare two prototypes under identical conditions.",
       career: "mechanical",
     },
@@ -598,7 +601,8 @@ export const directory: Record<Sector, Employer[]> = {
         "https://www.ngbailey.com/uploads/docs/Graduate_Hints_and_Tips.pdf#page=1",
         "https://app.the-trackr.com/programme/91qw77tb3d/engineering-graduate-2027",
       ],
-      process: "The graduate guide explains the competency-based interview approach. Check the requirements for working in different locations and when degree results are needed.",
+      process:
+        "The graduate guide explains the competency-based interview approach. Check the requirements for working in different locations and when degree results are needed.",
       task: "Explain how a change to equipment size affects the other teams designing a building.",
       career: "electrical",
     },
@@ -609,7 +613,8 @@ export const directory: Record<Sector, Employer[]> = {
         "https://jobs.oxinst.com/job/Belfast-Embedded-Systems-FPGA-Engineering-Placement-Student/1380688557/",
         "https://app.the-trackr.com/programme/nqrhaazvl6/2027-intern-engineer",
       ],
-      process: "A Belfast example is a 12-month placement working on programmable electronics, from design to manufacturing. Check placement dates and the product group for your own vacancy.",
+      process:
+        "A Belfast example is a 12-month placement working on programmable electronics, from design to manufacturing. Check placement dates and the product group for your own vacancy.",
       task: "Describe a lab measurement that varied across repeats and how you investigated the cause.",
       career: "electrical",
     },
@@ -620,7 +625,8 @@ export const directory: Record<Sector, Employer[]> = {
         "https://www.rlb.com/europe/careers/early-careers/",
         "https://app.the-trackr.com/programme/group/hx3gpxov0t/engineering-2027-graduate-schemes",
       ],
-      process: "The graduate programme runs over two years. Shortlisted applicants start with an informal recruitment call. The careers page also describes work experience, placements and internships.",
+      process:
+        "The graduate programme runs over two years. Shortlisted applicants start with an informal recruitment call. The careers page also describes work experience, placements and internships.",
       task: "Estimate the effect of material price changes on a fixed project budget.",
       career: "civil",
     },
@@ -631,7 +637,8 @@ export const directory: Record<Sector, Employer[]> = {
         "https://ridge.co.uk/careers/future-talent/",
         "https://app.the-trackr.com/programme/group/etwufzdg75/evolve-graduate-programme-2027",
       ],
-      process: "Evolve is a two-year graduate programme. The guide sets out an online application, assessments and interviews. Check the discipline offered at your preferred office.",
+      process:
+        "Evolve is a two-year graduate programme. The guide sets out an online application, assessments and interviews. Check the discipline offered at your preferred office.",
       task: "Explain how an architect’s design change might affect a drainage layout.",
       career: "civil",
     },

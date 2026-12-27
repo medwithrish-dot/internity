@@ -55,6 +55,14 @@ export default async function Page({
       <span className="eyebrow">Student guides</span>
       <h1>Prepare for your next application</h1>
       <div className="cards">
+        <Link className="panel tile" href="/learn/roles">
+          <span className="eyebrow">35 career paths</span>
+          <h3>Compare two roles</h3>
+          <p>
+            Try a task from each job. Compare the maths, tools, trade-offs and
+            first projects.
+          </p>
+        </Link>
         <Link className="panel tile" href="/learn/courses">
           <span className="eyebrow">12 crash courses</span>
           <h3>Learn finance and tech</h3>

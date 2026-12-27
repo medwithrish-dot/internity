@@ -1,0 +1,107 @@
+.lesson {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  border-radius: 18px;
+  border: 1px solid #d4dff0;
+  background: white;
+  box-shadow: 0 6px 18px #1e418508;
+  overflow: hidden;
+}
+.head,
+.check {
+  padding: clamp(16px, 3vw, 26px);
+  min-width: 0;
+}
+.head {
+  background: #102346;
+  color: white;
+}
+.head label,
+.check > span {
+  display: block;
+  font-size: 13px;
+  letter-spacing: 0.03em;
+  font-weight: 720;
+}
+.head label {
+  color: #abebdb;
+}
+.head select {
+  display: block;
+  background: #1e365e;
+  border-color: #496081;
+  margin: 10px 0 14px;
+  color: white;
+  font-size: 16px;
+  max-width: 100%;
+  text-overflow: ellipsis;
+}
+.lesson .head p,
+.lesson .check p {
+  font-size: 14px;
+  line-height: 1.55;
+  margin: 6px 0 16px;
+}
+.lesson .head p {
+  color: #deebff;
+}
+.lesson .head pre {
+  color: #c0f3d8;
+  background: #091b38;
+  border-radius: 10px;
+  padding: 14px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: clamp(12px, 1.25vw, 14px);
+}
+.check {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  gap: 10px;
+}
+.check > span {
+  color: #3453ab;
+}
+.check h2 {
+  font-size: clamp(21px, 2.2vw, 26px);
+}
+.choices,
+.next {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  width: 100%;
+}
+.choices button {
+  flex: 1;
+  min-height: 44px;
+  color: #2748a5;
+  border: 1px solid #c3d3f3;
+  border-radius: 10px;
+  font-weight: 700;
+}
+.choices button:enabled:hover {
+  background: #f3f6ff;
+}
+.choices button[aria-pressed="true"] {
+  background: #fff5ed;
+  color: #92420c;
+  border-color: #e6b185;
+}
+.choices button[data-right="true"] {
+  color: #046652;
+  border-color: #52bea2;
+  background: #e3fcf4;
+  opacity: 1;
+}
+.next {
+  margin-top: auto;
+  align-items: center;
+  gap: 16px;
+}
+@media (max-width: 760px) {
+  .lesson {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

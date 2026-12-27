@@ -32,7 +32,14 @@ export function Compare() {
                 ))}
               </select>
             </label>
-            <p>{item.work}</p>
+            <dl>
+              <dt>What’s in this role?</dt>
+              <dd>{item.work}</dd>
+              <dt>A day as a junior</dt>
+              <dd>{item.routine}</dd>
+              <dt>Mathematics and tools</dt>
+              <dd>{item.maths}</dd>
+            </dl>
             <div className={s.example}>
               <b>A typical problem</b>
               <p>{item.example}</p>
@@ -45,9 +52,22 @@ export function Compare() {
               <dt>Try the work</dt>
               <dd>{item.task}</dd>
             </dl>
-            <Link className="link" href={"/mocks?role=" + item.track}>
-              Try a related mock →
-            </Link>
+            <details className={s.solution} key={item.name}>
+              <summary>Check your approach</summary>
+              <p>{item.walkthrough}</p>
+            </details>
+            <div className={s.practiceLinks}>
+              <Link className="link" href={"/mocks?role=" + item.track}>
+                Try a related mock →
+              </Link>
+              <Link
+                className="link"
+                prefetch={false}
+                href={"/plan?career=" + item.career}
+              >
+                Build a preparation plan →
+              </Link>
+            </div>
           </section>
         );
       })}

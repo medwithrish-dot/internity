@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Walkthrough from "../python/Walkthrough";
 import { ArrowRight } from "lucide-react";
 const lessons = [
   [
@@ -58,6 +59,7 @@ export default function Page() {
     <main className="page narrow stack">
       <span className="eyebrow">JavaScript essentials</span>
       <h1>Coding handbook</h1>
+      <Walkthrough javascript />
       <Link className="link" href="/coding/course">
         Try the guided JavaScript course <ArrowRight size={17} />
       </Link>
@@ -80,8 +82,12 @@ export default function Page() {
       <section className="panel">
         <h3>Before a technical assessment</h3>
         <p>
-          Check the employer’s allowed languages, editor and rules. Internity
-          uses JavaScript. The examples here are independent practice.
+          Check the employer’s allowed languages, editor and rules. These
+          examples use JavaScript. You can also{" "}
+          <Link href="/coding/python" className="link">
+            practise in Python
+          </Link>
+          .
         </p>
         <p>
           Read{" "}

@@ -1,6 +1,7 @@
 "use client";
 import { useState, useEffect, useCallback } from "react";
 import { useCodeRunner } from "@/lib/useCodeRunner";
+import { setPythonProgress, usePythonProgress } from "@/lib/usePythonProgress";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import {
@@ -25,15 +26,29 @@ const Editor = dynamic(() => import("./CodeEditor"), {
   ssr: false,
   loading: () => <div className="codeMirror">Loading editor…</div>,
 });
+function display(value: unknown, isPython: boolean): string {
+  if (!isPython) return JSON.stringify(value);
+  if (typeof value === "boolean") return value ? "True" : "False";
+  if (value === null) return "None";
+  if (Array.isArray(value))
+    return "[" + value.map((x) => display(x, true)).join(", ") + "]";
+  return JSON.stringify(value);
+}
 export default function CodeLab({
   q,
   initial,
+  isPython = false,
 }: {
   q: Task;
   initial: Notebook;
+  isPython?: boolean;
 }) {
   const { book, save, error, saving } = useNotebook(initial);
-  const done = rows(book, "code").some((i) => i.id === q.id);
+  const pySolved = usePythonProgress(isPython);
+  const done = isPython
+    ? pySolved.has(q.id)
+    : rows(book, "code").some((i) => i.id === q.id);
+  const home = isPython ? "/coding/python" : "/coding/challenges";
   const next = challenges[challenges.findIndex((t) => t.id === q.id) + 1];
   const [source, write] = useState(q.starter),
     [version, reset] = useState(0),
@@ -45,7 +60,12 @@ export default function CodeLab({
     [full, expand] = useState(false);
   const [deadline, clock] = useState(0),
     [left, tick] = useState(0);
-  const { runCode, running, cancel } = useCodeRunner();
+  const { runCode, running, cancel } = useCodeRunner(isPython);
+  function record(solved: boolean) {
+    if (!isPython) void save("code", q.id, solved ? true : null);
+    else if (!setPythonProgress(q.id, solved))
+      notice("This browser couldn’t save your progress.");
+  }
   useEffect(() => {
     if (!deadline) return;
     const t = setInterval(() => {
@@ -92,8 +112,7 @@ export default function CodeLab({
       cases,
       (results) => {
         show(results);
-        if (!one && !done && results.every((x) => x.passed))
-          void save("code", q.id, true);
+        if (!one && !done && results.every((x) => x.passed)) record(true);
       },
       notice,
     );
@@ -104,10 +123,17 @@ export default function CodeLab({
   return (
     <main className="lab wrap stack">
       <div className="row spread">
-        <Link className="link" href="/coding/challenges">
-          <ArrowLeft size={17} /> Challenges
+        <Link className="link" href={home}>
+          <ArrowLeft size={17} /> {isPython ? "Python" : "JavaScript"}{" "}
+          challenges
         </Link>
         <div className="row">
+          <Link
+            className="link"
+            href={(isPython ? "/coding/challenges/" : "/coding/python/") + q.id}
+          >
+            Try in {isPython ? "JavaScript" : "Python"}
+          </Link>
           {done && (
             <>
               <span className="row good">
@@ -121,7 +147,7 @@ export default function CodeLab({
                   if (
                     confirm("Remove this completion from your coding progress?")
                   )
-                    void save("code", q.id, null);
+                    record(false);
                 }}
               >
                 Mark unsolved
@@ -171,8 +197,8 @@ export default function CodeLab({
                   <div key={i}>
                     <b>Example {i + 1}</b>
                     <pre>
-                      solve({t.args.map((x) => JSON.stringify(x)).join(", ")})
-                      {"\n"}→ {JSON.stringify(t.expected)}
+                      solve({t.args.map((x) => display(x, isPython)).join(", ")}
+                      ){"\n"}→ {display(t.expected, isPython)}
                     </pre>
                   </div>
                 ))}
@@ -195,11 +221,15 @@ export default function CodeLab({
                   <p>{q.hint}</p>
                 </div>
                 <p>
-                  Use console.log(value) to inspect a variable. Return your
-                  final answer from solve. The examples use JavaScript.
+                  Use {isPython ? "print(value)" : "console.log(value)"} to
+                  inspect a variable. Return your final answer from solve. The
+                  examples use {isPython ? "Python" : "JavaScript"}.
                 </p>
-                <Link href="/coding/lessons" className="link">
-                  Open the coding handbook
+                <Link
+                  href={isPython ? "/coding/python" : "/coding/lessons"}
+                  className="link"
+                >
+                  Open the {isPython ? "Python" : "coding"} handbook
                 </Link>
               </>
             ) : (
@@ -220,7 +250,7 @@ export default function CodeLab({
           <div className="editorBox">
             <div className="row spread codeTop">
               <span className="row">
-                <CodeXml size={18} /> solution.js
+                <CodeXml size={18} /> {isPython ? "solution.py" : "solution.js"}
               </span>
               <span className="row">
                 <button
@@ -246,9 +276,21 @@ export default function CodeLab({
                 </button>
               </span>
             </div>
-            <Editor key={version} initial={q.starter} change={change} />
+            <Editor
+              key={version}
+              initial={q.starter}
+              change={change}
+              isPython={isPython}
+            />
             <div className="row spread runBar">
-              <span>JavaScript · Runs locally</span>
+              <span>
+                {isPython ? "MicroPython" : "JavaScript"} · Runs locally
+              </span>
+              {running && (
+                <button type="button" className="link" onClick={cancel}>
+                  Stop run
+                </button>
+              )}
               <button
                 className="btn"
                 data-run
@@ -275,7 +317,10 @@ export default function CodeLab({
             {!output.length && !message && (
               <small>
                 Run all {q.tests.length} tests with Ctrl or ⌘ + Enter. Edits
-                stay on this page. Only completion is saved.
+                stay on this page.{" "}
+                {isPython
+                  ? "Only completion is saved in this browser. This Python runtime supports a subset of the standard library."
+                  : "Only completion is saved."}
               </small>
             )}
             {(message || error) && <p role="alert">{message || error}</p>}
@@ -285,11 +330,7 @@ export default function CodeLab({
                 <p>{q.probe}</p>
                 <Link
                   className="link"
-                  href={
-                    next
-                      ? "/coding/challenges/" + next.id
-                      : "/coding/hackathons"
-                  }
+                  href={next ? home + "/" + next.id : "/coding/hackathons"}
                 >
                   {next ? "Next · " + next.title : "Try a hackathon brief"}{" "}
                   <ArrowRight size={16} />

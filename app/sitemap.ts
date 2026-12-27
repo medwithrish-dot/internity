@@ -15,6 +15,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/practice/library",
     "/assessments",
     "/learn/courses",
+    "/learn/roles",
+    "/coding/python",
     "/learn/sectors",
     "/learn/sectors/law",
     "/learn/sectors/engineering",
@@ -48,6 +50,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       "final-interviews",
     ].map((slug) => "/guides/" + slug),
     ...challenges.map((t) => "/coding/challenges/" + t.id),
+    ...challenges.map((t) => "/coding/python/" + t.id),
     ...projects.map((p) => "/coding/hackathons/" + p.slug),
   ].map((path) => ({ url: root + path }));
 }

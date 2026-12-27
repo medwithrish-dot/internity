@@ -73,6 +73,9 @@ export default async function Plan({
           Your preparation plan{company && " · " + company}
         </span>
         <h1>{career.name}</h1>
+        <Link href={"/learn/roles?career=" + career.id} className="link">
+          Compare this role with another →
+        </Link>
         <p>Start with {career.focus}. Choose either free activity first.</p>
       </div>
       <details className={s.explain} open={params.guide === "1"}>

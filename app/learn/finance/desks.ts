@@ -8,6 +8,10 @@ export type Desk = {
   upside: string;
   challenge: string;
   task: string;
+  career: string;
+  routine: string;
+  maths: string;
+  walkthrough: string;
 };
 
 // Every exercise uses a fictional mandate. The track links to the closest
@@ -20,8 +24,24 @@ function desk(
   upside: string,
   challenge: string,
   task: string,
+  career: string,
+  routine: string,
+  maths: string,
+  walkthrough: string,
 ): Desk {
-  return { name, track, work, example, upside, challenge, task };
+  return {
+    name,
+    track,
+    work,
+    example,
+    upside,
+    challenge,
+    task,
+    career,
+    routine,
+    maths,
+    walkthrough,
+  };
 }
 export const desks = [
   desk(
@@ -32,6 +52,10 @@ export const desks = [
     "You see how strategy, valuation and negotiation affect a real decision.",
     "Several parties can change the timetable. A late revision to one assumption may force a full recheck.",
     "Write a six-line acquisition note. Include a cost saving, a reason it might fail and a price at which you would walk away.",
+    "banking",
+    "Build a peer valuation table and document why each comparison belongs. After a client call, update the model and check that every figure in the board pack still ties back to it.",
+    "Use a spreadsheet to link earnings, transaction multiples and net debt. Stress integration costs separately from projected savings.",
+    "If sustainable savings are £1m a year for five years, even the undiscounted total is only £5m. A £6m premium would need another source of value before integration costs.",
   ),
   desk(
     "Equity capital markets",
@@ -41,6 +65,10 @@ export const desks = [
     "You connect a company’s growth plans to what investors are willing to pay.",
     "Market conditions can close a launch window after months of preparation.",
     "Show the same £20m fundraising at £1 and £2 per new share. Explain the difference to an existing shareholder.",
+    "banking",
+    "Prepare ownership tables at three possible issue prices. Follow changes in investor demand and update the issuer’s funding options before a launch meeting.",
+    "Share counts, percentage ownership and dilution. Show ownership on the same basis before and after issuance, including how many extra shares each investor buys.",
+    "At £1, issue 20m shares. At £2, issue 10m. For an existing holder of 8m out of 80m shares buying none, the resulting stakes are 8% and about 8.89% respectively.",
   ),
   desk(
     "Debt capital markets",
@@ -50,6 +78,10 @@ export const desks = [
     "A good fit if macroeconomics and precise comparisons both interest you.",
     "Small yield moves matter and quoted terms can become stale quickly.",
     "Calculate what a 0.5 percentage point rise would add to the annual cost of a new £60m loan if it repriced in full.",
+    "banking",
+    "Produce a morning snapshot of borrowing costs, compare bonds with similar maturities and explain how a benchmark move changes the financing plan.",
+    "Basis points, yield spreads and interest schedules. Check currency, maturity and quote time before lining up prices from a market data feed.",
+    "A rise of 0.5 percentage points equals 0.005 in decimal form. Applied to £60m it adds £300,000 of annual interest before any fees.",
   ),
   desk(
     "Leveraged finance",
@@ -59,6 +91,10 @@ export const desks = [
     "You learn to model what protects lenders when a business underperforms.",
     "Cash timing, fees and loan terms can make a simple valuation model inadequate.",
     "Build base and downside debt schedules. State which year would leave the least cash after interest and investment.",
+    "corporate-banking",
+    "Update a financing model with cash interest and mandatory repayments. Highlight the weakest year and prepare questions about how management could respond.",
+    "Leverage, interest cover and cash flow. Build debt schedules in a spreadsheet and watch for double-counting a repayment as both an expense and a cash outflow.",
+    "With £12m available before £7m interest and £4m repayment, £1m remains. In a downside case with just £9m available there is a £2m shortfall. Check whether later cash arrives in time.",
   ),
   desk(
     "Restructuring",
@@ -68,6 +104,10 @@ export const desks = [
     "You solve urgent problems involving competing interests.",
     "Outcomes affect employees and creditors. Information is incomplete and discussions can be difficult.",
     "Sketch four weeks of receipts and payments. Move the biggest receipt back two weeks and find the lowest cash balance.",
+    "deals",
+    "Consolidate short-term bank balances, verify which cash the business can access and compare actual receipts with the latest forecast. Send the adviser a list of urgent gaps.",
+    "Weekly cash bridges, scenario analysis and recovery percentages. Track dates as carefully as amounts and keep restricted cash separate.",
+    "Suppose cash starts at £40,000 and payments are £15,000 weekly. A £30,000 receipt in week two keeps cash positive. Move it to week four and the balance falls to −£5,000 after week three.",
   ),
   desk(
     "Corporate banking",
@@ -77,6 +117,10 @@ export const desks = [
     "You follow businesses over several years and learn about their operations.",
     "A popular client may still be a poor credit risk. You must explain limits clearly.",
     "Write a one-page credit recommendation with a source of repayment, two warning signs and one condition on the facility.",
+    "corporate-banking",
+    "Review statements and upcoming repayments. Explain to a credit committee whether a seasonal cash gap is temporary and which evidence supports that conclusion.",
+    "Interest cover and working capital days. Use an invoice ageing report to test whether customer receipts really arrive when forecast.",
+    "A shop spending £2,000 a day for 30 days before receipts arrive needs about £60,000 in timing cover on those assumptions. Test late payments and check for existing cash first.",
   ),
   desk(
     "Sales & trading",
@@ -86,6 +130,10 @@ export const desks = [
     "You receive fast feedback and work close to changing markets.",
     "Time pressure and competing client needs require discipline. A profitable outcome can follow a poor decision.",
     "Quote a bid and offer for an imaginary asset, then explain which side a buyer pays and why a large order might cost more.",
+    "markets",
+    "Prepare a short market update and reconcile executions against order records. Flag partial fills and explain the remaining position at handover.",
+    "Mental arithmetic, price spreads and volume weighting. Use a price ladder to distinguish the best displayed offer from the average cost of an order.",
+    "At 99p bid and 101p offer, an immediate buyer pays 101p for available volume. If half the order fills there and half at 103p, the average is 102p.",
   ),
   desk(
     "Quantitative trading",
@@ -95,6 +143,10 @@ export const desks = [
     "You can test ideas with mathematics and code.",
     "Patterns found after many trials can disappear on new data. Simple backtests often ignore execution.",
     "Simulate a biased coin, vary transaction costs, then explain why a profitable strategy may lose ten times in a row.",
+    "quant",
+    "Turn a hypothesis into a testable rule, reserve unseen observations and present a chart showing performance under several cost assumptions.",
+    "Probability, conditional expectation, statistics and programming. Python or another numerical language lets you repeat trials and measure uncertainty.",
+    "With independent trials and a 45% loss chance, ten losses from a specified starting point have probability 0.45¹⁰, about 0.034%. A long record offers many possible starting points.",
   ),
   desk(
     "Equity research",
@@ -104,6 +156,10 @@ export const desks = [
     "You develop deep sector knowledge and practise defending a written view.",
     "Reporting seasons concentrate deadlines. You must update an argument when evidence changes.",
     "Choose one listed business. Explain its revenue drivers, the strongest opposing view and a fact that would change your conclusion.",
+    "research",
+    "Rebuild the earnings model after a results release and identify the one change management needs to explain. Condense the new view into an opening paragraph.",
+    "Margins, growth rates and scenario modelling. Tie spreadsheet forecasts to dated reports and keep your assumptions separate from company guidance.",
+    "Suppose sales rise from £100m to £110m but margin falls from 20% to 16%. Operating profit falls from £20m to £17.6m. Explain the decline before drawing conclusions from sales.",
   ),
   desk(
     "Asset management",
@@ -113,6 +169,10 @@ export const desks = [
     "You connect research with decisions and evaluate results over time.",
     "A sound view can take years to play out. Benchmark and client constraints may limit your options.",
     "Design a fictional fund for a client who needs cash next year. Explain how the cash deadline affects what the fund can own.",
+    "asset",
+    "Reconcile positions with the previous day’s report. Explain the largest contributors to relative performance and note any concentration close to the mandate limit.",
+    "Weighted averages, correlation and benchmark attribution. A portfolio report should show contribution in percentage points alongside each holding’s own return.",
+    "For a mock fund owing £2m in six months, first establish which holdings could generate that cash in time. A promising long-run forecast cannot settle a near-term payment by itself.",
   ),
   desk(
     "Wealth management",
@@ -122,6 +182,10 @@ export const desks = [
     "You build long relationships and translate technical choices into everyday language.",
     "Trust takes time. Recommendations have to fit a person’s circumstances and tolerance for loss.",
     "Draft five questions for a first meeting. Include timing, liquidity, existing commitments and the impact of a loss.",
+    "wealth",
+    "Prepare a review pack showing the client’s goals on a timeline, reconcile recent cash flows and record questions that need the adviser’s judgement.",
+    "Real returns, fee percentages and cash-flow projections. Explain what a spreadsheet assumes about inflation, timing and contributions.",
+    "Useful first questions establish the amount needed, date, flexibility, existing resources and effect of a shortfall. Ask which commitment takes priority if two goals compete.",
   ),
   desk(
     "Private equity",
@@ -131,6 +195,10 @@ export const desks = [
     "You examine the commercial and operational detail behind an investment.",
     "Diligence is intensive, deals can fall through and the outcome may take years to observe.",
     "Separate the £30m equity gain above into price movement and debt repayment. Identify which assumption you would stress first.",
+    "private",
+    "Read management accounts, investigate unusual costs and prepare a short investment committee note showing how debt and cash generation affect the exit case.",
+    "Equity multiples and compound annual returns. Separate changes in business value from changes in net debt before attributing a gain to better operations.",
+    "The sale price rose £10m and net debt fell £20m, making £30m together. Debt repayment explains two thirds of that gain, so test the cash forecast supporting it.",
   ),
   desk(
     "Venture capital",
@@ -140,6 +208,10 @@ export const desks = [
     "You can learn about new products and industries directly from founders.",
     "There may be little evidence and many businesses will struggle. A strong story can obscure weak economics.",
     "Estimate a market from customers × purchases per year × price. Say what evidence would make you halve your estimate.",
+    "private",
+    "Review a founder’s pitch, reconstruct customer growth from monthly cohorts and compare the size of the claimed market with a bottom-up estimate.",
+    "Ownership dilution, acquisition costs, retention and unit economics. A cohort spreadsheet helps distinguish genuine customer growth from replacement of lost customers.",
+    "For 5,000 eligible buyers spending £400 per year, total annual demand is £2m. If only half have budget approval, the reachable amount falls to £1m before any competition.",
   ),
   desk(
     "Risk management",
@@ -149,6 +221,10 @@ export const desks = [
     "You can see how risks interact across an institution.",
     "You need to challenge confident colleagues and explain uncertainty in a model.",
     "Double the probability above, then change the loss severity. Explain why the expected loss alone cannot describe the worst case.",
+    "risk",
+    "Investigate a limit alert, reconcile the underlying positions and prepare a short explanation of the largest exposure under a more severe scenario.",
+    "Expected losses, probability and sensitivity analysis. A SQL extract or spreadsheet can reveal concentrated exposures hidden by separate account names.",
+    "Doubling the default chance to 4% gives £16,000 expected loss. A further rise in severity to 60% takes it to £24,000. The loss in an actual default could be much larger.",
   ),
   desk(
     "Accounting & audit",
@@ -158,6 +234,10 @@ export const desks = [
     "You learn how reported figures are assembled and where errors can arise.",
     "Year-end testing can be repetitive and deadlines often overlap.",
     "Trace a sale from order to dispatch, invoice and bank receipt. Name the document you would use to test each step.",
+    "audit",
+    "An accountant reconciles the ledger and proposes an adjustment. An auditor tests the evidence, follows up exceptions and records a conclusion for an independent reviewer.",
+    "Reconciliations, sample rates and trend analysis. Spreadsheet lookups can match invoices to dispatch records, but a match still needs the correct recognition date.",
+    "For a delivery-based example, compare proof of delivery with the agreed terms. Trace a later receipt to the bank record. Payment confirms cash arrived and may still leave the year-end reporting question open.",
   ),
   desk(
     "Actuarial & insurance",
@@ -167,6 +247,10 @@ export const desks = [
     "You use statistics to inform long-term pricing and reserve decisions.",
     "Rare events make estimates uncertain and professional study can take considerable time.",
     "Increase claim frequency by 10% and average severity by 20%. Explain why the total change is 32%.",
+    "actuarial",
+    "Compare claims by year and product. Investigate where emerging costs have departed from earlier estimates and present a range of outcomes to the pricing team.",
+    "Probability, expected value and model uncertainty. Use a spreadsheet or statistical package to vary claim frequency and severity independently.",
+    "Multiply the two relative changes. 1.10 × 1.20 = 1.32. Expected claims rise from £60,000 to £79,200, including the extra cost on the extra claims.",
   ),
   desk(
     "Financial planning & analysis",
@@ -176,6 +260,10 @@ export const desks = [
     "You see how operational decisions affect the accounts.",
     "Reporting cycles recur and several departments may provide incompatible assumptions.",
     "Make a budget for a society event. Explain a £200 profit shortfall using a price change and two cost movements.",
+    "corporate-finance",
+    "Request updated forecasts from operations and prepare a bridge from last month’s numbers to the latest view. Explain which differences could recur.",
+    "Budget variances and break-even analysis. Separate customer volume, selling price and unit cost in a spreadsheet before explaining a profit movement.",
+    "For example, extra tickets contribute £100 while discounts cost £120, staffing £100 and venue charges £80 more than planned. The net difference is −£200. Check each amount against records.",
   ),
   desk(
     "Finance technology & data",
@@ -185,5 +273,9 @@ export const desks = [
     "You can combine coding with an understanding of how a business makes money.",
     "Correct-looking output can hide incomplete data. Changes need careful testing and documentation.",
     "Create a tiny invoice table with two partial payments. Show the incorrect total, fix it and write a test that catches a repeat.",
+    "data",
+    "Agree the definition of revenue with finance, write a query reconciling invoice and payment totals and document the rule used to flag unmatched items.",
+    "SQL joins, data types and aggregation. Work at the correct level of detail, and represent money consistently in pence when checking totals.",
+    "One £100 invoice with £40 and £60 payment rows becomes two rows after a direct join. Group payments by invoice first. Assert both £100 total revenue and exactly one output row.",
   ),
 ];

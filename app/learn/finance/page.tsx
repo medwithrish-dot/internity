@@ -53,6 +53,9 @@ export default function FinanceGuide() {
           Choose two roles below. Compare the tasks you’d do on an ordinary day.
           Job titles, working hours and responsibilities vary by firm and team.
         </p>
+        <Link className="link" href="/learn/roles">
+          Compare with law, engineering or technology →
+        </Link>
         <Compare />
       </section>
       <section className={s.chapter} id="lessons">

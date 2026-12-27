@@ -8,14 +8,14 @@ import {
   ChevronRight,
   CheckCircle2,
 } from "lucide-react";
-import { notebook, viewer } from "@/lib/store";
+import { notebook, viewer, storageReady } from "@/lib/store";
 import { challenges, tracks } from "@/lib/challenges";
 import { course, canStudy } from "@/lib/course";
 import { nextSection, progressOf } from "@/lib/courseProgress";
 import { rows } from "@/lib/notebook";
 export default async function Page() {
   const v = await viewer(),
-    book = await notebook(v.owner),
+    book = await notebook(storageReady ? v.owner : ""),
     current = nextSection(book);
   const hasStarted =
     current &&
@@ -29,7 +29,8 @@ export default async function Page() {
       <section className="feature codeHero">
         <div>
           <span className="kicker">
-            JavaScript course · {course.length} sections
+            JavaScript · {course.length} sections &ensp; Python ·{" "}
+            {challenges.length} exercises
           </span>
           <h1>
             {!current
@@ -41,8 +42,8 @@ export default async function Page() {
                   : "From first line to first interview"}
           </h1>
           <p>
-            Read the notes, practise in the editor and sit a mock test in each
-            section.{" "}
+            Solve the same problems in Python and JavaScript. The guided
+            JavaScript course includes a mock test in each section.{" "}
             {v.premium
               ? "All sections are unlocked."
               : tasterDone
@@ -62,8 +63,11 @@ export default async function Page() {
                 ? "Review course"
                 : hasStarted && canStudy(current, v.premium)
                   ? "Resume course"
-                  : "Explore the course"}{" "}
+                  : "Learn JavaScript"}{" "}
               <ArrowRight size={18} />
+            </Link>
+            <Link className="btn alt" href="/coding/python">
+              Learn Python <ArrowRight size={18} />
             </Link>
             <Link
               className="ghost"
@@ -98,7 +102,7 @@ export default async function Page() {
         </div>
       </section>
       <div className="row spread">
-        <h2>Standalone challenges</h2>
+        <h2>{challenges.length} JavaScript challenges</h2>
         <Link className="link" href="/coding/challenges">
           All challenges <ArrowRight size={17} />
         </Link>
@@ -142,6 +146,16 @@ export default async function Page() {
         })}
       </div>
       <div className="cards">
+        <Link className="panel tile" href="/learn/courses?course=algorithms">
+          <span className="eyebrow">Crash course</span>
+          <h3>
+            Choose an algorithm <ChevronRight />
+          </h3>
+          <p>
+            Trace an example, check your reasoning and put a binary search to
+            work.
+          </p>
+        </Link>
         <Link className="panel tile" href="/coding/hackathons">
           <span className="eyebrow">Project practice</span>
           <h3>

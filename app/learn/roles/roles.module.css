@@ -1,0 +1,158 @@
+.shell {
+  max-width: 1040px;
+}
+.shell p {
+  max-width: 72ch;
+  line-height: 1.62;
+}
+.banner {
+  padding: clamp(20px, 3.6vw, 36px);
+  color: white;
+  background: linear-gradient(110deg, #0e224c, #243f86);
+  border-radius: 18px;
+}
+.banner h1 {
+  margin-top: 8px;
+}
+.banner p {
+  font-size: 17px;
+  color: #e0eaff;
+  max-width: 66ch;
+}
+.banner span {
+  color: #94ebd7;
+}
+.picker {
+  display: grid;
+  align-items: end;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 16px;
+  background: white;
+  padding: 19px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+.picker label {
+  display: grid;
+  min-width: 0;
+  font-weight: 750;
+  color: #2448b9;
+}
+.picker label:last-of-type {
+  grid-column: 3;
+  color: #006956;
+}
+.picker button {
+  grid-column: 2;
+  grid-row: 1;
+  min-height: 44px;
+}
+.picker select {
+  font-weight: 700;
+  color: var(--ink);
+  font-size: 17px;
+  text-overflow: ellipsis;
+  min-height: 46px;
+}
+.jumps {
+  display: flex;
+  gap: 8px 24px;
+  flex-wrap: wrap;
+  padding: 0 4px;
+}
+.comparison {
+  background: white;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+.comparison section {
+  scroll-margin-top: 85px;
+}
+.comparison section + section {
+  border-top: 1px solid var(--line);
+}
+.comparison h2 {
+  font-size: 20px;
+  padding: 15px clamp(17px, 2.6vw, 26px);
+  background: #f3f7fd;
+}
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.cell {
+  padding: clamp(17px, 2.6vw, 26px);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.cell + .cell {
+  border-left: 1px solid var(--line);
+}
+.cell h3 {
+  color: #2347b8;
+  font-size: 17px;
+  letter-spacing: -0.02em;
+}
+.cell + .cell h3 {
+  color: #006956;
+}
+.cell p,
+.shell section p {
+  margin: 0;
+  color: #364966;
+  font-size: 16px;
+}
+.cell details,
+.cell > div {
+  margin-top: auto;
+}
+.cell details {
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: #edf4ff;
+}
+.cell + .cell details {
+  background: #e8f8f4;
+}
+.cell summary,
+.sources summary {
+  font-size: 15px;
+}
+.cell details p,
+.sources div {
+  margin-top: 10px;
+}
+@media (max-width: 690px) {
+  .pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cell + .cell {
+    border-top: 1px solid var(--line);
+    border-left: none;
+  }
+  .picker {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 12px;
+    padding: 14px;
+  }
+  .picker label:last-of-type {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .picker button {
+    grid-row: 1/3;
+    padding: 10px;
+    align-self: center;
+  }
+  .picker button svg {
+    transform: rotate(90deg);
+  }
+  .picker select {
+    font-size: 16px;
+  }
+  .banner p {
+    font-size: 16px;
+  }
+}
