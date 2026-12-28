@@ -142,10 +142,13 @@ export default function Practice({
           your score and the explanation for each answer.
         </p>
         <p className={s.note}>
-          <strong>Very easy → Easy → Medium → Challenging → Hard</strong>
+          <strong>
+            {items[0].difficulty === "Very easy" ? "Very easy → " : ""}Easy →
+            Medium → Challenging → Hard → Stretch
+          </strong>
           <br />
-          Start with a warm-up. The last questions combine several steps. Each
-          band has four questions.
+          Start with a warm-up. Questions 18–20 go beyond typical online
+          assessment practice. Try them untimed first, then review the method.
           {company &&
             " Your chosen company gives the exercises context. Its real assessment may differ."}
         </p>

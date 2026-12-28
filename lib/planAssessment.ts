@@ -1,5 +1,5 @@
 import { subjectSkills } from "./subjectSkills.ts";
-import { challenge } from "./challenge.ts";
+import { stretch } from "./stretch.ts";
 import { subjectFor } from "./specialisms.ts";
 import { subjectProblem } from "./subjectProblem.ts";
 import type { Career } from "./careerPaths.ts";
@@ -667,19 +667,17 @@ export function planAssessment(
   // Keep the introductory task, then move from short judgements and direct
   // calculations towards multi-stage technical decisions. Bands are practice
   // guidance, not a percentile or psychometric calibration.
-  const final = challenge(career.id, r(51, 150));
-  const [lead, ...rest] = technical.slice(0, final ? 11 : 12);
-  const finish: MockQuestion[] = [];
-  if (final) {
-    const q = calc(r, final),
+  const [lead, ...rest] = technical.slice(0, 9);
+  const finish = stretch(career, r).map((item) => {
+    const q = calc(r, item),
       choices = shuffle(q.choices, r);
-    finish.push({
+    return {
       ...q,
       technical: true,
       choices,
       answer: choices.indexOf(q.choices[q.answer]),
-    });
-  }
+    };
+  });
   const complexity = (q: MockQuestion) =>
     (q.table ? 2 : 0) +
     (q.pattern ? 2 : 0) +
@@ -701,8 +699,15 @@ export function planAssessment(
     ...finish,
   ].map((q, i) => ({
     ...q,
-    difficulty: ["Very easy", "Easy", "Medium", "Challenging", "Hard"][
-      Math.floor(i / 4)
-    ],
+    difficulty:
+      i >= 17
+        ? "Stretch"
+        : career.role === "engineering"
+          ? ["Easy", "Medium", "Challenging", "Hard"][
+              Math.min(3, Math.floor(i / 4))
+            ]
+          : ["Very easy", "Easy", "Medium", "Challenging", "Hard"][
+              Math.floor(i / 4)
+            ],
   }));
 }

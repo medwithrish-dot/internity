@@ -62,7 +62,13 @@ test("mechanical warm-up ends with a combined drive, with rehearsal and a worked
     "Thermal expansion",
   ])
     assert.ok(p.some((q) => q.skill === skill));
-  const x = Number(p[19].prompt.match(/\d+/)[0]);
-  assert.ok(Math.abs(x * 3.06 - Number(p[19].choices[p[19].answer])) < 1e-6);
+  const m = Number(p[19].prompt.match(/\d+/)[0]),
+    inertia = Number(p[19].prompt.match(/inertia ([\d.]+)/)[1]);
+  assert.ok(
+    Math.abs(
+      (0.2 * 1.06 * m) / (inertia + 0.04 * m) -
+        Number(p[19].choices[p[19].answer]),
+    ) < 0.0001,
+  );
   assert.ok(assignments(career, "JCB", true)[3].debrief.length > 40);
 });

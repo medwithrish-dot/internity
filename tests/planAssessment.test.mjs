@@ -105,13 +105,14 @@ test("each career and company gives a reproducible 20-question paper with worked
       assert.equal(new Set(paper.map((q) => q.prompt)).size, 20);
       assert.equal(paper.filter((q) => q.technical).length, 12);
       assert.ok(paper[0].technical);
-      assert.deepEqual(
-        paper.map((q) => q.difficulty),
-        ["Very easy", "Easy", "Medium", "Challenging", "Hard"].flatMap((x) =>
-          Array(4).fill(x),
-        ),
+      assert.equal(
+        paper[0].difficulty,
+        career.role === "engineering" ? "Easy" : "Very easy",
       );
-      assert.ok(paper[19].technical);
+      assert.ok(
+        paper.slice(-3).every((q) => q.technical && q.difficulty === "Stretch"),
+      );
+      assert.ok(paper.slice(0, 17).every((q) => q.difficulty !== "Stretch"));
       if (company) {
         assert.equal(
           paper.filter((q) =>
