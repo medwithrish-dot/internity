@@ -1,0 +1,93 @@
+.shell {
+  max-width: 850px;
+  overflow-wrap: anywhere;
+}
+.shell p {
+  line-height: 1.6;
+  margin: 0;
+  color: #3c5174;
+}
+.shell h1 {
+  font-size: clamp(30px, 4vw, 42px);
+  margin: 8px 0;
+}
+.shell h2,
+.shell h3 {
+  margin: 0;
+}
+.shell summary {
+  color: #2144af;
+  cursor: pointer;
+  font-weight: 650;
+}
+.shell details p,
+.help a {
+  margin-top: 10px;
+}
+.help {
+  padding: 16px 20px;
+  background: #eef4ff;
+  border-radius: 14px;
+}
+.work select,
+.work textarea {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  font-size: 16px;
+  border-radius: 10px;
+  background: white;
+  padding: 12px;
+  color: var(--ink);
+  border: 1px solid #afc2df;
+}
+.work textarea {
+  line-height: 1.6;
+  resize: vertical;
+}
+.work small {
+  color: #4d6284;
+}
+.work button {
+  justify-self: start;
+  width: fit-content;
+}
+.bundle,
+.review {
+  border-radius: 14px;
+  background: #f1f6ff;
+  padding: 18px;
+  display: grid;
+  gap: 12px;
+}
+.bundle article {
+  border-top: 1px solid #cedaf1;
+  padding-top: 10px;
+}
+.review label {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-weight: 500;
+}
+.draft {
+  white-space: pre-wrap;
+}
+.over {
+  color: #aa3514;
+}
+@media (max-width: 550px) {
+  .shell :global(.panel) {
+    padding: 16px;
+  }
+  .shell h2 {
+    font-size: 22px;
+  }
+  .work {
+    min-width: 0;
+  }
+  .shell :global(.stack) {
+    min-width: 0;
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

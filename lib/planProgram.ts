@@ -64,7 +64,7 @@ export function assignments(
     return "/mocks?" + params.toString();
   };
   const label = (n: number) => "Set " + String(n).padStart(2, "0");
-  return [
+  const tasks: Task[] = [
     {
       id: "cv",
       title: "Tailor your CV",
@@ -149,4 +149,54 @@ export function assignments(
       ],
     },
   ];
+  if (career.role === "law") {
+    const workshop = "/plan/law" + planQuery(career.id, company) + "&task=";
+    const [writing, tests, interviews, centre, final] = tasks;
+    writing.title = "Research the firm and draft your answers";
+    writing.time = "Two sessions";
+    writing.instruction =
+      "Check the form for " +
+      firm +
+      ". Draft a separate answer for each prompt it includes. Connect one matter to your practice area, then check your CV supports each claim.";
+    writing.links.push(
+      ["Why this firm?", workshop + "why-firm"],
+      ["Choose two seats", workshop + "seat"],
+      ["Commercial awareness", workshop + "development"],
+    );
+    tests.title = "Practise critical thinking and judgement";
+    tests.instruction =
+      "Check the assessment named in the invitation. For critical thinking, separate facts from assumptions. For a workplace scenario, decide what you can handle and when to involve a supervisor.";
+    tests.activity =
+      "Try " +
+      label(a) +
+      " and explain one wrong answer. Test the same reasoning in " +
+      label(b) +
+      " the next day. If your firm uses an inbox task, practise prioritising two competing deadlines.";
+    tests.links = [
+      [label(a), mock(a)],
+      ["Critical thinking", "/learn/sectors/law#practice"],
+      ["Inbox exercise", workshop + "inbox"],
+      [label(b), mock(b)],
+    ];
+    interviews.links.push(
+      ["Rehearse your feedback story", workshop + "feedback"],
+      ["Explain a client issue", workshop + "technical"],
+    );
+    centre.time = "20 or 60 min";
+    centre.title = "Write a board memo or pitch a recommendation";
+    centre.instruction =
+      "Choose a timed brief. Identify the client’s objective and rank the evidence. Defend your decision when the partner changes one fact. For an extra case, try the scenario below.";
+    centre.links.unshift(
+      ["Board memo", workshop + "board"],
+      ["Group pitch", workshop + "panel"],
+    );
+    final.title = "Prepare for HR, trainee and partner conversations";
+    final.instruction =
+      "Practise explaining one claim from your application to HR. Ask a trainee about responsibility on a live matter. Prepare to defend your view of a business story with a partner.";
+    final.links.push(
+      ["Respond to a scope change", workshop + "change"],
+      ["Defend your practice area", workshop + "practice"],
+    );
+  }
+  return tasks;
 }

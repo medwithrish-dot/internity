@@ -69,6 +69,11 @@ export default function CareerPicker({
       </div>
       <div className={s.free}>
         <strong>Free · No sign-up</strong>
+        {career.role === "law" && (
+          <Link prefetch={false} href={"/plan/law" + query}>
+            Law writing workshop
+          </Link>
+        )}
         <Link prefetch={false} href={"/plan/assessment" + query}>
           <FileText size={15} aria-hidden />
           20 questions

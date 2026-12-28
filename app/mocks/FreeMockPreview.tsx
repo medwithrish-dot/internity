@@ -26,7 +26,8 @@ const assessment = {
 };
 const interview = {
   name: "Try a video interview",
-  detail: "Behavioural and technical · One free pair per 24 hours · Record or type",
+  detail:
+    "Behavioural and technical · One free pair per 24 hours · Record or type",
   path: "/plan/interview",
   icon: Video,
 };
@@ -118,6 +119,12 @@ export default function FreeMockPreview({
           Your role sets the topics. Add a company for context. Internity writes
           these practice questions independently.
         </p>
+        {current.role === "law" && (
+          <button type="submit" className="btn alt" formAction="/plan/law">
+            Practise written applications and cases{" "}
+            <ArrowRight size={16} aria-hidden />
+          </button>
+        )}
         <div className={styles.choices}>
           {activities.map(({ path, name, detail, icon: Icon }) => (
             <button key={path} type="submit" formAction={path}>

@@ -83,8 +83,35 @@ export default async function Plan({
         <Link href={"/learn/roles?career=" + career.id} className="link">
           Compare this role with another →
         </Link>
-        <p>Start with {career.focus}. Choose either free activity first.</p>
+        <p>
+          {law ? (
+            "Start with the written application. Use your firm’s invitation to choose which tests, interviews and case exercises to practise next."
+          ) : (
+            <>Start with {career.focus}. Choose either free activity first.</>
+          )}
+        </p>
       </div>
+      {law && (
+        <section className={s.full}>
+          <div className={s.row}>
+            <h2>Written applications and client cases</h2>
+            <span>{premium ? "13 exercises" : "7 free exercises"}</span>
+          </div>
+          <p>
+            Draft answers on your motivation, firm, practice area and a recent
+            business story. Try a behavioural question, write a client email or
+            defend a recommendation.
+          </p>
+          <div className="row">
+            <Link className="btn" href={"/plan/law" + query}>
+              Open law workshop
+            </Link>
+            <Link className="link" href={"/plan/law" + query + "&task=service"}>
+              Try a 20-minute case →
+            </Link>
+          </div>
+        </section>
+      )}
       <details className={s.explain} open={params.guide === "1"}>
         <summary>
           How does this path work?
@@ -204,6 +231,7 @@ export default async function Plan({
         </Link>
       )}
       <Checklist
+        law={law}
         key={query}
         career={career.id}
         company={company}

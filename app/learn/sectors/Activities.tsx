@@ -40,6 +40,11 @@ export function PracticeLinks({
         <Link className="btn" prefetch={false} href={"/plan" + query}>
           Build a plan <ArrowRight size={15} />
         </Link>
+        {sector === "law" && (
+          <Link className="link" prefetch={false} href={"/plan/law" + query}>
+            Written application practice
+          </Link>
+        )}
         <Link
           className="link"
           prefetch={false}

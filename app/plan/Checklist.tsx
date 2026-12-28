@@ -36,12 +36,14 @@ const activities = [
 ] as const;
 
 export default function Checklist({
+  law,
   career,
   company,
   query,
   tasks,
   checkout,
 }: {
+  law: boolean;
   career: string;
   company: string;
   query: string;
@@ -71,7 +73,7 @@ export default function Checklist({
     <>
       <section className={s.starter}>
         <div className={s.row}>
-          <h2>Free practice</h2>
+          <h2>{law ? "Tests and interviews" : "Free practice"}</h2>
           <span>{count} of 2 complete</span>
         </div>
         <div className={s.activities}>
@@ -85,7 +87,9 @@ export default function Checklist({
                   </span>
                 )}
               </div>
-              <h3>{name}</h3>
+              <h3>
+                {law && id === "oa" ? "Mixed reasoning assessment" : name}
+              </h3>
               <p>{desc}</p>
               <strong>
                 {done[id]
@@ -171,13 +175,22 @@ export default function Checklist({
               career.
             </p>
             <ul>
-              {[
-                "CV evidence for your role",
-                "Two recommended mocks and a skills drill",
-                "Five recorded questions and a technical follow-up",
-                "Assessment centre case and worked solution",
-                "Final interview preparation",
-              ].map((label) => (
+              {(law
+                ? [
+                    "Firm research, CV evidence and written answers",
+                    "Critical thinking, workplace judgement and two mocks",
+                    "Recorded interview and technical follow-up",
+                    "Board memo and group pitch with partner challenges",
+                    "Trainee, HR and partner conversations",
+                  ]
+                : [
+                    "CV evidence for your role",
+                    "Two recommended mocks and a skills drill",
+                    "Five recorded questions and a technical follow-up",
+                    "Assessment centre case and worked solution",
+                    "Final interview preparation",
+                  ]
+              ).map((label) => (
                 <li key={label}>
                   <LockKeyhole aria-hidden size={16} />
                   {label}

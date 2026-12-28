@@ -52,6 +52,11 @@ export default async function SectorPage({ params }: Props) {
           Compare roles and try the work →
         </Link>
         <p>{data.intro}</p>
+        {law && (
+          <Link className="btn" href="/plan/law">
+            Practise written answers and client cases
+          </Link>
+        )}
         <div className="row">
           <Link
             className="btn"
