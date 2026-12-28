@@ -68,6 +68,7 @@ const alias: Record<string, string> = {
 const clean = (q: string) =>
   q
     .normalize("NFD")
+    .replace(/\band\b/gi, "")
     .toLowerCase()
     .replace(/[^a-z0-9]/g, "");
 export const canonical = (name: string) =>

@@ -19,11 +19,59 @@ export type Employer = {
 export const directory: Record<Sector, Employer[]> = {
   law: [
     {
-      name: "A&O Shearman",
-      routes: ["vacation"],
-      sources: ["https://careers.aoshearman.com/en/london-vacation-schemes"],
+      name: "Arnold & Porter",
+      career: "disputes",
+      routes: ["vacation", "contract"],
+      sources: [
+        "https://www.arnoldporter.com/en/careers/law-students-trainee-solicitors/london-trainees",
+      ],
       process:
-        "The London scheme assessment day has two individual interviews. One involves reading a commercial brief and presenting your analysis. Check the intake and degree year for each season.",
+        "Look at the spring vacation scheme and training contract routes. For the London application, prepare an example of taking responsibility for a team outcome.",
+      task: "Brief a client on conflicting statements from two witnesses. What would you verify first?",
+    },
+    {
+      name: "Orrick, Herrington & Sutcliffe",
+      career: "corporate-law",
+      routes: ["vacation", "contract"],
+      sources: [
+        "https://www.orrick.com/careers/global-locations/careers-in-the-UK/london-office-read-more",
+      ],
+      process:
+        "The London route runs through the vacation scheme. Shortlisted applicants can face a written problem and a group task at the assessment centre.",
+      task: "Agree a shortlist of investors for a start-up and explain your ranking when a founder challenges it.",
+    },
+    {
+      name: "Reed Smith",
+      career: "law",
+      routes: ["vacation", "contract"],
+      sources: [
+        "https://www.reedsmith.com/join-us/united-kingdom/early-careers/",
+        "https://www.reedsmith.com/join-us/united-kingdom/vacation-schemes/",
+      ],
+      process:
+        "Compare the vacation scheme and trainee routes. Check the degree year requested for your subject and which selection exercises apply to that route.",
+      task: "Write a short recommendation on whether a freight client should offer a discount after a delay.",
+    },
+    {
+      name: "Dechert LLP",
+      career: "private-equity-law",
+      routes: ["vacation", "contract"],
+      sources: [
+        "https://www.dechert.com/careers/london-training-programme.html",
+      ],
+      process:
+        "London recruits trainees through its winter and spring vacation schemes. Start with the online form and prepare for research and drafting work on the scheme.",
+      task: "A buyer has discovered a late cost increase. Draft a note identifying what needs to change in the investment case.",
+    },
+    {
+      name: "A&O Shearman",
+      routes: ["insight", "vacation", "contract"],
+      sources: [
+        "https://careers.aoshearman.com/en/london-vacation-schemes",
+        "https://careers.aoshearman.com/en-gb/london-first-year-programme",
+      ],
+      process:
+        "The first-year programme spans two insight days. The London vacation scheme assessment day has two individual interviews. One involves reading a commercial brief and presenting your analysis. Check the intake and degree year for each season.",
       task: "Give a one-minute recommendation for a retailer weighing a rent rise against relocation costs. Name the figure that could change your mind.",
       career: "corporate-law",
     },
@@ -497,12 +545,13 @@ export const directory: Record<Sector, Employer[]> = {
     },
     {
       name: "Slaughter and May",
-      routes: ["contract"],
+      routes: ["insight", "vacation", "contract"],
       sources: [
+        "https://www.slaughterandmay.com/careers/early-careers/work-experience-opportunities/work-experience-faqs/",
         "https://www.slaughterandmay.com/careers/early-careers/apply/the-interview/",
       ],
       process:
-        "The London training contract interview guide covers a written task, discussion of an article and an HR interview. It also describes time to ask a trainee questions.",
+        "Look at spring open days, Spring Forward and summer work experience. Eligibility depends on your degree and year. The London training contract interview guide covers a written task, discussion of an article and an HR interview. It also describes time to ask a trainee questions.",
       task: "Read a short editorial and present the strongest objection to its main claim before offering your own view.",
       career: "corporate-law",
     },
@@ -1196,6 +1245,18 @@ const magicCircle = new Set([
   "Slaughter and May",
 ]);
 const usFirms = new Set([
+  "Arnold & Porter",
+  "Dechert LLP",
+  "Reed Smith",
+  "Orrick, Herrington & Sutcliffe",
+  "Simpson Thacher & Bartlett",
+  "Fried Frank",
+  "Mayer Brown",
+  "McGuireWoods",
+  "Perkins Coie",
+  "Morgan Lewis",
+  "Greenberg Traurig",
+  "Paul, Weiss",
   "Ropes & Gray",
   "Akin",
   "Paul Hastings",

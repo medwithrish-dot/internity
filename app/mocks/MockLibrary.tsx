@@ -1,5 +1,6 @@
 "use client";
 
+import EmployerInput from "@/components/EmployerInput";
 import Link from "next/link";
 import { useEffect, useState, useMemo } from "react";
 import {
@@ -76,23 +77,13 @@ function Programme({
     return (
       <div className={s.context}>
         <h3>UK employer research</h3>
-        <label>
-          Employer
-          <input
-            type="text"
-            autoComplete="off"
-            list="employers"
-            value={company}
-            placeholder="Choose or type a firm"
-            maxLength={64}
-            onChange={(e) => change(e.target.value)}
-          />
-        </label>
-        <datalist id="employers">
-          {firms.map((e) => (
-            <option key={e.name} value={e.name} />
-          ))}
-        </datalist>
+        <EmployerInput
+          label="Employer"
+          role={role}
+          preferred={firms.map((e) => e.name)}
+          value={company}
+          change={change}
+        />
         {current ? (
           <div className={s.source}>
             <p>{current.process}</p>
@@ -147,23 +138,15 @@ function Programme({
           ))}
         </select>
       </label>
-      <label>
-        Employer
-        <input
-          type="text"
-          autoComplete="off"
-          list="firms"
-          maxLength={65}
-          placeholder="Choose or type a firm"
-          value={company}
-          onChange={(e) => change(e.target.value)}
-        />
-      </label>
-      <datalist id="firms">
-        {firms.map((name) => (
-          <option value={name} key={name} />
-        ))}
-      </datalist>
+      <EmployerInput
+        key={region}
+        label="Employer"
+        role={role}
+        region={region}
+        preferred={firms}
+        value={company}
+        change={change}
+      />
       {company.trim() ? (
         <>
           {selected.map((p) => (

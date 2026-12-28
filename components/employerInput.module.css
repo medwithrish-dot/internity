@@ -1,0 +1,48 @@
+.box {
+  position: relative;
+  min-width: 0;
+}
+.box input {
+  width: 100%;
+  min-width: 0;
+}
+.menu {
+  position: absolute;
+  top: calc(100% + 5px);
+  left: 0;
+  z-index: 15;
+  background: #fff;
+  border: 1px solid #b7c9e7;
+  color: #16284a;
+  border-radius: 12px;
+  box-shadow: 0 8px 28px #12346421;
+  overflow: hidden;
+  width: 100%;
+  text-align: left;
+  font-size: 15px;
+  font-weight: 550;
+}
+.menu ul {
+  padding: 0;
+  margin: 0;
+  max-height: min(280px, 38vh);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.menu li,
+.menu > div {
+  display: block;
+  cursor: pointer;
+  padding: 10px 12px;
+  overflow-wrap: anywhere;
+}
+.menu li:hover,
+.menu li[aria-selected="true"] {
+  background: #eaf1ff;
+  color: #173abc;
+}
+.menu small {
+  display: block;
+  color: #4a6182;
+  font-weight: 500;
+}

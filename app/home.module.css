@@ -5,7 +5,8 @@
 .hero {
   isolation: isolate;
   position: relative;
-  overflow: hidden;
+  z-index: 1;
+  overflow: visible;
   border-bottom: 1px solid #d8e5f8;
   background: linear-gradient(112deg, #f7fbff, #e3efff 56%, #dedfff);
 }

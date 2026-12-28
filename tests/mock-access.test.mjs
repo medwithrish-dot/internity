@@ -31,7 +31,9 @@ const store = source(`
 const root = new URL("../", import.meta.url);
 const dir = new URL("app/mocks/", root).href;
 const assessment = new URL("app/assessments/page.tsx", root).href;
-const own = (url) => url === assessment || url?.startsWith(dir);
+const picker = new URL("components/EmployerInput.tsx", root).href;
+const own = (url) =>
+  url === assessment || url === picker || url?.startsWith(dir);
 const hooks = registerHooks({
   resolve(name, ctx, next) {
     if (own(ctx.parentURL)) {
@@ -47,6 +49,12 @@ const hooks = registerHooks({
       if (name.endsWith("FreeMockPreview"))
         return next(dir + "FreeMockPreview.tsx", ctx);
       if (name === "./paths") return next(dir + "paths.ts", ctx);
+      if (name === "@/components/EmployerInput") return next(picker, ctx);
+      if (
+        name === "@/lib/employerSearch" ||
+        name === "@/app/learn/sectors/directory"
+      )
+        return next(new URL(name.slice(2) + ".ts", root).href, ctx);
       if (name === "@/lib/careerPaths")
         return next(new URL("lib/careerPaths.ts", root).href, ctx);
       if (name.endsWith(".css"))

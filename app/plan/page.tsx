@@ -7,6 +7,7 @@ import { guides } from "@/app/mocks/paths";
 import { routeNames, sourceLabel } from "@/app/learn/sectors/directory";
 import { guideFor, recordFor } from "@/app/learn/sectors/index/catalogue";
 import Evidence from "@/app/learn/sectors/index/Evidence";
+import { employerRoutes } from "@/lib/employerSearch";
 import Checklist from "./Checklist";
 import s from "./plan.module.css";
 
@@ -51,6 +52,7 @@ export default async function Plan({
           ? "consulting"
           : (courses[career.role] ?? "valuation"));
   const query = planQuery(career.id, company);
+  const routes = employerRoutes(career.role, company);
   const { premium } = await viewer();
   // A server-side entitlement is the only way to load paid instructions.
   const tasks = assignments(career, company, premium);
@@ -193,6 +195,27 @@ export default async function Plan({
               Check the dates, team and eligibility in the current advert.
               Processes can change by intake.
             </small>
+          </div>
+        </details>
+      )}
+      {routes.length > 0 && (
+        <details className={s.explain}>
+          <summary>
+            {company} programme listings <ChevronDown size={18} />
+          </summary>
+          <div className={s.guide}>
+            <p>
+              Search these Trackr lists for {company}. The employer appeared in
+              these programmes in December 2026. Check the current opening and
+              team before applying.
+            </p>
+            <div className={s.links}>
+              {routes.map((r) => (
+                <a key={r.url} href={r.url} target="_blank" rel="noreferrer">
+                  {r.label} ↗
+                </a>
+              ))}
+            </div>
           </div>
         </details>
       )}

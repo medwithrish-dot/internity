@@ -1,4 +1,5 @@
 "use client";
+import EmployerInput from "./EmployerInput";
 import Link from "next/link";
 import { useState } from "react";
 import { ArrowRight, FileText, Video } from "lucide-react";
@@ -40,24 +41,14 @@ export default function CareerPicker({
             ))}
           </select>
         </label>
-        <label>
-          Company <span>(optional)</span>
-          <input
-            name="company"
-            type="text"
-            maxLength={64}
-            value={company}
-            onChange={(e) => type(e.target.value)}
-            autoComplete="off"
-            list="target-firms"
-            placeholder={"e.g. " + (career.firms[0] ?? "Employer name")}
-          />
-          <datalist id="target-firms">
-            {career.firms.map((f) => (
-              <option value={f} key={f} />
-            ))}
-          </datalist>
-        </label>
+        <EmployerInput
+          key={career.id}
+          role={career.role}
+          preferred={career.firms}
+          optional
+          value={company}
+          change={type}
+        />
       </div>
       <div className={s.choose}>
         <button className="btn" type="submit">

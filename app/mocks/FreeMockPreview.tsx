@@ -1,5 +1,6 @@
 "use client";
 
+import EmployerInput from "@/components/EmployerInput";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useState } from "react";
@@ -52,6 +53,7 @@ export default function FreeMockPreview({
     careers.find((c) => c.id === role) ??
     careers.find((c) => c.role === role) ??
     careers[0];
+  const [firm, type] = useState(cleanCompany(company));
   const [selected, select] = useState(start.id);
   const current = careers.find((c) => c.id === selected) ?? start;
   const activities = video ? [interview, assessment] : [assessment, interview];
@@ -97,23 +99,14 @@ export default function FreeMockPreview({
               ))}
             </select>
           </div>
-          <label>
-            Company <span>(optional)</span>
-            <input
-              type="text"
-              name="company"
-              defaultValue={cleanCompany(company)}
-              placeholder="Choose or type a company"
-              maxLength={64}
-              list="mock-firms"
-              autoComplete="off"
-            />
-          </label>
-          <datalist id="mock-firms">
-            {current.firms.map((firm) => (
-              <option key={firm} value={firm} />
-            ))}
-          </datalist>
+          <EmployerInput
+            key={current.id}
+            role={current.role}
+            preferred={current.firms}
+            optional
+            value={firm}
+            change={type}
+          />
         </div>
         <p className={styles.note}>
           Your role sets the topics. Add a company for context. Internity writes
