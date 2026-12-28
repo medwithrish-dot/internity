@@ -3,7 +3,8 @@
   align-items: stretch;
   justify-content: flex-start;
   gap: 26px;
-  height: 52px;
+  min-height: 52px;
+  flex-wrap: wrap;
   border-bottom: 1px solid #cbd7ee;
   font-size: 14px;
   color: #465777;
@@ -278,11 +279,15 @@
     justify-content: space-between;
     gap: 4px;
     font-size: 12px;
-    height: 60px;
+    min-height: 60px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    text-align: center;
   }
   .prepNav a {
     flex-direction: column;
     justify-content: center;
+    flex: 1 0 54px;
     gap: 3px;
     padding: 0;
   }

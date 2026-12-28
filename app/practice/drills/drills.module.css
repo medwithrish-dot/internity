@@ -1,0 +1,54 @@
+.root {
+  max-width: 920px;
+  padding-block: 32px 70px;
+  overflow-wrap: anywhere;
+}
+.root p {
+  max-width: 70ch;
+  line-height: 1.65;
+}
+.selectors {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  align-items: flex-end;
+}
+.selectors label {
+  display: grid;
+  flex: 1 1 250px;
+  min-width: 0;
+  gap: 6px;
+  font-weight: 650;
+}
+.selectors select {
+  width: 100%;
+  min-width: 0;
+  color: inherit;
+  background: white;
+  padding: 13px;
+  border-radius: 10px;
+  border: 1px solid #bdcdf2;
+  font: inherit;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(102px, 1fr));
+  gap: 10px;
+}
+.grid a {
+  border: 1px solid #d1dffd;
+  border-radius: 10px;
+  padding: 14px;
+  display: grid;
+  gap: 4px;
+  font-weight: 700;
+}
+.grid small {
+  font-weight: 500;
+  color: #475b80;
+}
+.grid a[aria-current],
+.grid a:hover {
+  border-color: #375bef;
+  background: #eff4ff;
+}

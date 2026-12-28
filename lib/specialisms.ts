@@ -226,7 +226,7 @@ export const specialisms: Specialism[] = [
     role: "law",
     firms: ["Weil", "Kirkland & Ellis", "Milbank"],
     focus: "liquidity and creditor scenarios",
-    purpose: "Compare options for a company facing a cash shortfall.",
+    purpose: "Compare refinancing, a sale and a negotiated delay for a company facing a cash shortfall.",
     routine:
       "Update a short cash forecast, reconcile creditor claims and summarise what each group needs before agreeing a change.",
     maths:
@@ -372,7 +372,7 @@ export const specialisms: Specialism[] = [
     role: "engineering",
     firms: ["Dyson", "Cambridge Consultants", "Siemens", "Bosch"],
     focus: "feedback, timing and test design",
-    purpose: "Make a machine respond consistently when its inputs change.",
+    purpose: "Make a machine respond consistently when sensor readings lag or its operating conditions change.",
     routine:
       "Replay sensor logs, compare the requested and measured position, then isolate a change in a simulated control loop.",
     maths:

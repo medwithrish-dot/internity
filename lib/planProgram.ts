@@ -98,7 +98,12 @@ export function assignments(
         " timed. Write down one calculation error and one slow decision, then practise the weaker skill in the lab. Try " +
         label(b) +
         " the next day and compare your results.",
-      links: [[label(a), mock(a)], career.lab, [label(b), mock(b)]],
+      links: [
+        [label(a), mock(a)],
+        career.lab,
+        [label(b), mock(b)],
+        ["Technical practice sets", "/practice/drills?role=" + career.role],
+      ],
     },
     {
       id: "interviews",

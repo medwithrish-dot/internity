@@ -14,6 +14,7 @@ import { sessionLimitsEnabled } from "@/lib/sessionPolicy";
 import { viewer, local, storageReady } from "@/lib/store";
 import { games, freeGames } from "@/lib/games";
 import { monthlyPrice } from "@/lib/plans";
+import { drillCount } from "@/lib/drillCount";
 import { bank } from "@/lib/bank";
 import UpgradeButton from "@/components/UpgradeButton";
 import RedeemPremium from "@/components/RedeemPremium";
@@ -89,7 +90,9 @@ export default async function Page() {
             items={[
               "Career starter with 20 questions and one video prompt",
               "Question bank allowance of 7 a day with an account, 5 as a guest",
-              bank.length + " exercises with worked solutions",
+              "Daily picks from " +
+                bank.length +
+                " exercises with worked solutions",
               "Practice in all " +
                 games.length +
                 " games and scores in " +
@@ -115,7 +118,12 @@ export default async function Page() {
               {v.premium ? "Current plan" : "For assessment week"}
             </span>
           </div>
-          <p>For timed mocks and back-to-back practice.</p>
+          <p>
+            For timed mocks and back-to-back practice.{" "}
+            <Link className="link" href="/practice/drills">
+              Explore technical sets →
+            </Link>
+          </p>
           <div className="amount">
             <strong>{monthlyPrice}</strong> / month
           </div>
@@ -146,6 +154,8 @@ export default async function Page() {
           <List
             items={[
               "Everything in Free, plus",
+              drillCount.toLocaleString("en-GB") +
+                " extra technical exercises, including number variations",
               "Guided applications and 100 mock sets per career track",
               "Interview coaching and a worked assessment centre case",
               "All 45 Python challenges and 8 practice tasks with mock tests",

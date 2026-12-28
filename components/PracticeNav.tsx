@@ -1,10 +1,17 @@
 import Link from "next/link";
-import { LayoutGrid, SlidersHorizontal, Library, Timer } from "lucide-react";
+import {
+  LayoutGrid,
+  SlidersHorizontal,
+  Library,
+  Timer,
+  Layers,
+} from "lucide-react";
 const tabs = [
   ["Topics", "/practice", LayoutGrid],
   ["Custom set", "/practice?custom=1", SlidersHorizontal],
   ["Question bank", "/practice/library", Library],
   ["Mock tests", "/assessments", Timer],
+  ["Technical sets", "/practice/drills", Layers],
 ] as const;
 export default function PracticeNav({ active }: { active: number }) {
   return (
