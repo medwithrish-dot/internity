@@ -1,3 +1,5 @@
+import { branches } from "./branches.ts";
+import { branchCases } from "./branchTasks.ts";
 import { specialisms } from "./specialisms.ts";
 import { subjectProblem } from "./subjectProblem.ts";
 const cases: Record<string, { exercise: string; debrief: string }> = {
@@ -138,6 +140,22 @@ export const coaching: Record<
   { cv: string; interview: string; exercise: string; debrief: string }
 > = {
   ...additional,
+  ...Object.fromEntries(
+    branches.map((b) => {
+      const [, problem, value, working] = branchCases(b.id, 32, 8)[1];
+      return [
+        b.id,
+        {
+          cv: b.project,
+          interview: b.question,
+          exercise:
+            problem +
+            " Explain the answer to a colleague, then identify a limitation of this model.",
+          debrief: working + " = " + Number(value.toFixed(4)) + ". " + b.maths,
+        },
+      ];
+    }),
+  ),
   law: {
     cv: "Rewrite an ambiguous club booking condition in plain English. Show the ambiguity you resolved and who checked the new version.",
     interview:

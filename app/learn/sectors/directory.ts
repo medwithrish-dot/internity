@@ -248,12 +248,14 @@ export const directory: Record<Sector, Employer[]> = {
     },
     {
       name: "Freshfields",
-      routes: ["contract"],
+      routes: ["insight", "vacation", "contract"],
       sources: [
+        "https://www.freshfields.com/en/your-career/united-kingdom/early-careers/first-years-insight-scheme",
+        "https://www.freshfields.com/en/your-career/united-kingdom/early-careers/vacation-schemes",
         "https://www.freshfields.com/en/your-career/united-kingdom/early-careers/trainee-associate-program",
       ],
       process:
-        "The Trainee Associate Programme accepts direct applications, including from non-law students. Selection includes an assessment centre and applications can close early.",
+        "First-year students can explore a two-day insight scheme. Check vacation scheme eligibility separately. The Trainee Associate Programme accepts direct applications, including from non-law students. Selection includes an assessment centre and applications can close early.",
       task: "Compare the client’s commercial objective with the legal question you would put to a supervisor.",
       career: "corporate-law",
     },

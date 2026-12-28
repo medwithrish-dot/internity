@@ -1,3 +1,4 @@
+import { branchCases } from "./branchTasks.ts";
 import { subjectSkills } from "./subjectSkills.ts";
 import { puzzle } from "./logicPuzzles.ts";
 import { stretch } from "./stretch.ts";
@@ -621,7 +622,7 @@ export function careerCases(id: string, r: Random): Calculation[] {
         ],
       ];
     default:
-      return [];
+      return branchCases(id, x, y);
   }
 }
 

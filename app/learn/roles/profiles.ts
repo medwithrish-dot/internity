@@ -1,3 +1,4 @@
+import { branches } from "../../../lib/branches.ts";
 import { specialisms } from "../../../lib/specialisms.ts";
 export type Profile = {
   purpose: string;
@@ -11,7 +12,7 @@ export type Profile = {
 
 // Fictional junior assignments. The worked checks use only the assumptions in each prompt.
 export const profiles: Record<string, Profile> = {
-  ...Object.fromEntries(specialisms.map((s) => [s.id, s])),
+  ...Object.fromEntries([...specialisms, ...branches].map((s) => [s.id, s])),
   banking: {
     purpose:
       "Help a client decide whether to buy, sell or raise capital. Your team turns a price range and a deal timetable into advice for the board.",
@@ -553,6 +554,8 @@ export function comparisonPair(
     Object.hasOwn(profiles, secondary)
   )
     return [left, secondary];
+  const peer = branches.find((b) => b.id === left)?.peer;
+  if (peer) return [left, peer];
   const pairs = [
     ...specialisms.map((s) => [s.id, s.peer]),
     ["banking", "markets"],

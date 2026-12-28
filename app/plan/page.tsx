@@ -8,6 +8,7 @@ import { routeNames, sourceLabel } from "@/app/learn/sectors/directory";
 import { guideFor, recordFor } from "@/app/learn/sectors/index/catalogue";
 import Evidence from "@/app/learn/sectors/index/Evidence";
 import { employerRoutes } from "@/lib/employerSearch";
+import { branchFor } from "@/lib/branches";
 import Checklist from "./Checklist";
 import s from "./plan.module.css";
 
@@ -24,6 +25,7 @@ export default async function Plan({
   const params = await searchParams;
   const career = findCareer(params.career),
     company = cleanCompany(params.company);
+  const branch = branchFor(career.id);
   const law = career.role === "law",
     engineering = career.role === "engineering";
   const courses: Record<string, string> = {
@@ -93,6 +95,44 @@ export default async function Plan({
           )}
         </p>
       </div>
+      {branch && (
+        <details className={s.explain}>
+          <summary>
+            What does this specialism involve? <ChevronDown size={18} />
+          </summary>
+          <div className={s.guide}>
+            <p>
+              {branch.purpose} {branch.routine}
+            </p>
+            <p>
+              <strong>Try a project.</strong> {branch.project}
+            </p>
+            <p>
+              <strong>Interview example.</strong> {branch.question}
+            </p>
+            <details>
+              <summary>Check your thinking</summary>
+              <p>{branch.solution}</p>
+            </details>
+            {branch.role === "insurance" && (
+              <p>
+                General insurance and property &amp; casualty (P&amp;C) describe
+                the same broad field. Compare pricing for new business with
+                reserving for past claims.{" "}
+                <a
+                  className="link"
+                  href="https://actuaries.org.uk/about-us/practice-areas"
+                >
+                  Explore the IFoA practice areas ↗
+                </a>
+              </p>
+            )}
+            <Link className="link" href={"/learn/cv" + query + "#tailor"}>
+              Tailor your CV
+            </Link>
+          </div>
+        </details>
+      )}
       {law && (
         <section className={s.full}>
           <div className={s.row}>

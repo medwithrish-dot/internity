@@ -19,6 +19,7 @@ import {
   focusedAssessment as assessmentSet,
   interviewSet,
 } from "@/lib/focusedSets";
+import { branches } from "@/lib/branches";
 import { disciplines } from "@/lib/interviewDisciplines";
 import {
   fields,
@@ -55,6 +56,10 @@ function top() {
   window.scrollTo(0, 0);
 }
 
+const focuses = [
+  ...disciplines,
+  ...branches.map((b) => ({ id: b.id, name: b.name, sector: b.role })),
+];
 function Programme({
   region,
   role,
@@ -265,10 +270,10 @@ export default function MockLibrary({
 }: Props) {
   const [role, setRole] = useState<Field>(initialRole);
   const [focus, changeFocus] = useState(
-    disciplines.find((d) => d.id === initialCareer && d.sector === initialRole)
+    focuses.find((d) => d.id === initialCareer && d.sector === initialRole)
       ?.id ?? "",
   );
-  const options = disciplines.filter((d) => d.sector === role);
+  const options = focuses.filter((d) => d.sector === role);
   const [region, setRegion] = useState<Region>(initialRegion);
   const [company, change] = useState(initialCompany);
   const [timed, setTimed] = useState(true);
@@ -655,7 +660,9 @@ export default function MockLibrary({
           </div>
           {backToPlan &&
             initialRole === role &&
-            (!options.length || focus === initialCareer) &&
+            (!options.some((o) => o.id === initialCareer)
+              ? !focus
+              : focus === initialCareer) &&
             initialVideo === video &&
             rows[0] === first && (
               <p className={s.notice}>

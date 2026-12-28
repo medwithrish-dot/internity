@@ -1,7 +1,8 @@
+import { branches } from "../../../lib/branches.ts";
 import { specialisms } from "../../../lib/specialisms.ts";
 export const roleAdvice: Record<string, { lead: string; example: string }> = {
   ...Object.fromEntries(
-    specialisms.map((s) => [
+    [...specialisms, ...branches].map((s) => [
       s.id,
       {
         lead:

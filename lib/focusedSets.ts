@@ -1,3 +1,5 @@
+import { branchCases } from "./branchTasks.ts";
+import { branchFor } from "./branches.ts";
 import { subjectSkills } from "./subjectSkills.ts";
 import { puzzle } from "./logicPuzzles.ts";
 import { assessmentSet } from "./mockQuestions.ts";
@@ -32,6 +34,22 @@ export function focusedAssessment(role: string, set: number, focus?: string) {
     (q) => q.skill === (set % 2 ? "Inductive logic" : "Deductive logic"),
   );
   if (slot >= 0) base[slot] = puzzle((set * 7) % 20, 100 + set);
+  const branch = branchFor(focus);
+  if (branch && branch.role === role) {
+    const random = randomFor(branch.id + "/paper", set);
+    const exercise = branchCases(branch.id, 35 + set, 6 + (set % 7))[set % 2];
+    const q = calc(random, exercise);
+    const choices = shuffle(q.choices, random);
+    const index = base.findIndex((t) => t.technical);
+    base[index] = {
+      ...q,
+      skill: branch.name + " · " + q.skill,
+      technical: true,
+      choices,
+      answer: choices.indexOf(q.choices[q.answer]),
+    };
+    return base;
+  }
   if (!d) return base;
   const r = randomFor(d.id + "/options", set);
   const q = calc(r, task(d.id, set));
@@ -60,6 +78,32 @@ export function interviewSet(
 ): MockPrompt[] {
   const base = genericInterview(role, set, company),
     d = subject(role, focus);
+  const branch = branchFor(focus);
+  if (branch && branch.role === role) {
+    const [, prompt, value, working] = branchCases(
+      branch.id,
+      140 + set,
+      6 + (set % 7),
+    )[(set + 1) % 2];
+    base[0] = {
+      ...base[0],
+      topic: branch.name,
+      followUp:
+        "How does your experience prepare you for " + branch.focus + "?",
+    };
+    base[3] = {
+      ...base[3],
+      topic: branch.name,
+      prompt,
+      followUp:
+        "How would you explain the result and one limitation to the team?",
+      criteria: [
+        ...base[3].criteria.slice(0, 3),
+        working + " = " + fmt(value) + ".",
+      ],
+    };
+    return base;
+  }
   if (!d) return base;
   const [skill, prompt, value, working] = task(d.id, set, true);
   const firm = directory[d.sector].find(

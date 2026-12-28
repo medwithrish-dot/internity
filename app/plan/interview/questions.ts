@@ -1,3 +1,4 @@
+import { branches } from "../../../lib/branches.ts";
 import { specialisms } from "../../../lib/specialisms.ts";
 import type { MockPrompt } from "@/lib/mockInterviews";
 
@@ -6,7 +7,7 @@ import type { MockPrompt } from "@/lib/mockInterviews";
 type Question = [story: string, followUp: string, example: string];
 const questions: Record<string, Question> = {
   ...Object.fromEntries(
-    specialisms.map((s) => [
+    [...specialisms, ...branches].map((s) => [
       s.id,
       [s.story, s.question, s.solution] as Question,
     ]),
