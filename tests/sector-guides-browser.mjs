@@ -52,6 +52,22 @@ try {
     );
     assert.equal(plan.searchParams.get("company"), firm);
     assert.equal(plan.searchParams.get("career"), expected.career);
+    const focus = profiles.getByLabel("Practice focus");
+    const specialism = sector === "law" ? "disputes" : "electrical";
+    await focus.selectOption(specialism);
+    for (const item of [
+      "Build a plan",
+      "20 questions",
+      "Video question",
+      "CV advice",
+    ]) {
+      const href = new URL(
+        await profiles.getByRole("link", { name: item }).getAttribute("href"),
+        baseURL,
+      );
+      assert.equal(href.searchParams.get("company"), firm);
+      assert.equal(href.searchParams.get("career"), specialism);
+    }
     for (const width of [320, 360, 768, 1024, 1440]) {
       await page.setViewportSize({ width, height: 810 });
       await fit();

@@ -24,7 +24,7 @@ try {
   await main.getByRole("button", { name: "Next lesson", exact: true }).click();
   await main.getByRole("heading", { name: "Choose a branch" }).waitFor();
   await main.getByRole("link", { name: "All crash courses" }).click();
-  await main.getByText(/12 free courses/).waitFor();
+  await main.getByText(new RegExp(courses.length + " free courses")).waitFor();
   for (const c of courses) {
     await page.goto("/learn/courses?course=" + c.id);
     await main.getByRole("heading", { name: c.title, exact: true }).waitFor();

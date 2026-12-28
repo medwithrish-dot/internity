@@ -227,6 +227,12 @@ export default function Assessment({
           <div className={s.card} key={i}>
             <div className={s.spread}>
               <b className={s.skill}>{current.skill}</b>
+              {current.difficulty && (
+                <div className={s.levelBanner}>
+                  {current.difficulty}
+                  {i < 4 ? " · Warm-up. Questions get harder as you go." : ""}
+                </div>
+              )}
               <button
                 className={s.action}
                 aria-pressed={flags[i]}

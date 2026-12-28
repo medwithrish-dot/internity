@@ -28,6 +28,17 @@ export const directory: Record<Sector, Employer[]> = {
       career: "corporate-law",
     },
     {
+      name: "Addleshaw Goddard",
+      routes: ["vacation"],
+      career: "corporate-law",
+      process:
+        "Placement candidates invited to an assessment centre can expect proofreading, a group task, a briefing exercise and an interview with a partner.",
+      task: "A draft sale agreement says £80,000 on its first page and £88,000 in a schedule. Write a two-line query and describe what you would check before any change.",
+      sources: [
+        "https://earlycareers.addleshawgoddard.com/careers/placement-schemes-internships/",
+      ],
+    },
+    {
       name: "Baker McKenzie",
       routes: ["vacation", "contract"],
       sources: [
@@ -83,6 +94,15 @@ export const directory: Record<Sector, Employer[]> = {
         "The England, Wales and Northern Ireland route includes critical thinking, recorded video and an assessment day. Successful applicants join CMS Academy before starting their direct training contract.",
       task: "Describe a client decision where a change in electricity prices could alter two different contract terms.",
       career: "law",
+    },
+    {
+      name: "Dentons",
+      routes: ["vacation", "contract"],
+      career: "law",
+      process:
+        "The UK early careers guide describes an application form, an online assessment, an interview and an assessment centre. Check the programme and office you are applying for.",
+      task: "A retailer wants to open a second shop. Ask two questions about timing and two about the risks of committing to a lease.",
+      sources: ["https://ukime-earlycareers.dentons.com/p/11"],
     },
     {
       name: "DLA Piper",
@@ -314,6 +334,26 @@ export const directory: Record<Sector, Employer[]> = {
       career: "law",
     },
     {
+      name: "Trowers & Hamlins",
+      routes: ["vacation", "contract"],
+      career: "law",
+      process:
+        "The firm describes using feedback from the teams hosting summer vacation scheme students when considering them for a training contract.",
+      task: "At the midpoint of a short placement, your supervisor asks for more concise updates. Rewrite yesterday’s update in three sentences and plan a follow-up.",
+      sources: ["https://www.trowers.com/careers/trainee-solicitors"],
+    },
+    {
+      name: "White & Case",
+      routes: ["vacation", "contract"],
+      career: "corporate-law",
+      process:
+        "The firm lists both vacation scheme and direct training applications. Its London office says most trainee places go to people from its vacation schemes.",
+      task: "A buyer wants a quick deal across two offices working in different time zones. Draft a short handover with an owner, a deadline and an unresolved question.",
+      sources: [
+        "https://www.whitecase.com/careers/locations/uk/early-careers/our-offer/vacation-schemes?s=vacation+schemes",
+      ],
+    },
+    {
       name: "Wilsons",
       routes: ["contract"],
       sources: [
@@ -327,6 +367,17 @@ export const directory: Record<Sector, Employer[]> = {
     },
   ],
   engineering: [
+    {
+      name: "AECOM",
+      routes: ["graduate"],
+      career: "civil",
+      process:
+        "UK and Ireland graduate guidance describes an online exercise covering reasoning and behaviour, followed by an interview that can be online or in the office.",
+      task: "Compare two sites for a bus stop. Explain how you would collect evidence on accessibility and passenger demand, then name a reason to revise your choice.",
+      sources: [
+        "https://aecom.com/careers/graduates-and-early-careers/uk-ireland/",
+      ],
+    },
     {
       name: "Airbus",
       routes: ["insight", "internship", "graduate"],
@@ -496,6 +547,15 @@ export const directory: Record<Sector, Employer[]> = {
         "The graduate page describes a game-based behavioural assessment, a strengths video and an assessment centre with group and individual tasks.",
       task: "Explain how you reacted when data challenged your preferred design. Make clear what changed after you checked it.",
       career: "electrical",
+    },
+    {
+      name: "Frazer-Nash Consultancy",
+      routes: ["graduate"],
+      career: "systems",
+      process:
+        "The graduate FAQ describes review as applications arrive, an online task, a video interview and a final interview including a presentation.",
+      task: "A sensor and display disagree about when a measurement was taken. Explain how you would trace one reading through the system and present what you found.",
+      sources: ["https://careers.fnc.co.uk/uk/en/early-careers-faq-s"],
     },
     {
       name: "Graphcore",
@@ -679,6 +739,17 @@ export const directory: Record<Sector, Employer[]> = {
       career: "chemical",
     },
     {
+      name: "Siemens",
+      routes: ["internship", "placement"],
+      career: "electrical",
+      process:
+        "UK internship recruitment includes screening and an online behavioural assessment. Candidates may record a video interview before an assessment centre interview.",
+      task: "A display shows an intermittent fault in a simulation. Explain how you would compare a known input with the recorded output and share your findings with the team.",
+      sources: [
+        "https://www.siemens.com/en-gb/company/jobs/growth-careers/internships/",
+      ],
+    },
+    {
       name: "SSE",
       routes: ["graduate"],
       sources: [
@@ -689,6 +760,17 @@ export const directory: Record<Sector, Employer[]> = {
         "The general hiring guide describes review of the CV, education and technical skills. Check the graduate advert to see which assessment activities apply.",
       task: "Compare two project proposals with the same annual energy output but different peak generation times.",
       career: "electrical",
+    },
+    {
+      name: "Stantec",
+      routes: ["graduate"],
+      career: "civil",
+      process:
+        "The UK graduate guide describes a video interview and an opportunity to meet the team. Prepare to explain your interest in that office and ask about work on a current project.",
+      task: "A town is comparing two ways to improve drainage. Identify which information is missing from a cost-only comparison and explain how you would obtain it.",
+      sources: [
+        "https://www.stantec.com/content/dam/stantec/files/PDFAssets/UK/uk-graduate-brochure-0925.pdf#page=14",
+      ],
     },
     {
       name: "Thales",

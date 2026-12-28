@@ -651,6 +651,32 @@ export function planAssessment(
         prompt: `Imagine you are on placement at ${company}. ${q.prompt}`,
       };
     });
-  const [lead, ...others] = technical;
-  return [lead, ...shuffle([...others, ...mixed], r)];
+  // Keep the introductory task, then move from short judgements and direct
+  // calculations towards multi-stage technical decisions. Bands are practice
+  // guidance, not a percentile or psychometric calibration.
+  const [lead, ...rest] = technical;
+  const complexity = (q: MockQuestion) =>
+    (q.table ? 2 : 0) +
+    (q.pattern ? 2 : 0) +
+    (q.explanation.match(/[×÷+−%]/g)?.length ?? 0) +
+    q.prompt.length / 130;
+  const ranked = (items: MockQuestion[]) =>
+    shuffle(items, r).sort((a, b) => complexity(a) - complexity(b));
+  const ordered = ranked(rest),
+    reasoning = ranked(mixed);
+  return [
+    lead,
+    ...reasoning.slice(0, 3),
+    ...ordered.slice(0, 2),
+    ...reasoning.slice(3, 5),
+    ...ordered.slice(2, 4),
+    ...reasoning.slice(5, 7),
+    reasoning[7],
+    ...ordered.slice(4),
+  ].map((q, i) => ({
+    ...q,
+    difficulty: ["Very easy", "Easy", "Medium", "Challenging", "Hard"][
+      Math.floor(i / 4)
+    ],
+  }));
 }

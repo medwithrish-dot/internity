@@ -26,7 +26,7 @@ const answers = {
 for (const role of ["law", "engineering"]) {
   test(
     role +
-      " has 100 mixed forms and rotates twelve specialist skills without adjacent repeats",
+      " has 100 mixed forms and rotates thirty-six specialist skills without adjacent repeats",
     () => {
       const seen = new Set();
       const prompts = new Set();
@@ -73,7 +73,7 @@ for (const role of ["law", "engineering"]) {
           block.clear();
         }
       }
-      assert.equal(seen.size, 12);
+      assert.equal(seen.size, 36);
       assert.equal(prompts.size, 400);
       assert.ok(positions.every((n) => n > 55 && n < 145));
     },

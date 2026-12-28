@@ -6,6 +6,59 @@ import { ChevronDown, ArrowUpRight, ArrowRight } from "lucide-react";
 import { matches, sourceLabel, routeNames, type Employer } from "./directory";
 import type { courses } from "./course";
 import s from "./sectors.module.css";
+import { careers, planQuery } from "@/lib/careerPaths";
+
+function PracticeLinks({ employer }: { employer: Employer }) {
+  const [selected, choose] = useState(employer.career);
+  const sector = careers.find((c) => c.id === employer.career)?.role;
+  const query = planQuery(selected, employer.name);
+  return (
+    <div className={s.practiceLinks}>
+      <label>
+        Practice focus
+        <select value={selected} onChange={(e) => choose(e.target.value)}>
+          {careers
+            .filter((c) => c.role === sector)
+            .map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name}
+              </option>
+            ))}
+        </select>
+      </label>
+      <div className="row">
+        <Link className="btn" prefetch={false} href={"/plan" + query}>
+          Build a plan <ArrowRight size={15} />
+        </Link>
+        <Link
+          className="link"
+          prefetch={false}
+          href={"/plan/assessment" + query}
+        >
+          20 questions
+        </Link>
+        <Link
+          className="link"
+          prefetch={false}
+          href={"/plan/interview" + query}
+        >
+          Video question
+        </Link>
+        <Link
+          className="link"
+          prefetch={false}
+          href={"/learn/cv" + query + "#tailor"}
+        >
+          CV advice
+        </Link>
+      </div>
+      <small>
+        Choose what to practise. Check the employer’s listed vacancies for
+        available roles.
+      </small>
+    </div>
+  );
+}
 
 export function Directory({ employers }: { employers: Employer[] }) {
   const [query, setQuery] = useState("");
@@ -132,19 +185,8 @@ export function Directory({ employers }: { employers: Employer[] }) {
                       );
                     })}
                   </div>
-                  <Link
-                    className="btn alt"
-                    prefetch={false}
-                    href={
-                      "/plan?career=" +
-                      e.career +
-                      "&company=" +
-                      encodeURIComponent(e.name)
-                    }
-                  >
-                    Build a plan <ArrowRight size={15} />
-                  </Link>
                 </div>
+                <PracticeLinks employer={e} />
               </div>
             </details>
           );

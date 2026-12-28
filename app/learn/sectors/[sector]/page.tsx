@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { ArrowRight, ChevronDown } from "lucide-react";
 import { directory } from "../directory";
 import { courses } from "../course";
+import { courses as catalogue } from "../../courses/lessons";
 import { Directory, Practice } from "../Activities";
 import s from "../sectors.module.css";
 
@@ -95,6 +96,21 @@ export default async function SectorPage({ params }: Props) {
               ? "Think like a trainee"
               : "Explain your engineering decisions"}
           </h2>
+        </div>
+        <div className={s.routes}>
+          {catalogue
+            .filter((c) => c.group === data.title)
+            .map((c) => (
+              <Link
+                href={"/learn/courses?course=" + c.id}
+                prefetch={false}
+                className={s.task}
+                key={c.id}
+              >
+                <b>{c.title} →</b>
+                <p>{c.summary}</p>
+              </Link>
+            ))}
         </div>
         {law && (
           <div className={s.task}>

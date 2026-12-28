@@ -73,14 +73,42 @@
   height: 9px;
   accent-color: #2159c5;
 }
+.topics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.topics a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  border: 1px solid #cdd9ef;
+  background: #fff;
+  color: #163baf;
+  font-size: 14px;
+  font-weight: 650;
+}
+.topics a:hover {
+  background: #e0eafa;
+}
 .group {
   margin: 32px 0;
+  scroll-margin-top: 90px;
 }
 .group h2 {
   margin: 0 0 14px;
 }
-.group:nth-of-type(2) .card span {
+.group[id="technology"] .card span {
   color: #087161;
+}
+.group[id="law"] .card span {
+  color: #79429b;
+}
+.group[id="engineering"] .card span {
+  color: #9b4b0e;
 }
 .grid {
   display: grid;
@@ -245,6 +273,13 @@
   }
 }
 @media (max-width: 580px) {
+  .topics {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .topics a {
+    padding: 8px;
+  }
   .grid,
   .reader aside {
     grid-template-columns: minmax(0, 1fr);

@@ -465,20 +465,21 @@ function judgement(
   });
 }
 
-// Within each three-set block use every one of the twelve technical
-// families once. Keep the final four fixed so the next block needs only
-// one look back to avoid repetition at the boundary.
+// Rotate four families per paper through whole decks of 12 or 36. Both
+// deck sizes preserve the aligned triples used for personalised starters.
+// Keep the last four fixed so only the previous deck is needed at a seam.
 function technicalMix<T>(role: string, set: number, cases: T[]) {
-  const block = Math.floor((set - 1) / 3);
-  const offset = ((set - 1) % 3) * 4;
+  const block = Math.floor(((set - 1) * 4) / cases.length);
+  const offset = ((set - 1) * 4) % cases.length;
+  const boundary = cases.length - 4;
   const deck = (index: number) =>
     shuffle(cases, randomFor(role + "/skills", index));
   const order = deck(block);
-  if (block && offset < 8) {
-    const last = new Set(deck(block - 1).slice(8));
-    const first = order.slice(0, 8);
+  if (block && offset < boundary) {
+    const last = new Set(deck(block - 1).slice(boundary));
+    const first = order.slice(0, boundary);
     first.sort((a, b) => Number(last.has(a)) - Number(last.has(b)));
-    order.splice(0, 8, ...first);
+    order.splice(0, boundary, ...first);
   }
   return order.slice(offset, offset + 4);
 }

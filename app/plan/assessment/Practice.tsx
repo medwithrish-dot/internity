@@ -142,7 +142,10 @@ export default function Practice({
           your score and the explanation for each answer.
         </p>
         <p className={s.note}>
-          Free, with no sign-up. Internity wrote these practice scenarios.
+          <strong>Very easy → Easy → Medium → Challenging → Hard</strong>
+          <br />
+          Start with a warm-up. The last questions combine several steps. Each
+          band has four questions.
           {company &&
             " Your chosen company gives the exercises context. Its real assessment may differ."}
         </p>

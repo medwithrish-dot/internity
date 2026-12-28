@@ -3,9 +3,9 @@ import Classroom from "./Classroom";
 import { redirect } from "next/navigation";
 
 export const metadata = {
-  title: "Finance and technology crash courses | Internity",
+  title: "Free finance, technology, law and engineering courses | Internity",
   description:
-    "Learn through worked cases and short checks, from reading accounts to solving problems in Python.",
+    "Work through short cases in finance, Python, law and engineering. Check your reasoning and save your progress as you go.",
 };
 
 export default async function Page({

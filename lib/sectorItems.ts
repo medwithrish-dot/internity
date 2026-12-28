@@ -4,6 +4,8 @@ import {
   type MockQuestion,
   type Random,
 } from "./mockItemsCore.ts";
+import { legalReasoning } from "./sectorLegal.ts";
+import { engineeringPractice } from "./sectorEngineering.ts";
 
 // Fictional briefs. Each item states the rule to use, including any deadline,
 // threshold or exception. No knowledge of a particular jurisdiction is needed.
@@ -262,5 +264,7 @@ export function sectorItems(
   r: Random,
   client: string,
 ): MockQuestion[] {
-  return role === "law" ? law(r, client) : engineering(r, client);
+  return role === "law"
+    ? [...law(r, client), ...legalReasoning(r, client)]
+    : [...engineering(r, client), ...engineeringPractice(r, client)];
 }

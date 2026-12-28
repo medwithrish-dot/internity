@@ -10,6 +10,8 @@ import {
   ChevronRight,
   Code2,
   ChartColumn,
+  Scale,
+  Cog,
 } from "lucide-react";
 import type { Course } from "./lessons";
 import s from "./courses.module.css";
@@ -31,6 +33,12 @@ function read() {
 }
 const server = () => "";
 const url = (id: string) => "/learn/courses?course=" + id;
+const groups = [
+  { name: "Finance", Icon: ChartColumn },
+  { name: "Technology", Icon: Code2 },
+  { name: "Law", Icon: Scale },
+  { name: "Engineering", Icon: Cog },
+] as const;
 
 export default function Classroom({
   catalogue,
@@ -57,6 +65,11 @@ export default function Classroom({
     position ??
     Math.max(0, active?.steps.findIndex((_, i) => !done(active.id, i)) ?? 0);
   const lesson = active?.steps[index];
+  const sector =
+    active?.group === "Law" || active?.group === "Engineering"
+      ? active.group.toLowerCase()
+      : undefined;
+  const career = active?.id === "systems-engineering" ? "systems" : active?.id;
   function check(n: number) {
     if (!active || !lesson) return;
     move(index);
@@ -81,7 +94,12 @@ export default function Classroom({
   const missing = active?.steps.findIndex((_, i) => !done(active.id, i)) ?? -1;
   return (
     <main className={s.shell}>
-      <Link className="link" href={active ? "/learn/courses" : "/learn"}>
+      <Link
+        className="link"
+        href={
+          active ? "/learn/courses#" + active.group.toLowerCase() : "/learn"
+        }
+      >
         <ArrowLeft size={16} aria-hidden />
         {active ? "All crash courses" : "Student guides"}
       </Link>
@@ -93,10 +111,19 @@ export default function Classroom({
                 Free course · {active.group} · {active.level}
               </span>
               <h1>{active.title}</h1>
+              {sector && <p>{active.summary}</p>}
               <p>
                 Open any lesson for free. Answer the checks to track your
                 progress in this browser.
               </p>
+              {sector && (
+                <small>
+                  Use the fictional brief and assumptions in each exercise.{" "}
+                  {sector === "law"
+                    ? "These cases are for practice only and give no legal advice."
+                    : "These simplified models are for study only. They do not establish that a design is safe."}
+                </small>
+              )}
             </div>
             <small>
               {active.steps.filter((_, i) => done(active.id, i)).length} of{" "}
@@ -223,7 +250,7 @@ export default function Classroom({
           <div className={s.intro}>
             <div>
               <span>Independent study · {catalogue.length} free courses</span>
-              <h1>Finance and tech crash courses</h1>
+              <h1>Career crash courses</h1>
               <p>
                 Every lesson, worked example and knowledge check is free. Choose
                 a topic and start anywhere.
@@ -241,10 +268,17 @@ export default function Classroom({
               />
             </div>
           </div>
-          {(["Finance", "Technology"] as const).map((group) => {
-            const Icon = group === "Finance" ? ChartColumn : Code2;
+          <nav aria-label="Jump to a subject" className={s.topics}>
+            {groups.map(({ name, Icon }) => (
+              <a href={"#" + name.toLowerCase()} key={name}>
+                <Icon size={17} aria-hidden />
+                {name}
+              </a>
+            ))}
+          </nav>
+          {groups.map(({ name: group, Icon }) => {
             return (
-              <section key={group} className={s.group}>
+              <section key={group} id={group.toLowerCase()} className={s.group}>
                 <h2>
                   <Icon size={23} aria-hidden />
                   {group}
@@ -273,38 +307,65 @@ export default function Classroom({
           })}
         </>
       )}
-      <div className={s.resources}>
-        <Link href="/learn/finance" className="link">
-          Finance handbook <ArrowRight size={16} />
-        </Link>
-        <Link href="/coding/python" className="link">
-          Python challenges <ArrowRight size={16} />
-        </Link>
-        {active?.id !== "python" && (
-          <Link href="/learn/courses?course=python" className="link">
-            First Python function <ArrowRight size={16} />
+      {sector ? (
+        <div className={s.resources}>
+          <Link href={"/learn/sectors/" + sector} className="link">
+            {active?.group} employer guide <ArrowRight size={16} />
           </Link>
-        )}
-      </div>
-      <details>
-        <summary>Further reading</summary>
-        <p>
-          Explore the{" "}
-          <a href="https://www.sec.gov/investor/pubs/begfinstmtguide.htm">
-            SEC guide to financial statements
-          </a>
-          ,{" "}
-          <a href="https://www.investor.gov/introduction-investing">
-            Investor.gov introduction to investing
-          </a>
-          , <a href="https://docs.python.org/3/tutorial/">Python tutorial</a>{" "}
-          and{" "}
-          <a href="https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/">
-            MIT Introduction to Algorithms
-          </a>
-          . Internity’s examples use fictional companies and figures.
-        </p>
-      </details>
+          <Link href={"/learn/roles?career=" + career} className="link">
+            Compare roles <ArrowRight size={16} />
+          </Link>
+          <Link href={"/plan?career=" + career} className="link">
+            Build a career plan <ArrowRight size={16} />
+          </Link>
+        </div>
+      ) : (
+        <>
+          <div className={s.resources}>
+            <Link href="/learn/finance" className="link">
+              Finance handbook <ArrowRight size={16} />
+            </Link>
+            <Link href="/coding/python" className="link">
+              Python challenges <ArrowRight size={16} />
+            </Link>
+            {!active && (
+              <>
+                <Link href="/learn/sectors/law" className="link">
+                  Law employer guide <ArrowRight size={16} />
+                </Link>
+                <Link href="/learn/sectors/engineering" className="link">
+                  Engineering employer guide <ArrowRight size={16} />
+                </Link>
+              </>
+            )}
+            {active?.id !== "python" && (
+              <Link href="/learn/courses?course=python" className="link">
+                First Python function <ArrowRight size={16} />
+              </Link>
+            )}
+          </div>
+          <details>
+            <summary>Further reading</summary>
+            <p>
+              Explore the{" "}
+              <a href="https://www.sec.gov/investor/pubs/begfinstmtguide.htm">
+                SEC guide to financial statements
+              </a>
+              ,{" "}
+              <a href="https://www.investor.gov/introduction-investing">
+                Investor.gov introduction to investing
+              </a>
+              ,{" "}
+              <a href="https://docs.python.org/3/tutorial/">Python tutorial</a>{" "}
+              and{" "}
+              <a href="https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/">
+                MIT Introduction to Algorithms
+              </a>
+              . Internity’s examples use fictional companies and figures.
+            </p>
+          </details>
+        </>
+      )}
     </main>
   );
 }

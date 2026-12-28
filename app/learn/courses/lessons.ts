@@ -1,3 +1,6 @@
+import { lawCourses } from "./lawCourses.ts";
+import { engineeringCourses } from "./engineeringCourses.ts";
+
 type Step = {
   title: string;
   idea: string;
@@ -38,7 +41,7 @@ function pythonStep(
 export type Course = {
   id: string;
   title: string;
-  group: "Finance" | "Technology";
+  group: "Finance" | "Technology" | "Law" | "Engineering";
   level: "Beginner" | "Intermediate" | "Advanced";
   summary: string;
   practice: [string, string];
@@ -545,4 +548,6 @@ export const courses: Course[] = [
       ),
     ],
   },
+  ...lawCourses,
+  ...engineeringCourses,
 ];

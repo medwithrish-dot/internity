@@ -64,11 +64,11 @@ export default async function Page({
           </p>
         </Link>
         <Link className="panel tile" href="/learn/courses">
-          <span className="eyebrow">12 crash courses</span>
-          <h3>Learn finance and tech</h3>
+          <span className="eyebrow">Free crash courses</span>
+          <h3>Learn the technical basics</h3>
           <p>
-            Work through valuations, data, Python and algorithms with examples
-            and short tests.
+            Practise finance, Python, legal reasoning and engineering through
+            worked examples.
           </p>
         </Link>
         <Link className="panel tile" href="/learn/sectors/law">

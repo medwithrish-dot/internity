@@ -4,6 +4,11 @@ import { cleanCompany, findCareer, planQuery } from "@/lib/careerPaths";
 import { assignments } from "@/lib/planProgram";
 import { viewer, storageReady } from "@/lib/store";
 import { guides } from "@/app/mocks/paths";
+import {
+  directory,
+  routeNames,
+  sourceLabel,
+} from "@/app/learn/sectors/directory";
 import Checklist from "./Checklist";
 import s from "./plan.module.css";
 
@@ -41,7 +46,8 @@ export default async function Plan({
   };
   const lesson =
     law || engineering
-      ? "/learn/sectors/" + career.role
+      ? "/learn/courses?course=" +
+        (career.id === "systems" ? "systems-engineering" : career.id)
       : "/learn/courses?course=" +
         (career.id === "consulting"
           ? "consulting"
@@ -55,6 +61,12 @@ export default async function Plan({
       (!g.region || g.region === "UK") &&
       g.name.toLowerCase() === company.toLowerCase(),
   );
+  const profile =
+    (law || engineering) && company
+      ? directory[law ? "law" : "engineering"].find(
+          (f) => f.name.toLowerCase() === company.toLowerCase(),
+        )
+      : undefined;
   const checkout = Boolean(
     storageReady &&
     process.env.INTERNITY_CHECKOUT === "enabled" &&
@@ -118,7 +130,7 @@ export default async function Plan({
             <Link href="/guides/online-assessments">Online tests</Link>
             <Link href="/guides/video-hirevue">Video interviews</Link>
             <Link href="/guides/assessment-centres">Assessment centres</Link>
-            {guide && (
+            {guide && !profile && (
               <a href={guide.url}>
                 {guide.name} careers <ExternalLink size={14} />
               </a>
@@ -126,6 +138,49 @@ export default async function Plan({
           </div>
         </div>
       </details>
+      {profile && (
+        <details className={s.explain} open={params.guide === "1"}>
+          <summary>
+            {profile.name} recruitment process <ChevronDown size={18} />
+          </summary>
+          <div className={s.guide}>
+            <p>
+              <strong>
+                {profile.routes.map((r) => routeNames[r]).join(" · ")}
+              </strong>
+            </p>
+            <p>{profile.process}</p>
+            <p>
+              <strong>Practice idea.</strong> {profile.task}
+            </p>
+            <div className={s.links}>
+              {profile.sources.map((url, i) => (
+                <a key={url} href={url} target="_blank" rel="noreferrer">
+                  {sourceLabel(url)} source{" "}
+                  {profile.sources.length > 1 ? i + 1 : ""}{" "}
+                  <ExternalLink size={14} />
+                </a>
+              ))}
+            </div>
+            <small>
+              Check the dates, team and eligibility in the current advert.
+              Processes can change by intake.
+            </small>
+          </div>
+        </details>
+      )}
+      {(law || engineering) && (
+        <div className={s.links}>
+          <Link href={"/learn/sectors/" + career.role + "#directory"}>
+            Compare employers
+          </Link>
+          <Link href={"/learn/sectors/" + career.role + "#practice"}>
+            {law
+              ? "Critical thinking practice"
+              : "Technical reasoning practice"}
+          </Link>
+        </div>
+      )}
       {premium && (
         <Link className="link" href={"/shortlist" + query}>
           Compare firms and open your five-week schedule →

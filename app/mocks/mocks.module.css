@@ -1,3 +1,14 @@
+.levelBanner {
+  display: block;
+  width: fit-content;
+  margin: 8px 0;
+  font-size: 14px;
+  font-weight: 650;
+  color: #24429a;
+  background: #eef4ff;
+  padding: 6px 12px;
+  border-radius: 10px;
+}
 :global(body):has(.shell) {
   background: #f7f8fa;
 }

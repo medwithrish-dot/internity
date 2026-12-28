@@ -1,6 +1,7 @@
 export type MockQuestion = {
   skill: string;
   technical?: boolean;
+  difficulty?: string;
   pattern?: { frames: string[]; candidates: string[] };
   prompt: string;
   choices: string[];
