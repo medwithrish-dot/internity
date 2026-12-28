@@ -34,7 +34,10 @@ try {
   assert.ok(
     await main.locator('a[href="/interviews/studio?q=path-nuclear-0"]').count(),
   );
-  await visit("/plan/assessment?career=mechanical", /Easy → Medium/);
+  await visit(
+    "/plan/assessment?career=mechanical",
+    /2 Very easy → 4 Easy → 8 Medium/,
+  );
   await main.getByLabel("Untimed", { exact: true }).check();
   await main.getByRole("button", { name: "Start assessment" }).click();
   await main.getByText(/Warm-up. Questions get harder/).waitFor();

@@ -14,7 +14,7 @@ export default function Sheet({
   questions,
   owner,
 }: {
-  role: Field;
+  role: Field | "logic";
   sheet: number;
   count: number;
   questions: MockQuestion[];
@@ -59,7 +59,10 @@ export default function Sheet({
     }
     window.scrollTo(0, 0);
   }
-  const title = fields[role] + " · Set " + sheet;
+  const title =
+    (role === "logic" ? "Mathematical logic" : fields[role]) +
+    " · Set " +
+    sheet;
   const link = (n: number) => "/practice/drills?role=" + role + "&set=" + n;
   if (round && !result)
     return (
@@ -68,7 +71,7 @@ export default function Sheet({
           title={title}
           items={round}
           timed={timed}
-          minutes={round.length}
+          minutes={round.length * (role === "logic" ? 2 : 1)}
           onExit={() => play(null)}
           onFinish={finish}
         />
@@ -118,7 +121,7 @@ export default function Sheet({
                   checked={timed}
                   onChange={(e) => time(e.target.checked)}
                 />
-                Timed · 10 minutes
+                Timed · {role === "logic" ? 20 : 10} minutes
               </label>
             </div>
           </>

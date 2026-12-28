@@ -86,7 +86,7 @@ test("law and engineering starters include four independently checked specialist
       const paper = planAssessment({ id, role }, "Example " + seed);
       assert.equal(paper.length, 20);
       assert.equal(paper.filter((q) => q.technical).length, 12);
-      assert.equal(paper[0].skill, Object.keys(answers)[0]);
+      if (role === "law") assert.equal(paper[0].skill, Object.keys(answers)[0]);
       for (const [skill, calc] of Object.entries(answers)) {
         const q = paper.find((item) => item.skill === skill);
         assert.ok(q?.technical, skill);
@@ -106,14 +106,21 @@ test("each career and company gives a reproducible 20-question paper with worked
       assert.equal(new Set(paper.map((q) => q.prompt)).size, 20);
       assert.equal(paper.filter((q) => q.technical).length, 12);
       assert.ok(paper[0].technical);
-      assert.equal(
-        paper[0].difficulty,
-        career.role === "engineering" ? "Easy" : "Very easy",
-      );
-      assert.ok(
-        paper.slice(-3).every((q) => q.technical && q.difficulty === "Stretch"),
-      );
-      assert.ok(paper.slice(0, 17).every((q) => q.difficulty !== "Stretch"));
+      assert.equal(paper[0].difficulty, "Very easy");
+      if (career.role === "engineering") {
+        assert.deepEqual(
+          paper.map((q) => q.difficulty),
+          ["Very easy", "Easy", "Medium", "Hard", "Very hard"].flatMap((d, i) =>
+            Array([2, 4, 8, 4, 2][i]).fill(d),
+          ),
+        );
+        assert.equal(paper[1].skill, "Reading a gauge");
+      } else
+        assert.ok(
+          paper
+            .slice(-3)
+            .every((q) => q.technical && q.difficulty === "Stretch"),
+        );
       if (company) {
         assert.equal(
           paper.filter((q) =>

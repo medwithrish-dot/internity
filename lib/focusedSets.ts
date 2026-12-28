@@ -1,4 +1,5 @@
 import { subjectSkills } from "./subjectSkills.ts";
+import { puzzle } from "./logicPuzzles.ts";
 import { assessmentSet } from "./mockQuestions.ts";
 import {
   interviewSet as genericInterview,
@@ -27,6 +28,10 @@ function task(id: string, set: number, video = false) {
 export function focusedAssessment(role: string, set: number, focus?: string) {
   const base = assessmentSet(role, set),
     d = subject(role, focus);
+  const slot = base.findIndex(
+    (q) => q.skill === (set % 2 ? "Inductive logic" : "Deductive logic"),
+  );
+  if (slot >= 0) base[slot] = puzzle((set * 7) % 20, 100 + set);
   if (!d) return base;
   const r = randomFor(d.id + "/options", set);
   const q = calc(r, task(d.id, set));

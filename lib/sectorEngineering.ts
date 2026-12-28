@@ -22,7 +22,7 @@ export function engineeringPractice(r: Random, client: string) {
     ],
     [
       "Moment balance",
-      `An ideal pivot has ${a} N at ${b} cm to its left and ${n} N at 4 cm to its right. Find the extra downward force in N at 8 cm to the right for balance.`,
+      `A horizontal beam has downward forces of ${a} N at ${b} cm left of the pivot and ${n} N at 4 cm to its right. Find the extra downward force in N at 8 cm to the right for balance.`,
       (a * b - n * 4) / 8,
       `Subtract existing opposing moment and divide by arm length. (${a} × ${b} − ${n} × 4)/8`,
     ],

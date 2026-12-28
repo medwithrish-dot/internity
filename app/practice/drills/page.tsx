@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { fields, isField } from "../../mocks/paths";
+import { logicSheet, logicSets, logicName } from "@/lib/logicBank";
 import { drillSheet } from "@/lib/drills";
 import { drillCount, sheetCount } from "@/lib/drillCount";
 import { storageReady, viewer, Issue } from "@/lib/store";
@@ -15,7 +16,8 @@ export default async function Page({
   const { role: id, set } = await searchParams;
   const role = isField(id) ? id : "banking",
     num = Number(set);
-  const count = sheetCount(role),
+  const logic = id === "logic";
+  const count = logic ? logicSets : sheetCount(role),
     sheet = Number.isInteger(num) && num > 0 && num <= count ? num : 1;
   const v = storageReady
     ? await viewer().catch((e: unknown) => {
@@ -38,10 +40,15 @@ export default async function Page({
             the ones you missed.
           </p>
         </div>
+        <Link className="link" href="/practice/drills?role=logic">
+          Mathematical logic · {logicSets} puzzle sets including routes,
+          probability and business cases →
+        </Link>
         <form className={s.selectors} action="/practice/drills">
           <label>
             Practice track
-            <select key={role} name="role" defaultValue={role}>
+            <select key={id} name="role" defaultValue={logic ? "logic" : role}>
+              <option value="logic">{logicName}</option>
               {Object.entries(fields).map(([id, label]) => (
                 <option key={id} value={id}>
                   {label}
@@ -53,25 +60,28 @@ export default async function Page({
         </form>
         {paid ? (
           <Sheet
-            key={role + sheet}
+            key={(logic ? "logic" : role) + sheet}
             owner={v.owner}
-            role={role}
+            role={logic ? "logic" : role}
             sheet={sheet}
             count={count}
-            questions={drillSheet(role, sheet)}
+            questions={logic ? logicSheet(sheet) : drillSheet(role, sheet)}
           />
         ) : (
           <section className="panel stack">
             <span className="eyebrow">
-              {fields[role]} · {count} sets
+              {logic ? logicName : fields[role]} · {count} sets
             </span>
             <h2>Start with the free assessment</h2>
             <p>
-              Try 20 questions and two video prompts in your field. The extra sets
-              here are for Premium members.
+              Try 20 questions and two video prompts in your field. The extra
+              sets here are for Premium members.
             </p>
             <div className="row">
-              <Link className="btn" href={"/mocks?role=" + role}>
+              <Link
+                className="btn"
+                href={"/mocks?role=" + (logic ? "quant" : role)}
+              >
                 Choose your free assessment
               </Link>
               <Link className="link" href="/pricing#premium">

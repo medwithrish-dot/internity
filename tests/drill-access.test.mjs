@@ -50,9 +50,9 @@ test("Premium exercise page keeps questions off free and storage-unavailable res
   try {
     const { configure } = await import(store);
     const Page = (await import(page)).default;
-    const query = () =>
+    const query = (role = "engineering", set = "27") =>
       Page({
-        searchParams: Promise.resolve({ role: "engineering", set: "27" }),
+        searchParams: Promise.resolve({ role, set }),
       }).then(renderToStaticMarkup);
     const prompt = drillSheet("engineering", 27)[0].prompt.slice(0, 20);
     for (const ready of [true, false]) {
@@ -60,9 +60,11 @@ test("Premium exercise page keeps questions off free and storage-unavailable res
       const text = await query();
       assert.match(text, /free assessment/);
       assert.ok(!text.includes(prompt));
+      assert.doesNotMatch(await query("logic", "1"), /festival visitor/);
     }
     configure(true, true);
     assert.ok((await query()).includes(prompt));
+    assert.match(await query("logic", "1"), /festival visitor/);
   } finally {
     hooks.deregister();
   }

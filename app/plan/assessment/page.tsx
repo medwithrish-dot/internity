@@ -1,5 +1,5 @@
 import { cleanCompany, findCareer, planQuery } from "@/lib/careerPaths";
-import { planAssessment } from "@/lib/planAssessment";
+
 import Practice from "./Practice";
 
 export const metadata = {
@@ -23,7 +23,7 @@ export default async function Page({
       career={career.id}
       name={career.name}
       company={company}
-      items={planAssessment(career, company)}
+      engineering={career.role === "engineering"}
     />
   );
 }

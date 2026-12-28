@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Clock3, Flag, X } from "lucide-react";
 import type { MockQuestion } from "@/lib/mockQuestions";
+import Visual from "./Visual";
 import s from "./mocks.module.css";
 
 export type Attempt = { answers: number[]; expired: boolean; score: number };
@@ -230,7 +231,9 @@ export default function Assessment({
               {current.difficulty && (
                 <div className={s.levelBanner}>
                   {current.difficulty}
-                  {i < 4 ? " · Warm-up. Questions get harder as you go." : ""}
+                  {i < 4 && /^(Very easy|Easy)$/.test(current.difficulty)
+                    ? " · Warm-up. Questions get harder as you go."
+                    : ""}
                 </div>
               )}
               <button
@@ -244,10 +247,28 @@ export default function Assessment({
                 {flags[i] ? "Flagged" : "Flag for review"}
               </button>
             </div>
+            <small className={s.guidance}>
+              {current.pattern ||
+              current.difficulty === "Very easy" ||
+              [
+                "Deductive logic",
+                "Inductive logic",
+                "Route bounds",
+                "Repeated journeys",
+                "Return paths",
+                "Reading rules",
+                "Communication",
+                "Workplace judgement",
+                "Constrained scheduling",
+              ].includes(current.skill)
+                ? "Non-calculator practice"
+                : "Calculator allowed"}
+            </small>
             <Exhibit table={current.table} />
             <Frames pattern={current.pattern} />
             <fieldset>
               <legend aria-live="polite">{current.prompt}</legend>
+              <Visual q={current} />
               {current.choices.map((choice, index) => (
                 <label key={index} className={s.choice}>
                   <input
@@ -332,6 +353,7 @@ export function AnswerReview({
             <Exhibit table={q.table} />
             <Frames pattern={q.pattern} />
             <p>{q.prompt}</p>
+            <Visual q={q} />
             <p>
               <b>Your answer</b> · {q.choices[answer] ?? "No response"}
             </p>

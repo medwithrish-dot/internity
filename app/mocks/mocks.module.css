@@ -371,6 +371,12 @@
 .card {
   min-width: 0;
 }
+.guidance {
+  display: block;
+  margin: 10px 0;
+  color: #385282;
+  font-weight: 600;
+}
 .card fieldset {
   min-width: 0;
   margin-top: 19px;

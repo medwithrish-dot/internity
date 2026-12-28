@@ -80,6 +80,9 @@ export default async function Page({
                 Premium · {drillCount.toLocaleString("en-GB")} more technical
                 exercises →
               </Link>
+              <Link className="link" href="/practice/drills?role=logic">
+                Premium · Mathematical logic puzzles →
+              </Link>
             </aside>
             <div className="stack">
               {daily.map((q) => (

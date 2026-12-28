@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { newPaper } from "./paper";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import Assessment, { AnswerReview, type Attempt } from "@/app/mocks/Assessment";
@@ -14,14 +15,17 @@ export default function Practice({
   career,
   name,
   company,
-  items,
+  engineering,
 }: {
   query: string;
   career: string;
   name: string;
   company: string;
-  items: MockQuestion[];
+  engineering: boolean;
 }) {
+  const [items, setItems] = useState<MockQuestion[]>([]);
+  const [loading, load] = useState(false);
+  const [error, fail] = useState(false);
   const [running, setRunning] = useState(false);
   const [timed, setTimed] = useState(true);
   const [report, setReport] = useState<{
@@ -122,7 +126,7 @@ export default function Practice({
                 window.scrollTo(0, 0);
               }}
             >
-              Retry this set
+              Try a fresh paper
             </button>
           </div>
           <AnswerReview questions={items} attempt={attempt} />
@@ -143,12 +147,16 @@ export default function Practice({
         </p>
         <p className={s.note}>
           <strong>
-            {items[0].difficulty === "Very easy" ? "Very easy → " : ""}Easy →
-            Medium → Challenging → Hard → Stretch
+            {engineering
+              ? "2 Very easy → 4 Easy → 8 Medium → 4 Hard → 2 Very hard"
+              : "Very easy → Easy → Medium → Challenging → Hard → Stretch"}
           </strong>
           <br />
-          Start with a warm-up. Questions 18–20 go beyond typical online
-          assessment practice. Try them untimed first, then review the method.
+          Each start draws a fresh mix of questions.{" "}
+          {engineering
+            ? "The first two need one step. The middle section builds up gradually. Questions 19–20 combine several ideas."
+            : "Questions 18–20 go beyond typical online assessment practice."}{" "}
+          Calculator guidance appears with each question.
           {company &&
             " Your chosen company gives the exercises context. Its real assessment may differ."}
         </p>
@@ -171,14 +179,41 @@ export default function Practice({
             ? "The clock starts when you begin. Your answers submit automatically at zero."
             : "Take as long as you need. Submit when you’re ready."}
         </p>
+        {error && (
+          <p role="alert">Couldn’t load the paper. Please try again.</p>
+        )}
         <button
           className={s.cta}
-          onClick={() => {
-            setRunning(true);
+          disabled={loading}
+          onClick={async () => {
+            load(true);
+            fail(false);
+            try {
+              const key = "internity.lastOpener." + career;
+              let last = items[0]?.prompt ?? "";
+              try {
+                last = sessionStorage.getItem(key) ?? last;
+              } catch {
+                /* Storage is optional. */
+              }
+              const fresh = await newPaper(career, company, last);
+              try {
+                sessionStorage.setItem(key, fresh[0].prompt);
+              } catch {
+                /* Practice still works. */
+              }
+              setItems(fresh);
+              setRunning(true);
+            } catch {
+              fail(true);
+            } finally {
+              load(false);
+            }
             window.scrollTo(0, 0);
           }}
         >
-          Start assessment <ArrowRight size={16} aria-hidden />
+          {loading ? "Preparing paper…" : "Start assessment"}{" "}
+          <ArrowRight size={16} aria-hidden />
         </button>
       </section>
     </main>

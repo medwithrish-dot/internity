@@ -293,6 +293,7 @@ export default function MockLibrary({
   const [offset, page] = useState(first - 1);
   const [scores, showScores] = useState<Scores>({});
   const [privateMode, sessionOnly] = useState(false);
+  const [paper, draw] = useState<ReturnType<typeof assessmentSet>>([]);
   const [active, start] = useState<number | null>(null);
   const [result, report] = useState<Result | null>(null);
   const [video, setVideo] = useState(initialVideo);
@@ -349,6 +350,25 @@ export default function MockLibrary({
   );
   function launch(n: number | null) {
     report(null);
+    if (n !== null && !video) {
+      // Keep the featured technical skills and redraw the reasoning section.
+      const base = assessmentSet(role, n, focus);
+      const sample = assessmentSet(
+        role,
+        1 + (crypto.getRandomValues(new Uint32Array(1))[0] % 100),
+        focus,
+      );
+      const bank = sample.filter((q) => !q.technical);
+      const featured = base.filter((q) => q.technical).slice(0, 2);
+      const skills = new Set(featured.map((q) => q.skill));
+      const extra = sample.filter((q) => q.technical && !skills.has(q.skill));
+      const technical = [
+        ...featured,
+        ...extra,
+        ...base.filter((q) => q.technical).slice(2),
+      ];
+      draw(base.map((q) => (q.technical ? technical.shift()! : bank.shift()!)));
+    }
     start(n);
     top();
   }
@@ -443,10 +463,7 @@ export default function MockLibrary({
                   checks={result.checks}
                 />
               ) : (
-                <AnswerReview
-                  questions={assessmentSet(role, active, focus)}
-                  attempt={result}
-                />
+                <AnswerReview questions={paper} attempt={result} />
               )}
             </div>
           </section>
@@ -465,7 +482,7 @@ export default function MockLibrary({
         ) : (
           <Assessment
             title={fields[role] + " / " + formatSet(active)}
-            items={assessmentSet(role, active, focus)}
+            items={paper}
             timed={timed}
             onFinish={finish}
             onExit={() => launch(null)}

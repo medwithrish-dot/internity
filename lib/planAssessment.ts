@@ -1,4 +1,5 @@
 import { subjectSkills } from "./subjectSkills.ts";
+import { puzzle } from "./logicPuzzles.ts";
 import { stretch } from "./stretch.ts";
 import { subjectFor } from "./specialisms.ts";
 import { subjectProblem } from "./subjectProblem.ts";
@@ -166,9 +167,9 @@ export function careerCases(id: string, r: Random): Calculation[] {
       return [
         [
           "Lever torque",
-          `A force of ${x} N acts at 30° to a lever, ${y * 10} cm from the pivot. What is the magnitude of its torque in N·m?`,
+          `A force of ${x} N points 30° anticlockwise from the horizontal, ${y * 10} cm to the right of a pivot. The lever is horizontal. What is the magnitude of its torque in N·m?`,
           (x * y) / 20,
-          `Use only the perpendicular component. The force is ${x} × sin(30°) = ${x / 2} N perpendicular to the lever. Multiply by ${y / 10} m`,
+          `The upward component turns the lever anticlockwise. Use only the perpendicular component. The force is ${x} × sin(30°) = ${x / 2} N perpendicular to the lever. Multiply by ${y / 10} m`,
         ],
         [
           "Gear speed",
@@ -627,8 +628,9 @@ export function careerCases(id: string, r: Random): Calculation[] {
 export function planAssessment(
   career: Pick<Career, "id" | "role">,
   company: string,
+  seed = 1,
 ): MockQuestion[] {
-  const r = randomFor(career.id + "/" + company.toLowerCase(), 1);
+  const r = randomFor(career.id + "/" + company.toLowerCase(), seed);
   // Each aligned block of three papers has twelve distinct technical skills.
   const first = r(0, 32) * 3 + 1;
   const base = assessmentSet(career.role, first);
@@ -664,6 +666,8 @@ export function planAssessment(
         prompt: `Imagine you are on placement at ${company}. ${q.prompt}`,
       };
     });
+  const logicIndex = mixed.findIndex((q) => q.skill === "Deductive logic");
+  if (logicIndex >= 0) mixed[logicIndex] = puzzle(r(0, 19), r(15, 45));
   // Keep the introductory task, then move from short judgements and direct
   // calculations towards multi-stage technical decisions. Bands are practice
   // guidance, not a percentile or psychometric calibration.
@@ -685,6 +689,101 @@ export function planAssessment(
     q.prompt.length / 130;
   const ranked = (items: MockQuestion[]) =>
     shuffle(items, r).sort((a, b) => complexity(a) - complexity(b));
+  if (career.role === "engineering") {
+    const x = r(3, 12),
+      y = r(2, 6);
+    const starters: Calculation[] = [
+      [
+        "Length conversion",
+        `A bracket is ${x * 10} cm long. Each centimetre is 10 mm. How long is it in mm?`,
+        x * 100,
+        `Multiply centimetres by 10. ${x * 10} × 10`,
+      ],
+      [
+        "Constant speed",
+        `A belt moves ${x} metres each second. How far does it move in ${y} seconds, in metres?`,
+        x * y,
+        `Multiply the distance per second by the duration. ${x} × ${y}`,
+      ],
+      [
+        "Battery count",
+        `Each test rig needs ${y} cells. How many cells do ${x} identical rigs need?`,
+        x * y,
+        `Multiply cells per rig by rigs. ${y} × ${x}`,
+      ],
+      [
+        "Mass conversion",
+        `A sample weighs ${x} kg. Each kilogram is 1,000 g. What is its mass in grams?`,
+        x * 1000,
+        `Multiply kilograms by 1,000. ${x} × 1,000`,
+      ],
+      [
+        "Shared load",
+        `A load of ${x * y} N is shared equally across ${y} supports. How many newtons does each support carry?`,
+        x,
+        `Divide the total load by the number of supports. ${x * y} ÷ ${y}`,
+      ],
+    ];
+    const warm = shuffle(starters, r)
+      .slice(0, 1)
+      .map((c) => {
+        const q = calc(r, c),
+          choices = shuffle(q.choices, r);
+        return {
+          ...q,
+          technical: true,
+          choices,
+          answer: choices.indexOf(q.choices[q.answer]),
+        };
+      });
+    // Preserve the four specialist tasks and the core discipline questions.
+    const core = technical.slice(0, 8);
+    const reading = calc(
+      r,
+      [
+        "Reading a gauge",
+        `A technician recorded two levels in mm on rig ${x * y}. By how many millimetres did the level rise?`,
+        y,
+        `Subtract the starting reading from the final reading. ${x + y} − ${x}`,
+      ],
+      [
+        ["Reading", "Level (mm)"],
+        ["Start", String(x)],
+        ["End", String(x + y)],
+      ],
+    );
+    const options = shuffle(reading.choices, r);
+    warm.push({
+      ...reading,
+      technical: false,
+      choices: options,
+      answer: options.indexOf(reading.choices[reading.answer]),
+    });
+    const reasoning = mixed.slice();
+    const replace = reasoning.findIndex((q) => q.skill === "Inductive logic");
+    reasoning.splice(
+      replace < 0
+        ? reasoning.findIndex(
+            (q) => !["Communication", "Workplace judgement"].includes(q.skill),
+          )
+        : replace,
+      1,
+    );
+    const middle = ranked([...core, ...reasoning]);
+    return [...warm, ...middle, ...finish].map((q, i) => ({
+      ...q,
+      difficulty:
+        i < 2
+          ? "Very easy"
+          : i < 6
+            ? "Easy"
+            : i < 14
+              ? "Medium"
+              : i < 18
+                ? "Hard"
+                : "Very hard",
+    }));
+  }
   const ordered = ranked(rest),
     reasoning = ranked(mixed);
   return [
@@ -702,12 +801,8 @@ export function planAssessment(
     difficulty:
       i >= 17
         ? "Stretch"
-        : career.role === "engineering"
-          ? ["Easy", "Medium", "Challenging", "Hard"][
-              Math.min(3, Math.floor(i / 4))
-            ]
-          : ["Very easy", "Easy", "Medium", "Challenging", "Hard"][
-              Math.floor(i / 4)
-            ],
+        : ["Very easy", "Easy", "Medium", "Challenging", "Hard"][
+            Math.floor(i / 4)
+          ],
   }));
 }

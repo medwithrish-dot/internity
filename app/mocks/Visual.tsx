@@ -1,0 +1,337 @@
+import { useId } from "react";
+import type { MockQuestion } from "@/lib/mockItemsCore";
+import s from "./visual.module.css";
+
+type Node = [string, number, number];
+type Edge = [number, number, string];
+function Routes({ nodes, edges }: { nodes: Node[]; edges: Edge[] }) {
+  const id = useId();
+  return (
+    <svg viewBox="0 0 340 172" className={s.picture} aria-hidden="true">
+      <defs>
+        <marker
+          id={id}
+          markerWidth="5"
+          markerHeight="5"
+          refX="4.5"
+          refY="2.5"
+          orient="auto"
+        >
+          <path fill="#3454c6" d="M0 0L5 2.5L0 5Z" />
+        </marker>
+      </defs>
+      {edges.map(([i, j, count]) => {
+        const [, x, y] = nodes[i],
+          [, u, v] = nodes[j],
+          angle = Math.atan2(v - y, u - x);
+        const dx = Math.cos(angle),
+          dy = Math.sin(angle);
+        const offset = edges.some(([from, to]) => from === j && to === i)
+          ? 8
+          : 0;
+        const radius = Math.min(36 / Math.abs(dx), 18 / Math.abs(dy));
+        const X = (x + u) / 2 - dy * (offset ? offset + 6 : 0),
+          Y = (y + v) / 2 + dx * (offset ? offset + 6 : 0);
+        return (
+          <g key={i + "-" + j}>
+            <line
+              x1={x + dx * radius - dy * offset}
+              y1={y + dy * radius + dx * offset}
+              x2={u - dx * radius - dy * offset}
+              y2={v - dy * radius + dx * offset}
+              stroke="#3454c6"
+              strokeWidth="2"
+              markerEnd={"url(#" + id + ")"}
+            />
+            <circle cx={X} cy={Y} r="10" fill="white" />
+            <text x={X} y={Y + 4}>
+              {count}
+            </text>
+          </g>
+        );
+      })}
+      {nodes.map(([label, x, y]) => (
+        <g key={label}>
+          <rect
+            x={x - 32}
+            y={y - 15}
+            rx="7"
+            width="64"
+            height="30"
+            fill="#dfe9ff"
+          />
+          <text x={x} y={y + 4}>
+            {label}
+          </text>
+        </g>
+      ))}
+    </svg>
+  );
+}
+function Flow({ steps }: { steps: string[] }) {
+  return (
+    <div className={s.flow}>
+      {steps.map((step, i) => (
+        <span key={i}>{step}</span>
+      ))}
+    </div>
+  );
+}
+export default function Visual({ q }: { q: MockQuestion }) {
+  const skill = q.skill.split(" · ").at(-1);
+  const [a, b, c, d, e] = q.prompt.match(/\d+(?:\.\d+)?/g) ?? [];
+  switch (skill) {
+    case "Lever torque":
+      return (
+        <svg
+          className={s.picture}
+          viewBox="0 0 340 156"
+          role="img"
+          aria-label={`Horizontal arm ${c} cm long. Force of ${a} newtons points up and right at 30 degrees anticlockwise from horizontal.`}
+        >
+          <path d="M26 115L40 94L54 115Z" fill="#112c55" />
+          <path
+            d="M40 94H184"
+            stroke="#142c52"
+            strokeWidth="7"
+            strokeLinecap="round"
+          />
+          <circle
+            cx="40"
+            cy="94"
+            r="5"
+            fill="#fff"
+            stroke="#142c52"
+            strokeWidth="3"
+          />
+          <path
+            d="M184 94H325"
+            stroke="#8593ab"
+            strokeDasharray="4 4"
+            strokeWidth="2"
+          />
+          <path d="M184 94L288 34" stroke="#2450e6" strokeWidth="4" />
+          <path d="M292 32L281 46L273 32Z" fill="#2450e6" />
+          <path
+            d="M230 94A46 46 0 0 0 223.84 71"
+            stroke="#04745e"
+            fill="none"
+            strokeWidth="2"
+          />
+          <text x="245" y="83">
+            30°
+          </text>
+          <text x="243" y="31">
+            {a} N
+          </text>
+          <text x="40" y="134">
+            Pivot
+          </text>
+          <text x="116" y="83">
+            {c} cm
+          </text>
+          <text x="252" y="117">
+            Horizontal
+          </text>
+        </svg>
+      );
+    case "Route bounds":
+      return (
+        <Routes
+          nodes={[
+            ["Base", 42, 86],
+            ["Ridge", 125, 20],
+            ["Marsh", 125, 152],
+            ["Camp", 208, 86],
+            ["Lake", 304, 86],
+          ]}
+          edges={[
+            [0, 1, "16"],
+            [0, 2, "9"],
+            [1, 3, "11"],
+            [2, 3, "5"],
+            [3, 4, "12"],
+          ]}
+        />
+      );
+    case "Repeated journeys":
+      return (
+        <Routes
+          nodes={[
+            ["Dock", 44, 86],
+            ["Bay", 170, 86],
+            ["Lift", 170, 20],
+            ["Gate", 296, 86],
+          ]}
+          edges={[
+            [0, 1, "8"],
+            [1, 2, "5"],
+            [2, 1, "3"],
+            [1, 3, "5"],
+          ]}
+        />
+      );
+    case "Return paths":
+      return (
+        <Routes
+          nodes={[
+            ["Intake", 42, 86],
+            ["Sort", 170, 86],
+            ["Repair", 300, 86],
+            ["Scan", 170, 21],
+          ]}
+          edges={[
+            [0, 1, "14"],
+            [1, 2, "5"],
+            [2, 1, "3"],
+            [1, 3, "9"],
+            [3, 1, "5"],
+          ]}
+        />
+      );
+    case "Moment balance":
+      return (
+        <Flow
+          steps={[
+            `${a} N ↓ at −${b} cm`,
+            "Pivot 0",
+            `${c} N ↓ at +${d} cm`,
+            "? N ↓ at +8 cm",
+          ]}
+        />
+      );
+    case "Gear speed":
+      return (
+        <Flow
+          steps={[
+            `Driver · ${a} teeth · ${b} rpm`,
+            `Driven · ${c} teeth · ? rpm`,
+          ]}
+        />
+      );
+    case "Loaded drive":
+      return (
+        <Flow
+          steps={[`${a} kW in`, `Motor · ${b}%`, "Gearbox · 90%", "? kW out"]}
+        />
+      );
+    case "Parallel integration":
+      return (
+        <Flow
+          steps={[
+            `Parallel · ${a} days and ${b} days`,
+            "Both complete",
+            "Integration · 4 days",
+          ]}
+        />
+      );
+    case "Series resistance":
+      return (
+        <Flow
+          steps={[
+            `Source · ${c} V`,
+            `First · ${a} Ω`,
+            `Second · ${b} Ω`,
+            "Return to source",
+          ]}
+        />
+      );
+    case "Financing mix":
+      return (
+        <Flow
+          steps={[
+            `Price £${a}m · debt covers ${c}%`,
+            `Add fees £${b}m`,
+            "Equity needed?",
+          ]}
+        />
+      );
+    case "Discounted cash flow":
+      return (
+        <Flow steps={["Today · £?m", `1 year · ${b}%`, `Receipt · £${a}m`]} />
+      );
+    case "Cash flow timing":
+      return (
+        <Flow
+          steps={[`Open £${a}m`, "+20%", `Deposit £${c}m`, "−25%", "Return ?"]}
+        />
+      );
+    case "Backoff":
+      return (
+        <Flow steps={[`Wait 1 · ${a} ms`, "Double each wait", `Retry ${b}`]} />
+      );
+    case "Concurrency":
+      return (
+        <Flow
+          steps={[
+            `Parallel · ${a}, ${b}, ${c} ms`,
+            "All finish",
+            `Final · ${d} ms`,
+          ]}
+        />
+      );
+    case "Renewal notice":
+      return (
+        <Flow
+          steps={[
+            "Send · day ?",
+            "3 days in transit",
+            `Notice · ${b} days`,
+            `Renew · day ${a}`,
+          ]}
+        />
+      );
+    case "Service credits":
+      return (
+        <Flow
+          steps={[
+            "First 2 hours · £0",
+            `Then £${a} per full hour`,
+            `End · hour ${b}`,
+          ]}
+        />
+      );
+    case "Conditional voting":
+      return (
+        <Flow
+          steps={[
+            "4 independent · need ≥2",
+            "3 sponsors · 1 confirmed",
+            "Need ≥4 yes votes overall",
+          ]}
+        />
+      );
+    case "Capacity under retries":
+      return (
+        <Flow
+          steps={["Attempt 1", "20% retry", "20% of retries try again", "Stop"]}
+        />
+      );
+    case "Constrained scheduling":
+      return (
+        <Flow
+          steps={[
+            "A",
+            "B and C in either order",
+            "D · also fit E before F, apart",
+          ]}
+        />
+      );
+    case "Pipeline bottleneck":
+      return (
+        <Flow steps={[`Scanner · ${a} min`, "Queue", `Printer · ${b} min`]} />
+      );
+    case "Two tariffs":
+      return (
+        <Flow
+          steps={[
+            "Venue 1 · fixed fee + rate × guests",
+            "Compare total cost",
+            `Venue 2 · £${e} per guest`,
+          ]}
+        />
+      );
+    default:
+      return null;
+  }
+}
