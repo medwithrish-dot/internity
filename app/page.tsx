@@ -124,39 +124,67 @@ export default async function Home({
         <section className={s.reason} aria-labelledby="why-internity">
           <div className={s.pitch}>
             <span className="eyebrow">Why Internity?</span>
-            <h2 id="why-internity">Be ready for “How did you get there?”</h2>
+            <h2 id="why-internity">One plan from CV to final interview</h2>
             <p>
-              Choose from {careers.length} career paths. Try a timed mock for
-              your role, work through the steps you missed, then test yourself
-              with fresh questions. On camera, record two takes and compare how
-              clearly you explain your decisions.
+              Choose from {careers.length} career paths. Start with the free{" "}
+              <Link href="/learn/cv">CV workshop</Link> to show how your
+              coursework, projects or part-time jobs match the role you want.
             </p>
-            <p>
-              AI can help you prepare. Some employers rule it out during online
-              assessments and video interviews. Practising on your own helps you
-              handle a new problem under pressure and answer the follow-up in
-              your own words.
-            </p>
-            <div className={s.actions}>
-              <Link href="/mocks" className="btn">
-                Try a free mock <ArrowRight size={16} aria-hidden />
-              </Link>
-              <Link href="/pricing" className="link">
-                Compare plans
-              </Link>
-            </div>
+            <ul className={s.benefits}>
+              <li>
+                <Timer size={21} aria-hidden />
+                <p>
+                  <strong>Practise under pressure.</strong> Try 20 free
+                  questions without AI, then use the worked solutions to see
+                  where you lost marks.
+                </p>
+              </li>
+              <li>
+                <Gamepad2 size={21} aria-hidden />
+                <p>
+                  <strong>Train focus and memory.</strong> Beat the one-second
+                  clock in{" "}
+                  <Link href="/games?game=Signal%20Dock">Signal Dock</Link> or
+                  see how long a sequence you can remember in{" "}
+                  <Link href="/games?game=Beacon%20Trail">Beacon Trail</Link>.
+                </p>
+              </li>
+              <li>
+                <MessagesSquare size={21} aria-hidden />
+                <p>
+                  <strong>Get comfortable on camera.</strong> Practise two free
+                  interview questions, one behavioural and one technical.
+                  Compare two takes to spot what you can improve.
+                </p>
+              </li>
+            </ul>
+            <Link href="/mocks" className="btn">
+              Start a free mock <ArrowRight size={16} aria-hidden />
+            </Link>
           </div>
-          <aside className={s.competition} aria-label="Internship competition">
-            <strong>101</strong>
-            <h3>applications per offer</h3>
+          <aside className={s.premium} aria-labelledby="why-premium">
+            <span className="eyebrow">Internity Premium</span>
+            <h3 id="why-premium">Turn mistakes into your next mock</h3>
             <p>
-              That was the average across 296 applicants surveyed about UK
-              financial services internships for summer 2026.
+              Keep missing probability questions? Build a mock around your
+              recent mistakes, then track your scores as you practise.
             </p>
-            <a href="https://the-trackr.com/wp-content/uploads/2026/04/Trackr-Summer-Internships-Season-Report-2026.pdf#page=8">
-              Trackr’s 2026 report (PDF) <ArrowUpRight size={15} aria-hidden />
-            </a>
+            <p>
+              Get 100 mock sets per career track, unlimited practice,
+              five-question video interviews and worked assessment centre cases.
+            </p>
+            <Link href="/pricing#premium" className="link">
+              Compare Free and Premium <ArrowRight size={16} aria-hidden />
+            </Link>
           </aside>
+          <p className={s.competition}>
+            <strong>How competitive are internships?</strong> In a survey of 296
+            UK financial services applicants, there were 101 applications per
+            offer for summer 2026.{" "}
+            <a href="https://the-trackr.com/wp-content/uploads/2026/04/Trackr-Summer-Internships-Season-Report-2026.pdf#page=8">
+              Trackr’s 2026 report (PDF)
+            </a>
+          </p>
         </section>
       </div>
     </main>
