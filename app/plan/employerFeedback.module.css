@@ -1,0 +1,21 @@
+.focus {
+  padding: 18px;
+  border-radius: 12px;
+  background: #eef4ff;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  margin-block: 16px;
+}
+.focus p {
+  margin: 8px 0;
+}
+.focus a {
+  color: #1b43bd;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.focus small {
+  display: block;
+  margin-top: 10px;
+  color: #465a78;
+}

@@ -1,3 +1,4 @@
+import EmployerFeedback from "../EmployerFeedback";
 import { cleanCompany, findCareer, planQuery } from "@/lib/careerPaths";
 import Interview from "./Interview";
 import { viewer } from "@/lib/store";
@@ -19,6 +20,7 @@ export default async function Page({
   return (
     <Interview
       key={query}
+      employerFeedback={<EmployerFeedback career={career} company={company} />}
       query={query}
       career={career.id}
       company={company}

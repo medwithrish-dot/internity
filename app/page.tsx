@@ -17,6 +17,8 @@ import Sampler from "@/components/Sampler";
 import CareerPicker from "@/components/CareerPicker";
 import { careers, cleanCompany, findCareer } from "@/lib/careerPaths";
 import s from "./home.module.css";
+import { games } from "@/lib/games";
+import { drillCount } from "@/lib/drillCount";
 
 const tools = [
   ["Try a free mock", "/mocks", Timer],
@@ -52,9 +54,9 @@ export default async function Home({
               and <em>graduate schemes.</em>
             </h1>
             <p>
-              Choose a career to get a plan for your CV, tests and interviews.
-              Explore {careers.length} paths, including law vacation schemes and
-              engineering placements.
+              Choose from {careers.length} career paths. Get personalised
+              feedback on online assessments, behavioural questions and video
+              interviews.
             </p>
             <CareerPicker
               key={career + ":" + company}
@@ -124,37 +126,41 @@ export default async function Home({
         <section className={s.reason} aria-labelledby="why-internity">
           <div className={s.pitch}>
             <span className="eyebrow">Why Internity?</span>
-            <h2 id="why-internity">One plan from CV to final interview</h2>
+            <h2 id="why-internity">Know what to work on next</h2>
             <p>
-              Choose from {careers.length} career paths. Start with the free{" "}
-              <Link href="/learn/cv">CV workshop</Link> to show how your
-              coursework, projects or part-time jobs match the role you want.
+              Pick your role and target employer. Start with the free{" "}
+              <Link href="/learn/cv">CV workshop</Link>, then try a mock. Your
+              feedback report turns the answers you gave into a plan for your
+              next attempt. For selected employers, it also shows how to apply
+              their published guidance.
             </p>
             <ul className={s.benefits}>
               <li>
                 <Timer size={21} aria-hidden />
                 <p>
-                  <strong>Practise under pressure.</strong> Try 20 free
-                  questions without AI, then use the worked solutions to see
-                  where you lost marks.
-                </p>
-              </li>
-              <li>
-                <Gamepad2 size={21} aria-hidden />
-                <p>
-                  <strong>Train focus and memory.</strong> Beat the one-second
-                  clock in{" "}
-                  <Link href="/games?game=Signal%20Dock">Signal Dock</Link> or
-                  see how long a sequence you can remember in{" "}
-                  <Link href="/games?game=Beacon%20Trail">Beacon Trail</Link>.
+                  <strong>See where you lost marks.</strong> Get a breakdown of
+                  your online assessment, including the workplace decisions you
+                  made. Compare your choices with worked answers and practise
+                  the skills you missed.
                 </p>
               </li>
               <li>
                 <MessagesSquare size={21} aria-hidden />
                 <p>
-                  <strong>Get comfortable on camera.</strong> Practise two free
-                  interview questions, one behavioural and one technical.
-                  Compare two takes to spot what you can improve.
+                  <strong>Make your interview answers stronger.</strong> Get
+                  feedback on your behavioural and technical transcripts. Spot a
+                  missing result or an assumption you left unexplained, then see
+                  how your score changes on a second attempt.
+                </p>
+              </li>
+              <li>
+                <Gamepad2 size={21} aria-hidden />
+                <p>
+                  <strong>Try {games.length} cognitive games.</strong> Test your
+                  reactions in{" "}
+                  <Link href="/games?game=Signal%20Dock">Signal Dock</Link> or
+                  beat your longest memory sequence in{" "}
+                  <Link href="/games?game=Beacon%20Trail">Beacon Trail</Link>.
                 </p>
               </li>
             </ul>
@@ -164,14 +170,16 @@ export default async function Home({
           </div>
           <aside className={s.premium} aria-labelledby="why-premium">
             <span className="eyebrow">Internity Premium</span>
-            <h3 id="why-premium">Turn mistakes into your next mock</h3>
+            <h3 id="why-premium">Build a mock around your mistakes</h3>
             <p>
-              Keep missing probability questions? Build a mock around your
-              recent mistakes, then track your scores as you practise.
+              Keep missing probability questions? Target them with a fresh mock.
+              Premium gives you unlimited practice,{" "}
+              {drillCount.toLocaleString("en-GB")} technical exercises including
+              number variations, and 100 mock sets per track.
             </p>
             <p>
-              Get 100 mock sets per career track, unlimited practice,
-              five-question video interviews and worked assessment centre cases.
+              Work through five-question video interviews and assessment centre
+              cases. Use your scores to track improvement as you practise.
             </p>
             <Link href="/pricing#premium" className="link">
               Compare Free and Premium <ArrowRight size={16} aria-hidden />

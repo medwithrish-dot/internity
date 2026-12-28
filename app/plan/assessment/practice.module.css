@@ -1,3 +1,12 @@
+.scenario {
+  padding: 14px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.scenario summary {
+  cursor: pointer;
+  color: #2144af;
+  font-weight: 650;
+}
 .shell.shell {
   max-width: 810px;
   overflow-wrap: anywhere;

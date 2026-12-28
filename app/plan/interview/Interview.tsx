@@ -10,12 +10,14 @@ import s from "./interview.module.css";
 
 type Step = Awaited<ReturnType<typeof videoStep>>;
 export default function Interview({
+  employerFeedback,
   career,
   company,
   query,
   name,
   premium,
 }: {
+  employerFeedback: React.ReactNode;
   career: string;
   company: string;
   query: string;
@@ -142,8 +144,8 @@ export default function Interview({
                 <b>Technical</b>Talk through a problem from your field.
               </li>
               <li>
-                <b>Self-review</b>Compare two takes before finishing each
-                question.
+                <b>Feedback report</b>Review transcript suggestions, replay your
+                delivery and compare two takes.
               </li>
             </ol>
             {!premium && (
@@ -214,6 +216,7 @@ export default function Interview({
             key={step.stage}
             prompt={step.prompt}
             reference={step.reference}
+            employerFeedback={employerFeedback}
             seconds={120}
             single
             finishing={pending}

@@ -11,12 +11,14 @@ import { markStep } from "@/lib/planProgress";
 import s from "./practice.module.css";
 
 export default function Practice({
+  employerFeedback,
   query,
   career,
   name,
   company,
   engineering,
 }: {
+  employerFeedback: React.ReactNode;
   query: string;
   career: string;
   name: string;
@@ -73,7 +75,15 @@ export default function Practice({
     const correct = (i: number) => items[i].answer === attempt.answers[i];
     const careerHits = items.filter((q, i) => q.technical && correct(i)).length;
     const mixedHits = items.filter((q, i) => !q.technical && correct(i)).length;
-    const firstMiss = items.findIndex((_, i) => !correct(i));
+    const firstMiss = items.findIndex(
+      (_, i) => !correct(i) && attempt.answers[i] >= 0,
+    );
+    const skipped = attempt.answers.filter((n) => n < 0).length;
+    const scenarios = items.flatMap((q, i) =>
+      !q.technical && ["Communication", "Workplace judgement"].includes(q.skill)
+        ? [{ q, i }]
+        : [],
+    );
     return (
       <main className={mock.shell + " " + s.shell}>
         {heading}
@@ -95,7 +105,9 @@ export default function Practice({
             </div>
           </div>
           <p>
-            {firstMiss < 0 ? (
+            {firstMiss < 0 && skipped ? (
+              "Answer the remaining questions on your next attempt to get a fuller picture of your skills."
+            ) : firstMiss < 0 ? (
               "For an interview challenge, explain one answer aloud without looking at the workings."
             ) : (
               <>
@@ -108,6 +120,41 @@ export default function Practice({
               </>
             )}
           </p>
+          {skipped > 0 && (
+            <p>
+              {skipped} unanswered. Skipped questions count towards the total.
+            </p>
+          )}
+          {scenarios.length > 0 && (
+            <section>
+              <h2>Behavioural feedback</h2>
+              {scenarios.map(({ q, i }) => (
+                <details className={s.scenario} key={i}>
+                  <summary>
+                    Q{i + 1} · {q.skill} ·{" "}
+                    {attempt.answers[i] < 0
+                      ? "Skipped"
+                      : correct(i)
+                        ? "Correct"
+                        : "Review your choice"}
+                  </summary>
+                  <p>{q.prompt}</p>
+                  {attempt.answers[i] >= 0 && (
+                    <p>
+                      <b>Your choice</b> · {q.choices[attempt.answers[i]]}
+                    </p>
+                  )}
+                  {!correct(i) && (
+                    <p>
+                      <b>Suggested action</b> · {q.choices[q.answer]}
+                    </p>
+                  )}
+                  <p>{q.explanation}</p>
+                </details>
+              ))}
+            </section>
+          )}
+          {attempt.answers.some((a) => a >= 0) && employerFeedback}
           <p className={s.note} role="status">
             {saved
               ? "Your plan now shows this step as complete in this browser."

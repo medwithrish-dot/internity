@@ -17,6 +17,7 @@ type Props = {
   complete: (checks: boolean[]) => void;
   seconds?: number;
   reference?: string;
+  employerFeedback?: React.ReactNode;
 };
 const clock = (seconds: number) =>
   Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
@@ -116,6 +117,7 @@ export default function VideoAnswer({
   complete,
   seconds = 120,
   reference,
+  employerFeedback,
 }: Props) {
   const [phase, setPhase] = useState<Phase>("prep");
   const [remaining, setTime] = useState(30);
@@ -211,9 +213,10 @@ export default function VideoAnswer({
         <div className={s.callout}>
           <b>Replay and reflect</b>
           <p>
-            Where did your answer become clearest? Listen for one detail worth
-            keeping and one sentence you could shorten. Correct any
-            transcription errors before comparing takes.
+            Listen for repeated “like” or “um”. If you recorded a video, watch
+            once with the sound off. Are you swaying? Do you look confident and
+            approachable? Pick one change, then repeat the same story. Correct
+            any transcription errors before comparing takes.
           </p>
         </div>
       )}
@@ -421,7 +424,11 @@ export default function VideoAnswer({
             />
           </label>
           <div className={s.callout}>
-            <b>{original ? "Compare both takes" : "Transcript feedback"}</b>
+            <b>
+              {original
+                ? "Compare both takes"
+                : "Your transcript feedback report"}
+            </b>
             <p>
               Five writing cues earn two points each. These simple wording
               checks run in this tab and can miss paraphrases. They cannot
@@ -458,6 +465,7 @@ export default function VideoAnswer({
               {diff.join(", ")}. Keep only details you can substantiate.
             </p>
           )}
+          {employerFeedback}{" "}
           {reference && (
             <details>
               <summary>Review the reasoning</summary>
