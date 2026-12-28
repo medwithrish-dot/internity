@@ -121,18 +121,42 @@ export default async function Home({
             .
           </p>
         </section>
-        <section className={s.reason}>
-          <div>
-            <h2>Why practise with Internity?</h2>
+        <section className={s.reason} aria-labelledby="why-internity">
+          <div className={s.pitch}>
+            <span className="eyebrow">Why Internity?</span>
+            <h2 id="why-internity">Be ready for “How did you get there?”</h2>
             <p>
-              Find out where you lose marks in a mock, work through the
-              solution, then explain it on camera in your own words. Start free.
-              Premium adds targeted practice based on your results.
+              Choose from {careers.length} career paths. Try a timed mock for
+              your role, work through the steps you missed, then test yourself
+              with fresh questions. On camera, record two takes and compare how
+              clearly you explain your decisions.
             </p>
+            <p>
+              AI can help you prepare. Some employers rule it out during online
+              assessments and video interviews. Practising on your own helps you
+              handle a new problem under pressure and answer the follow-up in
+              your own words.
+            </p>
+            <div className={s.actions}>
+              <Link href="/mocks" className="btn">
+                Try a free mock <ArrowRight size={16} aria-hidden />
+              </Link>
+              <Link href="/pricing" className="link">
+                Compare plans
+              </Link>
+            </div>
           </div>
-          <Link href="/pricing" className="link">
-            Compare plans <ArrowRight size={16} />
-          </Link>
+          <aside className={s.competition} aria-label="Internship competition">
+            <strong>101</strong>
+            <h3>applications per offer</h3>
+            <p>
+              That was the average across 296 applicants surveyed about UK
+              financial services internships for summer 2026.
+            </p>
+            <a href="https://the-trackr.com/wp-content/uploads/2026/04/Trackr-Summer-Internships-Season-Report-2026.pdf#page=8">
+              Trackr’s 2026 report (PDF) <ArrowUpRight size={15} aria-hidden />
+            </a>
+          </aside>
         </section>
       </div>
     </main>
