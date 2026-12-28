@@ -39,6 +39,17 @@ export default async function SectorPage({ params }: Props) {
       <div className={s.hero}>
         <span className="eyebrow">UK early careers</span>
         <h1>{data.title} applications</h1>
+        <Link
+          className="link"
+          href={
+            "/learn/roles?career=" +
+            (law
+              ? "corporate-law&compare=competition-law"
+              : "mechanical&compare=nuclear")
+          }
+        >
+          Compare roles and try the work →
+        </Link>
         <p>{data.intro}</p>
         <div className="row">
           <a className="btn" href="#directory">
@@ -75,6 +86,19 @@ export default async function SectorPage({ params }: Props) {
             adjustments.
           </p>
         </div>
+        {law && (
+          <p>
+            The Magic Circle groups five London firms. The US filter shows a
+            selection of American firms with London routes.{" "}
+            <a
+              className="link"
+              href="https://www.prospects.ac.uk/jobs-and-work-experience/job-sectors/law-sector/top-uk-law-firms/"
+            >
+              Read the Prospects guide to law firms
+            </a>
+            .
+          </p>
+        )}
         <Directory employers={directory[sector]} />
         <p>
           Looking for another employer?{" "}

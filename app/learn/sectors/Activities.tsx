@@ -3,7 +3,13 @@
 import Link from "next/link";
 import { useState } from "react";
 import { ChevronDown, ArrowUpRight, ArrowRight } from "lucide-react";
-import { matches, sourceLabel, routeNames, type Employer } from "./directory";
+import {
+  groupName,
+  matches,
+  sourceLabel,
+  routeNames,
+  type Employer,
+} from "./directory";
 import type { courses } from "./course";
 import s from "./sectors.module.css";
 import { careers, planQuery } from "@/lib/careerPaths";
@@ -70,6 +76,25 @@ export function Directory({ employers }: { employers: Employer[] }) {
   const results = employers.filter((e) => matches(e, route, query));
   return (
     <>
+      {employers.some((e) => groupName(e.name)) && (
+        <div className="row">
+          {["Magic Circle", "US firm"].map((group) => (
+            <button
+              key={group}
+              type="button"
+              aria-pressed={query === group}
+              className={query === group ? "btn" : "btn alt"}
+              onClick={() => {
+                setQuery(query === group ? "" : group);
+                setRoute("");
+                setLimit(6);
+              }}
+            >
+              {group === "US firm" ? "US firms in London" : group}
+            </button>
+          ))}
+        </div>
+      )}
       <div className={s.fields}>
         <label>
           Search employers and stages
@@ -127,6 +152,7 @@ export function Directory({ employers }: { employers: Employer[] }) {
                 <span>
                   <strong>{e.name}</strong>
                   <small>
+                    {groupName(e.name) && groupName(e.name) + " · "}
                     {e.routes.map((r) => routeNames[r]).join(" · ")}
                   </small>
                 </span>
@@ -150,6 +176,16 @@ export function Directory({ employers }: { employers: Employer[] }) {
                 <div className={s.task}>
                   <b>Try this before applying</b>
                   <p>{e.task}</p>
+                </div>
+                <div>
+                  <b>Take it into the interview</b>
+                  <p>
+                    Find one recent {groupName(e.name) ? "matter" : "project"}{" "}
+                    on {e.name}’s site. Who needed a decision, and what limited
+                    their options? Connect it to one choice you made in your own
+                    work. Practise a 60-second answer, then explain what would
+                    change your mind.
+                  </p>
                 </div>
                 <div className="row spread">
                   <div className="row">

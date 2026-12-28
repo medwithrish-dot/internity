@@ -7,6 +7,18 @@ import {
   sourceLabel,
 } from "../app/learn/sectors/directory.ts";
 import { courses } from "../app/learn/sectors/course.ts";
+test("Law firm families and nuclear routes are discoverable", () => {
+  assert.equal(
+    directory.law.filter((f) => matches(f, "", "Magic Circle")).length,
+    5,
+  );
+  assert.ok(
+    directory.law.filter((f) => matches(f, "", "US firm")).length >= 20,
+  );
+  assert.ok(
+    directory.engineering.filter((f) => matches(f, "", "nuclear")).length >= 3,
+  );
+});
 for (const [id, employers] of Object.entries(directory)) {
   test(
     id + " profiles have named routes, distinct sources and a practice task",

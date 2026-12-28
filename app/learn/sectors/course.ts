@@ -186,6 +186,11 @@ export const courses: Record<Sector, Course> = {
     ],
     accounts: [
       [
+        "Two seats at DLA Piper",
+        "Mia Tillyard described corporate and property litigation seats, from due diligence reports to disclosure. Practise taking one document and writing two notes, one on deal risk and one on what it proves in a dispute.",
+        "https://www.linkedin.com/posts/mia-jasmine-tillyard-476716287_following-an-enjoyable-summer-vacation-activity-7352751848493072385-jnom",
+      ],
+      [
         "Vacation scheme work at HCR Law",
         "A participant described drafting, research and a mock trial across several teams. Try switching from neutral fact-finding to presenting one side of a dispute.",
         "https://www.linkedin.com/posts/jessica-harvey-219ab2222_i-am-pleased-to-announce-that-i-have-completed-activity-7212138785369714689-rlf_",
@@ -369,6 +374,11 @@ export const courses: Record<Sector, Course> = {
       ],
     ],
     accounts: [
+      [
+        "Performance engineering in Derby",
+        "Krish Shah described applying turbine models and using engineering drawings during a Rolls-Royce internship. For your own project, pair one model assumption with something you observed on a physical component. Explain where they diverged.",
+        "https://www.linkedin.com/posts/krish5_i-wanted-to-take-a-moment-to-reflect-on-an-activity-7500562121064341504-Gw1L",
+      ],
       [
         "Ground engineering at Arup",
         "A London intern described site visits, ground data and calculations. Prepare to connect what you observed to a design decision, including where you sought guidance.",

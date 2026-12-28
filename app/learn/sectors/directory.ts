@@ -39,6 +39,17 @@ export const directory: Record<Sector, Employer[]> = {
       ],
     },
     {
+      name: "Ardian",
+      routes: ["internship"],
+      career: "private-equity-law",
+      process:
+        "Trackr lists an in-house legal internship. The July 2027 entry requests a CV and lists no cover letter or written answers. Confirm office and interview stages in the advert.",
+      task: "Prepare a fund due diligence tracker with one owner, deadline and missing document per open item.",
+      sources: [
+        "https://app.the-trackr.com/programme/oyn57pctsp/legal-intern-july-2027",
+      ],
+    },
+    {
       name: "Baker McKenzie",
       routes: ["vacation", "contract"],
       sources: [
@@ -73,6 +84,17 @@ export const directory: Record<Sector, Employer[]> = {
       career: "law",
     },
     {
+      name: "Cleary Gottlieb",
+      routes: ["vacation", "contract"],
+      career: "competition-law",
+      process:
+        "The firm describes an online interview with a training principal and senior associate, followed for selected applicants by an in-person assessment day.",
+      task: "A merger removes one of three local providers. What evidence would show customers can switch to alternatives?",
+      sources: [
+        "https://www.clearygottlieb.com/locations/london/legal-landing-page/opportunities-and-application-information",
+      ],
+    },
+    {
       name: "Clifford Chance",
       routes: ["insight", "contract"],
       sources: [
@@ -94,6 +116,35 @@ export const directory: Record<Sector, Employer[]> = {
         "The England, Wales and Northern Ireland route includes critical thinking, recorded video and an assessment day. Successful applicants join CMS Academy before starting their direct training contract.",
       task: "Describe a client decision where a change in electricity prices could alter two different contract terms.",
       career: "law",
+    },
+    {
+      name: "Cooley",
+      routes: ["vacation"],
+      career: "privacy-law",
+      process:
+        "The UK trainee page describes a virtual Bright Apply interview as part of the process. The spring and summer programmes lead into trainee selection.",
+      task: "A start-up plans to share user information with an analytics supplier. Sketch the data flow and flag the missing terms.",
+      sources: ["https://www.cooley.com/careers/uk-trainees/"],
+    },
+    {
+      name: "Davis Polk",
+      routes: ["contract"],
+      career: "banking-law",
+      process:
+        "The London training programme includes an in-office assessment day. The practice description covers finance, acquisitions and restructuring. Prepare a question about how trainees rotate.",
+      task: "A loan matures a month before a sale closes. Identify the timing gap and explain one possible way to bridge it.",
+      sources: [
+        "https://www.davispolk.com/careers/law-students-trainees/london",
+      ],
+    },
+    {
+      name: "Debevoise & Plimpton",
+      routes: ["vacation", "contract"],
+      career: "arbitration",
+      process:
+        "The London process describes open days before vacation scheme selection. It recruits trainees through its vacation schemes. Check the current eligibility window.",
+      task: "Two witnesses disagree on delivery. Prepare a chronology that flags exactly what the documents prove.",
+      sources: ["https://www.debevoise.com/careers/london"],
     },
     {
       name: "Dentons",
@@ -139,6 +190,28 @@ export const directory: Record<Sector, Employer[]> = {
       career: "corporate-law",
     },
     {
+      name: "Gibson Dunn",
+      routes: ["vacation"],
+      career: "disputes",
+      process:
+        "A previous London recruitment FAQ described online strengths and judgement exercises followed by interviews with recruitment and lawyers. Recheck the format for your year.",
+      task: "A manager asks for a chronology today. Three documents remain unverified. Explain your first action and draft the update.",
+      sources: [
+        "https://www.gibsondunn.com/wp-content/uploads/2024/09/London-Graduate-Recruitment-2024-2025-FAQs.pdf#page=1",
+      ],
+    },
+    {
+      name: "Goodwin",
+      routes: ["vacation", "contract"],
+      career: "ip-law",
+      process:
+        "The UK FAQ says the assessment process is shared by the vacation and direct trainee routes. Be ready to explain why you chose that route and office.",
+      task: "A buyer values a technology business for software written by contractors. Prepare three evidence requests.",
+      sources: [
+        "https://www.goodwinlaw.com/en/careers-pages/early-careers-in-the-united-kingdom/frequently-asked-questions",
+      ],
+    },
+    {
       name: "Government Legal Profession",
       routes: ["contract"],
       sources: [
@@ -179,6 +252,24 @@ export const directory: Record<Sector, Employer[]> = {
       career: "disputes",
     },
     {
+      name: "Joelson",
+      routes: ["vacation"],
+      career: "law",
+      process:
+        "The recruitment team screens summer scheme applications and contacts shortlisted applicants. The scheme page explains feedback for candidates reaching interview.",
+      task: "A small business is about to sign its first distribution agreement. Ask how exclusivity would affect existing direct sales.",
+      sources: ["https://careers.joelsonlaw.com/pages/summer-vacation-scheme"],
+    },
+    {
+      name: "Jones Day",
+      routes: ["vacation"],
+      career: "disputes",
+      process:
+        "The UK office screens, interviews and offers vacation places on a rolling basis. Confirm year eligibility and leave time to check the application before submission.",
+      task: "A client asks for urgent advice before you have read the exhibits. Draft a short acknowledgement and plan the checks.",
+      sources: ["https://www.jonesday.com/en/careers/locations/united-kingdom"],
+    },
+    {
       name: "Kingsley Napley",
       routes: ["insight"],
       sources: [
@@ -203,6 +294,17 @@ export const directory: Record<Sector, Employer[]> = {
       career: "corporate-law",
     },
     {
+      name: "Latham & Watkins",
+      routes: ["vacation", "insight"],
+      career: "banking-law",
+      process:
+        "The form covers academics, work and activities. The vacation scheme selection includes an interview, written work and a presentation.",
+      task: "A borrower wants to expand abroad. Write three questions for the finance director and defend the most important one in a minute.",
+      sources: [
+        "https://www.lwcareers.com/en/beginning-your-legal-career/united-kingdom/how-to-apply",
+      ],
+    },
+    {
       name: "Linklaters",
       routes: ["insight", "vacation", "contract"],
       sources: [
@@ -224,6 +326,15 @@ export const directory: Record<Sector, Employer[]> = {
         "The training programme includes scenario questions, a second simulation in a project team and an in-person written exercise for shortlisted applicants. First Year Insight starts with a form and online scenarios.",
       task: "Prioritise three emails by client impact and deadline. Say who needs a progress update while you handle the first.",
       career: "law",
+    },
+    {
+      name: "Milbank",
+      routes: ["vacation", "contract"],
+      career: "banking-law",
+      process:
+        "Use the London online form for a vacation scheme. It asks about the traditional or leveraged finance training route. Compare what you would learn on each.",
+      task: "Explain how an interest rate change could affect a business acquired with substantial debt.",
+      sources: ["https://www.milbank.com/en/careers/london/faqs.html"],
     },
     {
       name: "Mills & Reeve",
@@ -250,6 +361,15 @@ export const directory: Record<Sector, Employer[]> = {
       career: "disputes",
     },
     {
+      name: "Morrison Foerster",
+      routes: ["vacation", "contract"],
+      career: "privacy-law",
+      process:
+        "Applicants seeking the London trainee programme are directed to the vacation scheme first. Check the current form, dates and how the trainee committee assesses the scheme.",
+      task: "Compare a supplier’s deletion promise with its backup schedule and prepare a precise question for the technical lead.",
+      sources: ["https://careers.mofo.com/london-trainee-programme"],
+    },
+    {
       name: "Norton Rose Fulbright",
       routes: ["vacation"],
       sources: [
@@ -268,6 +388,17 @@ export const directory: Record<Sector, Employer[]> = {
         "After the application, the firm describes verbal and deductive reasoning tests, a virtual commercial interview and an in-person assessment centre.",
       task: "List the facts that a conclusion needs, then look for one possible counterexample before deciding it follows.",
       career: "law",
+    },
+    {
+      name: "Paul Weiss",
+      routes: ["vacation"],
+      career: "private-equity-law",
+      process:
+        "The vacation scheme describes interviews and assessments for shortlisted applicants, then exposure to live matters. Read the current office guidance before choosing a scheme.",
+      task: "Trace the flow of funds in a buyout. Ask who approves an increase in equity if the lender cuts its commitment.",
+      sources: [
+        "https://www.paulweiss.com/careers/london-trainee-program/vacation-scheme",
+      ],
     },
     {
       name: "Penningtons Manches Cooper",
@@ -305,6 +436,28 @@ export const directory: Record<Sector, Employer[]> = {
       career: "disputes",
     },
     {
+      name: "Sidley Austin",
+      routes: ["vacation"],
+      career: "banking-law",
+      process:
+        "The London brochure for the 2026 schemes includes an interview timetable and describes recruitment through vacation schemes. Use the latest intake page for the dates.",
+      task: "Prepare a short example of a time you challenged an assumption in a complex document and describe the result.",
+      sources: [
+        "https://www.sidley.com/en/-/media/uploads/2025-london-trainee-recruitment-brochure.pdf?la=en#page=18",
+      ],
+    },
+    {
+      name: "Skadden",
+      routes: ["vacation"],
+      career: "corporate-law",
+      process:
+        "The London page distinguishes the application year for law and non-law students. It describes rolling review with decisions after the deadline. Check the scheme you can attend.",
+      task: "A buyer discovers a major customer could terminate on a sale. Identify what to verify and how that might change the price.",
+      sources: [
+        "https://www.skadden.com/careers/attorneys/law-students-and-graduates/united-kingdom",
+      ],
+    },
+    {
       name: "Slaughter and May",
       routes: ["contract"],
       sources: [
@@ -325,6 +478,17 @@ export const directory: Record<Sector, Employer[]> = {
       career: "law",
     },
     {
+      name: "Sullivan & Cromwell",
+      routes: ["vacation", "contract"],
+      career: "corporate-law",
+      process:
+        "The London office lists spring and summer schemes with online applications. Check the separate training contract timetable and required materials before applying.",
+      task: "Outline the order of signing, satisfying conditions and completing a fictional cross-border acquisition.",
+      sources: [
+        "https://www.sullcrom.com/Careers/Offices/United-Kingdom/U.K.-Summer-Vacation-Scheme",
+      ],
+    },
+    {
       name: "Travers Smith",
       routes: ["vacation", "contract"],
       sources: ["https://www.traverssmith.com/join-us/early-careers/faq"],
@@ -343,6 +507,24 @@ export const directory: Record<Sector, Employer[]> = {
       sources: ["https://www.trowers.com/careers/trainee-solicitors"],
     },
     {
+      name: "Vinson & Elkins",
+      routes: ["vacation", "contract"],
+      career: "banking-law",
+      process:
+        "London links training offers to completing a placement. Use the practice webinars to identify an area of work and confirm the latest vacation scheme route.",
+      task: "A wind project has a signed construction agreement but no confirmed grid date. Explain the issue to a funder.",
+      sources: ["https://www.velaw.com/careers/london-graduate-recruitment/"],
+    },
+    {
+      name: "Weil",
+      routes: ["insight", "vacation"],
+      career: "restructuring-law",
+      process:
+        "For insight days, explain what you hope to learn and expect a case exercise. For a vacation scheme, show how earlier experience translates to trainee work and check the degree-year rules.",
+      task: "A retailer has cash for six weeks. Ask for two figures that would help you compare a sale with a new loan.",
+      sources: ["https://ukrecruiting.weil.com/application-process"],
+    },
+    {
       name: "White & Case",
       routes: ["vacation", "contract"],
       career: "corporate-law",
@@ -351,6 +533,17 @@ export const directory: Record<Sector, Employer[]> = {
       task: "A buyer wants a quick deal across two offices working in different time zones. Draft a short handover with an owner, a deadline and an unresolved question.",
       sources: [
         "https://www.whitecase.com/careers/locations/uk/early-careers/our-offer/vacation-schemes?s=vacation+schemes",
+      ],
+    },
+    {
+      name: "Willkie Farr & Gallagher",
+      routes: ["vacation"],
+      career: "private-equity-law",
+      process:
+        "The UK page lists spring and summer applications and separate early exposure opportunities. Check the application window and entry year for the particular route.",
+      task: "A founder wants to keep running the business after a sale. Compare the founder’s priorities with the incoming investor’s.",
+      sources: [
+        "https://www.willkie.com/careers/legal-professional/early-careers/discover-more-and-apply/united-kingdom",
       ],
     },
     {
@@ -431,11 +624,23 @@ export const directory: Record<Sector, Employer[]> = {
         "https://careers.atkinsrealis.com/en/early-careers/uk/graduates/selection-process",
         "https://careers.atkinsrealis.com/en/early-careers/uk/placements/faqs-placements",
         "https://app.the-trackr.com/programme/vsw4nreb9c/engineering-graduate-programme",
+        "https://careers.atkinsrealis.com/en/early-careers/uk/careers-hub/graduates/all-graduate-jobs/nuclear-safety-graduate-scheme-nuclear",
       ],
       process:
         "The graduate route includes an online simulation with cognitive tasks and a virtual interview. Only one graduate application is allowed per cycle. Summer and industrial placements have separate guidance.",
       task: "Choose one local transport project and present the trade-off between journey time, cost and disruption.",
       career: "civil",
+    },
+    {
+      name: "AWE",
+      routes: ["graduate"],
+      career: "systems",
+      process:
+        "Choose one graduate pathway. The guidance provides for practice assessments and a briefing webinar for those progressing to an assessment centre. Check eligibility before applying.",
+      task: "Take a fictional requirements register and explain how you would handle two owners disagreeing about whether a test is complete.",
+      sources: [
+        "https://www.awe.co.uk/careers/early-careers/evolve-graduate-programme/application-process/",
+      ],
     },
     {
       name: "Babcock",
@@ -483,6 +688,18 @@ export const directory: Record<Sector, Employer[]> = {
         "The Newcastle mechanical and electrical graduate example lists an initial interview followed by an in-person assessment for shortlisted candidates. Check your own team’s location and format.",
       task: "How would you explain a change in site access to two groups with different needs?",
       career: "civil",
+    },
+    {
+      name: "Bosch",
+      routes: ["placement"],
+      career: "automotive",
+      process:
+        "Trackr’s industrial placement listing covers several disciplines. Check the specific Bosch vacancy for the location, responsibilities, submission requirements and interview format.",
+      task: "Draft a test log that would let someone distinguish a software change from a change in road conditions.",
+      sources: [
+        "https://www.bosch.co.uk/careers/start-your-career/",
+        "https://app.the-trackr.com/programme/s8bevqv4a7/engineering-placement-programme-2027",
+      ],
     },
     {
       name: "bp",
@@ -572,6 +789,18 @@ export const directory: Record<Sector, Employer[]> = {
       career: "electrical",
     },
     {
+      name: "JCB",
+      routes: ["graduate", "placement"],
+      career: "manufacturing",
+      process:
+        "The graduate application asks for a CV and motivation. It describes eligibility screening, online assessment and an interview and group exercise. Check the placement page separately.",
+      task: "Explain how to investigate a drop in completed assemblies when each machine reports normal speed.",
+      sources: [
+        "https://earlycareers.jcb.com/engineering-gs",
+        "https://earlycareers.jcb.com/undergrads-es-placement",
+      ],
+    },
+    {
       name: "JLR",
       routes: ["placement"],
       sources: [
@@ -644,6 +873,15 @@ export const directory: Record<Sector, Employer[]> = {
       career: "electrical",
     },
     {
+      name: "NCR Atleos",
+      routes: ["graduate"],
+      career: "mechanical",
+      process:
+        "Trackr has listed a graduate mechanical design route. Treat that as an example from an earlier intake and verify the current design vacancy and selection process before applying.",
+      task: "A prototype enclosure takes too long to service. Explain how you would measure the effect of changing the fastener layout.",
+      sources: ["https://app.the-trackr.com/company/ncr-atleos"],
+    },
+    {
       name: "Network Rail",
       routes: ["graduate"],
       sources: [
@@ -667,6 +905,18 @@ export const directory: Record<Sector, Employer[]> = {
       career: "electrical",
     },
     {
+      name: "Nuclear Graduates",
+      routes: ["graduate"],
+      career: "nuclear",
+      process:
+        "Apply once under the discipline that fits your degree. Candidates progressing to the assessment centre learn which sponsoring organisations are recruiting for that discipline.",
+      task: "Pick two sponsors. For each, relate a project you have completed to an advertised responsibility and identify a question to ask the team.",
+      sources: [
+        "https://nucleargraduates.com/apply-now",
+        "https://nucleargraduates.com/selection",
+      ],
+    },
+    {
       name: "Oxford Instruments",
       routes: ["placement"],
       sources: [
@@ -677,6 +927,29 @@ export const directory: Record<Sector, Employer[]> = {
         "A Belfast example is a 12-month placement working on programmable electronics, from design to manufacturing. Check placement dates and the product group for your own vacancy.",
       task: "Describe a lab measurement that varied across repeats and how you investigated the cause.",
       career: "electrical",
+    },
+    {
+      name: "Parker Meggitt",
+      routes: ["internship", "placement"],
+      career: "aerospace",
+      process:
+        "Trackr lists an engineering internship and a rotational industrial placement. Match the expected duration to your course and verify the assessment steps with the recruiting team.",
+      task: "Explain how you would hand a test investigation over between rotations and make it possible for someone else to reproduce the result.",
+      sources: [
+        "https://app.the-trackr.com/programme/lhdn1zrohf/engineering-internship-2027",
+        "https://app.the-trackr.com/programme/kdsqegc0qk/engineering-rotational-intern-programme-2027",
+      ],
+    },
+    {
+      name: "QinetiQ",
+      routes: ["graduate"],
+      career: "systems",
+      process:
+        "Trackr lists a graduate programme under aerospace and defence. Check the advertised discipline, work location and eligibility on the employer page before preparing for selection.",
+      task: "Brief a project lead on the difference between meeting a written requirement and meeting the end user’s actual need.",
+      sources: [
+        "https://app.the-trackr.com/programme/11mcrnhwnm/qinetiq-graduate-programme-2027",
+      ],
     },
     {
       name: "Rider Levett Bucknall",
@@ -726,6 +999,17 @@ export const directory: Record<Sector, Employer[]> = {
         "The manufacturing and industrial engineering placements are separate examples. Compare the day-to-day remit before tailoring a CV.",
       task: "A production line has a higher output but more rework. Calculate the number of good units per shift.",
       career: "mechanical",
+    },
+    {
+      name: "Sellafield Ltd",
+      routes: ["graduate"],
+      career: "nuclear",
+      process:
+        "The graduate process describes a strengths video interview followed by an in-person assessment centre with paired and individual exercises, interviews and a technical presentation.",
+      task: "Present a project with one unresolved evidence gap. Explain who should review it and what decision depends on the result.",
+      sources: [
+        "https://careers.sellafieldsite.co.uk/early-careers/graduates/",
+      ],
     },
     {
       name: "Shell",
@@ -806,6 +1090,18 @@ export const directory: Record<Sector, Employer[]> = {
       career: "mechanical",
     },
     {
+      name: "UK National Nuclear Laboratory",
+      routes: ["internship", "placement"],
+      career: "nuclear",
+      process:
+        "Trackr lists a summer internship and a placement separately. Compare duration and degree requirements on the laboratory advert before applying. Selection stages need confirmation.",
+      task: "A project report references two different issues of the same drawing. Explain how to log the discrepancy and identify who should review it.",
+      sources: [
+        "https://app.the-trackr.com/programme/tmrfh2qay1/placement-engineer-2027",
+        "https://app.the-trackr.com/programme/lqv5nhhxw9/engineering-internship-2027",
+      ],
+    },
+    {
       name: "WSP",
       routes: ["graduate"],
       sources: ["https://www.wsp.com/en-gb/careers/graduates/"],
@@ -822,6 +1118,42 @@ export function sourceLabel(url: string) {
   if (hostname === "www.gradcracker.com") return "Gradcracker";
   return "Employer";
 }
+const magicCircle = new Set([
+  "A&O Shearman",
+  "Clifford Chance",
+  "Freshfields",
+  "Linklaters",
+  "Slaughter and May",
+]);
+const usFirms = new Set([
+  "Latham & Watkins",
+  "Skadden",
+  "Weil",
+  "Gibson Dunn",
+  "Sullivan & Cromwell",
+  "Davis Polk",
+  "Paul Weiss",
+  "Milbank",
+  "Debevoise & Plimpton",
+  "Willkie Farr & Gallagher",
+  "Cleary Gottlieb",
+  "Sidley Austin",
+  "Vinson & Elkins",
+  "Jones Day",
+  "Cooley",
+  "Goodwin",
+  "Morrison Foerster",
+  "Baker McKenzie",
+  "Kirkland & Ellis",
+  "White & Case",
+]);
+export function groupName(name: string) {
+  return magicCircle.has(name)
+    ? "Magic Circle"
+    : usFirms.has(name)
+      ? "US firm"
+      : "";
+}
 export function matches(employer: Employer, route: string, query: string) {
   const normalise = (s: string) =>
     s
@@ -832,6 +1164,7 @@ export function matches(employer: Employer, route: string, query: string) {
   const terms = normalise(
     [
       employer.name,
+      groupName(employer.name),
       employer.process,
       employer.career,
       ...employer.routes.map((r) => routeNames[r]),
