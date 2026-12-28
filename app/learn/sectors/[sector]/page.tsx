@@ -236,6 +236,9 @@ export default async function SectorPage({ params }: Props) {
           <p>{solution}</p>
         </details>
         <div className="row">
+          <Link className="link" href={"/interviews/studio?pack=" + sector}>
+            Open the {data.title.toLowerCase()} interview pack
+          </Link>
           <Link className="btn" href={"/mocks?role=" + sector}>
             Try a timed mock <ArrowRight size={16} />
           </Link>

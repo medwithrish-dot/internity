@@ -17,6 +17,7 @@ export const roles = [
   "Law",
   "Technology & data",
   "Accounting",
+  "Engineering",
 ];
 export const focus = [
   [0, 2, 4, 6],
@@ -27,6 +28,7 @@ export const focus = [
   [2, 3, 6],
   [5, 4, 1],
   [0, 6, 7],
+  [7, 0, 4, 5],
 ];
 export const levels = ["Easy", "Medium", "Hard", "Expert"];
 export const practiceLevels = ["Easy", "Medium", "Medium–hard", "Hard"];

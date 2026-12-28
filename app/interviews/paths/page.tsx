@@ -9,6 +9,7 @@ import {
   Scale,
   Code2,
   Calculator,
+  Cog,
   ChevronDown,
 } from "lucide-react";
 import { roles } from "@/lib/types";
@@ -22,6 +23,7 @@ const icons = [
   Scale,
   Code2,
   Calculator,
+  Cog,
 ];
 export const metadata = { title: "Sector interview packs | Internity" };
 export default function Page() {

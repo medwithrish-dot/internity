@@ -1161,6 +1161,12 @@ export function matches(employer: Employer, route: string, query: string) {
       .replace(/[\u0300-\u036f]/g, "")
       .toLowerCase()
       .replace(/[^a-z0-9]/g, "");
+  const family = normalise(query).replace(/^usfirms$/, "usfirm");
+  if (family === "usfirm" || family === "magiccircle")
+    return (
+      (!route || employer.routes.some((r) => r === route)) &&
+      normalise(groupName(employer.name)) === family
+    );
   const terms = normalise(
     [
       employer.name,

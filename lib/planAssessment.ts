@@ -14,7 +14,7 @@ import {
 // Some career paths share a mock library. Give these paths distinct cases
 // before drawing on their common skills, e.g. audit and financial accounting.
 // Figures and decision rules belong to the examples only.
-function cases(id: string, r: Random): Calculation[] {
+export function careerCases(id: string, r: Random): Calculation[] {
   const x = r(16, 30),
     y = r(6, 10),
     p = 5 * r(3, 7);
@@ -631,7 +631,7 @@ export function planAssessment(
   // Each aligned block of three papers has twelve distinct technical skills.
   const first = r(0, 32) * 3 + 1;
   const base = assessmentSet(career.role, first);
-  const special = cases(career.id, r).map((item) => {
+  const special = careerCases(career.id, r).map((item) => {
     const q = calc(r, item);
     const choices = shuffle(q.choices, r);
     return {

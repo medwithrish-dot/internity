@@ -46,9 +46,9 @@ export function challenge(id: string, v: number): Calculation | undefined {
     case "competition-law":
       return [
         "Market boundaries",
-        `A supplier’s ${v}0 unit sales include 80 exports. Domestic sales by all suppliers total 2,000 units including imports of 300. What is its domestic share in percent, including imports in the market?`,
-        (v * 10 - 80) / 20,
-        `Remove exports from this firm. Imports are already counted in the denominator. (${v}0 − 80) ÷ 2,000 × 100`,
+        `A supplier’s ${v}0 unit sales include 80 exports. Domestic sales by all suppliers total 4,000 units including imports of 300. What is its domestic share in percent, including imports in the market?`,
+        (v * 10 - 80) / 40,
+        `Remove exports from this firm. Imports are already counted in the denominator. (${v}0 − 80) ÷ 4,000 × 100`,
       ];
     case "ip-law":
       return [

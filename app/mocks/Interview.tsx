@@ -2,23 +2,32 @@
 
 import { useMemo, useState } from "react";
 import { ArrowRight, Keyboard, LockKeyhole, Video, X } from "lucide-react";
-import { interviewPoints, interviewSet } from "../../lib/mockInterviews";
+import { interviewSet } from "../../lib/focusedSets";
+import { interviewPoints } from "../../lib/mockInterviews";
 import { fields, isField } from "./paths";
 import VideoAnswer from "@/components/VideoAnswer";
 import s from "./interview.module.css";
 
 type Props = {
   role: string;
+  focus?: string;
   set: number;
   company: string;
   onExit: () => void;
   onFinish: (score: number, checks: boolean[][]) => void;
 };
 
-function InterviewSession({ role, set, company, onExit, onFinish }: Props) {
+function InterviewSession({
+  role,
+  focus,
+  set,
+  company,
+  onExit,
+  onFinish,
+}: Props) {
   const list = useMemo(
-    () => interviewSet(role, set, company),
-    [role, set, company],
+    () => interviewSet(role, set, company, focus),
+    [role, set, company, focus],
   );
   const [begun, begin] = useState(false);
   const [rows, save] = useState<boolean[][]>([]);
@@ -91,7 +100,7 @@ function InterviewSession({ role, set, company, onExit, onFinish }: Props) {
 export default function Interview(props: Props) {
   return (
     <InterviewSession
-      key={JSON.stringify([props.role, props.set, props.company])}
+      key={JSON.stringify([props.role, props.set, props.company, props.focus])}
       {...props}
     />
   );

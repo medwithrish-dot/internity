@@ -52,6 +52,7 @@ export default async function Page({
     <PremiumMockLibrary
       key={JSON.stringify(params)}
       initialRole={role}
+      initialCareer={backToPlan ? career.id : undefined}
       backToPlan={backToPlan}
       initialCompany={cleanCompany(params.company)}
       initialRegion={region}

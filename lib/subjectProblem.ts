@@ -53,9 +53,9 @@ export function subjectProblem(id: string, v: number): Calculation {
     case "restructuring-law":
       return [
         "Recovery model",
-        `A fictional deal allocates the first £10m of £${v}m cash to group A. Group B receives the balance against £100m of claims. What percentage does B recover?`,
-        v - 10,
-        `(${v} − 10) ÷ 100 × 100`,
+        `A fictional deal allocates the first £10m of £${v}m cash to group A. Group B receives the balance against £200m of claims. What percentage does B recover?`,
+        (v - 10) / 2,
+        `(${v} − 10) ÷ 200 × 100`,
       ];
     case "arbitration":
       return [

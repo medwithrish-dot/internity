@@ -13,8 +13,12 @@ import {
   ClipboardList,
 } from "lucide-react";
 import Interview from "./Interview";
-import { interviewPoints, interviewSet } from "@/lib/mockInterviews";
-import { assessmentSet } from "@/lib/mockQuestions";
+import { interviewPoints } from "@/lib/mockInterviews";
+import {
+  focusedAssessment as assessmentSet,
+  interviewSet,
+} from "@/lib/focusedSets";
+import { disciplines } from "@/lib/interviewDisciplines";
 import {
   fields,
   programmes,
@@ -215,6 +219,7 @@ function Programme({
 }
 
 function InterviewReview({
+  focus,
   role,
   set,
   company,
@@ -224,8 +229,9 @@ function InterviewReview({
   set: number;
   company: string;
   checks: boolean[][];
+  focus?: string;
 }) {
-  const questions = interviewSet(role, set, company);
+  const questions = interviewSet(role, set, company, focus);
   return (
     <>
       <p>
@@ -259,6 +265,7 @@ type Props = {
   backToPlan?: string;
   initialVideo?: boolean;
   initialRole?: Field;
+  initialCareer?: string;
   initialRegion?: Region;
   first?: number;
   fallback?: boolean;
@@ -268,11 +275,17 @@ export default function MockLibrary({
   backToPlan,
   initialVideo = false,
   initialRole = "banking",
+  initialCareer,
   initialRegion = "UK",
   first = 1,
   fallback = false,
 }: Props) {
   const [role, setRole] = useState<Field>(initialRole);
+  const [focus, changeFocus] = useState(
+    disciplines.find((d) => d.id === initialCareer && d.sector === initialRole)
+      ?.id ?? "",
+  );
+  const options = disciplines.filter((d) => d.sector === role);
   const [region, setRegion] = useState<Region>(initialRegion);
   const [company, change] = useState(initialCompany);
   const [timed, setTimed] = useState(true);
@@ -284,7 +297,8 @@ export default function MockLibrary({
   const [result, report] = useState<Result | null>(null);
   const [video, setVideo] = useState(initialVideo);
   const sector = sectorOf(role);
-  const key = (set: number) => role + (video ? ".video." : ".test.") + set;
+  const key = (set: number) =>
+    role + (focus ? "." + focus : "") + (video ? ".video." : ".test.") + set;
   useEffect(() => {
     function refresh() {
       try {
@@ -314,7 +328,7 @@ export default function MockLibrary({
     () =>
       numbers.map((n) =>
         video
-          ? interviewSet(role, n, "")
+          ? interviewSet(role, n, "", focus)
               .flatMap((q) =>
                 q.topic
                   ? [
@@ -325,13 +339,13 @@ export default function MockLibrary({
                   : [],
               )
               .join(" · ")
-          : assessmentSet(role, n)
+          : assessmentSet(role, n, focus)
               .filter((q) => q.technical)
               .slice(0, 2)
               .map((q) => q.skill)
               .join(" · "),
       ),
-    [role, video],
+    [role, video, focus],
   );
   function launch(n: number | null) {
     report(null);
@@ -355,6 +369,7 @@ export default function MockLibrary({
   function select(target: Field) {
     if (sectorOf(target) !== sector) change("");
     setRole(target);
+    changeFocus("");
     page(0);
   }
   const related =
@@ -421,6 +436,7 @@ export default function MockLibrary({
               </div>
               {"checks" in result ? (
                 <InterviewReview
+                  focus={focus}
                   role={role}
                   set={active}
                   company={company}
@@ -428,7 +444,7 @@ export default function MockLibrary({
                 />
               ) : (
                 <AnswerReview
-                  questions={assessmentSet(role, active)}
+                  questions={assessmentSet(role, active, focus)}
                   attempt={result}
                 />
               )}
@@ -438,6 +454,7 @@ export default function MockLibrary({
           <>
             <h1 className="sr-only">Video interview practice</h1>
             <Interview
+              focus={focus}
               role={role}
               set={active}
               company={company}
@@ -448,7 +465,7 @@ export default function MockLibrary({
         ) : (
           <Assessment
             title={fields[role] + " / " + formatSet(active)}
-            items={assessmentSet(role, active)}
+            items={assessmentSet(role, active, focus)}
             timed={timed}
             onFinish={finish}
             onExit={() => launch(null)}
@@ -519,6 +536,29 @@ export default function MockLibrary({
               </select>
             </label>
           </div>
+          {options.length > 0 && (
+            <label>
+              Specialism
+              <select
+                value={focus}
+                onChange={(e) => {
+                  changeFocus(e.target.value);
+                  page(0);
+                }}
+              >
+                <option value="">Mixed practice</option>
+                {options.map((d) => (
+                  <option value={d.id} key={d.id}>
+                    {d.name}
+                  </option>
+                ))}
+              </select>
+              <small>
+                Each paper includes a focused problem alongside shared sector
+                questions. Video sets add role-specific follow-ups.
+              </small>
+            </label>
+          )}
           <Programme {...{ role, region, company, change, setRegion }} />
           {sector === "Finance" && (
             <Link href="/mocks/finance">
@@ -615,6 +655,7 @@ export default function MockLibrary({
           </div>
           {backToPlan &&
             initialRole === role &&
+            (!options.length || focus === initialCareer) &&
             initialVideo === video &&
             rows[0] === first && (
               <p className={s.notice}>

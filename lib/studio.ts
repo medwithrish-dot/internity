@@ -1,3 +1,4 @@
+import { disciplines } from "./interviewDisciplines.ts";
 import { questions, references, caseNotes } from "./interview.ts";
 import { roles, shuffle } from "./types.ts";
 export type Topic = keyof typeof questions;
@@ -66,6 +67,13 @@ export const packs = [
     "technical-3",
     "behavioural-7",
     "technical-7",
+  ],
+  [
+    "engineering",
+    "Explain a model, test an assumption and defend your design decision.",
+    "behavioural-7",
+    "motivation-1",
+    "strengths-1",
   ],
 ];
 const specialist: [string, string][][] = [
@@ -205,6 +213,26 @@ specialist.forEach((list, i) =>
     }),
   ),
 );
+for (const d of disciplines) {
+  const field = roles[d.sector === "law" ? 5 : 8];
+  const items: [Topic, [string, string]][] = [
+    ...d.technical.map((item): [Topic, [string, string]] => [
+      "Technical",
+      item,
+    ]),
+    ["Case", d.case],
+    ["Behavioural", d.experience],
+  ];
+  items.forEach(([topic, [prompt, reference]], i) =>
+    bank.push({
+      id: "path-" + d.id + "-" + i,
+      field,
+      topic,
+      prompt,
+      reference,
+    }),
+  );
+}
 export const byId = (id: string) => bank.find((x) => x.id === id);
 export function rolePool(index: number) {
   const [, , ...ids] = packs[index];

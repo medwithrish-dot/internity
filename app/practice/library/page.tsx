@@ -13,6 +13,7 @@ import BankOverview, { RefreshBank } from "@/components/BankOverview";
 import PracticeNav from "@/components/PracticeNav";
 import { categories } from "@/lib/types";
 import { dailyPreview } from "@/lib/dailyPreview";
+import { drillCount } from "@/lib/drillCount";
 import { cache } from "react";
 import QuestionLibrary from "@/components/QuestionLibrary";
 import "./library.css";
@@ -53,7 +54,7 @@ export default async function Page({
           </p>
           <div className="libraryGrid">
             <aside className="panel stack">
-              <b>Full question bank</b>
+              <b>Daily practice pool</b>
               <div className="subjects">
                 {["All subjects", ...categories].map((name, i) => (
                   <Link
@@ -75,6 +76,10 @@ export default async function Page({
                 {bank.length} exercises · {promptCount.toLocaleString("en-GB")}{" "}
                 prompts including number variations.
               </small>
+              <Link className="link" href="/practice/drills">
+                Premium · {drillCount.toLocaleString("en-GB")} more technical
+                exercises →
+              </Link>
             </aside>
             <div className="stack">
               {daily.map((q) => (
