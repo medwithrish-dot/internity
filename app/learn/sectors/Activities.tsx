@@ -52,7 +52,7 @@ export function PracticeLinks({
           prefetch={false}
           href={"/plan/interview" + query}
         >
-          Video question
+          Video questions
         </Link>
         <Link
           className="link"

@@ -60,7 +60,7 @@ export default async function Page() {
           How soon is your <em>next test?</em>
         </h1>
         <p>
-          Start with a free assessment and video question. Premium adds a
+          Start with a free assessment and two video questions. Premium adds a
           five-step plan for your chosen career.
         </p>
         <a className="mobileOffer link" href="#premium">
@@ -88,7 +88,7 @@ export default async function Page() {
           <small>No card needed</small>
           <List
             items={[
-              "Career starter with 20 questions and one video prompt",
+              "20 starter questions, plus one free interview pair every 24 hours",
               "Question bank allowance of 7 a day with an account, 5 as a guest",
               "Daily picks from " +
                 bank.length +

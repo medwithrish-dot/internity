@@ -67,7 +67,7 @@ export default async function Page({
             </span>
             <h2>Start with the free assessment</h2>
             <p>
-              Try 20 questions and a video prompt in your field. The extra sets
+              Try 20 questions and two video prompts in your field. The extra sets
               here are for Premium members.
             </p>
             <div className="row">

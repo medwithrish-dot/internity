@@ -43,7 +43,7 @@ try {
     await fits();
     await button("Start answer").click();
     await button("Review answer").click();
-    const finish = button("Finish interview");
+    const finish = button("Finish question");
     assert.ok(await finish.isDisabled());
     if (width < 500) {
       await p.getByLabel("I practised aloud without saving an answer").check();
@@ -62,6 +62,27 @@ try {
     await fits();
     await p.locator("main fieldset input").first().check();
     await finish.click();
+    await button("Start technical question").waitFor();
+    const windowCookie = async () =>
+      (await p.context().cookies()).find(
+        (c) => c.name === "internity_video_pair",
+      );
+    const first = await windowCookie();
+    assert.ok(first.httpOnly);
+    assert.ok(Math.abs(first.expires - Date.now() / 1000 - 86400) < 90);
+    await p.goto("/plan/interview?career=mechanical");
+    await button("Start interview").click();
+    await p.getByText("Free interview limit").waitFor();
+    await p.goto("/plan/interview" + query);
+    await button("Start interview").click();
+    await p.getByText("2 of 2 · Technical").waitFor();
+    await button("Start answer").click();
+    await p
+      .getByLabel("Your answer or transcript")
+      .fill("I would test this assumption before proceeding.");
+    await button("Review answer").click();
+    await p.locator("main fieldset input").first().check();
+    await button("Finish interview").click();
     await p.getByRole("heading", { name: "Interview complete" }).waitFor();
     await fits();
     assert.match(await p.locator("main").innerText(), /1 of 4 points covered/);
@@ -73,6 +94,13 @@ try {
     for (const path of ["/plan", "/plan/assessment"]) {
       assert.ok(await p.locator(`main a[href="${path}${query}"]`).count());
     }
+    assert.equal(
+      (await windowCookie()).value.split(".")[1],
+      first.value.split(".")[1],
+    );
+    await p.goto("/plan/interview?career=mechanical");
+    await button("Start interview").click();
+    await p.getByText(/finished both free questions/).waitFor();
     assert.deepEqual(errors, []);
     await p.close();
     console.log("Plan interview passed at " + width + "px");

@@ -26,7 +26,7 @@ const assessment = {
 };
 const interview = {
   name: "Try a video interview",
-  detail: "One question and a follow-up · Record or type",
+  detail: "Behavioural and technical · One free pair per 24 hours · Record or type",
   path: "/plan/interview",
   icon: Video,
 };

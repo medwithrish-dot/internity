@@ -30,7 +30,7 @@ const activities = [
     id: "video",
     path: "interview",
     name: "Video interview",
-    desc: "One behavioural question with a technical follow-up. Record or type two takes.",
+    desc: "One behavioural and one technical question. Free practice covers one role per 24 hours.",
     Icon: Video,
   },
 ] as const;

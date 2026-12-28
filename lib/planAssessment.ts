@@ -139,9 +139,9 @@ export function careerCases(id: string, r: Random): Calculation[] {
       return [
         [
           "Paving area",
-          `A rectangular courtyard measures ${x} m by ${y} m. A 12 square metre planting bed takes no paving. How many square metres need paving?`,
-          x * y - 12,
-          `Subtract the planting bed from the whole rectangle. ${x} × ${y} − 12`,
+          `A rectangular courtyard measures ${x} m by ${y} m. A 12 square metre planting bed takes no paving. Allow 5% extra for cuts. How many square metres should be ordered?`,
+          (x * y - 12) * 1.05,
+          `Subtract the bed before adding the allowance. (${x} × ${y} − 12) × 1.05`,
         ],
         [
           "Excavation volume",
@@ -166,9 +166,9 @@ export function careerCases(id: string, r: Random): Calculation[] {
       return [
         [
           "Lever torque",
-          `A force of ${x} N acts at right angles to a lever, ${y * 10} cm from the pivot. Torque equals force times perpendicular distance in metres. What is the torque in N·m?`,
-          (x * y) / 10,
-          `Convert the lever arm to metres. ${x} × ${y * 10} ÷ 100`,
+          `A force of ${x} N acts at 30° to a lever, ${y * 10} cm from the pivot. What is the magnitude of its torque in N·m?`,
+          (x * y) / 20,
+          `Use only the perpendicular component. The force is ${x} × sin(30°) = ${x / 2} N perpendicular to the lever. Multiply by ${y / 10} m`,
         ],
         [
           "Gear speed",
@@ -193,9 +193,9 @@ export function careerCases(id: string, r: Random): Calculation[] {
       return [
         [
           "Series resistance",
-          `In an ideal circuit, two resistors of ${x} and ${y} ohms are in series. The voltage is ${(x + y) * (p / 5)} V. Divide voltage by total resistance to find current in amperes. What is the current?`,
-          p / 5,
-          `Series resistances add. ${(x + y) * (p / 5)} ÷ (${x} + ${y})`,
+          `In an ideal circuit, two resistors of ${x} and ${y} ohms are in series. The voltage is ${(x + y) * (p / 5)} V. What power in watts is dissipated by the first resistor?`,
+          x * (p / 5) ** 2,
+          `Series resistances add. The current is ${(x + y) * (p / 5)} ÷ (${x} + ${y}) = ${p / 5} A. Use I²R for the first resistor`,
         ],
         [
           "Constant load",

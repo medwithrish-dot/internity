@@ -46,7 +46,7 @@ try {
     await fits();
     await main.getByRole("button", { name: /Try a video interview/ }).click();
     await p.waitForURL("**/plan/interview?**", { waitUntil: "networkidle" });
-    await main.getByText("One story, one follow-up").waitFor();
+    await main.getByText("Two interview questions").waitFor();
     const url = new URL(p.url());
     assert.equal(url.pathname, "/plan/interview");
     assert.equal(url.searchParams.get("career"), "software");
@@ -61,6 +61,13 @@ try {
     await click("Review answer");
     const checks = main.locator("fieldset input");
     assert.equal(await checks.count(), 4);
+    for (let i = 0; i < 3; i++) await checks.nth(i).check();
+    await click("Finish question");
+    await main.getByText(/You marked 3 of 4 points covered/).waitFor();
+    await click("Start technical question");
+    await click("Start answer");
+    await main.locator("textarea").fill("Test response");
+    await click("Review answer");
     for (let i = 0; i < 3; i++) await checks.nth(i).check();
     await click("Finish interview");
     await main.getByText(/You marked 3 of 4 points covered/).waitFor();
@@ -169,7 +176,9 @@ try {
     ),
   );
   await press("Review answer");
-  await press(storageState ? "Next question" : "Finish interview");
+  await press(storageState ? "Next question" : "Finish question");
+  if (!storageState)
+    await preview.getByText("Start technical question").waitFor();
   assert.equal(await preview.locator("video[src]").count(), 0);
   assert.deepEqual(errors, []);
   console.log(

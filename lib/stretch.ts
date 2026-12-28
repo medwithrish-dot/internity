@@ -57,7 +57,7 @@ export function stretch(
     ].includes(id);
     if (id === "mechanical") {
       const drive: Calculation = [
-        "Coupled drivetrain",
+        "Drum acceleration",
         `A motor supplies ${v} N·m at 1,800 rpm. A gearbox reduces speed to 450 rpm at 85% efficiency. A coupling then loses 10% of transmitted power. The output drives a drum of radius 0.2 m lifting a ${v} kg mass from rest. The same motor torque and transmission ratios apply throughout acceleration. The drum has moment of inertia ${((v * (k - 2)) / 100).toFixed(2)} kg·m². Ignore all other inertia, take g = 10 m/s² and assume no slip. What is the initial upward acceleration in m/s²? Round to four decimal places where needed.`,
         21.2 / (k + 2),
         `Output torque is ${v} × 4 × 0.85 × 0.9 = 3.06m, where m is the mass. Subtract gravity’s torque 0.2mg = 2m. The total inertia about the axle is I + mr² = ${(k + 2) / 100}m, including the moving load. Angular acceleration is 1.06/${(k + 2) / 100}. Multiply by 0.2 for linear acceleration`,

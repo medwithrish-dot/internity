@@ -13,6 +13,7 @@ type Props = {
   prompt: MockPrompt;
   index?: number;
   single?: boolean;
+  finishing?: boolean;
   complete: (checks: boolean[]) => void;
   seconds?: number;
   reference?: string;
@@ -111,6 +112,7 @@ export default function VideoAnswer({
   prompt,
   index,
   single = false,
+  finishing = false,
   complete,
   seconds = 120,
   reference,
@@ -520,16 +522,18 @@ export default function VideoAnswer({
             <button
               type="button"
               className="btn"
-              disabled={saving || (single && !answered)}
+              disabled={finishing || saving || (single && !answered)}
               onClick={() =>
                 complete(answered ? checks : checks.map(() => false))
               }
             >
-              {single || index === 4
-                ? "Finish interview"
-                : index === undefined
-                  ? "Choose another question"
-                  : "Next question"}{" "}
+              {single && prompt.kind === "Behavioural"
+                ? "Finish question"
+                : single || index === 4
+                  ? "Finish interview"
+                  : index === undefined
+                    ? "Choose another question"
+                    : "Next question"}{" "}
               <ArrowRight size={17} aria-hidden />
             </button>
           </div>

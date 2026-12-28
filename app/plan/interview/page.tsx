@@ -1,6 +1,6 @@
 import { cleanCompany, findCareer, planQuery } from "@/lib/careerPaths";
 import Interview from "./Interview";
-import { interviewFor } from "./questions";
+import { viewer } from "@/lib/store";
 
 export const metadata = {
   title: "Your practice interview | Internity",
@@ -22,7 +22,8 @@ export default async function Page({
       query={query}
       career={career.id}
       company={company}
-      {...interviewFor(career.id, career.name, company)}
+      name={career.name}
+      premium={(await viewer()).premium}
     />
   );
 }

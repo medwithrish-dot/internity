@@ -37,7 +37,8 @@ test("law and engineering starters include four independently checked specialist
       "Review timetable": ([, duration, pause]) => duration + pause + 2,
     },
     civil: {
-      "Paving area": ([width, height, bed]) => width * height - bed,
+      "Paving area": ([width, height, bed]) =>
+        Math.round((width * height - bed) * 105) / 100,
       "Excavation volume": ([length, width, depth]) =>
         (length * width * depth) / 100,
       "Survey gradient": ([rise, run]) => run / rise,
@@ -45,13 +46,13 @@ test("law and engineering starters include four independently checked specialist
         tiles + (tiles * extra) / 100 - stock,
     },
     mechanical: {
-      "Lever torque": ([force, cm]) => (force * cm) / 100,
+      "Lever torque": ([force, , cm]) => (force * cm) / 200,
       "Gear speed": ([driver, rpm, driven]) => (rpm * driver) / driven,
       "Useful power": ([watts, loss]) => (watts * (100 - loss)) / 100,
       "Cycle time": ([seconds, minutes]) => (60 * minutes) / seconds,
     },
     electrical: {
-      "Series resistance": ([a, b, v]) => v / (a + b),
+      "Series resistance": ([a, b, v]) => a * (v / (a + b)) ** 2,
       "Constant load": ([watts, hours]) => (watts * hours) / 1000,
       "Pulse duty": ([high, period]) => (high * 100) / period,
       "Sample storage": ([samples, time]) => (2 * samples * time) / 1000,

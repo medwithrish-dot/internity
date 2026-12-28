@@ -74,7 +74,7 @@ export default function CareerPicker({
           20 questions
         </Link>
         <Link prefetch={false} href={"/plan/interview" + query}>
-          <Video size={16} aria-hidden />1 video question
+          <Video size={16} aria-hidden />2 video questions
         </Link>
       </div>
     </form>
