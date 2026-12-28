@@ -14,7 +14,11 @@ import type { courses } from "./course";
 import s from "./sectors.module.css";
 import { careers, planQuery } from "@/lib/careerPaths";
 
-function PracticeLinks({ employer }: { employer: Employer }) {
+export function PracticeLinks({
+  employer,
+}: {
+  employer: Pick<Employer, "name" | "career">;
+}) {
   const [selected, choose] = useState(employer.career);
   const sector = careers.find((c) => c.id === employer.career)?.role;
   const query = planQuery(selected, employer.name);

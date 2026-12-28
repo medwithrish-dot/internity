@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, Scale, Compass } from "lucide-react";
 import { courses } from "./course";
+import { listings } from "./index/catalogue";
 import { directory } from "./directory";
 export const metadata = { title: "Law and engineering careers | Internity" };
 export default function Sectors() {
@@ -23,7 +24,8 @@ export default function Sectors() {
               <h2>{courses[id].title}</h2>
               <p>{courses[id].intro}</p>
               <span className="row">
-                {directory[id].length} employers <ArrowRight size={17} />
+                {listings[id].length} listings · {directory[id].length}{" "}
+                employers with guides <ArrowRight size={17} />
               </span>
             </Link>
           );

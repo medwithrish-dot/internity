@@ -13,6 +13,7 @@ import { careers, cleanCompany, findCareer } from "@/lib/careerPaths";
 import { profiles } from "../roles/profiles";
 import { directory } from "../sectors/directory";
 import { guides } from "@/app/mocks/paths";
+import { listings } from "../sectors/index/catalogue";
 import { employerKey } from "./employers";
 import type { Role } from "./feedback";
 import s from "./cv.module.css";
@@ -92,6 +93,10 @@ const paths = careers.map(({ name, id, group, firms }) => ({
   project: profiles[id].project,
 }));
 const links = Object.fromEntries([
+  ...[...listings.law, ...listings.engineering].map((f) => [
+    employerKey(f.name),
+    "https://app.the-trackr.com/company/" + f.slug,
+  ]),
   ...guides
     .filter((g) => !g.region || g.region === "UK")
     .map((g) => [employerKey(g.name), g.url]),

@@ -1,0 +1,38 @@
+.search {
+  display: grid;
+  align-items: end;
+  grid-template-columns: 1.4fr 1fr 1fr auto;
+  gap: 12px;
+}
+.search label {
+  font-weight: 650;
+  min-width: 0;
+  display: grid;
+  gap: 6px;
+}
+.search input,
+.search select {
+  background: white;
+  color: inherit;
+  font: inherit;
+  font-weight: 450;
+  min-width: 0;
+  width: 100%;
+  border-radius: 10px;
+  border: 1px solid #b7c9ed;
+  height: 46px;
+  padding: 0 10px;
+}
+.search button {
+  min-height: 46px;
+}
+@media (max-width: 850px) {
+  .search {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 510px) {
+  .search {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

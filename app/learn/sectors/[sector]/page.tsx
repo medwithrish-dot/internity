@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight, ChevronDown } from "lucide-react";
+import { listings } from "../index/catalogue";
 import { directory } from "../directory";
 import { courses } from "../course";
 import { courses as catalogue } from "../../courses/lessons";
@@ -52,8 +53,14 @@ export default async function SectorPage({ params }: Props) {
         </Link>
         <p>{data.intro}</p>
         <div className="row">
-          <a className="btn" href="#directory">
-            {directory[sector].length} employers
+          <Link
+            className="btn"
+            href={"/learn/sectors/" + sector + "/employers"}
+          >
+            Browse {listings[sector].length} employer listings
+          </Link>
+          <a className="btn alt" href="#directory">
+            {directory[sector].length} employers · guides
           </a>
           <a className="btn alt" href="#course">
             Crash course
@@ -79,6 +86,12 @@ export default async function SectorPage({ params }: Props) {
         <div>
           <span className="eyebrow">Employer directory</span>
           <h2>Where could you apply?</h2>
+          <Link
+            className="link"
+            href={"/learn/sectors/" + sector + "/employers"}
+          >
+            Search the full programme index →
+          </Link>
           <p>
             Open an employer for route details, a practice task and sources.
             These examples cover selected intakes reviewed in December 2026.

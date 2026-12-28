@@ -4,11 +4,9 @@ import { cleanCompany, findCareer, planQuery } from "@/lib/careerPaths";
 import { assignments } from "@/lib/planProgram";
 import { viewer, storageReady } from "@/lib/store";
 import { guides } from "@/app/mocks/paths";
-import {
-  directory,
-  routeNames,
-  sourceLabel,
-} from "@/app/learn/sectors/directory";
+import { routeNames, sourceLabel } from "@/app/learn/sectors/directory";
+import { guideFor, recordFor } from "@/app/learn/sectors/index/catalogue";
+import Evidence from "@/app/learn/sectors/index/Evidence";
 import Checklist from "./Checklist";
 import s from "./plan.module.css";
 
@@ -61,12 +59,9 @@ export default async function Plan({
       (!g.region || g.region === "UK") &&
       g.name.toLowerCase() === company.toLowerCase(),
   );
-  const profile =
-    (law || engineering) && company
-      ? directory[law ? "law" : "engineering"].find(
-          (f) => f.name.toLowerCase() === company.toLowerCase(),
-        )
-      : undefined;
+  const sector = law ? "law" : engineering ? "engineering" : null;
+  const profile = sector && company ? guideFor(sector, company) : undefined;
+  const listing = sector && company ? recordFor(sector, company) : undefined;
   const checkout = Boolean(
     storageReady &&
     process.env.INTERNITY_CHECKOUT === "enabled" &&
@@ -174,8 +169,25 @@ export default async function Plan({
           </div>
         </details>
       )}
+      {listing && (
+        <details className={s.explain}>
+          <summary>
+            {listing.name} programme listings <ChevronDown size={18} />
+          </summary>
+          <div className={s.guide}>
+            <Evidence tracks={listing.tracks} />
+            <small>
+              Trackr · December 2026. Check current eligibility, assessment
+              stages and which materials are mandatory on the employer’s site.
+            </small>
+          </div>
+        </details>
+      )}
       {(law || engineering) && (
         <div className={s.links}>
+          <Link href={"/learn/sectors/" + career.role + "/employers"}>
+            All programme listings
+          </Link>
           <Link href={"/learn/sectors/" + career.role + "#directory"}>
             Compare employers
           </Link>
