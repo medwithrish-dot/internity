@@ -1,3 +1,6 @@
+import { challenge } from "./challenge.ts";
+import { subjectFor } from "./specialisms.ts";
+import { subjectProblem } from "./subjectProblem.ts";
 import type { Career } from "./careerPaths.ts";
 import { assessmentSet, type MockQuestion } from "./mockQuestions.ts";
 import {
@@ -15,6 +18,12 @@ function cases(id: string, r: Random): Calculation[] {
   const x = r(16, 30),
     y = r(6, 10),
     p = 5 * r(3, 7);
+  const subject = subjectFor(id);
+  if (subject) {
+    const task = subjectProblem(id, r(25, 48));
+    task[3] = subject.maths + " " + task[3];
+    return [task];
+  }
   switch (id) {
     case "law":
       return [
@@ -654,7 +663,19 @@ export function planAssessment(
   // Keep the introductory task, then move from short judgements and direct
   // calculations towards multi-stage technical decisions. Bands are practice
   // guidance, not a percentile or psychometric calibration.
-  const [lead, ...rest] = technical;
+  const final = challenge(career.id, r(51, 150));
+  const [lead, ...rest] = technical.slice(0, final ? 11 : 12);
+  const finish: MockQuestion[] = [];
+  if (final) {
+    const q = calc(r, final),
+      choices = shuffle(q.choices, r);
+    finish.push({
+      ...q,
+      technical: true,
+      choices,
+      answer: choices.indexOf(q.choices[q.answer]),
+    });
+  }
   const complexity = (q: MockQuestion) =>
     (q.table ? 2 : 0) +
     (q.pattern ? 2 : 0) +
@@ -673,6 +694,7 @@ export function planAssessment(
     ...reasoning.slice(5, 7),
     reasoning[7],
     ...ordered.slice(4),
+    ...finish,
   ].map((q, i) => ({
     ...q,
     difficulty: ["Very easy", "Easy", "Medium", "Challenging", "Hard"][

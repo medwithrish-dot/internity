@@ -1,7 +1,137 @@
+import { specialisms } from "./specialisms.ts";
+import { subjectProblem } from "./subjectProblem.ts";
+const cases: Record<string, { exercise: string; debrief: string }> = {
+  "banking-law": {
+    exercise:
+      "A lender excludes £4m of earnings. Compare the revised limit with a proposed £12m draw.",
+    debrief:
+      "Check the definition before recommending a draw. The lender’s reading cuts the debt limit by £12m. Ask for written clarification.",
+  },
+  "private-equity-law": {
+    exercise:
+      "Fees rise by £1m and the lender reduces its commitment by £2m. Who needs to act?",
+    debrief:
+      "The cash shortfall rises by £3m. Update both sides of the schedule, check fund authority and ask the deal lead to confirm revised funding.",
+  },
+  "competition-law": {
+    exercise:
+      "The client proposes adding imports of 50 thousand units to the market. Should you accept that definition?",
+    debrief:
+      "The denominator would rise to 250 thousand. Ask whether buyers actually switch to those imports, then show both shares and the evidence gaps.",
+  },
+  "ip-law": {
+    exercise:
+      "The brand wants to launch overseas tomorrow. The licence only lists the UK. Present two options.",
+    debrief:
+      "Separate the UK campaign from overseas use. Confirm the actual reach of the adverts and seek an extension or propose locally cleared artwork.",
+  },
+  "employment-law": {
+    exercise:
+      "Hours change to 20 halfway through those four months. Prepare a corrected estimate and explain what to confirm.",
+    debrief:
+      "Use two months at three quarters and two at half rate. Verify the effective date and whether the draft policy covers mid-period changes.",
+  },
+  "property-law": {
+    exercise:
+      "Another site waives six months’ rent but adds a £60k fit-out. How should the tenant compare them?",
+    debrief:
+      "At the same rent the extra three months save three monthly payments. Compare with £60k and check reinstatement costs and the date the site can open.",
+  },
+  "privacy-law": {
+    exercise:
+      "A new export copies every fourth record type to another service. Brief the product owner.",
+    debrief:
+      "Count one extra copy per affected account. Document the recipient, why it needs the copy, the retention plan and how deletion would be checked.",
+  },
+  "restructuring-law": {
+    exercise:
+      "A buyer offers another £6m but delay costs £2m a month. How long can you wait before the uplift disappears?",
+    debrief:
+      "After three months there is no net uplift. Show a delayed case and flag whether the business has cash to operate until payment.",
+  },
+  arbitration: {
+    exercise:
+      "One witness needs interpretation that doubles their evidence time but leaves questioning unchanged. What changes?",
+    debrief:
+      "Add one witness’s original evidence time. Confirm interpreter availability, breaks and the revised running order with the hearing team.",
+  },
+  nuclear: {
+    exercise:
+      "A manager wants to issue the pack on Friday and reviewers can resolve eight open entries a day. Present a credible plan.",
+    debrief:
+      "Divide the remaining entries by eight and round up. Identify dependencies and separate issuing a progress note from claiming approval. Keep unresolved items visible to the reviewer.",
+  },
+  energy: {
+    exercise:
+      "The campus wants 100 MWh after sunset. Should it rely on the scenario alone?",
+    debrief:
+      "Compare stored output with 100 MWh, then run a low-generation day and check discharge rate and timing. A single daily total cannot prove demand is met.",
+  },
+  environmental: {
+    exercise:
+      "A 12,000 litre tank already holds 2,000 litres. Present the water balance with no withdrawals.",
+    debrief:
+      "Only 10,000 litres of room remain. Compare the captured volume with that space, report overflow separately and check the timing of withdrawals.",
+  },
+  robotics: {
+    exercise:
+      "The logger can store 300 groups in that interval. Recommend a test before changing the sampling rate.",
+    debrief:
+      "Check the group count against capacity, then use repeat trials with and without logging. Reducing the sampling rate could hide the very events you want to observe.",
+  },
+  materials: {
+    exercise:
+      "A supplier offers 90% yield for a 15% increase in price per kilogram. Is the new quote cheaper per usable kilogram?",
+    debrief:
+      "Compare 1 ÷ 0.8 with 1.15 ÷ 0.9 in units of the old price. The new quote is slightly dearer before any disposal savings. Ask for the yield data.",
+  },
+  automotive: {
+    exercise:
+      "Consumption rises by 25% in a second simulation. Explain the effect on range and the limits of the estimate.",
+    debrief:
+      "Divide the original range by 1.25. That is a 20% fall. Ask whether temperature, route and auxiliary loads match before generalising.",
+  },
+  structural: {
+    exercise:
+      "The drawing moves the load 1 m to the right. Explain which reaction changes more in this ideal model.",
+    debrief:
+      "The right reaction increases by one tenth of the load and the left falls by the same amount. Check that their sum still equals the applied load.",
+  },
+  electronics: {
+    exercise:
+      "A consumer drains 400 bytes per second. Starting empty, how much buffer space is needed in a 30-second steady burst?",
+    debrief:
+      "Subtract 12,000 bytes from the burst total and floor at zero for a continuous flow model. Allow for packet boundaries and scheduling jitter in a real test.",
+  },
+  manufacturing: {
+    exercise:
+      "Would removing the changeover or raising yield to 80% improve output more? Assume each change costs the same.",
+    debrief:
+      "Ten hours at two thirds yield gives about 6.67 hours of good output. Nine at 80% gives 7.2. Choose yield if downstream capacity is available.",
+  },
+};
+const additional = Object.fromEntries(
+  specialisms.map((s) => {
+    const [, problem, value, method] = subjectProblem(s.id, 32),
+      c = cases[s.id];
+    return [
+      s.id,
+      {
+        cv:
+          s.project +
+          " Explain which decision your work informed and how you checked the evidence.",
+        interview: s.question,
+        exercise: problem + " " + c.exercise,
+        debrief: method + " = " + Number(value.toFixed(4)) + ". " + c.debrief,
+      },
+    ];
+  }),
+);
 export const coaching: Record<
   string,
   { cv: string; interview: string; exercise: string; debrief: string }
 > = {
+  ...additional,
   law: {
     cv: "Rewrite an ambiguous club booking condition in plain English. Show the ambiguity you resolved and who checked the new version.",
     interview:

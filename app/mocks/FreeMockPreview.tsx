@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useState } from "react";
 import { ArrowRight, ClipboardList, Video } from "lucide-react";
-import { careers, cleanCompany } from "@/lib/careerPaths";
+import { careers, cleanCompany, planQuery } from "@/lib/careerPaths";
 import styles from "./freeMock.module.css";
 
 // Only the entitled branch of the server page renders this lazy component.
@@ -56,6 +56,11 @@ export default function FreeMockPreview({
   const activities = video ? [interview, assessment] : [assessment, interview];
   return (
     <main className={styles.page}>
+      {career === start.id && (
+        <Link className="link" href={"/plan" + planQuery(start.id, company)}>
+          Back to your plan
+        </Link>
+      )}
       <div className="eyebrow">Mock library · Free practice</div>
       <h1>{video ? "Rehearse your interview" : "Practise for your role"}</h1>
       <p className={styles.intro}>

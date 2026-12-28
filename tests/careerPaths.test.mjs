@@ -10,7 +10,8 @@ import { fields } from "../app/mocks/paths.ts";
 import { markStep, readSteps } from "../lib/planProgress.ts";
 
 test("Career plans cover every mock family, with distinct consulting, audit, accounting and insurance paths", () => {
-  assert.equal(new Set(careers.map((c) => c.id)).size, 35);
+  assert.equal(new Set(careers.map((c) => c.id)).size, careers.length);
+  assert.ok(careers.length >= 53);
   assert.deepEqual(
     new Set(careers.map((c) => c.role)),
     new Set(Object.keys(fields)),

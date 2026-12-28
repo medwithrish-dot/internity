@@ -1,3 +1,5 @@
+import { specialisms } from "../../../lib/specialisms.ts";
+import { subjectProblem } from "../../../lib/subjectProblem.ts";
 import { lawCourses } from "./lawCourses.ts";
 import { engineeringCourses } from "./engineeringCourses.ts";
 
@@ -550,4 +552,62 @@ export const courses: Course[] = [
   },
   ...lawCourses,
   ...engineeringCourses,
+  ...specialisms.map((s, i): Course => {
+    const [skill, example, n, working] = subjectProblem(s.id, 40);
+    const [, task, a, method] = subjectProblem(s.id, 35);
+    const show = (x: number) => Number(x.toFixed(4)).toString();
+    const select = (right: string, one: string, two: string, pos: number) => {
+      const choices = [one, two];
+      choices.splice(pos, 0, right);
+      return choices;
+    };
+    return {
+      id: s.id,
+      title: s.name,
+      group: s.role === "law" ? "Law" : "Engineering",
+      level: "Intermediate",
+      summary: s.purpose,
+      practice: ["Try the 20 questions", "/plan/assessment?career=" + s.id],
+      steps: [
+        step(
+          "Your first assignment",
+          s.purpose + " " + s.routine,
+          s.maths,
+          s.question,
+          select(s.solution, ...s.errors, i % 3),
+          i % 3,
+          s.solution + " " + s.fit,
+        ),
+        step(
+          skill,
+          s.maths,
+          example + "\n" + working + " = " + show(n),
+          task,
+          select(show(a), show(a * 1.2 + 1), show(a * 0.75), (i + 1) % 3),
+          (i + 1) % 3,
+          method +
+            " = " +
+            show(a) +
+            ". Keep the units in the question until the final step.",
+        ),
+        step(
+          "Present your evidence",
+          s.project +
+            " Write down the decision, a competing option and the evidence that would make you switch.",
+          "An example CV bullet for a completed project\n" + s.example,
+          "Which follow-up gives an interviewer the best way to check your reasoning?",
+          select(
+            "Show the original inputs and how one changed assumption affects the result.",
+            "Repeat the result with extra decimal places.",
+            "List every tool used by the team.",
+            (i + 2) % 3,
+          ),
+          (i + 2) % 3,
+          "Walk through a decision you actually made. " +
+            s.maths +
+            " Keep your example grounded in your own work.",
+        ),
+      ],
+    };
+  }),
 ];

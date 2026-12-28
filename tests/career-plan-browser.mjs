@@ -1,6 +1,6 @@
 import { chromium } from "playwright-core";
 import assert from "node:assert/strict";
-import { findCareer } from "../lib/careerPaths.ts";
+import { careers, findCareer } from "../lib/careerPaths.ts";
 import { assignments } from "../lib/planProgram.ts";
 import { coaching } from "../lib/planCoaching.ts";
 
@@ -26,7 +26,7 @@ try {
     );
   await page.goto("/");
   const fields = page.locator('select[name="career"]');
-  assert.equal(await fields.locator("option").count(), 35);
+  assert.equal(await fields.locator("option").count(), careers.length);
   await fields.selectOption("consulting");
   await page.locator('input[name="company"]').fill(company);
   for (const width of [320, 375, 768, 1024, 1440]) {
@@ -86,15 +86,15 @@ try {
   const task = assignments(findCareer("consulting"), company, true)[2];
   await page.goto(task.links[0][1]);
   await page.getByRole("link", { name: "Back to your plan" }).waitFor();
+  assert.equal(await page.getByLabel(/Company/).inputValue(), company);
   assert.equal(
-    await page.getByLabel("Employer", { exact: true }).inputValue(),
-    company,
+    await page.getByLabel("Role", { exact: true }).inputValue(),
+    "consulting",
   );
-  assert.ok(
-    (await page.locator("main ol li strong").first().textContent()).includes(
-      task.links[0][0].slice(6),
-    ),
-  );
+  await page
+    .getByRole("heading", { name: "Rehearse your interview" })
+    .waitFor();
+  assert.equal(await page.locator("main ol li strong").count(), 0);
   await page.getByRole("link", { name: "Back to your plan" }).click();
   await page.getByText("1 of 2 complete", { exact: true }).waitFor();
   await fits();

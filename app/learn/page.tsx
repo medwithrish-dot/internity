@@ -1,3 +1,4 @@
+import { careers } from "@/lib/careerPaths";
 import { viewer, notebook, storageReady } from "@/lib/store";
 import { rows } from "@/lib/notebook";
 import Link from "next/link";
@@ -56,7 +57,7 @@ export default async function Page({
       <h1>Prepare for your next application</h1>
       <div className="cards">
         <Link className="panel tile" href="/learn/roles">
-          <span className="eyebrow">35 career paths</span>
+          <span className="eyebrow">{careers.length} career paths</span>
           <h3>Compare two roles</h3>
           <p>
             Try a task from each job. Compare the maths, tools, trade-offs and
@@ -95,8 +96,8 @@ export default async function Page({
           <span className="eyebrow">CV workshop</span>
           <h3>Build a CV for your role</h3>
           <p>
-            Explore 35 role examples, find a first project and download a
-            one-page template.
+            Explore {careers.length} role examples, find a first project and
+            download a one-page template.
           </p>
         </Link>
       </div>

@@ -1,9 +1,16 @@
+import { specialisms } from "../../../lib/specialisms.ts";
 import type { MockPrompt } from "@/lib/mockInterviews";
 
 // One example from the student's own experience, then a short application
 // to the job. No part of the question assumes the student has worked there.
 type Question = [story: string, followUp: string, example: string];
 const questions: Record<string, Question> = {
+  ...Object.fromEntries(
+    specialisms.map((s) => [
+      s.id,
+      [s.story, s.question, s.solution] as Question,
+    ]),
+  ),
   law: [
     "Explain a time two people understood a promise differently. How did you help both agree what would happen next?",
     "A supplier promises a fast response. What would you clarify before relying on that promise?",

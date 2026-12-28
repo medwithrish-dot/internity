@@ -5,7 +5,7 @@ import { ArrowRight, FileText, Video } from "lucide-react";
 import { careers, findCareer, planQuery } from "@/lib/careerPaths";
 import s from "@/app/home.module.css";
 
-const groups = Array.from(new Set(careers.map((c) => c.group)));
+const groups = [...new Set(careers.map((c) => c.group))];
 export default function CareerPicker({
   initialCareer,
   initialCompany,
@@ -50,7 +50,7 @@ export default function CareerPicker({
             onChange={(e) => type(e.target.value)}
             autoComplete="off"
             list="target-firms"
-            placeholder={"e.g. " + career.firms[0]}
+            placeholder={"e.g. " + (career.firms[0] ?? "Employer name")}
           />
           <datalist id="target-firms">
             {career.firms.map((f) => (

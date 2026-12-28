@@ -15,7 +15,7 @@ import {
 import London from "@/components/London";
 import Sampler from "@/components/Sampler";
 import CareerPicker from "@/components/CareerPicker";
-import { cleanCompany, findCareer } from "@/lib/careerPaths";
+import { careers, cleanCompany, findCareer } from "@/lib/careerPaths";
 import s from "./home.module.css";
 
 const tools = [
@@ -53,8 +53,8 @@ export default async function Home({
             </h1>
             <p>
               Choose a career to get a plan for your CV, tests and interviews.
-              Explore 35 paths, including law vacation schemes and engineering
-              placements.
+              Explore {careers.length} paths, including law vacation schemes and
+              engineering placements.
             </p>
             <CareerPicker
               key={career + ":" + company}

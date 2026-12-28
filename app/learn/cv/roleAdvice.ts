@@ -1,4 +1,19 @@
+import { specialisms } from "../../../lib/specialisms.ts";
 export const roleAdvice: Record<string, { lead: string; example: string }> = {
+  ...Object.fromEntries(
+    specialisms.map((s) => [
+      s.id,
+      {
+        lead:
+          "Show how you approached " +
+          s.focus +
+          ". " +
+          s.maths +
+          " Name your contribution and the evidence behind the decision.",
+        example: s.example,
+      },
+    ]),
+  ),
   banking: {
     lead: "Name the transaction question, the comparison you chose and one assumption that moved the answer. Label student pitches and simulated deals clearly so a recruiter can judge your modelling contribution.",
     example:

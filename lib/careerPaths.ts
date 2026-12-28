@@ -1,3 +1,4 @@
+import { specialisms } from "./specialisms.ts";
 import { directory } from "../app/learn/sectors/directory.ts";
 function employersFor(sector: "law" | "engineering", id: string) {
   const list = directory[sector]
@@ -386,6 +387,17 @@ export const careers: Career[] = [
     "requirements, interfaces and validation",
     employersFor("engineering", "systems"),
     ["Engineering cases", "/learn/sectors/engineering#practice"],
+  ),
+  ...specialisms.map((s) =>
+    track(
+      s.role === "law" ? "Law" : "Engineering",
+      s.id,
+      s.name,
+      s.role,
+      s.focus,
+      s.firms,
+      ["Worked cases", "/learn/sectors/" + s.role + "#practice"],
+    ),
   ),
 ];
 
