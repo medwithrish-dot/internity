@@ -39,6 +39,15 @@ export const directory: Record<Sector, Employer[]> = {
       ],
     },
     {
+      name: "Akin",
+      routes: ["vacation", "contract"],
+      career: "restructuring-law",
+      process:
+        "The UK student page describes an untimed online assessment for eligible applicants. The vacation scheme offers an interview for the training programme at the end.",
+      task: "A supplier wants payment now but cash is tied up in stock. Present a timeline with two ways to close the gap and one risk for each.",
+      sources: ["https://www.akingump.com/en/careers/uk-students"],
+    },
+    {
       name: "Ardian",
       routes: ["internship"],
       career: "private-equity-law",
@@ -125,6 +134,17 @@ export const directory: Record<Sector, Employer[]> = {
         "The UK trainee page describes a virtual Bright Apply interview as part of the process. The spring and summer programmes lead into trainee selection.",
       task: "A start-up plans to share user information with an analytics supplier. Sketch the data flow and flag the missing terms.",
       sources: ["https://www.cooley.com/careers/uk-trainees/"],
+    },
+    {
+      name: "Covington & Burling",
+      routes: ["vacation", "contract"],
+      career: "privacy-law",
+      process:
+        "The London vacation scheme describes online judgement and video tasks, followed by an assessment day with a written exercise, group activity and interview with two senior lawyers. Scheme participants are assessed for training.",
+      task: "Two sponsors want different launch dates for a new product. Write a short update, then decide which missing fact to raise first in a group discussion.",
+      sources: [
+        "https://www.cov.com/en/careers/lawyers/london/our-opportunities/vacation-schemes",
+      ],
     },
     {
       name: "Davis Polk",
@@ -390,6 +410,15 @@ export const directory: Record<Sector, Employer[]> = {
       career: "law",
     },
     {
+      name: "Paul Hastings",
+      routes: ["insight", "contract"],
+      career: "banking-law",
+      process:
+        "The UK page distinguishes a summer workshop from training contract applications. It says the 2029 contract applications are considered after the deadline. Check the current invitation for interview details.",
+      task: "Prepare different questions for an early insight workshop and a training contract interview about the same recent finance transaction.",
+      sources: ["https://www.paulhastings.com/ko/careers/united-kingdom"],
+    },
+    {
       name: "Paul Weiss",
       routes: ["vacation"],
       career: "private-equity-law",
@@ -422,6 +451,15 @@ export const directory: Record<Sector, Employer[]> = {
         "The England placement route includes a blended online assessment. The assessment day covers an individual interview, a business simulation and a case study.",
       task: "A building project has slipped a month. Sketch the effects on the owner, contractor and lender before proposing a meeting agenda.",
       career: "corporate-law",
+    },
+    {
+      name: "Ropes & Gray",
+      routes: ["vacation", "contract"],
+      career: "private-equity-law",
+      process:
+        "The firm describes a blind assessment day. Successful candidates move on to a spring or summer vacation scheme before training contract selection. Give context even if it is already on your form.",
+      task: "Explain your role in a project to an assessor who has never seen your CV. State the decision you owned and the evidence you used.",
+      sources: ["https://www.ropesgrayrecruiting.com/en/uk/students-graduates"],
     },
     {
       name: "RPC",
@@ -690,6 +728,17 @@ export const directory: Record<Sector, Employer[]> = {
       career: "civil",
     },
     {
+      name: "BMT",
+      routes: ["graduate"],
+      career: "naval",
+      process:
+        "A marine engineering graduate example on Gradcracker describes professional development and support towards chartership. Check the current advert for entry criteria and selection stages.",
+      task: "A survey vessel has a fixed energy allowance. Show how you would compare a longer measurement window with a longer return journey.",
+      sources: [
+        "https://www.gradcracker.com/hub/207/bmt/graduate-job/85831/graduate-marine-engineer-october-2027-start",
+      ],
+    },
+    {
       name: "Bosch",
       routes: ["placement"],
       career: "automotive",
@@ -789,6 +838,15 @@ export const directory: Record<Sector, Employer[]> = {
       career: "electrical",
     },
     {
+      name: "Jacobs",
+      routes: ["graduate"],
+      career: "environmental",
+      process:
+        "The company FAQ encourages applications matched to your skills and describes a submission confirmation. Check the advertised team and job for local assessment stages.",
+      task: "A water network report averages demand across weekdays and weekends. Explain which pattern it might hide and how you would present both.",
+      sources: ["https://www.jacobs.com/faqs"],
+    },
+    {
       name: "JCB",
       routes: ["graduate", "placement"],
       career: "manufacturing",
@@ -811,6 +869,17 @@ export const directory: Record<Sector, Employer[]> = {
         "The undergraduate engineering route offers experience in industry. The wider selection guide describes online tests and an assessment centre combining a behavioural interview with a technical exercise. Check your invite for the exact format.",
       task: "Draw a target performance curve. Explain why the team might accept a slower prototype if its results vary less.",
       career: "mechanical",
+    },
+    {
+      name: "Leonardo",
+      routes: ["graduate", "placement"],
+      career: "electronics",
+      process:
+        "The UK early careers FAQ asks applicants to relate their own experience and skills to the role and motivation for joining. Check which selection steps apply to your specific business area.",
+      task: "Choose one piece of hardware from a project. Describe the test that best supported your choice and a result that would make you revisit it.",
+      sources: [
+        "https://careers.uk.leonardo.com/gb/en/early-careers-frequently-asked-questions",
+      ],
     },
     {
       name: "MBDA",
@@ -945,9 +1014,10 @@ export const directory: Record<Sector, Employer[]> = {
       routes: ["graduate"],
       career: "systems",
       process:
-        "Trackr lists a graduate programme under aerospace and defence. Check the advertised discipline, work location and eligibility on the employer page before preparing for selection.",
+        "One UK graduate advert asks for mandatory answers, a CV and a one-page letter, then describes a Cappfinity skills assessment and an interview. Confirm the steps for the engineering discipline you choose.",
       task: "Brief a project lead on the difference between meeting a written requirement and meeting the end user’s actual need.",
       sources: [
+        "https://careers.qinetiq.com/job/Malvern-Human-Peformance-Graduate-UKD-2027-Engl/1466769233/",
         "https://app.the-trackr.com/programme/11mcrnhwnm/qinetiq-graduate-programme-2027",
       ],
     },
@@ -1126,6 +1196,10 @@ const magicCircle = new Set([
   "Slaughter and May",
 ]);
 const usFirms = new Set([
+  "Ropes & Gray",
+  "Akin",
+  "Paul Hastings",
+  "Covington & Burling",
   "Latham & Watkins",
   "Skadden",
   "Weil",

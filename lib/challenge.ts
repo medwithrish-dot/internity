@@ -1,6 +1,13 @@
 import type { Calculation } from "./mockItemsCore.ts";
 export function challenge(id: string, v: number): Calculation | undefined {
   switch (id) {
+    case "naval":
+      return [
+        "Marine energy comparison",
+        `A classroom model uses ${v} kW for two hours underway, then half that power for three hours surveying. Instruments add 6 kW throughout. With 80% conversion efficiency, how many kWh does the source supply?`,
+        (v * 3.5 + 30) / 0.8,
+        `Sum both operating modes and the continuous load before accounting for losses. (2 × ${v} + 3 × ${v} ÷ 2 + 5 × 6) ÷ 0.8`,
+      ];
     case "law":
       return [
         "Service cap",

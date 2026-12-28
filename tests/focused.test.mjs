@@ -17,7 +17,7 @@ test("every sector employer opens an existing path", () => {
 });
 test("each specialism leads to a lesson, an interview question and 100 focused sets", () => {
   const sector = careers.filter((c) => ["law", "engineering"].includes(c.role));
-  assert.equal(sector.length, 28);
+  assert.equal(sector.length, 29);
   for (const c of sector) {
     assert.ok(
       courses.some(
@@ -29,6 +29,10 @@ test("each specialism leads to a lesson, an interview question and 100 focused s
     assert.ok(byId("path-" + c.id + "-0")?.reference);
     for (let i = 1; i <= 100; i++) {
       const paper = focusedAssessment(c.role, i, c.id);
+      assert.equal(
+        new Set(paper.filter((q) => q.technical).map((q) => q.skill)).size,
+        4,
+      );
       assert.equal(new Set(paper.map((q) => q.prompt)).size, 12);
       const q = paper.find((q) => q.skill.includes(" · "));
       assert.ok(q?.technical && q.choices[q.answer], c.name);
@@ -51,6 +55,13 @@ test("mechanical warm-up ends with a combined drive, with rehearsal and a worked
   const career = careers.find((c) => c.id === "mechanical"),
     p = planAssessment(career, "JCB");
   assert.match(p[19].prompt, /coupling/);
+  for (const skill of [
+    "Loaded drive",
+    "Moment balance",
+    "Pulley ratios",
+    "Thermal expansion",
+  ])
+    assert.ok(p.some((q) => q.skill === skill));
   const x = Number(p[19].prompt.match(/\d+/)[0]);
   assert.ok(Math.abs(x * 3.06 - Number(p[19].choices[p[19].answer])) < 1e-6);
   assert.ok(assignments(career, "JCB", true)[3].debrief.length > 40);

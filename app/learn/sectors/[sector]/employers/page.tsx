@@ -185,7 +185,7 @@ export default async function Page({ params, searchParams }: Params) {
                   <PracticeLinks
                     employer={{
                       name: firm.name,
-                      career: suggestedId(sector, firm, tracks[0]),
+                      career: suggestedId(sector, firm, tracks[0], tag),
                     }}
                   />
                 </div>

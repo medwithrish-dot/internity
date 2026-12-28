@@ -1,6 +1,13 @@
 import type { Calculation } from "./mockItemsCore.ts";
 export function subjectProblem(id: string, v: number): Calculation {
   switch (id) {
+    case "naval":
+      return [
+        "Survey energy",
+        `A model launch uses ${v} kW for three hours of travel and 12 kW for two hours surveying. A separate 4 kW auxiliary load runs for all five hours. What is total energy in kWh?`,
+        v * 3 + 44,
+        `Add the three energy demands. 3 × ${v} + 2 × 12 + 5 × 4`,
+      ];
     case "banking-law":
       return [
         "Loan leverage",

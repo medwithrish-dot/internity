@@ -22,11 +22,11 @@ try {
     );
     console.log(path + " passed");
   }
-  await visit("/learn/sectors/law", /51 employers/);
+  await visit("/learn/sectors/law", /55 employers/);
   await main.getByRole("button", { name: "Magic Circle", exact: true }).click();
-  await main.getByText("5 of 51 employers", { exact: true }).waitFor();
+  await main.getByText("5 of 55 employers", { exact: true }).waitFor();
   await main.getByRole("button", { name: "US firms in London" }).click();
-  await main.getByText("20 of 51 employers", { exact: true }).waitFor();
+  await main.getByText("24 of 55 employers", { exact: true }).waitFor();
   await visit(
     "/plan?career=nuclear&company=Sellafield+Ltd&guide=1",
     /Sellafield Ltd recruitment process/,

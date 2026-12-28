@@ -1,3 +1,4 @@
+import { challenge } from "../../../lib/challenge.ts";
 import { specialisms } from "../../../lib/specialisms.ts";
 import { subjectProblem } from "../../../lib/subjectProblem.ts";
 import { lawCourses } from "./lawCourses.ts";
@@ -555,6 +556,8 @@ export const courses: Course[] = [
   ...specialisms.map((s, i): Course => {
     const [skill, example, n, working] = subjectProblem(s.id, 40);
     const [, task, a, method] = subjectProblem(s.id, 35);
+    const [topic, brief, result, explain] = challenge(s.id, 83)!;
+    const [, demo, answer, solution] = challenge(s.id, 65)!;
     const show = (x: number) => Number(x.toFixed(4)).toString();
     const select = (right: string, one: string, two: string, pos: number) => {
       const choices = [one, two];
@@ -591,21 +594,14 @@ export const courses: Course[] = [
             ". Keep the units in the question until the final step.",
         ),
         step(
-          "Present your evidence",
+          topic,
           s.project +
-            " Write down the decision, a competing option and the evidence that would make you switch.",
-          "An example CV bullet for a completed project\n" + s.example,
-          "Which follow-up gives an interviewer the best way to check your reasoning?",
-          select(
-            "Show the original inputs and how one changed assumption affects the result.",
-            "Repeat the result with extra decimal places.",
-            "List every tool used by the team.",
-            (i + 2) % 3,
-          ),
+            " In the exercise below, identify which quantities change together and which stay fixed. Explain your decision as if a colleague had to reproduce it.",
+          demo + "\n" + solution + " = " + show(answer),
+          brief,
+          select(show(result), show(result + 3), show(result - 2), (i + 2) % 3),
           (i + 2) % 3,
-          "Walk through a decision you actually made. " +
-            s.maths +
-            " Keep your example grounded in your own work.",
+          explain + " = " + show(result) + ".",
         ),
       ],
     };

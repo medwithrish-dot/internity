@@ -1,6 +1,12 @@
 import { specialisms } from "./specialisms.ts";
 import { subjectProblem } from "./subjectProblem.ts";
 const cases: Record<string, { exercise: string; debrief: string }> = {
+  naval: {
+    exercise:
+      "A proposed schedule cuts travel by half an hour but adds an hour of surveying. Does it reduce total energy? Account for the auxiliary load.",
+    debrief:
+      "Travel saves 16 kWh, surveying adds 12 kWh and the extra half hour of auxiliary demand adds 2 kWh. The saving is 2 kWh. Check whether the two schedules deliver the same survey coverage.",
+  },
   "banking-law": {
     exercise:
       "A lender excludes £4m of earnings. Compare the revised limit with a proposed £12m draw.",

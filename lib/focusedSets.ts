@@ -1,3 +1,4 @@
+import { subjectSkills } from "./subjectSkills.ts";
 import { assessmentSet } from "./mockQuestions.ts";
 import {
   interviewSet as genericInterview,
@@ -39,6 +40,11 @@ export function focusedAssessment(role: string, set: number, focus?: string) {
     skill: d.name + " · " + q.skill,
     explanation: d.name + " · " + q.explanation,
   };
+  const related = subjectSkills(role, d.id, r, "Case " + set);
+  const original = base.map((item) => item.skill);
+  const different = related.filter((item) => !original.includes(item.skill));
+  const follow = base.findIndex((item, i) => item.technical && i !== replace);
+  if (different.length) base[follow] = different[set % different.length];
   return base;
 }
 export function interviewSet(

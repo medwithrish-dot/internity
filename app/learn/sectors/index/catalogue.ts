@@ -111,7 +111,19 @@ export function matchTracks(f: Company, q: string, route: string, tag: string) {
       ),
   );
 }
-export function suggestedId(sector: Sector, entry: Company, t: Track) {
+export function suggestedId(
+  sector: Sector,
+  entry: Company,
+  t: Track,
+  selected?: string,
+) {
+  if (
+    sector === "engineering" &&
+    selected &&
+    t.disciplines?.split(" ").includes(selected) &&
+    selected !== "Generalist"
+  )
+    return selected === "Electronic" ? "electronics" : selected.toLowerCase();
   if (
     sector === "engineering" &&
     /nuclear|sellafield|rolls royce smr/i.test(entry.name)
@@ -124,7 +136,7 @@ export function suggestedId(sector: Sector, entry: Company, t: Track) {
   return area === "Electronic"
     ? "electronics"
     : area === "Naval"
-      ? "mechanical"
+      ? "naval"
       : (area?.toLowerCase() ?? "systems");
 }
 export const programme = (t: Track) =>

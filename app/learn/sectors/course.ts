@@ -186,6 +186,11 @@ export const courses: Record<Sector, Course> = {
     ],
     accounts: [
       [
+        "Preparing for a trainee scenario",
+        "At a virtual law fair, a participant described a Clyde & Co discussion about answering scenarios from a trainee’s perspective. Try saying what you would do, what you would check and when you would involve your supervisor.",
+        "https://www.linkedin.com/posts/yaroslava-ivaniuk_day-2-part-2-of-the-legal-cheek-spring-activity-7442541530831011840-oA65",
+      ],
+      [
         "Two seats at DLA Piper",
         "Mia Tillyard described corporate and property litigation seats, from due diligence reports to disclosure. Practise taking one document and writing two notes, one on deal risk and one on what it proves in a dispute.",
         "https://www.linkedin.com/posts/mia-jasmine-tillyard-476716287_following-an-enjoyable-summer-vacation-activity-7352751848493072385-jnom",
@@ -374,6 +379,11 @@ export const courses: Record<Sector, Course> = {
       ],
     ],
     accounts: [
+      [
+        "Working with contractors",
+        "A process engineering placement student at Boehringer Ingelheim described building confidence through contractor conversations and asking questions. Rehearse a handover that names what you know, what is missing and exactly who can help.",
+        "https://www.linkedin.com/posts/liyam-shevon-30331a288_on-friday-i-officially-completed-my-placement-activity-7375602334506332160--2sa",
+      ],
       [
         "Performance engineering in Derby",
         "Krish Shah described applying turbine models and using engineering drawings during a Rolls-Royce internship. For your own project, pair one model assumption with something you observed on a physical component. Explain where they diverged.",

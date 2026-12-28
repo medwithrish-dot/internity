@@ -1,3 +1,4 @@
+import { subjectSkills } from "./subjectSkills.ts";
 import { challenge } from "./challenge.ts";
 import { subjectFor } from "./specialisms.ts";
 import { subjectProblem } from "./subjectProblem.ts";
@@ -641,7 +642,10 @@ export function planAssessment(
       technical: true,
     };
   });
-  const technical: MockQuestion[] = [...special];
+  const technical: MockQuestion[] = [
+    ...special,
+    ...subjectSkills(career.role, career.id, r, "Woodbank"),
+  ];
   for (let offset = 0; technical.length < 12; offset++) {
     const paper =
       offset === 0 ? base : assessmentSet(career.role, first + offset);

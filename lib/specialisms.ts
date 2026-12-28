@@ -226,7 +226,8 @@ export const specialisms: Specialism[] = [
     role: "law",
     firms: ["Weil", "Kirkland & Ellis", "Milbank"],
     focus: "liquidity and creditor scenarios",
-    purpose: "Compare refinancing, a sale and a negotiated delay for a company facing a cash shortfall.",
+    purpose:
+      "Compare refinancing, a sale and a negotiated delay for a company facing a cash shortfall.",
     routine:
       "Update a short cash forecast, reconcile creditor claims and summarise what each group needs before agreeing a change.",
     maths:
@@ -372,7 +373,8 @@ export const specialisms: Specialism[] = [
     role: "engineering",
     firms: ["Dyson", "Cambridge Consultants", "Siemens", "Bosch"],
     focus: "feedback, timing and test design",
-    purpose: "Make a machine respond consistently when sensor readings lag or its operating conditions change.",
+    purpose:
+      "Make a machine respond consistently when sensor readings lag or its operating conditions change.",
     routine:
       "Replay sensor logs, compare the requested and measured position, then isolate a change in a simulated control loop.",
     maths:
@@ -533,6 +535,35 @@ export const specialisms: Specialism[] = [
     errors: [
       "Speed up the same station again",
       "Count all unfinished stock as output",
+    ],
+  },
+  {
+    id: "naval",
+    name: "Naval architecture & marine engineering",
+    peer: "mechanical",
+    role: "engineering",
+    firms: ["BMT", "Babcock", "Rolls-Royce", "Subsea7"],
+    focus: "marine power demand and operating profiles",
+    purpose:
+      "Compare vessel concepts against the jobs they must do, the available space and energy, and time in port.",
+    routine:
+      "Review an operating profile, reconcile supplier figures with a mass budget and compare model predictions with recorded trials.",
+    maths:
+      "Integrate power over each operating phase to obtain energy. Check whether auxiliary loads are already included in the stated total.",
+    fit: "You work across machinery, structures and operations. A change that improves one part of a vessel can complicate another.",
+    project:
+      "Build a spreadsheet for a fictional harbour survey launch and compare two survey schedules with identical travel time.",
+    example:
+      "Modelled two operating schedules for a student vessel concept and traced a 12% underestimate of energy use to an omitted auxiliary load.",
+    story:
+      "Tell me about a time you had to change a design because of how someone planned to use it. What did you test?",
+    question:
+      "A supplier quotes a daily energy figure for a vessel with a different operating schedule. What would you ask for?",
+    solution:
+      "Request time and power for each operating mode and check auxiliary loads. Recalculate against the intended profile before comparing totals.",
+    errors: [
+      "Divide both totals by the vessel length",
+      "Compare the highest instantaneous power alone",
     ],
   },
 ];
