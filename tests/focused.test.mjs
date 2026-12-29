@@ -51,10 +51,13 @@ test("each specialism leads to a lesson, an interview question and 100 focused s
     }
   }
 });
-test("mechanical warm-up ends with a combined drive, with rehearsal and a worked case", () => {
+test("mechanical bank includes a combined drive, with rehearsal and a worked case", () => {
   const career = careers.find((c) => c.id === "mechanical"),
-    p = planAssessment(career, "JCB");
-  assert.match(p[19].prompt, /coupling/);
+    p = Array.from({ length: 60 }, (_, i) =>
+      planAssessment(career, "JCB", i + 1),
+    ).flat();
+  const drum = p.find((q) => q.skill === "Drum acceleration");
+  assert.match(drum.prompt, /coupling/);
   for (const skill of [
     "Loaded drive",
     "Moment balance",
@@ -62,12 +65,12 @@ test("mechanical warm-up ends with a combined drive, with rehearsal and a worked
     "Thermal expansion",
   ])
     assert.ok(p.some((q) => q.skill === skill));
-  const m = Number(p[19].prompt.match(/\d+/)[0]),
-    inertia = Number(p[19].prompt.match(/inertia ([\d.]+)/)[1]);
+  const m = Number(drum.prompt.match(/\d+/)[0]),
+    inertia = Number(drum.prompt.match(/inertia ([\d.]+)/)[1]);
   assert.ok(
     Math.abs(
       (0.2 * 1.06 * m) / (inertia + 0.04 * m) -
-        Number(p[19].choices[p[19].answer]),
+        Number(drum.choices[drum.answer]),
     ) < 0.0001,
   );
   assert.ok(assignments(career, "JCB", true)[3].debrief.length > 40);

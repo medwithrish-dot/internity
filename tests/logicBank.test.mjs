@@ -60,10 +60,10 @@ test("changing seed draws new papers and retains engineering progression", () =>
       assert.equal(new Set(paper.map((q) => q.prompt)).size, 20);
       if (career.role === "engineering")
         assert.deepEqual(
-          ["Very easy", "Easy", "Medium", "Hard", "Very hard"].map(
+          ["Easy", "Medium", "Hard", "Very hard"].map(
             (d) => paper.filter((q) => q.difficulty === d).length,
           ),
-          [2, 4, 8, 4, 2],
+          [4, 10, 4, 2],
         );
     }
   }

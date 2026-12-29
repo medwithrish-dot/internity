@@ -7,26 +7,53 @@ test("engineering warm-ups require two steps and interpolate in both directions"
   const skills = new Set(),
     slopes = new Set();
   for (let seed = 1; seed <= 80; seed++) {
-    const [q, g] = planAssessment(findCareer("mechanical"), "", seed);
-    const [a, b, c, d] = q.prompt.match(/\d+/g).map(Number);
-    const answer = {
-      "Material yield": b / (1 - a / 100) / c,
-      "Return journey": (2 * a) / (a / b + a / c + d),
-      "Bracing length": Math.hypot(a, b) + 2 * c,
-      "Gear train": (a * c * 1.5) / b,
-      "Load distribution": ((c * (a + b)) / (b - a)) * 1.25,
-    }[q.skill];
-    assert.equal(Number(q.choices[q.answer]), answer);
-    skills.add(q.skill);
-    const [[x, y], [u, v]] = g.table.slice(1).map((row) => row.map(Number));
-    const target = Number(g.prompt.match(/\d+/)[0]);
-    assert.equal(
-      Number(g.choices[g.answer]),
-      y + ((v - y) * (target - x)) / (u - x),
+    const paper = planAssessment(findCareer("mechanical"), "Dyson", seed);
+    const opening = paper.slice(0, 4);
+    assert.ok(
+      opening.some((q) =>
+        [
+          "Battery endurance",
+          "Sampling interval",
+          "Reading a gauge",
+          "Gear train",
+          "Return journey",
+        ].includes(q.skill),
+      ),
     );
-    slopes.add(Math.sign(v - y));
+    for (const q of opening) {
+      skills.add(q.skill);
+      if (q.skill === "Reading a gauge") {
+        const g = q;
+        const [[x, y], [u, v]] = g.table.slice(1).map((row) => row.map(Number));
+        const target = Number(g.prompt.match(/\d+/)[0]);
+        assert.equal(
+          Number(g.choices[g.answer]),
+          y + ((v - y) * (target - x)) / (u - x),
+        );
+        slopes.add(Math.sign(v - y));
+        continue;
+      }
+      const [a, b, c, d] = q.prompt.match(/\d+/g).map(Number);
+      const answer = {
+        "Battery endurance": (a * (1 - b / 100) * 60) / c,
+        "Sampling interval": (b * 1000 - c) / a,
+        "Heat recovery": a * (1 - b / 100) * 500,
+        "Scaled drawing": (b * b * c * d) / 10000,
+        "Production target": (a / b) * (1 + c / 100) * d,
+        "Process loss": c / ((1 - a / 100) * (1 - b / 100)),
+        "Material yield": b / (1 - a / 100) / c,
+        "Return journey": (2 * a) / (a / b + a / c + d),
+        "Bracing length": Math.hypot(a, b) + 2 * c,
+        "Gear train": (a * c * 1.5) / b,
+        "Load distribution": ((c * (a + b)) / (b - a)) * 1.25,
+      }[q.skill];
+      assert.ok(
+        Math.abs(Number(q.choices[q.answer]) - answer) < 0.0001,
+        q.prompt,
+      );
+    }
   }
-  assert.equal(skills.size, 5);
+  assert.equal(skills.size, 12);
   assert.equal(slopes.size, 2);
 });
 test("law and engineering starters include four independently checked specialist calculations", () => {
@@ -110,11 +137,17 @@ test("law and engineering starters include four independently checked specialist
       : "engineering";
     for (let seed = 0; seed < 8; seed++) {
       const paper = planAssessment({ id, role }, "Example " + seed);
+      const bank =
+        role === "law"
+          ? paper
+          : Array.from({ length: 60 }, (_, i) =>
+              planAssessment({ id, role }, "Example " + seed, i + 1),
+            ).flat();
       assert.equal(paper.length, 20);
       assert.equal(paper.filter((q) => q.technical).length, 12);
       if (role === "law") assert.equal(paper[0].skill, Object.keys(answers)[0]);
       for (const [skill, calc] of Object.entries(answers)) {
-        const q = paper.find((item) => item.skill === skill);
+        const q = bank.find((item) => item.skill === skill);
         assert.ok(q?.technical, skill);
         const values = q.prompt.match(/\d+/g).map(Number);
         assert.equal(Number(q.choices[q.answer]), calc(values), q.prompt);
@@ -132,15 +165,18 @@ test("each career and company gives a reproducible 20-question paper with worked
       assert.equal(new Set(paper.map((q) => q.prompt)).size, 20);
       assert.equal(paper.filter((q) => q.technical).length, 12);
       assert.ok(paper[0].technical);
-      assert.equal(paper[0].difficulty, "Very easy");
+      assert.equal(
+        paper[0].difficulty,
+        career.role === "engineering" ? "Easy" : "Very easy",
+      );
       if (career.role === "engineering") {
         assert.deepEqual(
           paper.map((q) => q.difficulty),
-          ["Very easy", "Easy", "Medium", "Hard", "Very hard"].flatMap((d, i) =>
-            Array([2, 4, 8, 4, 2][i]).fill(d),
+          ["Easy", "Medium", "Hard", "Very hard"].flatMap((d, i) =>
+            Array([4, 10, 4, 2][i]).fill(d),
           ),
         );
-        assert.equal(paper[1].skill, "Reading a gauge");
+        assert.equal(new Set(paper.slice(0, 4).map((q) => q.skill)).size, 4);
       } else
         assert.ok(
           paper

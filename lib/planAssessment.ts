@@ -1,3 +1,5 @@
+import { networkPuzzle } from "./networkPuzzles.ts";
+import { engineeringDraw } from "./engineeringDraw.ts";
 import { branchCases } from "./branchTasks.ts";
 import { subjectSkills } from "./subjectSkills.ts";
 import { puzzle } from "./logicPuzzles.ts";
@@ -793,9 +795,86 @@ export function planAssessment(
           " × 5 ÷ 4",
         [8 * x, 6 * x, 12 * x],
       ],
+      [
+        "Battery endurance",
+        "A " +
+          5 * x +
+          " Wh battery keeps 20% in reserve. For how many minutes can it supply a constant 12 W before reaching the reserve?",
+        20 * x,
+        "Usable energy is " +
+          4 * x +
+          " Wh. Divide by 12 W for hours and multiply by 60 for minutes. " +
+          4 * x +
+          " × 5",
+      ],
+      [
+        "Sampling interval",
+        "A sensor records every " +
+          5 * y +
+          " ms. A test runs for " +
+          x * y +
+          " seconds, including a " +
+          y +
+          "00 ms pause. How many full recording intervals are active?",
+        200 * x - 20,
+        "Convert seconds to milliseconds and remove the pause. Divide " +
+          (1000 * x - 100) * y +
+          " by " +
+          5 * y,
+      ],
+      [
+        "Heat recovery",
+        "A heater supplies " +
+          5 * x +
+          " kJ. It loses 20% before the rest is shared equally by two tanks. How many joules reach each tank?",
+        2000 * x,
+        "Keep four fifths, divide by two and multiply by 1,000. " +
+          4 * x +
+          " × 500",
+      ],
+      [
+        "Scaled drawing",
+        "On a plan at scale 1:" +
+          10 * y +
+          ", a panel measures " +
+          x +
+          " cm by 10 cm. What is its real area in square metres?",
+        (x * y * y) / 10,
+        "The actual sides in metres are " +
+          (x * y) / 10 +
+          " and " +
+          y +
+          ". Multiply " +
+          (x * y) / 10 +
+          " × " +
+          y,
+      ],
+      [
+        "Process loss",
+        "A batch loses 25% of its mass in drying and 20% of the remaining mass in cutting. It ends at " +
+          3 * x +
+          " kg. Find its starting mass in kg.",
+        5 * x,
+        "The two retained fractions multiply to 3/5. Divide the final mass by three and multiply by five. " +
+          x +
+          " × 5",
+      ],
+      [
+        "Production target",
+        "A line completes " +
+          3 * x +
+          " units in 15 minutes. Speed rises by 25%. How many units can it now complete in 20 minutes at a steady rate?",
+        5 * x,
+        "At the old rate it would make " +
+          4 * x +
+          " units in 20 minutes. Multiply by 5/4. " +
+          4 * x +
+          " × 5 ÷ 4",
+      ],
     ];
-    const warm = shuffle(starters, r)
-      .slice(0, 1)
+    const { allowed, take } = engineeringDraw(career.id, company, r);
+    const warm = starters
+      .filter((item) => allowed.has(item[0]))
       .map((c) => {
         const q = calc(r, c),
           choices = shuffle(q.choices, r);
@@ -806,8 +885,7 @@ export function planAssessment(
           answer: choices.indexOf(q.choices[q.answer]),
         };
       });
-    // Preserve the four specialist tasks and the core discipline questions.
-    const core = technical.slice(0, 8);
+
     const low = 5 * x + 40,
       span = 8 * y,
       start = x + 2,
@@ -846,34 +924,42 @@ export function planAssessment(
     const options = shuffle(reading.choices, r);
     warm.push({
       ...reading,
-      technical: false,
+      technical: true,
       choices: options,
       answer: options.indexOf(reading.choices[reading.answer]),
     });
-    const reasoning = mixed.slice();
-    const replace = reasoning.findIndex((q) => q.skill === "Inductive logic");
-    reasoning.splice(
-      replace < 0
-        ? reasoning.findIndex(
-            (q) => !["Communication", "Workplace judgement"].includes(q.skill),
-          )
-        : replace,
-      1,
+    const opening = take(warm, 4, "Easy");
+    const finals = take(finish, 2, "Very hard");
+    const core = ranked(
+      technical.filter(
+        (q) =>
+          ![...opening, ...finals, ...mixed].some((t) => t.skill === q.skill),
+      ),
     );
-    const middle = ranked([...core, ...reasoning]);
-    return [...warm, ...middle, ...finish].map((q, i) => ({
-      ...q,
-      difficulty:
-        i < 2
-          ? "Very easy"
-          : i < 6
-            ? "Easy"
-            : i < 14
-              ? "Medium"
-              : i < 18
-                ? "Hard"
-                : "Very hard",
-    }));
+    const reasoning = ranked(
+      mixed.filter((q) => q.skill !== "Inductive logic"),
+    );
+    const extra = { ...networkPuzzle(r(0, 9), r(0, 499)), technical: false };
+    const hard = take(core.slice(-5), 2, "Hard");
+    const medium = take(
+      core.slice(0, Math.max(7, core.length - 3)),
+      4,
+      "Medium",
+    );
+    const band = (tech: MockQuestion[], items: MockQuestion[]) =>
+      shuffle(
+        [
+          ...tech,
+          ...items.map((q) => ({ ...q, difficulty: tech[0].difficulty })),
+        ],
+        r,
+      );
+    return [
+      ...opening,
+      ...band(medium, reasoning.slice(0, 6)),
+      ...band(hard, [...reasoning.slice(6), extra]),
+      ...finals,
+    ];
   }
   const ordered = ranked(rest),
     reasoning = ranked(mixed);

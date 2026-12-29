@@ -10,7 +10,7 @@ Checked 29 December 2026. Ticks indicate implemented features. Live checks and l
 - [ ] Check every employer, office and scheme against its latest application form. Directory entries and original practice cases do not establish what a firm currently asks.
 
 ## Assessments and study
-- [x] Starter papers have 20 questions, worked answers and fresh draws. Engineering progression uses 2 very easy, 4 easy, 8 medium, 4 hard and 2 very hard. Random draws can overlap.
+- [x] Starter papers have 20 questions, worked answers and fresh draws. Engineering progression uses 4 easy, 10 medium, 4 hard and 2 very hard. Random draws can overlap.
 - [x] Premium practice totals 10,260 prompts. There are 5,000 technical drills and 5,260 mathematical logic problems. These include generated variants. One set contains ten questions. See lib/drillCount.ts and tests/logicBank.test.mjs.
 - [x] The latest 500 sets vary routes, instructions, switches, approval dependencies, force balances, returns, allocations, reserves, probabilities and geometry. Focused mocks rotate in a new family every third paper. Set selection shows 30 links at a time. Questions are generated on demand.
 - [x] Tables, grid diagrams, lever directions, calculator guidance and illustrated answer review where relevant. See app/mocks/Visual.tsx and Assessment.tsx.

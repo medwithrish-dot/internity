@@ -62,12 +62,13 @@ export function stretch(
         21.2 / (k + 2),
         `Output torque is ${v} × 4 × 0.85 × 0.9 = 3.06m, where m is the mass. Subtract gravity’s torque 0.2mg = 2m. The total inertia about the axle is I + mr² = ${(k + 2) / 100}m, including the moving load. Angular acceleration is 1.06/${(k + 2) / 100}. Multiply by 0.2 for linear acceleration`,
       ];
-      return [focus, mass, drive];
+      return [focus, mass, drive, orbit, thermal, reliability, power];
     }
     return [
       focus,
-      digital ? reliability : process ? thermal : orbit,
-      digital ? power : mass,
+      reliability,
+      thermal,
+      ...(digital ? [power] : process ? [mass] : [mass, orbit]),
     ];
   }
   if (role === "law" && focus)

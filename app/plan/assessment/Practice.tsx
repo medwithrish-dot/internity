@@ -195,7 +195,7 @@ export default function Practice({
         <p className={s.note}>
           <strong>
             {engineering
-              ? "2 Very easy → 4 Easy → 8 Medium → 4 Hard → 2 Very hard"
+              ? "4 Easy → 10 Medium → 4 Hard → 2 Very hard"
               : "Very easy → Easy → Medium → Challenging → Hard → Stretch"}
           </strong>
           <br />
@@ -237,15 +237,21 @@ export default function Practice({
             fail(false);
             try {
               const key = "internity.lastOpener." + career;
-              let last = items[0]?.prompt ?? "";
+              let last =
+                (engineering ? items[0]?.skill : items[0]?.prompt) ?? "";
               try {
-                last = sessionStorage.getItem(key) ?? last;
+                last =
+                  (engineering ? localStorage : sessionStorage).getItem(key) ??
+                  last;
               } catch {
                 /* Storage is optional. */
               }
               const fresh = await newPaper(career, company, last);
               try {
-                sessionStorage.setItem(key, fresh[0].prompt);
+                (engineering ? localStorage : sessionStorage).setItem(
+                  key,
+                  engineering ? fresh[0].skill : fresh[0].prompt,
+                );
               } catch {
                 /* Practice still works. */
               }

@@ -36,7 +36,7 @@ try {
   );
   await visit(
     "/plan/assessment?career=mechanical",
-    /2 Very easy → 4 Easy → 8 Medium/,
+    /4 Easy → 10 Medium → 4 Hard → 2 Very hard/,
   );
   await main.getByLabel("Untimed", { exact: true }).check();
   await main.getByRole("button", { name: "Start assessment" }).click();
