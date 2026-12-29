@@ -1,3 +1,4 @@
+import { writingProfile } from "@/lib/firmWriting";
 import Link from "next/link";
 import { findCareer, cleanCompany, planQuery } from "@/lib/careerPaths";
 import { viewer } from "@/lib/store";
@@ -22,6 +23,7 @@ export default async function LawPage({
     query = planQuery(career.id, company);
   const firm = company ? guideFor("law", company) : undefined;
   const { premium, user } = await viewer();
+  const profile = writingProfile(company);
   const briefs = lawBriefs(career, company, premium);
   const start = briefs.find((b) => b.id === p.task)?.id ?? briefs[0].id;
   return (
@@ -46,6 +48,35 @@ export default async function LawPage({
           question.
         </p>
       </div>
+      {profile && (
+        <section className="panel stack">
+          <h2>Preparing for {profile.name}</h2>
+          <p>
+            {profile.guide}{" "}
+            <a
+              className="link"
+              href={profile.url}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Read the recruitment guidance ↗
+            </a>
+          </p>
+          <p>
+            Original Premium practice covers “{profile.title}”, a change of
+            facts and a two-client handover in {career.name.toLowerCase()}. The
+            cases and time limits are Internity’s own.
+          </p>
+          {premium && (
+            <Link
+              className="link"
+              href={"/plan/law" + query + "&task=firm-case"}
+            >
+              Open the case →
+            </Link>
+          )}
+        </section>
+      )}
       <details className={s.help}>
         <summary>What should I research before writing?</summary>
         <p>

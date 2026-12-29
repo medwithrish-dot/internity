@@ -1,3 +1,4 @@
+import { firmTasks } from "./firmWriting.ts";
 import type { Career } from "./careerPaths.ts";
 const letters: Record<string, [string, string]> = {
   law: [
@@ -220,6 +221,7 @@ export function lawBriefs(
   if (!premium) return basic;
   return [
     ...basic,
+    ...firmTasks(company, area, scenario, reference),
     {
       id: "seat",
       group: motivation,

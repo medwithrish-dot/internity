@@ -1,3 +1,4 @@
+import { profiles, writingProfile } from "../lib/firmWriting.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { careers } from "../lib/careerPaths.ts";
@@ -36,6 +37,21 @@ test("Law writing exercises are separate from video quotas and track the chosen 
       ),
     );
     letters.add(basic[5].prompt);
+    for (const profile of profiles) {
+      const paid = lawBriefs(c, profile.name, true);
+      assert.equal(new Set(paid.map((b) => b.id)).size, 16);
+      assert.equal(lawBriefs(c, profile.name, false).length, 7);
+      assert.ok(
+        paid
+          .find((b) => b.id === "firm-case")
+          .prompt.includes(c.name.toLowerCase()),
+      );
+      assert.equal(
+        paid.find((b) => b.id === "firm-handover").evidence.length,
+        2,
+      );
+    }
+    assert.equal(writingProfile("Slaughter & May").name, "Slaughter and May");
     assert.equal(all.find((t) => t.id === "board").minutes, 60);
     assert.equal(all.find((t) => t.id === "panel").minutes, 20);
     for (const [, link] of assignments(c, company, true)
