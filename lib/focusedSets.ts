@@ -1,6 +1,7 @@
 import { branchCases } from "./branchTasks.ts";
 import { branchFor } from "./branches.ts";
 import { subjectSkills } from "./subjectSkills.ts";
+import { networkPuzzle } from "./networkPuzzles.ts";
 import { puzzle } from "./logicPuzzles.ts";
 import { assessmentSet } from "./mockQuestions.ts";
 import {
@@ -33,7 +34,11 @@ export function focusedAssessment(role: string, set: number, focus?: string) {
   const slot = base.findIndex(
     (q) => q.skill === (set % 2 ? "Inductive logic" : "Deductive logic"),
   );
-  if (slot >= 0) base[slot] = puzzle((set * 7) % 20, 100 + set);
+  if (slot >= 0)
+    base[slot] =
+      set % 3 === 0
+        ? networkPuzzle(Math.floor(set / 3) % 10, 500 + set)
+        : puzzle((set * 7) % 20, 100 + set);
   const branch = branchFor(focus);
   if (branch && branch.role === role) {
     const random = randomFor(branch.id + "/paper", set);

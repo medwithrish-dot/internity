@@ -132,11 +132,14 @@ const cases: Parameters<typeof option>[] = [
     ],
   ],
 ];
-export const logicSets = 26;
+import { challengeSheet } from "./networkPuzzles.ts";
+import { logicSets } from "./drillCount.ts";
+export { logicSets };
 export const logicName = "Mathematical logic";
 export function logicSheet(set: number) {
   if (!Number.isInteger(set) || set < 1 || set > logicSets)
     throw new RangeError("Invalid logic set");
+  if (set > 26) return challengeSheet(set - 27);
   if (set === 1) return cases.map((args, i) => mix(option(...args), i));
   const offset = (set - 2) * 10;
   return Array.from({ length: 10 }, (_, i) =>

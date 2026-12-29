@@ -6,3 +6,6 @@ export const drillCount = (Object.keys(fields) as Field[]).reduce(
   (n, f) => n + sheetCount(f) * drillSize,
   0,
 );
+
+export const logicSets = 526;
+export const practiceCount = drillCount + logicSets * drillSize;

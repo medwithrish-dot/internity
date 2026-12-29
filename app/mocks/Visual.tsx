@@ -78,6 +78,55 @@ function Flow({ steps }: { steps: string[] }) {
   );
 }
 export default function Visual({ q }: { q: MockQuestion }) {
+  if (q.grid) {
+    const w = q.grid[0].length,
+      size = w > 8 ? 26 : 40;
+    return (
+      <svg
+        className={s.picture}
+        viewBox={`0 0 ${(w + 1) * size} ${(q.grid.length + 1) * size}`}
+        role="img"
+        aria-label={q.grid.join(" / ")}
+      >
+        {Array.from({ length: w }, (_, i) => (
+          <text
+            key={i}
+            x={(i + 1.5) * size}
+            y={size * 0.7}
+            fontSize={13}
+            textAnchor="middle"
+          >
+            {i + 1}
+          </text>
+        ))}
+        {q.grid.map((row, y) => (
+          <g key={y} transform={`translate(0 ${(y + 1) * size})`}>
+            <text x={size / 2} y={size * 0.65} textAnchor="middle">
+              {"ABCD"[y]}
+            </text>
+            {[...row].map((c, x) => (
+              <g key={x} transform={`translate(${size * (x + 1)} 0)`}>
+                <rect
+                  width={size - 2}
+                  height={size - 2}
+                  rx="4"
+                  fill={"■✓1+ST".includes(c) ? "#224cc6" : "#e1eaff"}
+                />
+                <text
+                  x={size / 2 - 1}
+                  y={size * 0.66}
+                  fill={"■✓1+ST".includes(c) ? "white" : "#13264b"}
+                  textAnchor="middle"
+                >
+                  {c}
+                </text>
+              </g>
+            ))}
+          </g>
+        ))}
+      </svg>
+    );
+  }
   const skill = q.skill.split(" · ").at(-1);
   const [a, b, c, d, e] = q.prompt.match(/\d+(?:\.\d+)?/g) ?? [];
   switch (skill) {

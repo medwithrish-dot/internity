@@ -34,10 +34,12 @@ export default async function Page({
           <span className="eyebrow">Premium · Technical practice</span>
           <h1>Ten questions at a time</h1>
           <p>
-            {drillCount.toLocaleString("en-GB")} exercises across{" "}
-            {Object.keys(fields).length} tracks, including number variations.
-            Each set covers ten different skills. Review every answer and retry
-            the ones you missed.
+            {(drillCount + logicSets * 10).toLocaleString("en-GB")} practice
+            questions. {drillCount.toLocaleString("en-GB")} technical exercises
+            across {Object.keys(fields).length} tracks, including number
+            variations. The other {(logicSets * 10).toLocaleString("en-GB")} are
+            logic puzzles. Each set covers ten different skills. Review every
+            answer and retry the ones you missed.
           </p>
         </div>
         <Link className="link" href="/practice/drills?role=logic">

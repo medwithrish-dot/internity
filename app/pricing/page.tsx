@@ -14,7 +14,7 @@ import { sessionLimitsEnabled } from "@/lib/sessionPolicy";
 import { viewer, local, storageReady } from "@/lib/store";
 import { games, freeGames } from "@/lib/games";
 import { monthlyPrice } from "@/lib/plans";
-import { drillCount } from "@/lib/drillCount";
+import { practiceCount } from "@/lib/drillCount";
 import { bank } from "@/lib/bank";
 import UpgradeButton from "@/components/UpgradeButton";
 import RedeemPremium from "@/components/RedeemPremium";
@@ -154,8 +154,8 @@ export default async function Page() {
           <List
             items={[
               "Everything in Free, plus",
-              drillCount.toLocaleString("en-GB") +
-                " extra technical exercises, including number variations",
+              practiceCount.toLocaleString("en-GB") +
+                " technical and logic questions, including number variations",
               "Guided applications and 100 mock sets per career track",
               "Interview coaching and a worked assessment centre case",
               "All 45 Python challenges and 8 practice tasks with mock tests",

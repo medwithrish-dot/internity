@@ -18,7 +18,7 @@ import CareerPicker from "@/components/CareerPicker";
 import { careers, cleanCompany, findCareer } from "@/lib/careerPaths";
 import s from "./home.module.css";
 import { games } from "@/lib/games";
-import { drillCount } from "@/lib/drillCount";
+import { practiceCount } from "@/lib/drillCount";
 
 const tools = [
   ["Try a free mock", "/mocks", Timer],
@@ -174,8 +174,9 @@ export default async function Home({
             <p>
               Keep missing probability questions? Target them with a fresh mock.
               Premium gives you unlimited practice,{" "}
-              {drillCount.toLocaleString("en-GB")} technical exercises including
-              number variations, and 100 mock sets per track.
+              {practiceCount.toLocaleString("en-GB")} technical and logic
+              questions including number variations, and 100 mock sets per
+              track.
             </p>
             <p>
               Work through five-question video interviews and assessment centre

@@ -134,20 +134,62 @@ export default function Sheet({
         <p>
           Your best full-set scores on this browser. Retries are for practice.
         </p>
+        {count > 30 && (
+          <div className="row">
+            {sheet > 30 && (
+              <Link
+                className="link"
+                href={link(Math.floor((sheet - 1) / 30) * 30)}
+              >
+                ← Previous sets
+              </Link>
+            )}
+            <label>
+              Jump to set{" "}
+              <select
+                value={Math.floor((sheet - 1) / 30)}
+                onChange={(e) =>
+                  window.location.assign(link(1 + Number(e.target.value) * 30))
+                }
+              >
+                {Array.from({ length: Math.ceil(count / 30) }, (_, i) => (
+                  <option key={i} value={i}>
+                    {i * 30 + 1}–{Math.min(count, i * 30 + 30)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            {Math.ceil(sheet / 30) * 30 < count && (
+              <Link
+                className="link"
+                href={link(Math.ceil(sheet / 30) * 30 + 1)}
+              >
+                More sets →
+              </Link>
+            )}
+          </div>
+        )}
         <div className={s.grid}>
-          {Array.from({ length: count }, (_, i) => i + 1).map((n) => (
-            <Link
-              key={n}
-              aria-current={n === sheet ? "page" : undefined}
-              prefetch={false}
-              href={link(n)}
-            >
-              Set {n}
-              <small>
-                {typeof scores[n] === "number" ? scores[n] + "/100" : "Untried"}
-              </small>
-            </Link>
-          ))}
+          {Array.from({ length: count }, (_, i) => i + 1)
+            .slice(
+              Math.floor((sheet - 1) / 30) * 30,
+              Math.ceil(sheet / 30) * 30,
+            )
+            .map((n) => (
+              <Link
+                key={n}
+                aria-current={n === sheet ? "page" : undefined}
+                prefetch={false}
+                href={link(n)}
+              >
+                Set {n}
+                <small>
+                  {typeof scores[n] === "number"
+                    ? scores[n] + "/100"
+                    : "Untried"}
+                </small>
+              </Link>
+            ))}
         </div>
       </section>
     </>
