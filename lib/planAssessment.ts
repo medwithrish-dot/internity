@@ -695,34 +695,103 @@ export function planAssessment(
       y = r(2, 6);
     const starters: Calculation[] = [
       [
-        "Length conversion",
-        `A bracket is ${x * 10} cm long. Each centimetre is 10 mm. How long is it in mm?`,
-        x * 100,
-        `Multiply centimetres by 10. ${x * 10} × 10`,
-      ],
-      [
-        "Constant speed",
-        `A belt moves ${x} metres each second. How far does it move in ${y} seconds, in metres?`,
-        x * y,
-        `Multiply the distance per second by the duration. ${x} × ${y}`,
-      ],
-      [
-        "Battery count",
-        `Each test rig needs ${y} cells. How many cells do ${x} identical rigs need?`,
-        x * y,
-        `Multiply cells per rig by rigs. ${y} × ${x}`,
-      ],
-      [
-        "Mass conversion",
-        `A sample weighs ${x} kg. Each kilogram is 1,000 g. What is its mass in grams?`,
-        x * 1000,
-        `Multiply kilograms by 1,000. ${x} × 1,000`,
-      ],
-      [
-        "Shared load",
-        `A load of ${x * y} N is shared equally across ${y} supports. How many newtons does each support carry?`,
+        "Material yield",
+        "After machining removes 20% of a metal blank, the finished part weighs " +
+          4 * x +
+          " g. The metal has a density of 5 g/cm³. What was the original volume in cm³?",
         x,
-        `Divide the total load by the number of supports. ${x * y} ÷ ${y}`,
+        "The remaining mass represents four fifths. The original mass was " +
+          4 * x +
+          " × 5 ÷ 4 = " +
+          5 * x +
+          " g. Divide by the density. " +
+          5 * x +
+          " ÷ 5",
+        [(4 * x) / 5, 5 * x, (6 * x) / 5],
+      ],
+      [
+        "Return journey",
+        "A robot travels " +
+          2 * x * y +
+          " m at " +
+          y +
+          " m/s and returns the same distance at " +
+          2 * y +
+          " m/s. It stops for " +
+          x +
+          " seconds before returning. What is its average speed in m/s over the whole trip, including the stop?",
+        y,
+        "The two legs take " +
+          2 * x +
+          " s and " +
+          x +
+          " s. Including the stop gives " +
+          4 * x +
+          " s. Divide total distance by elapsed time. " +
+          4 * x * y +
+          " ÷ " +
+          4 * x,
+        [(4 * y) / 3, 1.5 * y, y / 2],
+      ],
+      [
+        "Bracing length",
+        "A rectangular frame is " +
+          3 * x +
+          " cm wide and " +
+          4 * x +
+          " cm high. A diagonal brace needs an extra " +
+          y +
+          " cm beyond each corner for fixing. How long should the brace be in cm?",
+        5 * x + 2 * y,
+        "The frame sides are 3 and 4 times " +
+          x +
+          ". By Pythagoras the diagonal is 5 × " +
+          x +
+          " = " +
+          5 * x +
+          " cm. Add both tabs. " +
+          5 * x +
+          " + 2 × " +
+          y,
+        [5 * x, 5 * x + y, 7 * x + 2 * y],
+      ],
+      [
+        "Gear train",
+        "A " +
+          2 * x +
+          "-tooth gear drives a " +
+          5 * x +
+          "-tooth gear. The driver turns at " +
+          30 * y +
+          " rpm. How many full turns does the driven gear make in 90 seconds?",
+        18 * y,
+        "Each driver turn moves " +
+          2 * x +
+          " teeth. The output speed is " +
+          30 * y +
+          " × 2/5 = " +
+          12 * y +
+          " rpm. Convert 90 seconds to 1.5 minutes. " +
+          12 * y +
+          " × 1.5",
+        [12 * y, 45 * y, 8 * y],
+      ],
+      [
+        "Load distribution",
+        "Two supports share a load in the ratio 3 to 5. The more heavily loaded support carries " +
+          2 * x +
+          " N more than the other. If the total load increases by 25%, what is the new total in N?",
+        10 * x,
+        "The difference of two shares is " +
+          2 * x +
+          " N, so each share is " +
+          x +
+          " N. Eight shares give " +
+          8 * x +
+          " N. Multiply by five quarters. " +
+          8 * x +
+          " × 5 ÷ 4",
+        [8 * x, 6 * x, 12 * x],
       ],
     ];
     const warm = shuffle(starters, r)
@@ -739,18 +808,39 @@ export function planAssessment(
       });
     // Preserve the four specialist tasks and the core discipline questions.
     const core = technical.slice(0, 8);
+    const low = 5 * x + 40,
+      span = 8 * y,
+      start = x + 2,
+      target = start + 3;
+    const reverse = r(0, 1) === 1;
+    const delta = reverse ? -span : span;
     const reading = calc(
       r,
       [
         "Reading a gauge",
-        `A technician recorded two levels in mm on rig ${x * y}. By how many millimetres did the level rise?`,
-        y,
-        `Subtract the starting reading from the final reading. ${x + y} − ${x}`,
+        "A pressure gauge has a linear scale. The table gives two calibration points. What pressure in kPa corresponds to a dial reading of " +
+          target +
+          "?",
+        low + (3 * delta) / 4,
+        "The dial moves 4 divisions between calibration points. The pressure " +
+          (reverse ? "falls" : "rises") +
+          " by " +
+          span +
+          " kPa, or " +
+          2 * y +
+          " kPa per division. The reading is 3 divisions above " +
+          start +
+          ". Calculate " +
+          low +
+          (reverse ? " − " : " + ") +
+          "3 × " +
+          2 * y,
+        [low + delta / 4, low + delta / 2, low + delta],
       ],
       [
-        ["Reading", "Level (mm)"],
-        ["Start", String(x)],
-        ["End", String(x + y)],
+        ["Dial reading", "Pressure (kPa)"],
+        [String(start), String(low)],
+        [String(start + 4), String(low + delta)],
       ],
     );
     const options = shuffle(reading.choices, r);

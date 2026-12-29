@@ -178,6 +178,47 @@ export default function Visual({ q }: { q: MockQuestion }) {
   const skill = q.skill.split(" · ").at(-1);
   const [a, b, c, d, e] = q.prompt.match(/\d+(?:\.\d+)?/g) ?? [];
   switch (skill) {
+    case "Bracing length":
+      return (
+        <svg
+          viewBox="0 0 340 206"
+          role="img"
+          className={s.picture}
+          aria-label={q.prompt}
+        >
+          <rect
+            x="122"
+            y="39"
+            width="96"
+            height="128"
+            fill="white"
+            stroke="currentColor"
+            strokeWidth="2"
+          />
+          <path d="M122 167L218 39" stroke="#3056dc" strokeWidth="4" />
+          <path
+            d="M107 187L122 167M218 39L233 19"
+            stroke="#3056dc"
+            strokeDasharray="4 2"
+            strokeWidth="4"
+          />
+          <text x="170" y="27">
+            {a} cm
+          </text>
+          <text x="252" y="107">
+            {b} cm
+          </text>
+          <text x="280" y="30">
+            +{c} cm
+          </text>
+          <text x="60" y="187">
+            +{c} cm
+          </text>
+          <text x="230" y="193">
+            Not to scale
+          </text>
+        </svg>
+      );
     case "Weighted paths":
     case "Route collision": {
       if (!q.table) return null;

@@ -3,6 +3,32 @@ import assert from "node:assert/strict";
 import { careers, findCareer } from "../lib/careerPaths.ts";
 import { planAssessment } from "../lib/planAssessment.ts";
 
+test("engineering warm-ups require two steps and interpolate in both directions", () => {
+  const skills = new Set(),
+    slopes = new Set();
+  for (let seed = 1; seed <= 80; seed++) {
+    const [q, g] = planAssessment(findCareer("mechanical"), "", seed);
+    const [a, b, c, d] = q.prompt.match(/\d+/g).map(Number);
+    const answer = {
+      "Material yield": b / (1 - a / 100) / c,
+      "Return journey": (2 * a) / (a / b + a / c + d),
+      "Bracing length": Math.hypot(a, b) + 2 * c,
+      "Gear train": (a * c * 1.5) / b,
+      "Load distribution": ((c * (a + b)) / (b - a)) * 1.25,
+    }[q.skill];
+    assert.equal(Number(q.choices[q.answer]), answer);
+    skills.add(q.skill);
+    const [[x, y], [u, v]] = g.table.slice(1).map((row) => row.map(Number));
+    const target = Number(g.prompt.match(/\d+/)[0]);
+    assert.equal(
+      Number(g.choices[g.answer]),
+      y + ((v - y) * (target - x)) / (u - x),
+    );
+    slopes.add(Math.sign(v - y));
+  }
+  assert.equal(skills.size, 5);
+  assert.equal(slopes.size, 2);
+});
 test("law and engineering starters include four independently checked specialist calculations", () => {
   const specialist = {
     law: {
