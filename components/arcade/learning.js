@@ -16,16 +16,17 @@ export const pinsPerSet = 2 * levelsPerSet;
 
 // Generate once per set. Replaying a pin uses its original starting angle,
 // target, direction and rhythm, even after returning to the first level.
-export function pinSet(previous = []) {
+/** @param {{target:number}[]} previous */
+export function pinSet(previous = [], random = Math.random) {
   return Array.from({length:pinsPerSet}, (_,i) => {
     const level = Math.floor(i/2)+1;
     const dir = i%2 ? -1 : 1;
     const target = previous[i]
-      ? (previous[i].target + 15*(1 + Math.floor(Math.random()*23))) % 360
-      : 15*Math.floor(Math.random()*24);
+      ? (previous[i].target + 15*(1 + Math.floor(random()*23))) % 360
+      : 15*Math.floor(random()*24);
     return {
       level, dir, target,
-      initial:target-dir*(125+Math.random()*110),
+      initial:target-dir*(125+random()*110),
       width:84-4*(level-1),
       turn:2200-70*(level-1)
     };

@@ -17,6 +17,7 @@ import { games, freeGames } from "@/lib/games";
 import { catalog, timedIds } from "./arcade/catalog";
 import { practice, retryGoal } from "./arcade/progress";
 import { picture } from "./arcade/art";
+import DailyBanner from "@/app/games/daily/DailyBanner";
 import PracticeRoutes from "./PracticeRoutes";
 
 type Game = (typeof games)[number][0];
@@ -317,6 +318,7 @@ export default function GameShelf({
           </button>
         </div>
       </div>
+      <DailyBanner />
       {progress && played > 0 && (
         <section className="shelf-progress" aria-label="Your circuit progress">
           <div className="shelf-streak">

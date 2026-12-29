@@ -172,6 +172,7 @@ export default function Board({ game, sort }: { game: string; sort: string }) {
             <Trophy size={16} /> Practice circuit
           </span>
           <h1>Leaderboard</h1>
+          <Link className="link" href="/games/daily">Daily Challenge standings →</Link>
           <p>
             Each game uses your last three completed runs. Finish three in all
             ten games to rank overall.

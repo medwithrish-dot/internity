@@ -411,5 +411,5 @@ export const decisionMath = (() => {
     };
     play();
   };
-  return { pokerValue, balloonValues, deal, hiddenOdds, pokerPrices };
+  return { risk, pokerValue, balloonValues, deal, hiddenOdds, pokerPrices };
 })();

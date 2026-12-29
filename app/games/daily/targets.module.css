@@ -1,0 +1,30 @@
+.dial,
+.balloon {
+  display: block;
+  height: auto;
+  margin-inline: auto;
+  text-anchor: middle;
+  font-variant-numeric: tabular-nums;
+  fill: white;
+  user-select: none;
+}
+.dial {
+  width: min(100%, 220px);
+}
+.balloon {
+  width: min(100%, 248px);
+}
+.label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  fill: #c6ddff;
+}
+.value {
+  font-size: 20px;
+  font-weight: 750;
+}
+.pin {
+  font-size: 28px;
+  font-weight: 750;
+}
