@@ -72,6 +72,7 @@ test("Seven reaction games reward accurate 220 ms responses and full holds with 
     }
     verify();
     assert.equal(run.score, 100);
+    assert.equal(run.until, duration);
     assert.equal(run.misses, 0);
     assert.ok(run.hits > 20);
   }
@@ -95,6 +96,7 @@ test("Timing, false starts, repeated misses and recovery use the circuit weights
   press(run.at + 200, answer());
   assert.equal(run.score, 52);
   verify();
+  assert.equal(run.until, duration);
 });
 
 test("Signal Dock holds apply only when all four outside arrows are blank", () => {
@@ -124,12 +126,53 @@ test("Signal Dock holds apply only when all four outside arrows are blank", () =
   }
   assert.ok(holds > 1);
   assert.equal(summary(run).wrongHolds, 1);
+  assert.equal(run.until, duration - 5000);
   assert.equal(summary(run).median, 610);
   assert.equal(run.misses, 1);
   const sum = (holds - 1) * 100 + (36 - holds) * 70;
   const miss = run.marks.findIndex((m) => m.points === 0);
   const recovery = run.marks[miss + 1].points;
   assert.equal(run.score, Math.round((sum + recovery) / 37));
+  verify();
+});
+
+test("Daily Signal Dock removes five seconds once per early tap, wrong arrow or timeout", () => {
+  const { run, press, verify } = session("signal");
+  const nextArrow = () => {
+    while (cue(run.day, run.marks.length).answer === -1)
+      expire(run, run.at + run.mode.limit);
+    return cue(run.day, run.marks.length).answer;
+  };
+  const first = nextArrow();
+  press(run.at + 99, first);
+  assert.equal(run.falseStarts, 1);
+  assert.equal(run.until, duration - 5000);
+  assert.match(run.note, /−5 s/);
+  const second = nextArrow();
+  press(run.at + 300, 1 - second);
+  assert.equal(run.until, duration - 10000);
+  nextArrow();
+  assert.equal(play(run, run.at + run.mode.limit, 0), false);
+  assert.equal(run.timedOut, 1);
+  assert.equal(run.until, duration - 15000);
+  const fourth = nextArrow();
+  press(run.at + 300, fourth);
+  assert.equal(run.until, duration - 15000);
+  verify();
+});
+
+test("Signal Dock stops at the final mistake if less than five seconds remain", () => {
+  const { run, moves, press, verify } = session("signal");
+  let last;
+  while (run.at + 200 < run.until) {
+    const answer = cue(run.day, run.marks.length).answer;
+    last = run.at + 200;
+    press(last, answer === 0 ? 1 : 0);
+  }
+  assert.equal(run.until, last);
+  assert.ok(run.misses * 5000 > duration - last);
+  assert.equal(play(run, last + 1000, 0), false);
+  assert.equal(scoreRun(run.day, [...moves, [last + 1000, 0]]), null);
   verify();
 });
 

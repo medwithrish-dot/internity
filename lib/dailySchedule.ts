@@ -1,4 +1,5 @@
 import { deadlines } from "../components/arcade/focus.js";
+export const signalPenaltySeconds = 5;
 export const dailyModes = [
   {
     id: "balloon",
@@ -59,7 +60,7 @@ export const dailyModes = [
   {
     id: "signal",
     title: "Signal Dock",
-    rule: "Follow the middle arrow. If it’s alone, wait for the full second without pressing.",
+    rule: `Follow the middle arrow. If it’s alone, wait one second without pressing. Each miss costs ${signalPenaltySeconds} seconds.`,
     buttons: ["Left", "Right"],
     limit: deadlines.signal,
   },

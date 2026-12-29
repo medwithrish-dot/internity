@@ -14,7 +14,7 @@ import {
 import { decisionMath } from "../components/arcade/decisions.js";
 export const duration = 120000;
 export const gap = 180;
-import { modeFor } from "./dailySchedule.ts";
+import { modeFor, signalPenaltySeconds } from "./dailySchedule.ts";
 export { dailyModes, londonDay, modeFor, type Mode } from "./dailySchedule.ts";
 function stream(day: string, lane: string, index: number) {
   const r = randomFor("daily/v2/" + day + "/" + lane, index);
@@ -174,6 +174,10 @@ function markFocus(run: Run, now: number, side: number) {
           : q.answer === -1
             ? "Wait when alone"
             : "Miss · 0";
+  if (!points && run.mode.id === "signal") {
+    run.until = Math.max(now, run.until - signalPenaltySeconds * 1000);
+    run.note += " · −" + signalPenaltySeconds + " s";
+  }
   run.at = now + delay(run.day, run.marks.length);
 }
 // Account for every expired cue, including when the tab was in the background.

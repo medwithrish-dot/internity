@@ -94,7 +94,15 @@ function Breakdown({ mode, result: r }: { mode: Mode; result: Result }) {
           </div>
         ))}
       </dl>
-      <p>{advice}</p>
+      <p>
+        {mode.id === "signal" && r.misses > 0 && (
+          <strong>
+            Time lost to misses · {Math.round((duration - r.until) / 100) / 10}{" "}
+            s.{" "}
+          </strong>
+        )}
+        {advice}
+      </p>
     </div>
   );
 }
