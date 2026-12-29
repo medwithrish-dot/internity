@@ -80,20 +80,29 @@ export function employerOptions(
   }
   return [...index.values()];
 }
+// Build a search index once per picker, not once for every keystroke.
+export function indexEmployers(options: string[], law: boolean) {
+  const index = options.map((name) => ({
+    name,
+    value: normal(name),
+    group: law ? normal(groupName(name)) : "",
+  }));
+  return (query: string) => {
+    const q = normal(query).replace(/^usfirms$/, "usfirm");
+    if (!q) return options;
+    const start: string[] = [],
+      rest: string[] = [];
+    for (const { name, value, group } of index) {
+      if (value.startsWith(q)) start.push(name);
+      else if (value.includes(q) || group.includes(q)) rest.push(name);
+    }
+    return [...start, ...rest];
+  };
+}
 export function searchEmployers(
   options: string[],
   query: string,
   law: boolean,
 ) {
-  const q = normal(query).replace(/^usfirms$/, "usfirm");
-  if (!q) return options;
-  const start: string[] = [],
-    rest: string[] = [];
-  for (const name of options) {
-    const value = normal(name);
-    if (value.startsWith(q)) start.push(name);
-    else if (value.includes(q) || (law && normal(groupName(name)).includes(q)))
-      rest.push(name);
-  }
-  return [...start, ...rest];
+  return indexEmployers(options, law)(query);
 }

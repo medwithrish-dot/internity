@@ -85,6 +85,8 @@ test("Timing, false starts, repeated misses and recovery use the circuit weights
   assert.equal(run.score, 0);
   press(run.at + 100, answer());
   assert.equal(run.score, 67); // (0 + 2 × 100) / 3
+  assert.equal(summary(run).recovered, 1);
+  assert.equal(summary(run).afterMiss, 1);
   press(run.at + 1360, answer());
   assert.equal(run.score, 68); // halfway down the speed scale gives 70
   press(run.at + 200, 1 - answer());
@@ -121,6 +123,8 @@ test("Signal Dock holds apply only when all four outside arrows are blank", () =
     }
   }
   assert.ok(holds > 1);
+  assert.equal(summary(run).wrongHolds, 1);
+  assert.equal(summary(run).median, 610);
   assert.equal(run.misses, 1);
   const sum = (holds - 1) * 100 + (36 - holds) * 70;
   const miss = run.marks.findIndex((m) => m.points === 0);
@@ -160,6 +164,7 @@ test("A burst costs that balloon and ten seconds, preserving banks and allowing 
   assert.equal(run.pumps, 0);
   assert.equal(run.score, 20);
   assert.equal(run.until, 110000);
+  assert.ok(summary(run).lost >= 20);
   assert.equal(run.balloons, 2);
   press(run.at, 0);
   press(run.at, 1);

@@ -5,7 +5,6 @@ import {
   makeSwitch,
   speedMark,
   focusScore,
-  deadlines,
 } from "../components/arcade/focus.js";
 import {
   pinSet,
@@ -15,91 +14,8 @@ import {
 import { decisionMath } from "../components/arcade/decisions.js";
 export const duration = 120000;
 export const gap = 180;
-export const dailyModes = [
-  {
-    id: "balloon",
-    title: "Air Reserve",
-    rule: "Pump for 10 points at a time. Bank before the balloon bursts or time runs out.",
-    buttons: ["Pump", "Bank"],
-    limit: 0,
-  },
-  {
-    id: "relay",
-    title: "Phase Relay",
-    rule: "Follow the arrow on Match. Choose the opposite direction on Reverse.",
-    buttons: ["Left", "Right"],
-    limit: 2500,
-  },
-  {
-    id: "filter",
-    title: "Dispatch Filter",
-    rule: "Accept striped triangles only. Pass on every other shape.",
-    buttons: ["Accept", "Pass"],
-    limit: deadlines.filter,
-  },
-  {
-    id: "safe",
-    title: "Pin Point",
-    rule: "Stop the marker inside the mint arc twice to clear each level. Watch for changes of speed and direction.",
-    buttons: ["Stop marker"],
-    limit: 0,
-  },
-  {
-    id: "detail",
-    title: "Detail Scanner",
-    rule: "Compare the two codes. One changed digit makes them different.",
-    buttons: ["Same", "Different"],
-    limit: 3400,
-  },
-  {
-    id: "switch",
-    title: "Harbour Dispatcher",
-    rule: "At the top, count sides for odd or even. At the bottom, choose irregular or regular.",
-    buttons: ["Odd", "Even"],
-    limit: deadlines.switch,
-  },
-  {
-    id: "sprint",
-    title: "Effort Sprint",
-    rule: "Decide whether the multiplication is correct.",
-    buttons: ["True", "False"],
-    limit: 3900,
-  },
-  {
-    id: "orbit",
-    title: "Orbit Control",
-    rule: "Follow the middle arrow and ignore the other four.",
-    buttons: ["Left", "Right"],
-    limit: 2200,
-  },
-  {
-    id: "signal",
-    title: "Signal Dock",
-    rule: "Follow the middle arrow. If it’s alone, wait for the full second without pressing.",
-    buttons: ["Left", "Right"],
-    limit: deadlines.signal,
-  },
-] as const;
-export type Mode = (typeof dailyModes)[number];
-
-const dateFormat = new Intl.DateTimeFormat("en-CA", {
-  timeZone: "Europe/London",
-  year: "numeric",
-  month: "2-digit",
-  day: "2-digit",
-});
-export function londonDay(ms = Date.now()) {
-  const parts = dateFormat.formatToParts(ms);
-  return ["year", "month", "day"]
-    .map((k) => parts.find((p) => p.type === k)?.value)
-    .join("-");
-}
-export function modeFor(day: string) {
-  return dailyModes[
-    (Date.parse(day + "T00:00:00Z") / 86400000) % dailyModes.length
-  ];
-}
-
+import { modeFor } from "./dailySchedule.ts";
+export { dailyModes, londonDay, modeFor, type Mode } from "./dailySchedule.ts";
 function stream(day: string, lane: string, index: number) {
   const r = randomFor("daily/v2/" + day + "/" + lane, index);
   return () => r(0, 0xffffff) / 0x1000000;
@@ -200,6 +116,12 @@ export function freshRun(day: string) {
     note: "",
     ok: null as boolean | null,
     marks: [] as { points: number }[],
+    reactions: [] as number[],
+    falseStarts: 0,
+    wrongHolds: 0,
+    timedOut: 0,
+    unbankedLost: 0,
+    late: 0,
     pumps: 0,
     balloons: 0,
     sets: 0,
@@ -234,6 +156,10 @@ function markFocus(run: Run, now: number, side: number) {
   run.ok = points > 0;
   if (points) run.hits++;
   else run.misses++;
+  if (points && side !== -1) run.reactions.push(ms);
+  else if (ms < 100) run.falseStarts++;
+  else if (!points && q.answer === -1) run.wrongHolds++;
+  else if (!points && side === -1) run.timedOut++;
   run.marks.push({ points });
   run.score = focusScore(run.marks).score;
   run.note =
@@ -280,6 +206,7 @@ export function play(run: Run, ms: number, side: number) {
         run.at = ms + gap;
         return true;
       }
+      run.unbankedLost += run.pumps * 10;
       run.note = "Burst · −10 seconds";
       run.misses++;
       run.ok = false;
@@ -290,10 +217,11 @@ export function play(run: Run, ms: number, side: number) {
     run.at = ms + 800;
   } else if (run.mode.id === "safe") {
     if (side !== 0) return false;
-    const { width, target } = run.patterns[run.pins];
-    const distance = Math.abs(
-      ((((pinAngle(run, ms) - target + 180) % 360) + 360) % 360) - 180,
-    );
+    const pinIndex = run.pins;
+    const { width, target } = run.patterns[pinIndex];
+    const offset =
+      ((((pinAngle(run, ms) - target + 180) % 360) + 360) % 360) - 180;
+    const distance = Math.abs(offset);
     run.ok = distance <= width / 2;
     if (run.ok) {
       run.hits++;
@@ -308,7 +236,9 @@ export function play(run: Run, ms: number, side: number) {
     } else {
       run.misses++;
       run.pins = 0;
-      run.note = "Miss · back to level 1";
+      const late = offset * run.patterns[pinIndex].dir > 0;
+      if (late) run.late++;
+      run.note = (late ? "Late" : "Early") + " · back to level 1";
     }
     run.score = Math.max(
       run.score,
@@ -320,7 +250,28 @@ export function play(run: Run, ms: number, side: number) {
 }
 export function summary(run: Run) {
   const { score, hits, misses, until, pumps } = run;
-  return { score, hits, misses, until, pumps };
+  const times = [...run.reactions].sort((a, b) => a - b);
+  const n = times.length;
+  const median = n
+    ? Math.round((times[(n - 1) >> 1] + times[n >> 1]) / 2)
+    : null;
+  const { afterMiss, recovered } = focusScore(run.marks);
+  const { wrongHolds, falseStarts, timedOut, late } = run;
+  return {
+    score,
+    hits,
+    misses,
+    until,
+    pumps,
+    median,
+    afterMiss,
+    recovered,
+    wrongHolds,
+    falseStarts,
+    timedOut,
+    late,
+    lost: run.unbankedLost + pumps * 10,
+  };
 }
 export function scoreRun(day: string, moves: Move[]) {
   if (

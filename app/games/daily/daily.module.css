@@ -317,3 +317,107 @@
     font-size: 17px;
   }
 }
+
+.report {
+  margin: 14px 0;
+  background: #eff4ff;
+  padding: 18px;
+  border-radius: 14px;
+}
+.report dl {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+}
+.report dt {
+  font-size: 14px;
+  color: #435576;
+}
+.report dd {
+  margin: 3px 0 0;
+  font-size: 21px;
+  font-weight: 730;
+  font-variant-numeric: tabular-nums;
+}
+.report p {
+  font-size: 15px;
+  margin: 14px 0 0;
+  border-top: 1px solid #cbdcfa;
+  padding-top: 12px;
+}
+@media (max-width: 625px) {
+  .report dl {
+    grid-template-columns: 1fr 1fr;
+  }
+  .card :global(.btn) {
+    width: 100%;
+    min-height: 48px;
+  }
+}
+
+.tips {
+  border-top: 1px solid #e3eaf8;
+  padding: 10px 0 4px;
+}
+.tips summary {
+  color: #1e43c8;
+  font-weight: 650;
+  cursor: pointer;
+  font-size: 15px;
+}
+.tips p {
+  font-size: 15px;
+}
+.card progress {
+  appearance: none;
+  border: 0;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #e7eeff;
+}
+.card progress::-webkit-progress-bar {
+  background: #e7eeff;
+}
+.card progress::-webkit-progress-value {
+  background: #3153ef;
+}
+.card progress::-moz-progress-bar {
+  background: #3153ef;
+}
+.stage progress::-webkit-progress-value {
+  background: #5fefbe;
+}
+.stage progress::-moz-progress-bar {
+  background: #5fefbe;
+}
+.stage progress::-webkit-progress-bar {
+  background: #394f87;
+}
+@media (max-height: 680px) {
+  .shell {
+    margin-top: 9px;
+  }
+  .card {
+    margin-top: 9px;
+    padding: 12px;
+  }
+  .card h1 {
+    font-size: 24px;
+    margin: 6px 0;
+  }
+  .stage {
+    min-height: 135px;
+    gap: 7px;
+    padding: 8px;
+  }
+  .stage > svg {
+    max-height: 160px;
+  }
+  .buttons {
+    margin: 8px auto 12px;
+  }
+  .status {
+    padding: 6px 0;
+  }
+}

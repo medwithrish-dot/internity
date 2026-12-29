@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useState, useEffect, useRef, useCallback } from "react";
-import { ArrowLeft, Trophy, Timer } from "lucide-react";
+import { ArrowLeft, ArrowRight, Trophy, Timer } from "lucide-react";
 import {
   cue,
   duration,
@@ -22,7 +22,82 @@ import s from "./daily.module.css";
 
 import { Balloon, Dial } from "./Targets";
 import { polygon } from "@/components/arcade/art";
-import { ArrowLeft as Left, ArrowRight as Right } from "lucide-react";
+
+function Breakdown({ mode, result: r }: { mode: Mode; result: Result }) {
+  const count = r.hits + r.misses;
+  const accuracy = Math.round((100 * r.hits) / Math.max(1, count)) + "%";
+  let stats: (string | number)[][], advice: string;
+  if (mode.id === "balloon") {
+    stats = [
+      ["Banked balloons", r.hits],
+      ["Bursts", r.misses],
+      ["Time lost", +(Math.round((duration - r.until) / 100) / 10) + " s"],
+      ["Points lost", r.lost],
+    ];
+    advice = r.pumps
+      ? "You had " +
+        10 * r.pumps +
+        " points on the last balloon. Bank before the clock runs out."
+      : r.misses
+        ? "Check the risk before each pump. At 50 points with a 20% burst risk, one more pump then banking is worth 0.8 × 60 = 48 on average. Banking 50 keeps the points and the time."
+        : "You avoided every burst. The first two pumps on each balloon are safe, so bank at least 20 when time allows.";
+  } else if (mode.id === "safe") {
+    stats = [
+      ["Pins set", r.hits],
+      ["Resets", r.misses],
+      ["Early", r.misses - r.late],
+      ["Late", r.late],
+    ];
+    advice = !r.misses
+      ? "You kept the sequence intact. Aim for level " +
+        (r.score + 1) +
+        " next time."
+      : r.late * 2 > r.misses
+        ? "Most misses came after the arc. Try pressing just as the marker enters the mint section."
+        : r.late * 2 < r.misses
+          ? "Most misses came before the arc. Watch a full turn, then let the marker travel a little further."
+          : "Watch a complete turn on a tricky pin. Its speed pattern repeats until you press.";
+  } else {
+    stats = [
+      ["Accuracy", accuracy],
+      ["Median time", r.median === null ? "—" : r.median + " ms"],
+      ["Correct", r.hits + " / " + count],
+      ["After a miss", r.afterMiss ? r.recovered + " / " + r.afterMiss : "—"],
+    ];
+    advice = r.wrongHolds
+      ? "You pressed on " +
+        r.wrongHolds +
+        " solo " +
+        (r.wrongHolds === 1 ? "arrow" : "arrows") +
+        ". Check for the outer arrows first. Waiting on a solo arrow earns the full 100."
+      : r.falseStarts
+        ? "You had " +
+          r.falseStarts +
+          " responses under 100 ms. Wait for the cue before pressing."
+        : r.timedOut > 0
+          ? "You ran out of time on " +
+            r.timedOut +
+            " " +
+            (r.timedOut === 1 ? "cue" : "cues") +
+            ". Rest your fingers on 1 and 0 so you can answer as soon as you recognise the cue."
+          : r.misses
+            ? "After a miss, the next cue counts twice. Focus on getting that next response right before picking up speed."
+            : "You got every cue right. Try to keep that accuracy as you lower your median response time.";
+  }
+  return (
+    <div className={s.report}>
+      <dl>
+        {stats.map(([label, value]) => (
+          <div key={label}>
+            <dt>{label}</dt>
+            <dd>{value}</dd>
+          </div>
+        ))}
+      </dl>
+      <p>{advice}</p>
+    </div>
+  );
+}
 type Prompt = ReturnType<typeof cue>;
 function Face({ q }: { q: Prompt }) {
   if (q.cells)
@@ -37,9 +112,9 @@ function Face({ q }: { q: Prompt }) {
         {q.cells.map((d, i) => (
           <span key={i} data-blank={d === 2}>
             {d === 2 ? null : d ? (
-              <Right strokeWidth={4} />
+              <ArrowRight strokeWidth={4} />
             ) : (
-              <Left strokeWidth={4} />
+              <ArrowLeft strokeWidth={4} />
             )}
           </span>
         ))}
@@ -108,20 +183,28 @@ function Intro({ day, mode }: { day: string; mode: Mode }) {
       )}
       <p>
         {mode.id === "balloon"
-          ? "Your first two pumps are safe. A burst costs 10 seconds and all unbanked points. Only banked points count."
+          ? "A burst costs 10 seconds and the unbanked points."
           : mode.id === "safe"
-            ? "Your best level counts. A miss restarts the same set at level 1 with no time deduction. Clear 15 levels to reach level 16 in a fresh set."
-            : "You have " +
-              mode.limit / 1000 +
-              " s per cue. Fast, accurate responses earn up to 100. A miss scores zero and the next cue counts twice in your average."}
-        {mode.id === "signal" ? " A correct hold earns 100." : ""}
+            ? "Your highest level counts. A miss resets the set without taking time off the clock."
+            : mode.limit / 1000 +
+              " s per cue · Up to 100 for speed and accuracy."}
       </p>
+      <details className={s.tips}>
+        <summary>Controls and scoring</summary>
+        <p>
+          {mode.id === "balloon"
+            ? "Press 1 to pump or 0 to bank. Your first two pumps are safe. The risk on screen applies to your next pump. Only banked points count."
+            : mode.id === "safe"
+              ? "Tap Stop or press 1 or Space. Each set has 15 levels. A miss returns you to the first level of that set. The patterns repeat until you clear the set. Level 1 in the second set counts as level 16."
+              : "Tap a choice or use 1 and 0. A correct press in 100–220 ms earns 100. Slower answers earn fewer points. Early, late or incorrect responses score zero. The next cue after a miss counts twice in your average."}{" "}
+          {mode.id === "signal" ? "A correct hold earns 100." : ""}
+        </p>
+      </details>
       <p className={s.note}>
-        {mode.id === "safe"
-          ? "Tap Stop or press 1 or Space."
-          : "Tap a choice or press 1 or 0."}{" "}
-        Unlimited lives in one attempt. Leaving or reloading ends it. Regular
-        rankings stay separate.
+        <strong>One attempt · Unlimited lives</strong>
+        <br />
+        Leaving or reloading ends your attempt. Your regular rankings stay
+        separate.
       </p>
     </>
   );
@@ -374,7 +457,7 @@ function Rankings({ board, mode }: { board: DailyBoard; mode: Mode }) {
     </section>
   );
 }
-const recordKey = "internity.daily.result.v1";
+const recordKey = "internity.daily.result.v2";
 export default function Daily({ initial }: { initial: Info }) {
   const { day } = initial;
   const mode = modeFor(day);
@@ -389,12 +472,16 @@ export default function Daily({ initial }: { initial: Info }) {
   const [active, setActive] = useState<Active | null>(null);
   const playing = phase === "playing";
   useEffect(() => {
-    if (initial.board || !initial.played) return;
+    if (!initial.played) return;
     const frame = requestAnimationFrame(() => {
       try {
         const record = JSON.parse(localStorage.getItem(recordKey) || "null");
         if (
           record?.day === day &&
+          (initial.board
+            ? initial.board.me?.name === record.player &&
+              initial.board.me?.score === record.score
+            : !record.player) &&
           Number.isInteger(record.hits) &&
           Number.isInteger(record.misses) &&
           Number.isInteger(record.score)
@@ -445,19 +532,26 @@ export default function Daily({ initial }: { initial: Info }) {
       return;
     }
     update(summary);
+    let player: string | undefined;
     if (session.ticket) {
       change("saving");
       const next = await finishDaily(day, session.ticket, session.moves).catch(
         () => null,
       );
-      if (next) rank(next);
-      else
+      if (next) {
+        rank(next);
+        player = next.me?.name;
+      } else
         warn(
           "We couldn’t confirm this score on the daily board. Check the standings again.",
         );
-    } else {
+    }
+    if (!session.ticket || player) {
       try {
-        localStorage.setItem(recordKey, JSON.stringify({ day, ...summary }));
+        localStorage.setItem(
+          recordKey,
+          JSON.stringify({ day, player, ...summary }),
+        );
       } catch {
         warn("This browser couldn’t save your score.");
       }
@@ -509,11 +603,11 @@ export default function Daily({ initial }: { initial: Info }) {
                 <Intro day={day} mode={mode} />
                 <p className={s.note}>
                   {board
-                    ? "Your score appears under a daily alias. Guests get one attempt per browser."
+                    ? "Scores use daily aliases. Guests play once per browser."
                     : "offline" in initial && initial.offline
                       ? "We can’t confirm your attempt. Refresh standings before starting."
-                      : "Today’s score is saved in this browser."}{" "}
-                  A new game starts at midnight UK time.
+                      : "Your score is saved in this browser."}{" "}
+                  Resets at midnight UK time.
                 </p>
                 <button
                   className="btn"
@@ -533,33 +627,20 @@ export default function Daily({ initial }: { initial: Info }) {
                 <h2>
                   {phase === "saving"
                     ? "Checking your score…"
-                    : "Daily attempt complete"}
+                    : result || board?.me
+                      ? "Daily attempt complete"
+                      : "Today’s attempt used"}
                 </h2>
                 {(result || board?.me) && (
                   <strong className={s.score}>
                     {formatScore(mode, result?.score ?? board?.me?.score ?? 0)}
                   </strong>
                 )}
-                {result && (
+                {result && <Breakdown mode={mode} result={result} />}
+                {!result && !board?.me && (
                   <p>
-                    {mode.id === "safe"
-                      ? result.hits + " pins set · " + result.misses + " resets"
-                      : mode.id === "balloon"
-                        ? result.hits +
-                          " balloons banked · " +
-                          result.misses +
-                          " bursts · " +
-                          result.pumps * 10 +
-                          " unbanked at the finish"
-                        : result.hits +
-                          " correct · " +
-                          result.misses +
-                          " missed · " +
-                          Math.round(
-                            (100 * result.hits) /
-                              Math.max(1, result.hits + result.misses),
-                          ) +
-                          "% accuracy"}
+                    If you’re playing in another tab, finish there to see your
+                    score. Reloading or leaving ends your attempt.
                   </p>
                 )}
                 <p>

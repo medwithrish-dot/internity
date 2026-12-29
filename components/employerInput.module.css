@@ -5,6 +5,7 @@
 .box input {
   width: 100%;
   min-width: 0;
+  font-size: 16px;
 }
 .menu {
   position: absolute;
@@ -22,19 +23,34 @@
   font-size: 15px;
   font-weight: 550;
 }
+.menu[data-above="true"] {
+  top: auto;
+  bottom: calc(100% + 5px);
+}
 .menu ul {
   padding: 0;
   margin: 0;
-  max-height: min(280px, 38vh);
+  max-height: min(280px, var(--room, 38vh));
   overflow: auto;
   overscroll-behavior: contain;
 }
 .menu li,
-.menu > div {
+.menu > div:not(.srOnly) {
   display: block;
-  cursor: pointer;
   padding: 10px 12px;
   overflow-wrap: anywhere;
+}
+.menu li {
+  cursor: pointer;
+  min-height: 44px;
+}
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 .menu li:hover,
 .menu li[aria-selected="true"] {
