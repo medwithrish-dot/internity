@@ -201,7 +201,7 @@ export default function Practice({
           <br />
           Each start draws a fresh mix of questions.{" "}
           {engineering
-            ? "The first two need one step. The middle section builds up gradually. Questions 19–20 combine several ideas."
+            ? "Start with four short, non-calculator problems. Questions 15–18 test harder reasoning, and the final two combine several ideas."
             : "Questions 18–20 go beyond typical online assessment practice."}{" "}
           Calculator guidance appears with each question.
           {company &&
