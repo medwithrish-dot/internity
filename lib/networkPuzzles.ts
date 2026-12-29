@@ -22,13 +22,20 @@ export function networkPuzzle(kind: number, index: number): MockQuestion {
   ) {
     const q = calc(r, [skill, prompt, value, why], table);
     return mix(
-      { ...q, technical: true, difficulty: "Hard", grid },
+      {
+        ...q,
+        ...(kind === 4 ? { beamLoads: loads() } : {}),
+        technical: true,
+        difficulty: "Hard",
+        grid,
+      },
       index * 13 + kind,
     );
   }
   const show = (a: number[]) => a.join(" → ");
   const count = (n: number, fn: (i: number) => number) =>
     Array.from({ length: n }, (_, i) => fn(i));
+  const loads = () => count(6, (i) => 1 + 2 * bit(2 * i) + bit(2 * i + 1));
   const bits = count(12, bit);
   const alternate = r(0, 1) === 1;
   switch (kind) {
@@ -197,7 +204,7 @@ export function networkPuzzle(kind: number, index: number): MockQuestion {
       );
     }
     case 4: {
-      const h = count(6, (i) => 1 + 2 * bit(2 * i) + bit(2 * i + 1));
+      const h = loads();
       const f = h.map((v, i) => v * (i + 1) * (i % 2 ? -1 : 1));
       const sum = f.reduce((a, b) => a + b);
       if (alternate)
@@ -218,10 +225,10 @@ export function networkPuzzle(kind: number, index: number): MockQuestion {
           ],
         );
       return finish(
-        "Moment balance",
-        "A beam carries downward loads of " +
+        "Six-load balance",
+        "A weightless beam carries downward loads of " +
           h.join(", ") +
-          " N in the order shown. What upward force in N at 2 m right of the pivot balances it? Enter a negative value for a downward force.",
+          " N at −1, +2, −3, +4, −5 and +6 m from the pivot respectively. What upward force in N at 2 m right of the pivot balances it? Enter a negative value for a downward force.",
         -sum / 2,
         "Take anticlockwise moments as positive. The signed moments in N·m are " +
           f.join(", ") +

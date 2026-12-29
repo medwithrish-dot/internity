@@ -78,6 +78,54 @@ function Flow({ steps }: { steps: string[] }) {
   );
 }
 export default function Visual({ q }: { q: MockQuestion }) {
+  if (q.beamLoads) {
+    const pivot = q.skill === "Six-load balance";
+    return (
+      <svg
+        viewBox="0 0 340 145"
+        className={s.picture}
+        role="img"
+        aria-label={
+          "Downward loads in newtons at signed distances in metres. " + q.prompt
+        }
+      >
+        <path d="M14 74H326" stroke="currentColor" strokeWidth="6" />
+        {q.beamLoads.map((v, i) => {
+          const pos = (i + 1) * (i % 2 ? 1 : -1);
+          return (
+            <g key={i} transform={"translate(" + (157 + 26 * pos) + " 0)"}>
+              <text y="23">{v} N</text>
+              <path
+                d="M0 31V63M-5 57L0 64L5 57"
+                fill="none"
+                stroke="#3157d6"
+                strokeWidth="3"
+              />
+              <text y="96">
+                {pos > 0 ? "+" : ""}
+                {pos}
+              </text>
+            </g>
+          );
+        })}
+        {pivot ? (
+          <>
+            <path d="M157 76l-10 18h20Z" />
+            <text x="157" y="112">
+              Pivot
+            </text>
+          </>
+        ) : (
+          <text x="157" y="96">
+            0
+          </text>
+        )}
+        <text x="170" y="134">
+          Position (m) · positive to the right
+        </text>
+      </svg>
+    );
+  }
   if (q.grid) {
     const w = q.grid[0].length,
       size = w > 8 ? 26 : 40;
@@ -130,6 +178,26 @@ export default function Visual({ q }: { q: MockQuestion }) {
   const skill = q.skill.split(" · ").at(-1);
   const [a, b, c, d, e] = q.prompt.match(/\d+(?:\.\d+)?/g) ?? [];
   switch (skill) {
+    case "Weighted paths":
+    case "Route collision": {
+      if (!q.table) return null;
+      const [, from, to] = q.table;
+      return (
+        <Routes
+          nodes={[
+            ["S", 44, 86],
+            ["A", 170, 26],
+            ["B", 170, 86],
+            ["C", 170, 146],
+            ["T", 296, 86],
+          ]}
+          edges={[1, 2, 3].flatMap((i): Edge[] => [
+            [0, i, from[i]],
+            [i, 4, to[i]],
+          ])}
+        />
+      );
+    }
     case "Lever torque":
       return (
         <svg

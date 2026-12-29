@@ -15,6 +15,18 @@ test("logic sets have unique prompts, consistent tables and valid answer keys", 
       assert.equal(new Set(q.choices).size, 4);
       assert.ok(q.choices[q.answer] && q.explanation.length > 20);
       assert.doesNotMatch(JSON.stringify(q), /undefined|Infinity|NaN/);
+      if (q.beamLoads) {
+        const moment = q.beamLoads.reduce(
+          (sum, v, i) => sum + v * (i + 1) * (i % 2 ? 1 : -1),
+          0,
+        );
+        const correct =
+          moment /
+          (q.skill === "Moving support"
+            ? q.beamLoads.reduce((a, b) => a + b)
+            : 2);
+        assert.ok(Math.abs(correct - Number(q.choices[q.answer])) < 0.000051);
+      }
       if (set === 1)
         assert.ok(q.table.every((row) => row.length === q.table[0].length));
     }

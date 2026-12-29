@@ -1,3 +1,4 @@
+import { writingProfile } from "./firmWriting.ts";
 import { planQuery, type Career } from "./careerPaths.ts";
 import { coaching } from "./planCoaching.ts";
 import { randomFor } from "./mockItemsCore.ts";
@@ -190,6 +191,19 @@ export function assignments(
       ["Board memo", workshop + "board"],
       ["Group pitch", workshop + "panel"],
     );
+    const profile = writingProfile(company);
+    if (profile) {
+      centre.time = "25 min + two follow-ups";
+      centre.title = profile.title + " · " + profile.name;
+      centre.instruction =
+        profile.guide +
+        " Start with the case, revise your answer when the facts change, then hand over two matters.";
+      centre.links.unshift(
+        [profile.title, workshop + "firm-case"],
+        ["Revise your advice", workshop + "firm-update"],
+        ["Hand over both matters", workshop + "firm-handover"],
+      );
+    }
     final.title = "Prepare for HR, trainee and partner conversations";
     final.instruction =
       "Practise explaining one claim from your application to HR. Ask a trainee about responsibility on a live matter. Prepare to defend your view of a business story with a partner.";
