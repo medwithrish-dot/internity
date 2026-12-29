@@ -25,6 +25,11 @@ try {
   await main.getByRole("heading", { name: "Choose a branch" }).waitFor();
   await main.getByRole("link", { name: "All crash courses" }).click();
   await main.getByText(new RegExp(courses.length + " free courses")).waitFor();
+  const search = main.getByRole("searchbox");
+  await search.fill("Choose a branch");
+  await fits();
+  await main.getByText("Open lesson · Choose a branch").click();
+  await main.getByRole("heading", { name: "Choose a branch" }).waitFor();
   for (const c of courses) {
     await page.goto("/learn/courses?course=" + c.id);
     await main.getByRole("heading", { name: c.title, exact: true }).waitFor();

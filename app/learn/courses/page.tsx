@@ -11,9 +11,9 @@ export const metadata = {
 export default async function Page({
   searchParams,
 }: {
-  searchParams: Promise<{ course?: string }>;
+  searchParams: Promise<{ course?: string; lesson?: string }>;
 }) {
-  const { course } = await searchParams;
+  const { course, lesson } = await searchParams;
   if (course === "javascript") redirect("/learn/courses?course=python");
   const active = courses.find((c) => c.id === course);
   const catalogue = courses.map(
@@ -24,11 +24,20 @@ export default async function Page({
       summary,
       group,
       count: steps.length,
+      topics: active ? [] : steps.map((step) => step.title),
     }),
   );
   return (
     <Classroom
-      key={active?.id ?? "home"}
+      key={(active?.id ?? "home") + ":" + lesson}
+      initial={
+        active &&
+        Number.isInteger(Number(lesson)) &&
+        Number(lesson) > 0 &&
+        Number(lesson) <= active.steps.length
+          ? Number(lesson) - 1
+          : null
+      }
       catalogue={catalogue}
       active={active}
     />

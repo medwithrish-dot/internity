@@ -37,7 +37,10 @@ export function focusedAssessment(role: string, set: number, focus?: string) {
   if (slot >= 0)
     base[slot] =
       set % 3 === 0
-        ? networkPuzzle(Math.floor(set / 3) % 10, 500 + set)
+        ? {
+            ...networkPuzzle(Math.floor(set / 3) % 10, 500 + set),
+            technical: false,
+          }
         : puzzle((set * 7) % 20, 100 + set);
   const branch = branchFor(focus);
   if (branch && branch.role === role) {

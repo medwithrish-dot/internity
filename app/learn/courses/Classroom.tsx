@@ -18,6 +18,7 @@ import s from "./courses.module.css";
 
 type Listing = Pick<Course, "id" | "title" | "group" | "level" | "summary"> & {
   count: number;
+  topics: string[];
 };
 const key = "internity.courses.v1";
 function subscribe(fn: () => void) {
@@ -42,15 +43,19 @@ const groups = [
 
 export default function Classroom({
   catalogue,
+  initial,
   active,
 }: {
   catalogue: Listing[];
+  initial: number | null;
   active?: Course;
 }) {
   const memory = useSyncExternalStore(subscribe, read, server);
   const [session, setSession] = useState<string[]>([]);
   const [offline, warn] = useState(false);
-  const [position, move] = useState<number | null>(null);
+  const [position, move] = useState<number | null>(initial);
+  const [query, search] = useState("");
+  const [resume, filter] = useState(false);
   const [choice, choose] = useState<number | null>(null);
   const passed = new Set([...memory.split(","), ...session]);
   const done = (id: string, i: number) => passed.has(id + "-" + i);
@@ -61,6 +66,14 @@ export default function Classroom({
   }
   const total = catalogue.reduce((n, c) => n + c.count, 0);
   const solved = catalogue.reduce((n, c) => n + count(c), 0);
+  const term = query.trim().toLowerCase();
+  const matches = (text: string) => text.toLowerCase().includes(term);
+  const visible = catalogue.filter(
+    (c) =>
+      (!resume || (count(c) > 0 && count(c) < c.count)) &&
+      (matches([c.title, c.group, c.summary, c.level].join(" ")) ||
+        c.topics.some(matches)),
+  );
   const index =
     position ??
     Math.max(0, active?.steps.findIndex((_, i) => !done(active.id, i)) ?? 0);
@@ -268,43 +281,105 @@ export default function Classroom({
               />
             </div>
           </div>
+          <div className={s.search}>
+            <input
+              type="search"
+              aria-label="Search courses and lessons"
+              value={query}
+              onChange={(e) => search(e.target.value)}
+              placeholder="Search courses and lessons"
+            />
+            <label>
+              <input
+                type="checkbox"
+                checked={resume}
+                onChange={(e) => filter(e.target.checked)}
+              />{" "}
+              In progress
+            </label>
+            <span role="status">
+              {visible.length} {visible.length === 1 ? "course" : "courses"}
+            </span>
+            {(query || resume) && (
+              <button
+                type="button"
+                className="link"
+                onClick={() => {
+                  search("");
+                  filter(false);
+                }}
+              >
+                Clear filters
+              </button>
+            )}
+          </div>
+          {!visible.length && (
+            <p>
+              {resume
+                ? "No courses in progress match these filters. Pass a lesson to save your place."
+                : "Try a broader topic, such as Python or engineering."}
+            </p>
+          )}
           <nav aria-label="Jump to a subject" className={s.topics}>
-            {groups.map(({ name, Icon }) => (
-              <a href={"#" + name.toLowerCase()} key={name}>
-                <Icon size={17} aria-hidden />
-                {name}
-              </a>
-            ))}
+            {groups
+              .filter((g) => visible.some((c) => c.group === g.name))
+              .map(({ name, Icon }) => (
+                <a href={"#" + name.toLowerCase()} key={name}>
+                  <Icon size={17} aria-hidden />
+                  {name}
+                </a>
+              ))}
           </nav>
-          {groups.map(({ name: group, Icon }) => {
-            return (
-              <section key={group} id={group.toLowerCase()} className={s.group}>
-                <h2>
-                  <Icon size={23} aria-hidden />
-                  {group}
-                </h2>
-                <div className={s.grid}>
-                  {catalogue
-                    .filter((c) => c.group === group)
-                    .map((c) => (
-                      <Link className={s.card} key={c.id} href={url(c.id)}>
-                        <span>{c.level}</span>
-                        <h3>{c.title}</h3>
-                        <p>{c.summary}</p>
-                        <div>
-                          {count(c) === c.count
-                            ? "Review course"
-                            : count(c)
-                              ? `Resume · ${count(c)} of ${c.count} passed`
-                              : `Start · ${c.count} lessons`}
-                          <ChevronRight size={17} aria-hidden />
-                        </div>
-                      </Link>
-                    ))}
-                </div>
-              </section>
-            );
-          })}
+          {groups
+            .filter((g) => visible.some((c) => c.group === g.name))
+            .map(({ name: group, Icon }) => {
+              return (
+                <section
+                  key={group}
+                  id={group.toLowerCase()}
+                  className={s.group}
+                >
+                  <h2>
+                    <Icon size={23} aria-hidden />
+                    {group}
+                  </h2>
+                  <div className={s.grid}>
+                    {visible
+                      .filter((c) => c.group === group)
+                      .map((c) => (
+                        <Link
+                          prefetch={false}
+                          className={s.card}
+                          key={c.id}
+                          href={
+                            url(c.id) +
+                            (term && c.topics.some(matches)
+                              ? "&lesson=" + (1 + c.topics.findIndex(matches))
+                              : "")
+                          }
+                        >
+                          <span>{c.level}</span>
+                          <h3>{c.title}</h3>
+                          <p>{c.summary}</p>
+                          {term && c.topics.some(matches) && (
+                            <strong>
+                              Open lesson · {c.topics.find(matches)}
+                            </strong>
+                          )}
+                          <div>
+                            {count(c) === c.count
+                              ? "Review course"
+                              : count(c)
+                                ? `Resume · ${count(c)} of ${c.count} passed`
+                                : `Start · ${c.count} lessons`}
+                            <ChevronRight size={17} aria-hidden />
+                          </div>
+                        </Link>
+                      ))}
+                  </div>
+                </section>
+              );
+            })}
         </>
       )}
       {sector ? (

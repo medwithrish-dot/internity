@@ -1,3 +1,28 @@
+.search {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 20px 0;
+}
+.search input[type="search"] {
+  flex: 1 1 290px;
+  min-width: 0;
+  border: 1px solid #a5b8dc;
+  background: white;
+  color: #102449;
+  border-radius: 12px;
+  padding: 14px;
+  font: inherit;
+}
+.search label {
+  cursor: pointer;
+}
+.search button {
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
 .shell {
   max-width: 1080px;
   width: 91%;
