@@ -28,7 +28,7 @@ const tools = [
   ["CV workshop", "/learn/cv", FileText],
   ["Compare roles", "/learn/roles", BookOpen],
   ["Coding practice", "/coding", Code2],
-  ["Application tracker", "/applications", CalendarDays],
+  ["Crash courses", "/learn/courses", GraduationCap],
 ] as const;
 
 export default async function Home({
@@ -43,7 +43,12 @@ export default async function Home({
     <main className={s.home}>
       <section className={s.hero}>
         <London />
-        <div className="wrap">
+        <div className={"wrap " + s.heroInner}>
+          <Link className={s.tracker} href="/applications">
+            <CalendarDays size={17} aria-hidden />
+            Application tracker
+            <ArrowUpRight size={15} aria-hidden />
+          </Link>
           <div className={s.lead}>
             <div className={s.label}>
               <GraduationCap size={19} aria-hidden /> Finance, consulting, tech,

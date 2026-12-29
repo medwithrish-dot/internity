@@ -108,7 +108,7 @@ try {
   await p.getByLabel("Subject", { exact: true }).selectOption("4");
   await p.getByText("7 matches").waitFor();
   await button("Menu").click();
-  await p.getByRole("link", { name: "Pricing", exact: true }).click();
+  await p.getByRole("link", { name: "Premium", exact: true }).click();
   await p.getByText("£7.99", { exact: true }).waitFor();
   await p.context().clearCookies();
   await open("/practice");

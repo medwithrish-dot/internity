@@ -10,6 +10,45 @@
   border-bottom: 1px solid #d8e5f8;
   background: linear-gradient(112deg, #f7fbff, #e3efff 56%, #dedfff);
 }
+.heroInner {
+  position: relative;
+}
+.tracker {
+  position: absolute;
+  right: 0;
+  top: 18px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px 14px;
+  font-size: 14px;
+  font-weight: 650;
+  color: #203e9f;
+  background: white;
+  border: 1px solid #bccdf5;
+  border-radius: 11px;
+  box-shadow: 0 2px 5px #1234770d;
+}
+.tracker:hover,
+.tracker:focus-visible {
+  border-color: #3456d1;
+  background: #f5f8ff;
+}
+@media (max-width: 760px) {
+  .heroInner {
+    padding-top: 10px;
+  }
+  .tracker {
+    position: static;
+    width: fit-content;
+    margin-left: auto;
+    font-size: 13px;
+  }
+  .heroInner .lead {
+    padding-top: 14px;
+  }
+}
 .hero :global(.london) {
   position: absolute;
   z-index: -1;

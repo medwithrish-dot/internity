@@ -128,11 +128,15 @@ export default function Navbar({ signedIn }: { signedIn: boolean }) {
             <Gamepad2 size={18} />
             Games
           </Link>
-          {["Coding", "Interviews", "Pricing"].map((title) => (
+          {[
+            ["coding", "Coding"],
+            ["interviews", "Interviews"],
+            ["pricing", "Premium"],
+          ].map(([slug, title]) => (
             <Link
               key={title}
-              aria-current={active(title.toLowerCase()) ? "page" : undefined}
-              href={"/" + title.toLowerCase()}
+              aria-current={active(slug) ? "page" : undefined}
+              href={"/" + slug}
             >
               {title}
             </Link>
