@@ -10,6 +10,7 @@ import {
   Video,
 } from "lucide-react";
 import {
+  planCompletion,
   markStep,
   readSteps,
   type PlanState,
@@ -42,6 +43,8 @@ export default function Checklist({
   query,
   tasks,
   checkout,
+  workshopUrl,
+  children,
 }: {
   law: boolean;
   career: string;
@@ -49,8 +52,11 @@ export default function Checklist({
   query: string;
   tasks: Task[] | null;
   checkout: boolean;
+  workshopUrl: string;
+  children: React.ReactNode;
 }) {
-  const [done, update] = useState<PlanState>({});
+  const [saved, update] = useState<PlanState>();
+  const done = saved ?? {};
   const [temporary, flag] = useState(false);
   useEffect(() => {
     const refresh = () => update(readSteps(career, company));
@@ -69,8 +75,54 @@ export default function Checklist({
     update({ ...done, [id]: value });
   }
   const count = activities.filter((a) => done[a.id]).length;
+  const { completed, total, percent } = planCompletion(
+    done,
+    law,
+    tasks?.map((t) => t.id) ?? [],
+  );
+  const label = tasks ? "Your plan" : "Starter plan";
   return (
     <>
+      <section className={s.progress} aria-label="Plan progress">
+        <div className={s.row} role="status">
+          <b>
+            {label}
+            {saved && " · " + percent + "% complete"}
+          </b>
+          {saved && (
+            <span>
+              {completed} of {total} steps
+            </span>
+          )}
+        </div>
+        <progress aria-label={label} value={completed} max={total} />
+        {law && (
+          <Link className={s.back} href={workshopUrl}>
+            {done.writing ? (
+              <>
+                <Check size={16} /> Draft reviewed
+              </>
+            ) : (
+              "Review one draft in the writing workshop →"
+            )}
+          </Link>
+        )}
+        {completed === total && (
+          <div className={s.finished}>
+            <Link
+              className={s.back}
+              href={"/?career=" + encodeURIComponent(career) + "#career"}
+            >
+              Choose another plan <ArrowRight size={16} />
+            </Link>
+            <small>
+              Pick a different role or employer. Your progress here stays in
+              this browser.
+            </small>
+          </div>
+        )}
+      </section>
+      {children}
       <section className={s.starter}>
         <div className={s.row}>
           <h2>{law ? "Tests and interviews" : "Free practice"}</h2>

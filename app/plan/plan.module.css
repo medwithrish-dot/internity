@@ -270,3 +270,42 @@
     grid-area: 1/3/3;
   }
 }
+
+.progress {
+  margin: 20px 0 24px;
+  font-size: 15px;
+}
+.progress progress {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 6px;
+  border: 0;
+  border-radius: 6px;
+  background: #dce5f5;
+  overflow: hidden;
+  margin: 9px 0;
+  color: #196b59;
+}
+.progress progress::-webkit-progress-bar {
+  background: transparent;
+}
+.progress progress::-webkit-progress-value {
+  background: currentColor;
+  border-radius: 6px;
+}
+.progress progress::-moz-progress-bar {
+  background: currentColor;
+  border-radius: 6px;
+}
+.finished {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  margin-top: 10px;
+}
+.finished small {
+  font-size: 14px;
+  color: #475a78;
+}

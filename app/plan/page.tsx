@@ -110,268 +110,6 @@ export default async function Plan({
           )}
         </p>
       </div>
-      {law && (
-        <Stages
-          company={company}
-          route={params.route}
-          query={query}
-          workshop={workshopUrl}
-        />
-      )}
-      {branch && (
-        <details className={s.explain}>
-          <summary>
-            What does this specialism involve? <ChevronDown size={18} />
-          </summary>
-          <div className={s.guide}>
-            <p>
-              {branch.purpose} {branch.routine}
-            </p>
-            <p>
-              <strong>Try a project.</strong> {branch.project}
-            </p>
-            <p>
-              <strong>Interview example.</strong> {branch.question}
-            </p>
-            <details>
-              <summary>Check your thinking</summary>
-              <p>{branch.solution}</p>
-            </details>
-            {branch.role === "insurance" && (
-              <p>
-                General insurance and property &amp; casualty (P&amp;C) describe
-                the same broad field. Compare pricing for new business with
-                reserving for past claims.{" "}
-                <a
-                  className="link"
-                  href="https://actuaries.org.uk/about-us/practice-areas"
-                >
-                  Explore the IFoA practice areas ↗
-                </a>
-              </p>
-            )}
-            <Link className="link" href={"/learn/cv" + query + "#tailor"}>
-              Tailor your CV
-            </Link>
-          </div>
-        </details>
-      )}
-      {law && (
-        <section className={s.full}>
-          <div className={s.row}>
-            <h2>Written applications and client cases</h2>
-            <span>
-              {lawBriefs(career, company, premium, params.route).length}{" "}
-              {premium ? "exercises" : "free exercises"}
-            </span>
-          </div>
-          {selection ? (
-            <>
-              <strong>{selection.route.label}</strong>
-              <p>{selection.route.application}</p>
-              <details>
-                <summary>Programme stages and sources</summary>
-                <ol>
-                  {selection.route.stages.map((stage, i) => (
-                    <li key={i}>{stage}</li>
-                  ))}
-                </ol>
-                {selection.route.sources.map((url) => (
-                  <p key={url}>
-                    <a className="link" href={url}>
-                      {new URL(url).hostname} ↗
-                    </a>
-                  </p>
-                ))}
-              </details>
-            </>
-          ) : (
-            <p>
-              Try an 800-word personal statement or 1,000-word commercial essay.
-              You can also set your own limit from the application form.
-            </p>
-          )}
-          <div className="row">
-            <Link className="btn" href={workshopUrl}>
-              Open law workshop
-            </Link>
-            <Link className="link" href={workshopUrl + "&task=service"}>
-              Try a 20-minute case →
-            </Link>
-          </div>
-        </section>
-      )}
-      <details className={s.explain} open={params.guide === "1"}>
-        <summary>
-          How does this path work?
-          <ChevronDown size={18} />
-        </summary>
-        <div className={s.guide}>
-          <p>
-            <strong>Choose a programme.</strong>{" "}
-            {law
-              ? "Look for open days and insight schemes early in your degree. Check each vacation scheme’s eligibility and whether the firm also accepts direct training contract applications."
-              : engineering
-                ? "Compare summer internships with longer industrial placements. Check that your degree allows time in industry and look for graduate roles in your final year."
-                : "For UK spring weeks, look in year one of a three-year degree or year two of a four-year degree. Look for summer internships in your penultimate year and graduate schemes in your final year."}
-          </p>
-          <p>
-            <strong>Show your fit.</strong> Find a vacancy at{" "}
-            {company || "a company that interests you"}. Match your CV to two of
-            its requirements and pick a project where you used a similar skill.
-          </p>
-          <p>
-            <strong>Practise the selection process.</strong> An online
-            assessment tests how you solve problems. A recorded interview such
-            as HireVue asks you to explain your decisions. An assessment centre
-            can add a group task, case or presentation.
-          </p>
-          <p>
-            <strong>Work towards an offer.</strong>{" "}
-            {law
-              ? "Some firms assess vacation scheme participants for training contracts."
-              : engineering
-                ? "Use a placement to build evidence of design, testing and teamwork for graduate interviews."
-                : "A spring week can lead to an internship interview and a summer placement can lead to a graduate job. You can also apply directly."}{" "}
-            Check the advert for exact stages and eligibility.
-          </p>
-          <div className={s.links}>
-            <Link href={lesson}>Start a crash course</Link>
-            {(law || engineering) && (
-              <Link href={"/interviews/studio?q=path-" + career.id + "-0"}>
-                Technical interview example
-              </Link>
-            )}
-            <Link href={"/learn/cv" + query + "#tailor"}>CV workshop</Link>
-            <Link href="/guides/online-assessments">Online tests</Link>
-            <Link href="/guides/video-hirevue">Video interviews</Link>
-            <Link href="/guides/assessment-centres">Assessment centres</Link>
-            {guide && !profile && (
-              <a href={guide.url}>
-                {guide.name} careers <ExternalLink size={14} />
-              </a>
-            )}
-          </div>
-        </div>
-      </details>
-      {!sector && guide && (
-        <details className={s.explain} open={params.guide === "1"}>
-          <summary>
-            {guide.name} recruitment process <ChevronDown size={18} />
-          </summary>
-          <div className={s.guide}>
-            <p>{guide.info}</p>
-            <a href={guide.url} className="link">
-              Check the employer guide ↗
-            </a>
-          </div>
-        </details>
-      )}
-      {rehearsal && (
-        <details className={s.explain}>
-          <summary>
-            {company} · Practise a case <ChevronDown size={18} />
-          </summary>
-          <div className={s.guide}>
-            <small>Original Internity exercise</small>
-            <p>{rehearsal[0]}</p>
-            <details>
-              <summary>Check your reasoning</summary>
-              <p>{rehearsal[1]}</p>
-              <p>
-                <strong>Change one assumption.</strong> {rehearsal[2]}
-              </p>
-              <p>How would this change your advice on {career.focus}?</p>
-            </details>
-          </div>
-        </details>
-      )}
-      {profile && !selection && (
-        <details className={s.explain} open={params.guide === "1"}>
-          <summary>
-            {profile.name} recruitment process <ChevronDown size={18} />
-          </summary>
-          <div className={s.guide}>
-            <p>
-              <strong>
-                {profile.routes.map((r) => routeNames[r]).join(" · ")}
-              </strong>
-            </p>
-            <p>{profile.process}</p>
-            <p>
-              <strong>Practice idea.</strong> {profile.task}
-            </p>
-            <div className={s.links}>
-              {profile.sources.map((url, i) => (
-                <a key={url} href={url} target="_blank" rel="noreferrer">
-                  {sourceLabel(url)} source{" "}
-                  {profile.sources.length > 1 ? i + 1 : ""}{" "}
-                  <ExternalLink size={14} />
-                </a>
-              ))}
-            </div>
-            <small>
-              Check the dates, team and eligibility in the current advert.
-              Processes can change by intake.
-            </small>
-          </div>
-        </details>
-      )}
-      {routes.length > 0 && (
-        <details className={s.explain}>
-          <summary>
-            {company} programme listings <ChevronDown size={18} />
-          </summary>
-          <div className={s.guide}>
-            <p>
-              Search these Trackr lists for {company}. The employer appeared in
-              these programmes in December 2026. Check the current opening and
-              team before applying.
-            </p>
-            <div className={s.links}>
-              {routes.map((r) => (
-                <a key={r.url} href={r.url} target="_blank" rel="noreferrer">
-                  {r.label} ↗
-                </a>
-              ))}
-            </div>
-          </div>
-        </details>
-      )}
-      {listing && (
-        <details className={s.explain}>
-          <summary>
-            {listing.name} programme listings <ChevronDown size={18} />
-          </summary>
-          <div className={s.guide}>
-            <Evidence tracks={listing.tracks} focus={career.focus} />
-            <small>
-              Trackr · December 2026. Check current eligibility, assessment
-              stages and which materials are mandatory on the employer’s site.
-            </small>
-          </div>
-        </details>
-      )}
-      {(law || engineering) && (
-        <div className={s.links}>
-          <Link href={"/learn/sectors/" + career.role + "/employers"}>
-            All programme listings
-          </Link>
-          <Link href={"/learn/sectors/" + career.role + "#directory"}>
-            Compare employers
-          </Link>
-          <Link href={"/learn/sectors/" + career.role + "#practice"}>
-            {law
-              ? "Critical thinking practice"
-              : "Technical reasoning practice"}
-          </Link>
-        </div>
-      )}
-      {premium && (
-        <Link className="link" href={"/shortlist" + query}>
-          Compare firms and open your five-week schedule →
-        </Link>
-      )}
       <Checklist
         law={law}
         key={query}
@@ -380,7 +118,273 @@ export default async function Plan({
         query={query}
         tasks={tasks}
         checkout={checkout}
-      />
+        workshopUrl={workshopUrl}
+      >
+        {law && (
+          <Stages
+            company={company}
+            route={params.route}
+            query={query}
+            workshop={workshopUrl}
+          />
+        )}
+        {branch && (
+          <details className={s.explain}>
+            <summary>
+              What does this specialism involve? <ChevronDown size={18} />
+            </summary>
+            <div className={s.guide}>
+              <p>
+                {branch.purpose} {branch.routine}
+              </p>
+              <p>
+                <strong>Try a project.</strong> {branch.project}
+              </p>
+              <p>
+                <strong>Interview example.</strong> {branch.question}
+              </p>
+              <details>
+                <summary>Check your thinking</summary>
+                <p>{branch.solution}</p>
+              </details>
+              {branch.role === "insurance" && (
+                <p>
+                  General insurance and property &amp; casualty (P&amp;C)
+                  describe the same broad field. Compare pricing for new
+                  business with reserving for past claims.{" "}
+                  <a
+                    className="link"
+                    href="https://actuaries.org.uk/about-us/practice-areas"
+                  >
+                    Explore the IFoA practice areas ↗
+                  </a>
+                </p>
+              )}
+              <Link className="link" href={"/learn/cv" + query + "#tailor"}>
+                Tailor your CV
+              </Link>
+            </div>
+          </details>
+        )}
+        {law && (
+          <section className={s.full}>
+            <div className={s.row}>
+              <h2>Written applications and client cases</h2>
+              <span>
+                {lawBriefs(career, company, premium, params.route).length}{" "}
+                {premium ? "exercises" : "free exercises"}
+              </span>
+            </div>
+            {selection ? (
+              <>
+                <strong>{selection.route.label}</strong>
+                <p>{selection.route.application}</p>
+                <details>
+                  <summary>Programme stages and sources</summary>
+                  <ol>
+                    {selection.route.stages.map((stage, i) => (
+                      <li key={i}>{stage}</li>
+                    ))}
+                  </ol>
+                  {selection.route.sources.map((url) => (
+                    <p key={url}>
+                      <a className="link" href={url}>
+                        {new URL(url).hostname} ↗
+                      </a>
+                    </p>
+                  ))}
+                </details>
+              </>
+            ) : (
+              <p>
+                Try an 800-word personal statement or 1,000-word commercial
+                essay. You can also set your own limit from the application
+                form.
+              </p>
+            )}
+            <div className="row">
+              <Link className="btn" href={workshopUrl}>
+                Open law workshop
+              </Link>
+              <Link className="link" href={workshopUrl + "&task=service"}>
+                Try a 20-minute case →
+              </Link>
+            </div>
+          </section>
+        )}
+        <details className={s.explain} open={params.guide === "1"}>
+          <summary>
+            How does this path work?
+            <ChevronDown size={18} />
+          </summary>
+          <div className={s.guide}>
+            <p>
+              <strong>Choose a programme.</strong>{" "}
+              {law
+                ? "Look for open days and insight schemes early in your degree. Check each vacation scheme’s eligibility and whether the firm also accepts direct training contract applications."
+                : engineering
+                  ? "Compare summer internships with longer industrial placements. Check that your degree allows time in industry and look for graduate roles in your final year."
+                  : "For UK spring weeks, look in year one of a three-year degree or year two of a four-year degree. Look for summer internships in your penultimate year and graduate schemes in your final year."}
+            </p>
+            <p>
+              <strong>Show your fit.</strong> Find a vacancy at{" "}
+              {company || "a company that interests you"}. Match your CV to two
+              of its requirements and pick a project where you used a similar
+              skill.
+            </p>
+            <p>
+              <strong>Practise the selection process.</strong> An online
+              assessment tests how you solve problems. A recorded interview such
+              as HireVue asks you to explain your decisions. An assessment
+              centre can add a group task, case or presentation.
+            </p>
+            <p>
+              <strong>Work towards an offer.</strong>{" "}
+              {law
+                ? "Some firms assess vacation scheme participants for training contracts."
+                : engineering
+                  ? "Use a placement to build evidence of design, testing and teamwork for graduate interviews."
+                  : "A spring week can lead to an internship interview and a summer placement can lead to a graduate job. You can also apply directly."}{" "}
+              Check the advert for exact stages and eligibility.
+            </p>
+            <div className={s.links}>
+              <Link href={lesson}>Start a crash course</Link>
+              {(law || engineering) && (
+                <Link href={"/interviews/studio?q=path-" + career.id + "-0"}>
+                  Technical interview example
+                </Link>
+              )}
+              <Link href={"/learn/cv" + query + "#tailor"}>CV workshop</Link>
+              <Link href="/guides/online-assessments">Online tests</Link>
+              <Link href="/guides/video-hirevue">Video interviews</Link>
+              <Link href="/guides/assessment-centres">Assessment centres</Link>
+              {guide && !profile && (
+                <a href={guide.url}>
+                  {guide.name} careers <ExternalLink size={14} />
+                </a>
+              )}
+            </div>
+          </div>
+        </details>
+        {!sector && guide && (
+          <details className={s.explain} open={params.guide === "1"}>
+            <summary>
+              {guide.name} recruitment process <ChevronDown size={18} />
+            </summary>
+            <div className={s.guide}>
+              <p>{guide.info}</p>
+              <a href={guide.url} className="link">
+                Check the employer guide ↗
+              </a>
+            </div>
+          </details>
+        )}
+        {rehearsal && (
+          <details className={s.explain}>
+            <summary>
+              {company} · Practise a case <ChevronDown size={18} />
+            </summary>
+            <div className={s.guide}>
+              <small>Original Internity exercise</small>
+              <p>{rehearsal[0]}</p>
+              <details>
+                <summary>Check your reasoning</summary>
+                <p>{rehearsal[1]}</p>
+                <p>
+                  <strong>Change one assumption.</strong> {rehearsal[2]}
+                </p>
+                <p>How would this change your advice on {career.focus}?</p>
+              </details>
+            </div>
+          </details>
+        )}
+        {profile && !selection && (
+          <details className={s.explain} open={params.guide === "1"}>
+            <summary>
+              {profile.name} recruitment process <ChevronDown size={18} />
+            </summary>
+            <div className={s.guide}>
+              <p>
+                <strong>
+                  {profile.routes.map((r) => routeNames[r]).join(" · ")}
+                </strong>
+              </p>
+              <p>{profile.process}</p>
+              <p>
+                <strong>Practice idea.</strong> {profile.task}
+              </p>
+              <div className={s.links}>
+                {profile.sources.map((url, i) => (
+                  <a key={url} href={url} target="_blank" rel="noreferrer">
+                    {sourceLabel(url)} source{" "}
+                    {profile.sources.length > 1 ? i + 1 : ""}{" "}
+                    <ExternalLink size={14} />
+                  </a>
+                ))}
+              </div>
+              <small>
+                Check the dates, team and eligibility in the current advert.
+                Processes can change by intake.
+              </small>
+            </div>
+          </details>
+        )}
+        {routes.length > 0 && (
+          <details className={s.explain}>
+            <summary>
+              {company} programme listings <ChevronDown size={18} />
+            </summary>
+            <div className={s.guide}>
+              <p>
+                Search these Trackr lists for {company}. The employer appeared
+                in these programmes in December 2026. Check the current opening
+                and team before applying.
+              </p>
+              <div className={s.links}>
+                {routes.map((r) => (
+                  <a key={r.url} href={r.url} target="_blank" rel="noreferrer">
+                    {r.label} ↗
+                  </a>
+                ))}
+              </div>
+            </div>
+          </details>
+        )}
+        {listing && (
+          <details className={s.explain}>
+            <summary>
+              {listing.name} programme listings <ChevronDown size={18} />
+            </summary>
+            <div className={s.guide}>
+              <Evidence tracks={listing.tracks} focus={career.focus} />
+              <small>
+                Trackr · December 2026. Check current eligibility, assessment
+                stages and which materials are mandatory on the employer’s site.
+              </small>
+            </div>
+          </details>
+        )}
+        {(law || engineering) && (
+          <div className={s.links}>
+            <Link href={"/learn/sectors/" + career.role + "/employers"}>
+              All programme listings
+            </Link>
+            <Link href={"/learn/sectors/" + career.role + "#directory"}>
+              Compare employers
+            </Link>
+            <Link href={"/learn/sectors/" + career.role + "#practice"}>
+              {law
+                ? "Critical thinking practice"
+                : "Technical reasoning practice"}
+            </Link>
+          </div>
+        )}
+        {premium && (
+          <Link className="link" href={"/shortlist" + query}>
+            Compare firms and open your five-week schedule →
+          </Link>
+        )}
+      </Checklist>
       <p className={s.disclaimer}>
         Independent practice for your career choice. Examples are fictional.
         Employers set their own questions and selection process.

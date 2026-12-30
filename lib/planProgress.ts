@@ -1,6 +1,22 @@
 export type PlanStep =
   "oa" | "video" | "cv" | "mocks" | "interviews" | "centre" | "final";
-export type PlanState = Partial<Record<PlanStep, boolean>>;
+type TrackedStep = PlanStep | "writing";
+export type PlanState = Partial<Record<TrackedStep, boolean>>;
+
+export function planCompletion(
+  done: PlanState,
+  law: boolean,
+  extra: readonly PlanStep[],
+) {
+  const steps: TrackedStep[] = ["oa", "video", ...extra];
+  if (law) steps.push("writing");
+  const completed = steps.filter((id) => done[id] === true).length;
+  return {
+    completed,
+    total: steps.length,
+    percent: Math.round((100 * completed) / steps.length),
+  };
+}
 const key = (career: string, company: string) =>
   "internity.plan.v1." + career + "." + company.toLowerCase();
 
@@ -20,7 +36,7 @@ export function readSteps(career: string, company: string): PlanState {
 export function markStep(
   career: string,
   company: string,
-  step: PlanStep,
+  step: TrackedStep,
   done = true,
 ): boolean {
   try {

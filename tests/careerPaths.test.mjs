@@ -7,7 +7,7 @@ import {
   planQuery,
 } from "../lib/careerPaths.ts";
 import { fields } from "../app/mocks/paths.ts";
-import { markStep, readSteps } from "../lib/planProgress.ts";
+import { markStep, readSteps, planCompletion } from "../lib/planProgress.ts";
 
 test("Career plans cover every mock family, with distinct consulting, audit, accounting and insurance paths", () => {
   assert.equal(new Set(careers.map((c) => c.id)).size, careers.length);
@@ -66,4 +66,36 @@ test("Progress is scoped to the career and employer and handles disabled storage
     if (previous) Object.defineProperty(globalThis, "localStorage", previous);
     else delete globalThis.localStorage;
   }
+});
+
+test("Plans count only available activities, including a reviewed law draft", () => {
+  const base = { oa: true, video: true, cv: true };
+  const extra = ["cv", "centre", "mocks", "interviews", "final"];
+  assert.equal(planCompletion({}, false, []).percent, 0);
+  assert.equal(planCompletion({ oa: true }, false, []).percent, 50);
+  assert.deepEqual(planCompletion(base, false, []), {
+    completed: 2,
+    total: 2,
+    percent: 100,
+  });
+  assert.equal(planCompletion(base, true, []).percent, 67);
+  assert.equal(
+    planCompletion({ ...base, writing: true }, true, []).percent,
+    100,
+  );
+  assert.deepEqual(planCompletion(base, false, extra), {
+    completed: 3,
+    total: 7,
+    percent: 43,
+  });
+  const all = {
+    ...base,
+    writing: true,
+    centre: true,
+    mocks: true,
+    interviews: true,
+    final: true,
+  };
+  assert.equal(planCompletion(all, true, extra).percent, 100);
+  assert.equal(planCompletion({ ...all, cv: false }, true, extra).percent, 88);
 });

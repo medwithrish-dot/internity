@@ -1,5 +1,6 @@
 "use client";
 import { useState, useEffect } from "react";
+import { markStep } from "@/lib/planProgress";
 import type { Brief } from "@/lib/lawBriefs";
 import s from "./law.module.css";
 type Draft = {
@@ -31,10 +32,14 @@ function Clock({ end }: { end: number }) {
   );
 }
 export default function Workshop({
+  career,
+  company,
   briefs,
   start,
   storageKey,
 }: {
+  career: string;
+  company: string;
   briefs: Brief[];
   start: string;
   storageKey: string;
@@ -242,7 +247,10 @@ export default function Workshop({
           <button
             className="btn"
             disabled={!d.text.trim()}
-            onClick={() => update({ original: d.text, end: undefined })}
+            onClick={() => {
+              update({ original: d.text, end: undefined });
+              markStep(career, company, "writing");
+            }}
           >
             Review my draft
           </button>

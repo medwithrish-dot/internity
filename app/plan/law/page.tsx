@@ -183,6 +183,8 @@ export default async function LawPage({
         </Link>
       </details>
       <Workshop
+        career={career.id}
+        company={company}
         key={query + ":" + routeInfo?.index + ":" + start + ":" + !!premium}
         briefs={briefs}
         start={start}
