@@ -1,3 +1,4 @@
+import { induction } from "./induction.ts";
 import { casePuzzle } from "./casePuzzles.ts";
 import { advancedCases, technicalCase } from "./advancedCases.ts";
 import { actuarialCases } from "./actuarialCases.ts";
@@ -33,7 +34,9 @@ export function launchAssessment(
   if (logicSlot >= 0 && set % 2 === 1) {
     reasoning[logicSlot] = order(
       Array.from({ length: 10 }, (_, i) =>
-        casePuzzle((i + set) % 10, r(0, 124)),
+        r(0, 1)
+          ? induction((i + set) % 10, r(0, 11))
+          : casePuzzle((i + set) % 10, r(0, 124)),
       ),
     )[0];
   }

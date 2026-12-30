@@ -1,3 +1,4 @@
+import { inductionSheet } from "./induction.ts";
 import { caseSheet } from "./casePuzzles.ts";
 import { option } from "./mockItemsCore.ts";
 import { mix, puzzle } from "./logicPuzzles.ts";
@@ -140,6 +141,7 @@ export const logicName = "Mathematical logic";
 export function logicSheet(set: number) {
   if (!Number.isInteger(set) || set < 1 || set > logicSets)
     throw new RangeError("Invalid logic set");
+  if (set > 651) return inductionSheet(set - 652);
   if (set > 526) return caseSheet(set - 527);
   if (set > 26) return challengeSheet(set - 27);
   if (set === 1) return cases.map((args, i) => mix(option(...args), i));

@@ -12,13 +12,13 @@ Checked 30 December 2026. Ticks indicate implemented features. Live checks and l
 
 ## Assessments and study
 - [x] Starter papers have 20 questions, worked answers and fresh draws. Engineering progression uses 4 easy, 10 medium, 4 hard and 2 very hard. Random draws can overlap.
-- [x] Premium practice currently offers 10,010 prompts. There are 3,500 available technical drills and 6,510 mathematical logic problems. These include generated variants. One set contains ten questions. See lib/drillCount.ts and tests/logicBank.test.mjs.
+- [x] Premium practice currently offers 10,130 prompts. There are 3,500 available technical drills and 6,630 mathematical logic problems. These include generated variants. One set contains ten questions. See lib/drillCount.ts and tests/logicBank.test.mjs.
 - [x] Sets 27 to 526 vary routes, instructions, switches, approval dependencies, force balances, returns, allocations, reserves, probabilities and geometry. Focused mocks rotate in a new family every third paper. Set selection shows 30 links at a time. Questions are generated on demand.
 - [x] Tables, grid diagrams, lever directions, calculator guidance and illustrated answer review where relevant. See app/mocks/Visual.tsx and Assessment.tsx.
 - [x] 100 focused papers and interview sets per specialist law and engineering path, with shared practice families. See tests/focused.test.mjs.
 - [x] 43 available free courses with 135 lessons, including 30 checks across eight actuarial branches. Search titles and summaries, jump to matching lessons, filter courses in progress and resume in this browser. The six Technology courses and coding practice are temporarily closed. See tests/learn-courses-browser.mjs.
 - [x] Behavioural and technical starter video prompts share a rolling 24-hour window across paths. See tests/videoWindow.test.mjs. Review, transcript availability and recording depend on browser capabilities.
-- [x] Sets 527 to 651 add 1,250 prompts built around 50 question types. Additional visuals cover spring engagement, rotating wheels, valuation, equity proceeds, warranties and escrow.
+- [x] Sets 652 to 663 introduce 120 variations on ten methods including reverse recurrences, sampling and capacity limits. Sets 527 to 651 add 1,250 prompts built around 50 question types. Additional visuals cover spring engagement, rotating wheels, valuation, equity proceeds, warranties and escrow.
 - [x] Last-two-question repeat checks over 12 mocks each for mechanical, pensions, commercial law and investment banking. Five-paper checks for all 60 active career paths. Local history is bounded and the same method can recur. See tests/activePapers.test.mjs.
 - [ ] Further editorial variety and worked visual examples. Prompt uniqueness is checked automatically. It does not measure the number of distinct reasoning methods or certify every solution by hand.
 

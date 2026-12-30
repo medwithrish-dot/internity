@@ -44,7 +44,12 @@ export function advancedCases(
       if (fresh) pool[pool.indexOf(old)] = fresh;
     }
   }
-  return pool;
+  // Some legal clauses have only two possible versions. If both were
+  // seen, move that family behind any still-unseen related exercises.
+  const fresh: MockQuestion[] = [],
+    recycled: MockQuestion[] = [];
+  for (const q of pool) (seen.has(questionKey(q)) ? recycled : fresh).push(q);
+  return [...fresh, ...recycled];
 }
 function drawCases(
   career: Pick<Career, "id" | "role">,

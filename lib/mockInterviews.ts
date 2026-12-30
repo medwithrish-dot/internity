@@ -1010,6 +1010,68 @@ export function interviewSet(
     1, 2, 3, 4,
   ].map((k) => tasks[(col + k) % 10]);
   const [intro, ask] = motivations[(row + 3 * col) % 10];
+  const reasons = [
+    [
+      "Choose a recent decision by " +
+        employer +
+        ". What did it tell you about the kind of work you want to do?",
+      "What would you ask the team to check your interpretation?",
+    ],
+    [
+      "Which alternative career did you seriously consider before choosing this team at " +
+        employer +
+        "?",
+      "Which part of this assignment would you miss on the other path?",
+    ],
+    [
+      "What evidence about " +
+        employer +
+        " changed your mind after you started researching the role?",
+      "What assumption about the work remains untested?",
+    ],
+    [
+      "Which aspect of training at " +
+        employer +
+        " would help you tackle a gap you discovered in your own work?",
+      "How would your supervisor know you were improving?",
+    ],
+    [
+      "Which client problem would you most like to understand at " +
+        employer +
+        "?",
+      "What would you look for in the first document you received?",
+    ],
+    [
+      "What trade-off would you accept to learn from this team at " +
+        employer +
+        "?",
+      "Which experience taught you what that trade-off would cost?",
+    ],
+    [
+      "How did you test your interest in this work before applying to " +
+        employer +
+        "?",
+      "Which finding from your experience surprised you?",
+    ],
+    [
+      "Which responsibility at " +
+        employer +
+        " would you find difficult to take on immediately?",
+      "Whose input would you seek and what would you try independently first?",
+    ],
+    [
+      "What would make this particular team at " +
+        employer +
+        " a useful place to develop your judgement?",
+      "What evidence would convince you a different team might fit better?",
+    ],
+    [
+      "What would you aim to leave behind at " +
+        employer +
+        " that the next trainee could use?",
+      "What would you change if your supervisor had just one hour available to help?",
+    ],
+  ][row];
   const [example, detail] = examples[(row + 7 * col) % 10];
   const [scenario, pressure, check] = situations[(row + col) % 10];
   const [decision, test, evidence] = decisions[(row + 9 * col) % 10];
@@ -1017,14 +1079,32 @@ export function interviewSet(
     {
       kind: "Motivation",
       topic: introTask,
-      prompt: `Imagine joining ${employer} in ${spec.name}. Your first assignment is ${introTask}. ${intro}`,
-      followUp: ask,
-      criteria: [
-        "Answered the opening question directly.",
-        "Named a concrete step in the assignment.",
-        "Connected a real experience or skill to the work.",
-        `Explained how it would help ${spec.audience}.`,
-      ],
+      prompt:
+        set % 2 === 0
+          ? "Consider " + introTask + " in " + spec.name + ". " + reasons[0]
+          : "Imagine joining " +
+            employer +
+            " in " +
+            spec.name +
+            ". Your first assignment is " +
+            introTask +
+            ". " +
+            intro,
+      followUp: set % 2 === 0 ? reasons[1] : ask,
+      criteria:
+        set % 2 === 0
+          ? [
+              "Answered the question about this employer directly.",
+              "Used evidence from a specific team, project or published source.",
+              "Connected the work to a personal decision or experience.",
+              "Addressed the follow-up with a concrete detail.",
+            ]
+          : [
+              "Answered the opening question directly.",
+              "Named a concrete step in the assignment.",
+              "Connected a real experience or skill to the work.",
+              `Explained how it would help ${spec.audience}.`,
+            ],
     },
     {
       kind: "Behaviour",

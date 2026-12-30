@@ -51,6 +51,10 @@ export default async function Page({
           Decision problems · Sets 527–651 · Scheduling, voting, routes and
           resource allocation →
         </Link>
+        <Link className="link" href="/practice/drills?role=logic&set=652">
+          Reasoning under constraints · Sets 652–663 · Counting, conditional
+          probability and production decisions →
+        </Link>
         <form className={s.selectors} action="/practice/drills">
           <label>
             Practice track

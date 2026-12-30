@@ -1,3 +1,4 @@
+import { induction } from "./induction.ts";
 import { casePuzzle } from "./casePuzzles.ts";
 import { actuarialCases } from "./actuarialCases.ts";
 import { rotation } from "./questionRotation.ts";
@@ -692,8 +693,12 @@ export function planAssessment(
         .map(make),
     )[0];
   if (logicIndex >= 0)
-    mixed[logicIndex] = drawLogic(30, (i) =>
-      i < 20 ? puzzle(i, r(15, 145)) : casePuzzle(i - 20, r(0, 124)),
+    mixed[logicIndex] = drawLogic(40, (i) =>
+      i >= 30
+        ? induction(i - 30, r(0, 11))
+        : i < 20
+          ? puzzle(i, r(15, 145))
+          : casePuzzle(i - 20, r(0, 124)),
     );
   // Keep the introductory task, then move from short judgements and direct
   // calculations towards multi-stage technical decisions. Bands are practice
