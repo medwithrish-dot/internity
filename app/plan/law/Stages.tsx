@@ -51,6 +51,11 @@ export default function Stages({
         ["Assessment centre guide", "/guides/assessment-centres"],
       ],
     ],
+    [
+      "Vacation scheme and conversion",
+      "Take instructions, review a file, act on feedback and prepare for the training contract interview.",
+      [["Practise a placement", "/plan/law/scheme" + query]],
+    ],
   ];
   return (
     <section className={s.path}>
