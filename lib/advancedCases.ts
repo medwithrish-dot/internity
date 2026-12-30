@@ -9,7 +9,7 @@ import {
   type Calculation,
   type MockQuestion,
 } from "./mockItemsCore.ts";
-import { rotation } from "./questionRotation.ts";
+import { questionKey, rotation } from "./questionRotation.ts";
 import type { Career } from "./careerPaths.ts";
 
 export function technicalCase(r: Random, item: Calculation): MockQuestion {
@@ -24,6 +24,29 @@ export function technicalCase(r: Random, item: Calculation): MockQuestion {
 }
 
 export function advancedCases(
+  career: Pick<Career, "id" | "role">,
+  r: Random,
+  history: readonly string[],
+) {
+  const pool = drawCases(career, r, history);
+  if (!history.length) return pool;
+  const seen = new Set(history);
+  // Keep the selected skill order. Only resample if a familiar question
+  // could actually appear in the closing stretch of this paper.
+  for (let attempt = 0; attempt < 4; attempt++) {
+    const repeats = pool.slice(0, 4).filter((q) => seen.has(questionKey(q)));
+    if (!repeats.length) break;
+    const alternatives = drawCases(career, r, []);
+    for (const old of repeats) {
+      const fresh = alternatives.find(
+        (q) => q.skill === old.skill && !seen.has(questionKey(q)),
+      );
+      if (fresh) pool[pool.indexOf(old)] = fresh;
+    }
+  }
+  return pool;
+}
+function drawCases(
   career: Pick<Career, "id" | "role">,
   r: Random,
   history: readonly string[],

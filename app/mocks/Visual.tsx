@@ -234,6 +234,94 @@ export default function Visual({ q }: { q: MockQuestion }) {
   const skill = q.skill.split(" · ").at(-1);
   const [a, b, c, d, e] = q.prompt.match(/\d+(?:\.\d+)?/g) ?? [];
   switch (skill) {
+    case "Two-stage suspension":
+      return (
+        <svg
+          className={s.picture}
+          role="img"
+          aria-label={q.prompt}
+          viewBox="0 0 340 130"
+        >
+          <path
+            d="M22 98H318 M22 93v10 M121 93v10 M318 93v10"
+            stroke="currentColor"
+          />
+          <rect x="22" y="10" width="296" height="33" rx="6" fill="#2144ad" />
+          <rect x="121" y="50" width="197" height="33" rx="6" fill="#086956" />
+          <g fill="white" textAnchor="middle" fontSize="14">
+            <text x="170" y="31">
+              Spring A · {a} N/mm
+            </text>
+            <text x="220" y="71">
+              Spring B · {c} N/mm
+            </text>
+          </g>
+          <g fill="currentColor" fontSize="13" textAnchor="middle">
+            <text x="22" y="119">
+              0
+            </text>
+            <text x="121" y="119">
+              4 mm
+            </text>
+            <text x="318" y="119">
+              12 mm
+            </text>
+          </g>
+        </svg>
+      );
+    case "Flywheel coupling":
+      return (
+        <Flow
+          steps={[
+            "Wheel A · " + a + " kg·m² at 30 rad/s",
+            "Couple to wheel B · " + c + " kg·m² at rest",
+            "Both wheels · same final speed",
+          ]}
+        />
+      );
+    case "Cash flow at maturity":
+      return (
+        <Flow
+          steps={[
+            "Operating profit · £" + a + "m",
+            "Tax and cash adjustments",
+            "Growing cash flows",
+            "Enterprise value less net debt",
+          ]}
+        />
+      );
+    case "Exit cash waterfall":
+      return (
+        <Flow
+          steps={[
+            "Entry · £" + a + "m plus fees",
+            "Earlier distribution · £5m",
+            "Year 3 · sale less remaining debt",
+          ]}
+        />
+      );
+    case "Warranty basket":
+      return (
+        <Flow
+          steps={[
+            "Group losses by fault",
+            "£15k minimum per fault",
+            "Combine qualifying amounts",
+            "£30k deductible once",
+          ]}
+        />
+      );
+    case "Escrow funding":
+      return (
+        <Flow
+          steps={[
+            "Price · £" + a + "m including escrow",
+            "Remove non-cash shares",
+            "Add refinancing and fees",
+            "Deduct net loan proceeds",
+          ]}
+        />
+      );
     case "Bracing length":
       return (
         <svg

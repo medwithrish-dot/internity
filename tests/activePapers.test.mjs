@@ -39,3 +39,21 @@ test("five starter mocks per active career rotate every final method even when t
     assert.equal(extra.at(-1).difficulty, "Stretch");
   }
 });
+
+test("twelve retakes keep the hardest questions fresh across sectors", () => {
+  for (const id of ["mechanical", "law", "pensions", "banking"]) {
+    const c = careers.find((x) => x.id === id);
+    assert.ok(c, id);
+    const history = [],
+      finals = new Set();
+    for (let i = 0; i < 12; i++) {
+      const paper = planAssessment(c, "", i + 1, history);
+      for (const q of paper.slice(-2)) {
+        const key = questionKey(q);
+        assert.ok(!finals.has(key), id + " " + i + " " + q.skill);
+        finals.add(key);
+      }
+      history.push(...paper.map(questionKey));
+    }
+  }
+});
