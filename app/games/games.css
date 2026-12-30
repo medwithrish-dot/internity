@@ -1,20 +1,114 @@
-.route-hub{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;background:#ffffffd9;border:1px solid #d8e2f4;padding:9px 15px;border-radius:15px}
-.route-list,.route-list a,.route-hub summary,.route-more a{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
-.route-list a,.route-hub summary{color:var(--ink);border-radius:9px;padding:8px;font-size:14px;font-weight:700}
-.route-hub summary{color:#244acb;list-style:none}
-.route-hub summary::-webkit-details-marker{display:none}
-.route-list svg:first-child{color:#335aeb}
-.route-list svg:last-child{color:#6a7da1}
-.route-hub summary:hover,.route-list a:hover{background:#edf3ff}
-.route-hub details[open]{width:100%}
-.route-hub details[open] summary svg:last-child{transform:rotate(180deg)}
-.route-more{padding:0 8px 12px}
-.route-more>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:18px 12px}
-.route-more p{font-size:14px;margin:0 0 16px}
-.route-more h3{font-size:16px;margin-bottom:4px}
-.route-more a{font-size:14px;color:#2347bd;padding-block:3px}
-.route-more a:hover{text-decoration:underline}
-@media(max-width:680px){.route-hub{padding:7px;gap:0}.route-list{display:contents}.route-hub :is(summary,.route-list a){font-size:13px;padding:8px 4px;gap:4px}.route-list svg:last-child{display:none}.route-more>div{grid-template-columns:1fr 1fr}.route-more a{font-size:13px;gap:2px}.route-more svg{display:none}}
+.responsePad.memoryPad:has(.responseKey b) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.memoryPad .responseKey b {
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+  padding-inline: 24px;
+}
+.route-hub {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  background: #ffffffd9;
+  border: 1px solid #d8e2f4;
+  padding: 9px 15px;
+  border-radius: 15px;
+}
+.route-list,
+.route-list a,
+.route-hub summary,
+.route-more a {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.route-list a,
+.route-hub summary {
+  color: var(--ink);
+  border-radius: 9px;
+  padding: 8px;
+  font-size: 14px;
+  font-weight: 700;
+}
+.route-hub summary {
+  color: #244acb;
+  list-style: none;
+}
+.route-hub summary::-webkit-details-marker {
+  display: none;
+}
+.route-list svg:first-child {
+  color: #335aeb;
+}
+.route-list svg:last-child {
+  color: #6a7da1;
+}
+.route-hub summary:hover,
+.route-list a:hover {
+  background: #edf3ff;
+}
+.route-hub details[open] {
+  width: 100%;
+}
+.route-hub details[open] summary svg:last-child {
+  transform: rotate(180deg);
+}
+.route-more {
+  padding: 0 8px 12px;
+}
+.route-more > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(205px, 1fr));
+  gap: 18px 12px;
+}
+.route-more p {
+  font-size: 14px;
+  margin: 0 0 16px;
+}
+.route-more h3 {
+  font-size: 16px;
+  margin-bottom: 4px;
+}
+.route-more a {
+  font-size: 14px;
+  color: #2347bd;
+  padding-block: 3px;
+}
+.route-more a:hover {
+  text-decoration: underline;
+}
+@media (max-width: 680px) {
+  .route-hub {
+    padding: 7px;
+    gap: 0;
+  }
+  .route-list {
+    display: contents;
+  }
+  .route-hub :is(summary, .route-list a) {
+    font-size: 13px;
+    padding: 8px 4px;
+    gap: 4px;
+  }
+  .route-list svg:last-child {
+    display: none;
+  }
+  .route-more > div {
+    grid-template-columns: 1fr 1fr;
+  }
+  .route-more a {
+    font-size: 13px;
+    gap: 2px;
+  }
+  .route-more svg {
+    display: none;
+  }
+}
 .shelf .shelfIntro {
   display: flex;
   align-items: center;
@@ -53,13 +147,19 @@
   min-height: 46px;
   padding-inline: 18px;
   border-radius: 13px;
-  transition: background 160ms, box-shadow 160ms;
+  transition:
+    background 160ms,
+    box-shadow 160ms;
 }
 .shelfActions .btn:not(.alt) {
-  box-shadow: 0 3px 0 #1836bc, 0 7px 18px #2959e52b;
+  box-shadow:
+    0 3px 0 #1836bc,
+    0 7px 18px #2959e52b;
 }
 .shelfActions .btn:not(.alt):hover {
-  box-shadow: 0 3px 0 #112eac, 0 7px 24px #2959e542;
+  box-shadow:
+    0 3px 0 #112eac,
+    0 7px 24px #2959e542;
 }
 .shelfActions .alt {
   border-color: #c4d0fb;
@@ -72,7 +172,9 @@
 .shelf .game-picture {
   width: min(100%, 320px);
   height: 100%;
-  filter: drop-shadow(0 7px 8px color-mix(in srgb, var(--tone) 13%, transparent));
+  filter: drop-shadow(
+    0 7px 8px color-mix(in srgb, var(--tone) 13%, transparent)
+  );
 }
 .gameBody .circuitTag {
   font-size: 12px;

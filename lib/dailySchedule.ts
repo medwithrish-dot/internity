@@ -46,9 +46,9 @@ export const dailyModes = [
   {
     id: "sprint",
     title: "Effort Sprint",
-    rule: "Decide whether the multiplication is correct.",
+    rule: "Check each equation in 3.5 seconds. Round roots to the nearest tenth.",
     buttons: ["True", "False"],
-    limit: 3900,
+    limit: 3500,
   },
   {
     id: "orbit",

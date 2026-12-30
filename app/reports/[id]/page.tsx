@@ -22,7 +22,7 @@ export default async function Page({
   if (!s.end) redirect("/session/" + s.id);
   const { skills, correct, attempted, total, accuracy } = stats([s]);
   const game = s.game ? score(s) : null;
-  const cards=game?[]:await studyCards();
+  const cards = game ? [] : await studyCards();
   const mistakes = gameMistakes(s);
   const previous = game
     ? (await history(v.owner))
@@ -65,8 +65,11 @@ export default async function Page({
       <h1>{s.title}</h1>
       {game ? (
         <>
+          {game.points !== null && (
+            <h2>{game.points}/100 · Speed, accuracy and difficulty</h2>
+          )}
           <div className="row">
-            {mistakes.length > 0 && s.version === 2 && (
+            {mistakes.length > 0 && s.version >= 2 && (
               <Link className="btn" href={gameUrl(s.game!) + "&retry=" + s.id}>
                 Practise mistakes ({mistakes.length})
               </Link>

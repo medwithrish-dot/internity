@@ -81,7 +81,7 @@ export type Trial = {
 export type Session = {
   id: string;
   rev: number;
-  version: 1 | 2;
+  version: 1 | 2 | 3;
   start: number;
   end: number;
   deadline: number;

@@ -74,7 +74,7 @@ const previews: Record<Game, [string, string, string]> = {
   ],
   "Code Echo": [
     "Memory",
-    "Watch the digits appear one by one. Choose the sequence in reverse.",
+    "Watch the digits appear one by one. Choose the sequence in reverse. Each correct answer adds a digit.",
     "teal",
   ],
   "Update Queue": [
@@ -84,7 +84,7 @@ const previews: Record<Game, [string, string, string]> = {
   ],
   "Effort Sprint": [
     "Speed",
-    "Check each multiplication before time runs out. Can you keep a steady pace?",
+    "Check sums, products, division, squares and roots in 3.5 seconds.",
     "blue",
   ],
 };
@@ -231,7 +231,7 @@ function Art({ name }: { name: Game }) {
     case "Effort Sprint":
       return (
         <>
-          <span className="keycap equation">6 × 7 = 42</span>
+          <span className="keycap equation">12 × 24 = 288</span>
           <span className="keycap smallKey lit tiltRight">
             <Check />
           </span>
@@ -298,7 +298,10 @@ export default function GameShelf({
           </div>
           <h1>Cognitive games</h1>
           <p>
-            Finish a circuit game each day to build a streak. <Link className="link" href="/games/leaderboard">View three-run leaderboard →</Link>
+            Finish a circuit game each day to build a streak.{" "}
+            <Link className="link" href="/games/leaderboard">
+              View three-run leaderboard →
+            </Link>
           </p>
         </div>
         <div className="shelfActions">

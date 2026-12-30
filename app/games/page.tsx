@@ -18,7 +18,7 @@ export default async function Page({
   const { retry, game } = await searchParams;
   const s = typeof retry === "string" ? await read(v.owner, retry) : null;
   const rounds =
-    s?.game === game && s?.version === 2
+    s?.game === game && s?.version && s.version >= 2
       ? gameMistakes(s).map((r) => r.index)
       : [];
   return (
@@ -28,7 +28,13 @@ export default async function Page({
       local={local}
       retry={
         s?.game && rounds.length
-          ? { game: s.game, seed: s.seed, rounds }
+          ? {
+              game: s.game,
+              seed: s.seed,
+              rounds,
+              version: s.version,
+              levels: gameMistakes(s).map((r) => r.wins),
+            }
           : undefined
       }
     />

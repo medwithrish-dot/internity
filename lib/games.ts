@@ -1,3 +1,4 @@
+import { sprint } from "./sprint.ts";
 import { shuffle } from "./types.ts";
 export const games = [
   [
@@ -73,7 +74,7 @@ export const games = [
   [
     "Code Echo",
     "Digit memory",
-    "Watch the digits, then choose the sequence in reverse order.",
+    "Choose the digits in reverse. Each correct answer adds one digit. After a miss the length stays the same.",
     12,
     8000,
   ],
@@ -87,9 +88,9 @@ export const games = [
   [
     "Effort Sprint",
     "Mental arithmetic",
-    "Check whether each equation is correct. Keep a comfortable pace.",
+    "Check each equation in 3.5 seconds. Round square roots to the nearest tenth.",
     24,
-    3900,
+    3500,
   ],
 ] as const;
 export const freeGames = 3;
@@ -104,6 +105,7 @@ export type Stim = {
   delay: number;
   preview?: string[];
   grid?: boolean;
+  maths?: ReturnType<typeof sprint>;
 };
 // Keep the original sequence for saved v1 reports. Mix each v2 game and round
 // independently so adjacent rounds and different games do not reuse answer patterns.
@@ -117,6 +119,7 @@ export function stimulus(
   seed: number,
   i: number,
   version = 2,
+  wins = 0,
 ): Stim {
   const modern = version >= 2;
   if (modern)
@@ -211,6 +214,30 @@ export function stimulus(
     case games[4][0]:
     case games[10][0]:
     case games[11][0]: {
+      if (game === "Code Echo" && version >= 3) {
+        const digits = order(Array.from({ length: 10 }, (_, j) => String(j)));
+        const preview = Array.from({ length: 3 + wins }, (_, j) =>
+          j < 10 ? digits[j] : String(next(10)),
+        );
+        // Keep the last digit different from the first so no palindrome can be offered.
+        if (preview.at(-1) === preview[0])
+          preview[preview.length - 1] = digits[1];
+        const reversed = preview.slice().reverse();
+        const choices = [reversed.join(" ")];
+        const slots = order(
+          Array.from({ length: reversed.length - 1 }, (_, j) => String(j + 1)),
+        );
+        for (const slot of slots.slice(0, 2)) {
+          const copy = reversed.slice(),
+            j = Number(slot);
+          copy[j] = String((Number(copy[j]) + 1 + next(9)) % 10);
+          choices.push(copy.join(" "));
+        }
+        return {
+          ...show("Reverse it", order(choices), preview.length + " digits"),
+          preview,
+        };
+      }
       const grid = game === games[4][0],
         queue = game === games[11][0],
         length = queue ? 6 : 3 + Math.floor(i / 4);
@@ -317,6 +344,13 @@ export function stimulus(
         "Mapping",
       );
     default:
+      if (version >= 3) {
+        const maths = sprint(next, side, i);
+        return {
+          ...show(maths.label, ["True", "False"], maths.condition),
+          maths,
+        };
+      }
       return show(
         x +
           " × " +

@@ -1,3 +1,4 @@
+import { sprintPoints } from "./sprint.ts";
 import {
   games,
   stimulus,
@@ -18,7 +19,7 @@ export function createGame(
   return {
     id,
     rev: 0,
-    version: 2,
+    version: game === "Code Echo" || game === "Effort Sprint" ? 3 : 2,
     start: now,
     end: 0,
     deadline: 0,
@@ -186,6 +187,7 @@ export function solution(game: string, item: Stim) {
           ". Keep the one just before the final digit.",
       );
     case "Effort Sprint":
+      if (item.maths) return result(item.maths.answer, item.maths.why);
       return result(
         Number(a * b !== c),
         a +
@@ -212,8 +214,9 @@ export function review(
   event: Trial,
   version = 2,
   timed = true,
+  wins = 0,
 ) {
-  const item = stimulus(game, seed, event.index, version);
+  const item = stimulus(game, seed, event.index, version, wins);
   const { index, why } = solution(game, item);
   const early =
     !event.blur &&
@@ -238,14 +241,54 @@ export function review(
       : missed
         ? "No response"
         : (item.options[event.action] ?? (timed ? "Waited" : "Pass"));
-  return { title, correct, expected, given, why, early, missed, item };
+  const points =
+    item.maths && timed
+      ? correct
+        ? sprintPoints(event.ms, item.maths.difficulty)
+        : 0
+      : null;
+  return {
+    points,
+    wins,
+    title,
+    correct,
+    expected,
+    given,
+    why,
+    early,
+    missed,
+    item,
+  };
+}
+export function reviewRun(
+  game: string,
+  seed: number,
+  events: Trial[],
+  version: number,
+  timed = true,
+  levels?: number[],
+) {
+  let wins = 0;
+  return events.map((event, i) => {
+    const entry = review(
+      game,
+      seed,
+      event,
+      version,
+      timed,
+      levels?.[i] ?? wins,
+    );
+    if (entry.correct) wins++;
+    return entry;
+  });
 }
 export function gameMistakes(s: Session) {
   if (!s.game || !s.end) return [];
   const game = s.game;
-  return s.events.flatMap((event) => {
+  const results = reviewRun(game, s.seed, s.events, s.version);
+  return s.events.flatMap((event, i) => {
     if (event.blur) return [];
-    const result = review(game, s.seed, event, s.version);
+    const result = results[i];
     return result.correct ? [] : [{ ...result, index: event.index }];
   });
 }
@@ -253,10 +296,11 @@ export function finishGame(s: Session, events: Trial[], now: number) {
   const config = games.find((g) => g[0] === s.game);
   if (!config || s.end || !Array.isArray(events) || events.length !== config[3])
     return false;
-  let duration = 0;
+  let duration = 0,
+    wins = 0;
   const clean: Trial[] = [];
   for (const [i, e] of events.entries()) {
-    const stim = stimulus(config[0], s.seed, i, s.version);
+    const stim = stimulus(config[0], s.seed, i, s.version, wins);
     if (
       !e ||
       e.index !== i ||
@@ -279,6 +323,13 @@ export function finishGame(s: Session, events: Trial[], now: number) {
         e.action === -2
           ? 0
           : e.ms + stim.delay + (stim.preview?.length ?? 0) * memoryStepMs;
+    if (
+      config[0] === "Code Echo" &&
+      !e.blur &&
+      e.ms >= 100 &&
+      solution(config[0], stim).index === e.action
+    )
+      wins++;
     clean.push({
       index: i,
       action: e.action,
@@ -293,8 +344,9 @@ export function finishGame(s: Session, events: Trial[], now: number) {
   return true;
 }
 export function score(s: Session) {
-  const trials = s.events.map((e) => {
-    const item = stimulus(s.game!, s.seed, e.index, s.version);
+  const results = reviewRun(s.game!, s.seed, s.events, s.version);
+  const trials = s.events.map((e, i) => {
+    const item = results[i].item;
     const expected = solution(s.game!, item).index;
     return {
       ...e,
@@ -333,6 +385,12 @@ export function score(s: Session) {
     },
   );
   return {
+    points:
+      results[0]?.points != null
+        ? Math.round(
+            results.reduce((n, r) => n + (r.points ?? 0), 0) / results.length,
+          )
+        : null,
     groups,
     excluded: trials.length - valid.length,
     device: [...new Set(valid.map((t) => t.device).filter((d) => d !== "none"))]

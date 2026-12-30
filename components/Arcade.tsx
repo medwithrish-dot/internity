@@ -19,12 +19,18 @@ import GameRound from "./GameRound";
 import Studio from "./arcade/Studio";
 import { catalog } from "./arcade/catalog";
 import { games, freeGames, gameUrl, type GameName } from "@/lib/games";
-import { review } from "@/lib/gameEngine";
+import { reviewRun } from "@/lib/gameEngine";
 import { post } from "@/lib/post";
 import type { View, Trial } from "@/lib/types";
 
 type Phase = "setup" | "playing" | "feedback" | "summary" | "saving" | "failed";
-type Retry = { game: string; seed: number; rounds: number[] };
+type Retry = {
+  game: string;
+  seed: number;
+  rounds: number[];
+  version: number;
+  levels: number[];
+};
 const help: Record<GameName, string> = {
   "Signal Dock":
     "If you see →, choose right. Wait until the tile lights up. In timed games an early press counts as a false start.",
@@ -51,7 +57,7 @@ const help: Record<GameName, string> = {
   "Update Queue":
     "Keep the last two digits in mind. If the stream ends in 2, 8, choose 2.",
   "Effort Sprint":
-    "6 × 7 = 42 is true. If you’re unsure, split the calculation into 6 × 5 and 6 × 2.",
+    "12 × 24 = 288. For roots, √230 ≈ 15.2. Fast, correct decisions earn up to 100 points each. Harder sums allow more thinking time. Errors and timeouts earn zero. Your score is the mean.",
 };
 function freshSeed(previous: number) {
   const seed = crypto.getRandomValues(new Uint32Array(1))[0];
@@ -69,7 +75,7 @@ export default function Arcade({
   local,
   retry,
 }: {
-  canRank:boolean;
+  canRank: boolean;
   premium: boolean;
   local: boolean;
   retry?: Retry;
@@ -80,8 +86,10 @@ export default function Arcade({
   const game = games.find(([title]) => title === name);
   // Saved retries always use the original engine, seed and round indices.
   const classic = game && (query.get("classic") === "1" || query.has("retry"));
-  const id = name === "Profile" ? "profile" : catalog.find((g) => g.name === name)?.id;
-  if (id && !classic) return <Studio canRank={canRank} key={id} id={id} onNavigate={navigate} />;
+  const id =
+    name === "Profile" ? "profile" : catalog.find((g) => g.name === name)?.id;
+  if (id && !classic)
+    return <Studio canRank={canRank} key={id} id={id} onNavigate={navigate} />;
   if (!game)
     return (
       <GameShelf
@@ -115,7 +123,8 @@ function Game({
   const [name, skill, description, total, windowMs] = game;
   const [phase, setPhase] = useState<Phase>(retry ? "playing" : "setup");
   const [count, setCount] = useState(3);
-  const [timed, setTimed] = useState(false);
+  const [pace, setTimed] = useState(false);
+  const timed = name === "Effort Sprint" || pace;
   const [events, record] = useState<Trial[]>([]);
   const [session, setSession] = useState<View>();
   const [seed, setSeed] = useState(retry?.seed ?? 0);
@@ -127,16 +136,27 @@ function Game({
   const n = session ? total : rounds.length;
   const i = events.length;
   const last = events.at(-1);
-  const result = last && !session ? review(name, seed, last, 2, timed) : null;
-  const missed =
-    phase === "summary"
-      ? events
-          .filter((e) => !review(name, seed, e, 2, timed).correct)
-          .map((e) => e.index)
-      : [];
+  const version =
+    session?.version ?? (retry && retry.seed === seed ? retry.version : 3);
+  const [levels, setLevels] = useState<number[] | undefined>(retry?.levels);
+  const results = reviewRun(
+    name,
+    session?.seed ?? seed,
+    events,
+    version,
+    active,
+    levels,
+  );
+  const result = last && !session ? results.at(-1) : null;
+  const missed = events
+    .filter((_, j) => !results[j].correct)
+    .map((e) => e.index);
 
   function practise(redo?: number[]) {
     err("");
+    setLevels(
+      redo ? results.filter((q) => !q.correct).map((q) => q.wins) : undefined,
+    );
     setSession(undefined);
     if (!redo) setSeed(freshSeed(seed));
     selectRounds(redo ?? Array.from({ length: count }, (_, j) => j));
@@ -151,6 +171,7 @@ function Game({
     err("");
     try {
       const s: View = await post({ action: "play", game: name });
+      setLevels(undefined);
       setSession(s);
       record([]);
       setPhase("playing");
@@ -246,7 +267,7 @@ function Game({
                 ))}
               </div>
             </fieldset>
-            <fieldset disabled={busy}>
+            <fieldset disabled={busy} hidden={name === "Effort Sprint"}>
               <legend>Pace</legend>
               <div className="paceOptions">
                 {["Relaxed", "Timed"].map((label, j) => (
@@ -305,6 +326,8 @@ function Game({
             game={name}
             seed={session?.seed ?? seed}
             index={session ? i : rounds[i]}
+            version={version}
+            wins={levels?.[i] ?? results.filter((q) => q.correct).length}
             timed={active}
             scored={!!session}
             windowMs={windowMs}
@@ -321,6 +344,7 @@ function Game({
             >
               {result.correct ? <Check /> : <X />}
               {result.title}
+              {result.points !== null && " · " + result.points + "/100"}
             </h2>
             <small>
               Practice · {i} of {n}
@@ -362,6 +386,12 @@ function Game({
           <span className="eyebrow">Practice complete</span>
           <h2>
             {n - missed.length} of {n} correct
+            {results[0]?.points != null &&
+              " · " +
+                Math.round(
+                  results.reduce((sum, q) => sum + (q.points ?? 0), 0) / n,
+                ) +
+                "/100"}
           </h2>
           <p>
             {missed.length

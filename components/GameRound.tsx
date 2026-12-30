@@ -8,6 +8,8 @@ type Props = {
   game: GameName;
   seed: number;
   index: number;
+  version: number;
+  wins: number;
   timed: boolean;
   scored: boolean;
   windowMs: number;
@@ -201,12 +203,17 @@ export default function GameRound({
   game,
   seed,
   index,
+  version,
+  wins,
   timed,
   scored,
   windowMs,
   finish,
 }: Props) {
-  const item = useMemo(() => stimulus(game, seed, index), [game, seed, index]);
+  const item = useMemo(
+    () => stimulus(game, seed, index, version, wins),
+    [game, seed, index, version, wins],
+  );
   const length = item.preview?.length ?? 0;
   const [step, show] = useState(-1);
   const [paused, pause] = useState(false);

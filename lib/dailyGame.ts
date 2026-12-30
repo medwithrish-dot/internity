@@ -1,3 +1,4 @@
+import { sprint, sprintPoints } from "./sprint.ts";
 import { randomFor } from "./mockItemsCore.ts";
 import {
   makeSignal,
@@ -79,17 +80,12 @@ export function cue(day: string, index: number) {
       };
     }
     case "sprint": {
-      const a = r(3, 17),
-        b = r(3, 12);
+      const math = sprint((n) => r(0, n - 1), answer, index);
       return {
-        tag: "Check the product",
-        face:
-          a +
-          " × " +
-          b +
-          " = " +
-          (a * b + (answer ? (r(0, 1) ? 1 : -1) * r(1, 5) : 0)),
+        tag: math.condition,
+        face: math.label,
         answer,
+        difficulty: math.difficulty,
       };
     }
     default:
@@ -152,7 +148,9 @@ function markFocus(run: Run, now: number, side: number) {
       ? 0
       : side === -1
         ? 100
-        : speedMark(ms, limit);
+        : typeof q.difficulty === "number"
+          ? sprintPoints(ms, q.difficulty)
+          : speedMark(ms, limit);
   run.ok = points > 0;
   if (points) run.hits++;
   else run.misses++;
