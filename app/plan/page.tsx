@@ -1,5 +1,6 @@
 import { paths as insurancePaths } from "@/lib/actuarialPaths";
 import { briefings } from "@/app/learn/sectors/index/rehearsal";
+import Stages from "./law/Stages";
 import Link from "next/link";
 import { ArrowLeft, ChevronDown, ExternalLink } from "lucide-react";
 import { cleanCompany, findCareer, planQuery } from "@/lib/careerPaths";
@@ -109,6 +110,14 @@ export default async function Plan({
           )}
         </p>
       </div>
+      {law && (
+        <Stages
+          company={company}
+          route={params.route}
+          query={query}
+          workshop={workshopUrl}
+        />
+      )}
       {branch && (
         <details className={s.explain}>
           <summary>
