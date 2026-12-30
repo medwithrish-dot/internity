@@ -1,5 +1,15 @@
+import { firmCases } from "./firmCases.ts";
+import { lawFirm } from "./lawRoutes.ts";
 import type { Brief } from "./lawBriefs.ts";
 export const profiles = [
+  ...firmCases.map((p) => {
+    const route = lawFirm(p.name)!.routes[0];
+    return {
+      ...p,
+      url: route.sources[0],
+      guide: route.label + " · " + route.application,
+    };
+  }),
   {
     name: "Clifford Chance",
     revision:
@@ -134,7 +144,7 @@ const normal = (s: string) =>
     .replace(/&/g, "and")
     .replace(/[^a-z0-9]/g, "");
 export function writingProfile(company: string) {
-  const key = normal(company);
+  const key = normal(lawFirm(company)?.name ?? company);
   return profiles.find(
     (p) =>
       key.startsWith(normal(p.name)) ||
@@ -193,6 +203,30 @@ export function firmTasks(
       example: p.revision,
       challenge:
         "What single missing fact would most change your revised recommendation?",
+    },
+    {
+      id: "firm-analysis",
+      title: p.title + " · Extended analysis",
+      group: "Technical",
+      limit: 900,
+      minutes: 55,
+      prompt:
+        "Write a board paper for the fictional client. Compare the strongest two courses of action before and after the update. Explain where your recommendation depends on an assumption. Include the first question you would put to a " +
+        area +
+        " specialist and a short action plan. The 900-word budget is for practice.",
+      evidence: [
+        ["Original instructions", p.facts],
+        ["Later development", p.challenge],
+      ],
+      checks: [
+        "Give the board a decision in the opening paragraph.",
+        "Compare both options using facts from the file.",
+        "Explain the effect of the update and the point at which you would change course.",
+        "Give each action an owner and a deadline.",
+      ],
+      example: p.example + " " + p.revision,
+      challenge:
+        "Which sentence would you change if this paper were going directly to the counterparty?",
     },
     {
       id: "firm-handover",

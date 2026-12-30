@@ -41,11 +41,13 @@ test("Law writing exercises are separate from video quotas and track the chosen 
       ),
     );
     letters.add(basic.find((t) => t.id === "technical").prompt);
+    assert.equal(new Set(profiles.map((p) => p.title)).size, lawFirms.length);
+    for (const f of lawFirms) assert.ok(writingProfile(f.name), f.name);
     for (const profile of profiles) {
       const paid = lawBriefs(c, profile.name, true);
       assert.equal(
         new Set(paid.map((b) => b.id)).size,
-        19 + lawRoute(profile.name).route.exercises.length,
+        20 + lawRoute(profile.name).route.exercises.length,
       );
       assert.equal(
         lawBriefs(c, profile.name, false).length,

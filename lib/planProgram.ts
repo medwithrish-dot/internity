@@ -209,6 +209,7 @@ export function assignments(
         [profile.title, workshop + "firm-case"],
         ["Revise your advice", workshop + "firm-update"],
         ["Hand over both matters", workshop + "firm-handover"],
+        ["Extended analysis · 900 words", workshop + "firm-analysis"],
       );
     }
     if (match) {
