@@ -1,6 +1,7 @@
 export type MockQuestion = {
   skill: string;
   grid?: string[];
+  lattice?: [number, number, number, number];
   beamLoads?: number[];
   technical?: boolean;
   difficulty?: string;

@@ -78,6 +78,62 @@ function Flow({ steps }: { steps: string[] }) {
   );
 }
 export default function Visual({ q }: { q: MockQuestion }) {
+  if (q.lattice) {
+    const [a, b, x, y] = q.lattice;
+    const X = (u: number) => 32 + (u * 270) / a,
+      Y = (v: number) => 196 - (v * 164) / b;
+    return (
+      <svg
+        viewBox="0 0 340 228"
+        role="img"
+        aria-label={
+          "Grid from (0,0) to (" +
+          a +
+          "," +
+          b +
+          "), checkpoint (" +
+          x +
+          "," +
+          y +
+          ")"
+        }
+        className={s.picture}
+      >
+        {Array.from({ length: a + 1 }, (_, u) => (
+          <g key={u}>
+            <path stroke="#aabedb" d={"M" + X(u) + " 32V196"} />
+            <text x={X(u)} y={215}>
+              {u}
+            </text>
+          </g>
+        ))}
+        {Array.from({ length: b + 1 }, (_, v) => (
+          <g key={v}>
+            <path stroke="#aabedb" d={"M32 " + Y(v) + "H302"} />
+            <text x={15} y={Y(v) + 4}>
+              {v}
+            </text>
+          </g>
+        ))}
+        <text x={265} y={20}>
+          Finish
+        </text>
+        <text x={98} y={20}>
+          ◆ Checkpoint
+        </text>
+        <circle cx={32} cy={196} r={6} fill="#14816a" />
+        <circle cx={302} cy={32} r={6} />
+        <rect
+          x="-6"
+          y="-6"
+          width={12}
+          height={12}
+          fill="#244fcf"
+          transform={"translate(" + X(x) + " " + Y(y) + ") rotate(45)"}
+        />
+      </svg>
+    );
+  }
   if (q.beamLoads) {
     const pivot = q.skill === "Six-load balance";
     return (

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { fields, isField } from "../../mocks/paths";
+import { fields, isField, paths } from "../../mocks/paths";
 import { logicSheet, logicSets, logicName } from "@/lib/logicBank";
 import { drillSheet } from "@/lib/drills";
 import { availableTechnical as drillCount, sheetCount } from "@/lib/drillCount";
@@ -14,7 +14,7 @@ export default async function Page({
   searchParams: Promise<{ role?: string; set?: string }>;
 }) {
   const { role: id, set } = await searchParams;
-  const role = isField(id) ? id : "banking",
+  const role = isField(id) && !Object.hasOwn(paths.Tech, id) ? id : "banking",
     num = Number(set);
   const logic = id === "logic";
   const count = logic ? logicSets : sheetCount(role),
@@ -36,26 +36,33 @@ export default async function Page({
           <p>
             {(drillCount + logicSets * 10).toLocaleString("en-GB")} practice
             questions. {drillCount.toLocaleString("en-GB")} technical exercises
-            across {Object.keys(fields).length} tracks, including number
-            variations. The other {(logicSets * 10).toLocaleString("en-GB")} are
-            logic puzzles. Each set covers ten different skills. Review every
-            answer and retry the ones you missed.
+            across {Object.keys(fields).length - Object.keys(paths.Tech).length}{" "}
+            tracks, including number variations. The other{" "}
+            {(logicSets * 10).toLocaleString("en-GB")} are logic puzzles. Each
+            set covers ten different skills. Review every answer and retry the
+            ones you missed.
           </p>
         </div>
         <Link className="link" href="/practice/drills?role=logic">
           Mathematical logic · {logicSets} puzzle sets including routes,
           probability and business cases →
         </Link>
+        <Link className="link" href="/practice/drills?role=logic&set=527">
+          Decision problems · Sets 527–651 · Scheduling, voting, routes and
+          resource allocation →
+        </Link>
         <form className={s.selectors} action="/practice/drills">
           <label>
             Practice track
             <select key={id} name="role" defaultValue={logic ? "logic" : role}>
               <option value="logic">{logicName}</option>
-              {Object.entries(fields).map(([id, label]) => (
-                <option key={id} value={id}>
-                  {label}
-                </option>
-              ))}
+              {Object.entries(fields)
+                .filter(([key]) => !Object.hasOwn(paths.Tech, key))
+                .map(([id, label]) => (
+                  <option key={id} value={id}>
+                    {label}
+                  </option>
+                ))}
             </select>
           </label>
           <button className="btn alt">Open track</button>

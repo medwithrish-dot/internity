@@ -1,3 +1,4 @@
+import { casePuzzle } from "./casePuzzles.ts";
 import { actuarialCases } from "./actuarialCases.ts";
 import { rotation } from "./questionRotation.ts";
 import { networkPuzzle } from "./networkPuzzles.ts";
@@ -691,7 +692,9 @@ export function planAssessment(
         .map(make),
     )[0];
   if (logicIndex >= 0)
-    mixed[logicIndex] = drawLogic(20, (i) => puzzle(i, r(15, 145)));
+    mixed[logicIndex] = drawLogic(30, (i) =>
+      i < 20 ? puzzle(i, r(15, 145)) : casePuzzle(i - 20, r(0, 124)),
+    );
   // Keep the introductory task, then move from short judgements and direct
   // calculations towards multi-stage technical decisions. Bands are practice
   // guidance, not a percentile or psychometric calibration.

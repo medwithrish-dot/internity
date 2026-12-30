@@ -1,3 +1,4 @@
+import { casePuzzle } from "./casePuzzles.ts";
 import { advancedCases, technicalCase } from "./advancedCases.ts";
 import { actuarialCases } from "./actuarialCases.ts";
 import { careers } from "./careerPaths.ts";
@@ -26,6 +27,16 @@ export function launchAssessment(
     ...deck.slice(0, 16).map((n) => focusedAssessment(role, n, focus)),
   ];
   const reasoning = freshMix(samples.map((p) => p.filter((q) => !q.technical)));
+  const logicSlot = reasoning.findIndex(
+    (q) => q.skill === "Inductive logic" || q.skill === "Deductive logic",
+  );
+  if (logicSlot >= 0 && set % 2 === 1) {
+    reasoning[logicSlot] = order(
+      Array.from({ length: 10 }, (_, i) =>
+        casePuzzle((i + set) % 10, r(0, 124)),
+      ),
+    )[0];
+  }
   const routes = careers.filter((c) => c.role === role);
   const path =
     routes.find((c) => c.id === focus) ??
