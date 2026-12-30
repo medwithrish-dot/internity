@@ -1,14 +1,43 @@
 .levelBanner {
-  display: block;
-  width: fit-content;
-  margin: 8px 0;
   font-size: 14px;
-  font-weight: 650;
-  color: #24429a;
-  background: #eef4ff;
-  padding: 6px 12px;
-  border-radius: 10px;
+  color: #435774;
+  font-weight: 550;
+  border-left: 1px solid #cfdaea;
+  padding-left: 12px;
+  margin-right: auto;
 }
+.exam .card > .spread {
+  justify-content: flex-start;
+  gap: 12px;
+}
+.exam .card > .spread button {
+  margin-left: auto;
+}
+.exam .card legend {
+  font-size: clamp(17px, 1.6vw, 20px);
+  line-height: 1.55;
+  font-weight: 510;
+  letter-spacing: -0.01em;
+}
+.exam .guidance {
+  margin: 6px 0;
+  font-weight: 500;
+  color: var(--sub);
+}
+.exam .questionNav button {
+  min-height: 35px;
+  font-size: 14px;
+}
+.exam h1 {
+  font-size: clamp(26px, 3vw, 34px);
+}
+.exam .choice {
+  line-height: 1.45;
+}
+.exam .choice input {
+  accent-color: var(--accent);
+}
+
 :global(body):has(.shell) {
   background: #f7f8fa;
 }

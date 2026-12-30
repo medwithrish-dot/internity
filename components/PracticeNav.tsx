@@ -12,6 +12,7 @@ const tabs = [
   ["Question bank", "/practice/library", Library],
   ["Mock tests", "/assessments", Timer],
   ["Technical sets", "/practice/drills", Layers],
+  ["Behavioural", "/behavioural", SlidersHorizontal],
 ] as const;
 export default function PracticeNav({ active }: { active: number }) {
   return (

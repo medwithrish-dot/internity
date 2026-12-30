@@ -229,12 +229,7 @@ export default function Assessment({
             <div className={s.spread}>
               <b className={s.skill}>{current.skill}</b>
               {current.difficulty && (
-                <div className={s.levelBanner}>
-                  {current.difficulty}
-                  {i < 4 && /^(Very easy|Easy)$/.test(current.difficulty)
-                    ? " · Warm-up. Questions get harder as you go."
-                    : ""}
-                </div>
+                <div className={s.levelBanner}>{current.difficulty}</div>
               )}
               <button
                 className={s.action}
@@ -250,9 +245,7 @@ export default function Assessment({
             <small className={s.guidance}>
               {current.pattern ||
               current.difficulty === "Very easy" ||
-              (items.length === 20 &&
-                i < 4 &&
-                current.difficulty === "Easy") ||
+              (items.length === 20 && i < 4 && current.difficulty === "Easy") ||
               [
                 "Deductive logic",
                 "Inductive logic",

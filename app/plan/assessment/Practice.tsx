@@ -189,9 +189,9 @@ export default function Practice({
       <section className={s.panel}>
         <h1>20 practice questions</h1>
         <p>
-          Try 12 questions on {name.toLowerCase()} and 8 on reasoning and
-          workplace judgement. Flag any you want to revisit, then submit to see
-          your score and the explanation for each answer.
+          12 questions on {name.toLowerCase()} and 8 on reasoning and workplace
+          judgement. You’ll get a worked solution for every question when you
+          finish.
         </p>
         <p className={s.note}>
           <strong>
@@ -200,13 +200,11 @@ export default function Practice({
               : "Very easy → Easy → Medium → Challenging → Hard → Stretch"}
           </strong>
           <br />
-          Each start draws a fresh mix of questions.{" "}
           {engineering
-            ? "Start with four short, non-calculator problems. Questions 15–18 test harder reasoning, and the final two combine several ideas."
-            : "Questions 18–20 go beyond typical online assessment practice."}{" "}
-          Calculator guidance appears with each question.
+            ? "Start without a calculator. The final two problems combine several engineering concepts."
+            : "The final three questions test how you apply your knowledge to unfamiliar cases."}
           {company &&
-            " Your chosen company gives the exercises context. Its real assessment may differ."}
+            " These are practice questions. Your employer’s test may differ."}
         </p>
         <fieldset className={s.timing}>
           <legend>Choose your pace</legend>

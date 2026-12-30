@@ -205,8 +205,14 @@ export function solution(game: string, item: Stim) {
   }
 }
 
-export function answer(game: string, seed: number, i: number, version = 2) {
-  return solution(game, stimulus(game, seed, i, version)).index;
+export function answer(
+  game: string,
+  seed: number,
+  i: number,
+  version = 2,
+  wins = 0,
+) {
+  return solution(game, stimulus(game, seed, i, version, wins)).index;
 }
 export function review(
   game: string,

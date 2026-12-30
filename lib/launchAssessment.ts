@@ -1,3 +1,6 @@
+import { advancedCases, technicalCase } from "./advancedCases.ts";
+import { actuarialCases } from "./actuarialCases.ts";
+import { careers } from "./careerPaths.ts";
 import { focusedAssessment } from "./focusedSets.ts";
 import { randomFor, shuffle } from "./mockItemsCore.ts";
 import { rotation, questionKey } from "./questionRotation.ts";
@@ -23,17 +26,28 @@ export function launchAssessment(
     ...deck.slice(0, 16).map((n) => focusedAssessment(role, n, focus)),
   ];
   const reasoning = freshMix(samples.map((p) => p.filter((q) => !q.technical)));
+  const routes = careers.filter((c) => c.role === role);
+  const path =
+    routes.find((c) => c.id === focus) ??
+    routes.find((c) => c.id === role) ??
+    routes[(set - 1) % routes.length];
+  const finals = advancedCases(path, r, history);
   const technical: typeof base = [];
   const used = new Set<string>();
-  const pool = samples.flatMap((p) => p.filter((q) => q.technical));
+  const pool = [
+    ...actuarialCases(path.id, r).map((item) => technicalCase(r, item)),
+    ...samples.flatMap((p) => p.filter((q) => q.technical)),
+  ];
   for (const q of order(pool)) {
     const family = questionKey(q).split(".")[0];
     if (used.has(family)) continue;
     used.add(family);
     technical.push(q);
-    if (technical.length === 4) break;
+    if (technical.length === 3) break;
   }
-  return base.map((q) =>
-    q.technical ? technical.shift()! : reasoning.shift()!,
-  );
+  const final = finals.find((q) => !used.has(questionKey(q).split(".")[0]))!;
+  return [
+    ...shuffle([...technical, ...reasoning], r),
+    { ...final, difficulty: "Stretch" },
+  ];
 }

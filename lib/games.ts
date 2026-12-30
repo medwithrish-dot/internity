@@ -224,13 +224,17 @@ export function stimulus(
           preview[preview.length - 1] = digits[1];
         const reversed = preview.slice().reverse();
         const choices = [reversed.join(" ")];
-        const slots = order(
-          Array.from({ length: reversed.length - 1 }, (_, j) => String(j + 1)),
-        );
-        for (const slot of slots.slice(0, 2)) {
-          const copy = reversed.slice(),
-            j = Number(slot);
-          copy[j] = String((Number(copy[j]) + 1 + next(9)) % 10);
+        // All three options use the same digits. Rotate three different
+        // positions so no single odd digit gives away a distractor.
+        const pool = order([
+          ...new Set(reversed.slice(reversed.length === 3 ? 0 : 1)),
+        ]).slice(0, 3);
+        const slots = pool.map((v) => reversed.lastIndexOf(v));
+        for (const shift of [1, 2]) {
+          const copy = reversed.slice();
+          slots.forEach((pos, j) => {
+            copy[pos] = pool[(j + shift) % 3];
+          });
           choices.push(copy.join(" "));
         }
         return {

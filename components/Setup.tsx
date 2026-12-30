@@ -114,10 +114,19 @@ export default function Setup(p: Props) {
           </Link>
         </div>
         {p.exam && (
-          <Link className="link" style={{ justifySelf: "start" }} href="/mocks">
-            Try a free assessment or video interview · 100 sets per track with
-            Premium <ArrowRight size={16} />
-          </Link>
+          <>
+            <Link href="/behavioural" className="link">
+              Behavioural assessments · 4 sets of 12 work preference scales →
+            </Link>
+            <Link
+              className="link"
+              style={{ justifySelf: "start" }}
+              href="/mocks"
+            >
+              Try a free assessment or video interview · 100 sets per track with
+              Premium <ArrowRight size={16} />
+            </Link>
+          </>
         )}
         <div className="grid2">
           <section className="panel stack">

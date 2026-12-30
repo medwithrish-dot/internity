@@ -112,8 +112,8 @@ for (const [name, , , n, ms] of games)
     for (let seed = 0; seed < 100; seed++) {
       const s = createGame(name, "id", seed, 0, true);
       const events = Array.from({ length: n }, (_, index) => {
-        const t = stimulus(name, seed, index),
-          action = answer(name, seed, index);
+        const t = stimulus(name, seed, index, s.version, index),
+          action = answer(name, seed, index, s.version, index);
         assert.equal(new Set(t.options).size, t.options.length);
         assert.ok(
           (action >= 0 && action < t.options.length) ||

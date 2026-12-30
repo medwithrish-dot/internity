@@ -70,6 +70,9 @@ export default function FreeMockPreview({
         Choose a role to try an assessment with worked answers and a practice
         interview. No account needed.
       </p>
+      <Link href="/behavioural" className="link">
+        Behavioural assessments · 4 sets of 12 work preference scales →
+      </Link>
       {fallback && (
         <p className={styles.notice} role="status">
           The custom test builder is unavailable. Both free activities below

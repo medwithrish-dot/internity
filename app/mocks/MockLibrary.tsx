@@ -496,6 +496,9 @@ export default function MockLibrary({
           {related[0]} <ArrowRight size={16} />
         </Link>
       </div>
+      <Link href="/behavioural" className="link">
+        Behavioural assessments · 4 sets of 12 work preference scales →
+      </Link>
       {fallback && (
         <p className={s.notice}>
           The custom test builder is unavailable. You can still take every set

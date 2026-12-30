@@ -29,6 +29,12 @@ const tools = [
     ClipboardList,
   ],
   ["assessments", "Mock assessments", "Build a timed test", Timer],
+  [
+    "behavioural",
+    "Behavioural assessments",
+    "Work preferences on a seven-point scale",
+    ClipboardList,
+  ],
   ["learn", "Student guides", "From search to offer", BookOpen],
   [
     "applications",

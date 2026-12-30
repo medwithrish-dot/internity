@@ -1,5 +1,5 @@
 import { engineeringFinals } from "./engineeringFinals.ts";
-import {lawFinals} from "./lawFinals.ts";
+import { lawFinals } from "./lawFinals.ts";
 import { financeFinals } from "./financeFinals.ts";
 import { stretch } from "./stretch.ts";
 import {
@@ -28,11 +28,16 @@ export function advancedCases(
   r: Random,
   history: readonly string[],
 ) {
-  if(career.role==="engineering"){
-    const pool=[...engineeringFinals(career.id,r),...stretch(career,r)];
-    return rotateCases(pool.map(c=>technicalCase(r,c)),r,history);
+  if (career.role === "engineering") {
+    const pool = [...engineeringFinals(career.id, r), ...stretch(career, r)];
+    return rotateCases(
+      pool.map((c) => technicalCase(r, c)),
+      r,
+      history,
+    );
   }
-  if(career.role==="law")return rotateCases(lawFinals(career.id,r),r,history);
+  if (career.role === "law")
+    return rotateCases(lawFinals(career.id, r), r, history);
   const financial = financeFinals(career.id, r);
   if (financial.length)
     return rotateCases(
