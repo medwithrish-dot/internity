@@ -1,3 +1,4 @@
+import { actuarialCourses } from "./actuarial.ts";
 import { challenge } from "../../../lib/challenge.ts";
 import { specialisms } from "../../../lib/specialisms.ts";
 import { subjectProblem } from "../../../lib/subjectProblem.ts";
@@ -551,6 +552,7 @@ export const courses: Course[] = [
       ),
     ],
   },
+  ...actuarialCourses,
   ...lawCourses,
   ...engineeringCourses,
   ...specialisms.map((s, i): Course => {

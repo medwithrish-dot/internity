@@ -1,3 +1,4 @@
+import { paths as insurancePaths } from "@/lib/actuarialPaths";
 import Link from "next/link";
 import { ArrowLeft, ChevronDown, ExternalLink } from "lucide-react";
 import { cleanCompany, findCareer, planQuery } from "@/lib/careerPaths";
@@ -53,7 +54,7 @@ export default async function Plan({
     insurance: "quant",
   };
   const lesson =
-    law || engineering
+    law || engineering || insurancePaths.some((p) => p.id === career.id)
       ? "/learn/courses?course=" +
         (career.id === "systems" ? "systems-engineering" : career.id)
       : "/learn/courses?course=" +

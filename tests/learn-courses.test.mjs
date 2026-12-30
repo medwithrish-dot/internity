@@ -36,3 +36,14 @@ test("coding examples are Python and have output explanations", () => {
     }
   }
 });
+
+import { actuarialCourses } from "../app/learn/courses/actuarial.ts";
+test("Actuarial lessons provide a second example with a new answer", () => {
+  assert.equal(actuarialCourses.length, 8);
+  for (const c of actuarialCourses)
+    for (const step of c.steps) {
+      assert.ok(step.idea.length > 60);
+      assert.ok(!step.worked.includes(step.question));
+      assert.ok(step.why.endsWith(" = " + step.options[step.answer] + "."));
+    }
+});
