@@ -61,6 +61,29 @@ export function retryGoal(id, { score, best }) {
   return Math.min(milestone, score + step, best > score ? best : 100);
 }
 
+// Smooth a single poor run and rotate close matches across local days.
+/** @param {ReturnType<typeof practice>} snapshot */
+export function practiceIdea({ results, day, recent }) {
+  const options = catalog
+    .flatMap((game) => {
+      const row = results[game.id];
+      if (!row || row.score === 100) return [];
+      const level = (row.score + (row.prior ?? row.score)) / 2;
+      return [{ game, row, level }];
+    })
+    .sort((a, b) => a.level - b.level);
+  if (!options.length) return null;
+  const close = options.filter(
+    (option) => option.level <= options[0].level + 10,
+  );
+  const pool =
+    close.length > 1
+      ? close.filter(({ game }) => game.id !== recent?.id)
+      : close;
+  const { game, row } = pool[Math.abs(day) % pool.length];
+  return { game, score: row.score, goal: retryGoal(game.id, row) };
+}
+
 export function remember(id, score, rounds, now = new Date()) {
   if (!catalog.some((g) => g.id === id) || !isScore(score))
     throw new RangeError("Invalid circuit result");

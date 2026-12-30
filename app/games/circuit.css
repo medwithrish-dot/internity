@@ -121,8 +121,8 @@
  .shelf-streak{gap:6px}
  .shelf-streak svg{display:none}
  .shelf-progress small{font-size:12px}
- .shelf-retry{grid-column:1/-1}
- .shelf-retry span{display:flex;flex-direction:row-reverse;gap:2px 10px;justify-content:space-between;align-items:center;flex-wrap:wrap;width:100%}
+ .shelf-idea,.shelf-toggle{grid-column:1/-1}
+ .shelf-progress .shelf-idea{max-width:none}
  .run-records,.run-target{padding:10px 12px}
  .run-records span:last-child{margin-left:0}
  .circuit .result-actions{gap:8px 15px}
@@ -186,3 +186,10 @@
 }
 @media(max-height:700px){.speed-scene{height:clamp(150px,34vh,232px)}.lane-poly{max-height:85%;width:auto}.run-title{margin-bottom:8px}.clock-base{margin-top:12px}.run-meter{margin-bottom:10px}}
 @media(prefers-reduced-motion:reduce){.circuit *{transition:none!important;animation:none!important}}
+
+.shelf-idea{max-width:44%;min-width:0}
+.shelf-idea>div{display:flex;justify-content:space-between;align-items:center;padding:0 6px}
+.shelf-idea .shelf-retry{width:100%}
+.shelf-idea .shelf-retry svg{flex:none}
+.shelf-toggle{color:#43577c;background:transparent;min-height:32px;font-size:13px;padding:4px 8px;justify-self:start}
+.shelf-toggle:hover{text-decoration:underline}

@@ -15,11 +15,12 @@ import {
 } from "lucide-react";
 import { games, freeGames } from "@/lib/games";
 import { catalog, timedIds } from "./arcade/catalog";
-import { practice, retryGoal } from "./arcade/progress";
+import { practice, practiceIdea, retryGoal } from "./arcade/progress";
 import { picture } from "./arcade/art";
 import DailyBanner from "@/app/games/daily/DailyBanner";
 import PracticeRoutes from "./PracticeRoutes";
 
+const hiddenKey = "internity.hideGameTips";
 type Game = (typeof games)[number][0];
 const previews: Record<Game, [string, string, string]> = {
   "Signal Dock": [
@@ -261,12 +262,27 @@ export default function GameShelf({
   group: string;
   filter: (g: string) => void;
 }) {
+  const [hidden, setHidden] = useState(false);
+  function toggleTips() {
+    setHidden(!hidden);
+    try {
+      localStorage.setItem(hiddenKey, String(!hidden));
+    } catch {
+      /* Keep this choice for the current visit. */
+    }
+  }
   const [progress, setProgress] = useState<ReturnType<typeof practice>>();
   useEffect(() => {
     let timer: number;
     function refresh() {
       const now = new Date();
       setProgress(practice(now));
+      try {
+        const preference = localStorage.getItem(hiddenKey);
+        if (preference !== null) setHidden(preference === "true");
+      } catch {
+        /* No stored preference available. */
+      }
       const next = new Date(now);
       next.setHours(24, 0, 0, 0);
       window.clearTimeout(timer);
@@ -285,7 +301,7 @@ export default function GameShelf({
   const marks: ReturnType<typeof practice>["results"] = progress?.results ?? {};
   const played = Object.keys(marks).length;
   const next = catalog.find((game) => !marks[game.id]);
-  const recent = progress?.recent;
+  const idea = progress && practiceIdea(progress);
   const visible = cards.filter(
     (card) => group === groups[0] || group === card.group,
   );
@@ -298,7 +314,7 @@ export default function GameShelf({
           </div>
           <h1>Cognitive games</h1>
           <p>
-            Finish a circuit game each day to build a streak.{" "}
+            Pick any game or try a full circuit.{" "}
             <Link className="link" href="/games/leaderboard">
               View three-run leaderboard →
             </Link>
@@ -330,14 +346,10 @@ export default function GameShelf({
               <b>
                 {progress.streak
                   ? progress.streak + "-day streak"
-                  : "Start a streak"}
+                  : "Your practice"}
               </b>
               <small>
-                {progress.today
-                  ? "Practised today"
-                  : progress.streak
-                    ? "Play today to extend it"
-                    : "Play a circuit game today"}
+                {progress.today ? "Practised today" : "At your own pace"}
               </small>
             </div>
           </div>
@@ -351,24 +363,37 @@ export default function GameShelf({
               ))}
             </div>
           </div>
-          {recent && (
-            <button
-              className="shelf-retry"
-              onClick={() => onSelect(recent.name)}
-            >
-              <span>
-                <small>
-                  {marks[recent.id].score === 100
-                    ? "Match 100"
-                    : "Aim for " +
-                      retryGoal(recent.id, marks[recent.id]) +
-                      " / 100"}
-                </small>
-                <b>Retry {recent.name}</b>
-              </span>
-              <ArrowRight size={17} aria-hidden />
-            </button>
-          )}
+          {idea &&
+            (hidden ? (
+              <button className="shelf-toggle" onClick={toggleTips}>
+                Show practice tips
+              </button>
+            ) : (
+              <div className="shelf-idea">
+                <div>
+                  <small>Optional practice</small>
+                  <button
+                    className="shelf-toggle"
+                    onClick={toggleTips}
+                    aria-label="Hide practice tips"
+                  >
+                    Hide
+                  </button>
+                </div>
+                <button
+                  className="shelf-retry"
+                  onClick={() => onSelect(idea.game.name)}
+                >
+                  <span>
+                    <b>
+                      {idea.game.name} · {idea.score} → {idea.goal} points
+                    </b>
+                    <small>{idea.game.tip}</small>
+                  </span>
+                  <ArrowRight size={17} aria-hidden />
+                </button>
+              </div>
+            ))}
         </section>
       )}
       <PracticeRoutes />
@@ -440,7 +465,7 @@ export default function GameShelf({
                     <span>Best {row.best}</span>
                     <b>
                       {row.score === 100
-                        ? "Match 100"
+                        ? "Perfect score"
                         : "Goal " + retryGoal(card.id, row)}
                     </b>
                   </span>

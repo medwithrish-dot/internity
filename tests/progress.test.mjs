@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   practice,
+  practiceIdea,
   remember,
   retryGoal,
   storageKey,
@@ -88,4 +89,40 @@ test("storage failures keep new marks in memory and preserve other games", () =>
   assert.equal(remember("trail", 0, 12).saved, true);
   assert.equal(practice().results.signal.score, 53);
   assert.equal(practice().results.safe.score, 85);
+});
+
+test("Tips favour lower scores, smooth outliers and leave play records untouched", () => {
+  storage({
+    signal: { score: 53 },
+    filter: { score: 94 },
+    safe: { score: 42, prior: 99 },
+    poker: { score: 100 },
+    activity: { game: "filter" },
+  });
+  const snapshot = practice();
+  const idea = practiceIdea(snapshot);
+  assert.equal(idea.game.id, "signal");
+  assert.equal(idea.goal, 55);
+  assert.equal(idea.score, 53);
+  assert.ok(idea.game.tip);
+  assert.deepEqual(practice(), snapshot);
+});
+test("Tips offer variety after similar runs and stay quiet with no scores to improve", () => {
+  storage();
+  assert.equal(practiceIdea(practice()), null);
+  storage({ safe: { score: 100 } });
+  assert.equal(practiceIdea(practice()), null);
+  storage({
+    signal: { score: 51 },
+    filter: { score: 55 },
+    poker: { score: 50 },
+    activity: { game: "signal" },
+  });
+  const snapshot = practice();
+  const choices = [0, 1].map((day) => practiceIdea({ ...snapshot, day }));
+  assert.deepEqual(
+    new Set(choices.map((c) => c.game.id)),
+    new Set(["filter", "poker"]),
+  );
+  assert.equal(choices.find((c) => c.game.id === "poker").goal, 60);
 });
