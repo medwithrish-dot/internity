@@ -288,8 +288,9 @@ export default function MockLibrary({
   const [result, report] = useState<Result | null>(null);
   const [video, setVideo] = useState(initialVideo);
   const sector = sectorOf(role);
-  const key = (set: number) =>
-    role + (focus ? "." + focus : "") + (video ? ".video." : ".test.") + set;
+  const prefix =
+    role + (focus ? "." + focus : "") + (video ? ".video." : ".test.");
+  const key = (set: number) => prefix + set;
   useEffect(() => {
     function refresh() {
       try {
@@ -308,16 +309,22 @@ export default function MockLibrary({
       window.removeEventListener("storage", update);
     };
   }, []);
-  const remaining = numbers.filter((n) => scores[key(n)] === undefined);
+  const remaining = useMemo(
+    () => numbers.filter((n) => scores[prefix + n] === undefined),
+    [scores, prefix],
+  );
   const choices = incomplete ? remaining : numbers;
   const index =
     offset < choices.length
       ? offset
       : Math.max(0, Math.floor((choices.length - 1) / 10) * 10);
-  const rows = choices.slice(index, index + 10);
+  const rows = useMemo(
+    () => choices.slice(index, index + 10),
+    [choices, index],
+  );
   const subjects = useMemo(
     () =>
-      numbers.map((n) =>
+      rows.map((n) =>
         video
           ? interviewSet(role, n, "", focus)
               .flatMap((q) =>
@@ -336,7 +343,7 @@ export default function MockLibrary({
               .map((q) => q.skill)
               .join(" · "),
       ),
-    [role, video, focus],
+    [role, video, focus, rows],
   );
   function launch(n: number | null, asVideo = video) {
     report(null);
@@ -676,14 +683,14 @@ export default function MockLibrary({
               </p>
             )}
           <ol className={s.list}>
-            {rows.map((n) => (
+            {rows.map((n, rowIndex) => (
               <li key={n}>
                 <button
                   aria-label={`${key(n) in scores ? "Retry" : "Start"} ${formatSet(n)}`}
                   onClick={() => launch(n)}
                 >
                   <strong>{formatSet(n)}</strong>
-                  <span className={s.topics}>{subjects[n - 1]}</span>
+                  <span className={s.topics}>{subjects[rowIndex]}</span>
                   <span className={s.points}>
                     {key(n) in scores ? (
                       <>
