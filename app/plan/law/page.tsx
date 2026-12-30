@@ -55,6 +55,9 @@ export default async function LawPage({
           {company && " · " + company}
         </span>
         <h1>Law application workshop</h1>
+        <Link className="link" href={"/plan/law/firms" + query}>
+          Firm insights and deadlines →
+        </Link>
         <p>
           Choose a programme, draft your response and check it against the
           brief. All prompts are original practice. Timers and practice targets

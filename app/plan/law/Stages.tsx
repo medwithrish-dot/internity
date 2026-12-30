@@ -60,6 +60,19 @@ export default function Stages({
   return (
     <section className={s.path}>
       <h2>Your application stages</h2>
+      <div className={s.links}>
+        {company && <Link href={"/plan/law/firms" + query}>Firm insights</Link>}
+        <Link
+          href={
+            "/plan/law/firms?" +
+            new URLSearchParams({
+              career: new URLSearchParams(query).get("career") || "law",
+            })
+          }
+        >
+          Firm directory and deadlines
+        </Link>
+      </div>
       {info ? (
         <p>
           <strong>

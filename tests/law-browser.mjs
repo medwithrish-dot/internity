@@ -16,7 +16,7 @@ try {
     const task = p.locator("#law-task"),
       answer = p.locator("#law-text");
     await p.waitForSelector("#law-text:enabled");
-    assert.equal(await task.locator("option").count(), 11);
+    assert.equal(await task.locator("option").count(), 14);
     assert.equal(new URL(p.url()).searchParams.get("company"), "CMS");
     await task.selectOption("why-firm");
     await p.getByText(/What makes CMS/).waitFor();
