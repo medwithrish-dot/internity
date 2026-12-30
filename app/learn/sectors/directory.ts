@@ -1100,12 +1100,12 @@ export const directory: Record<Sector, Employer[]> = {
       name: "Rolls-Royce",
       routes: ["insight", "internship", "graduate"],
       sources: [
-        "https://careers.rolls-royce.com/en/students-and-graduates/united-kingdom/internships-and-graduates/module-navigation/questions/online-tests",
+        "https://careers.rolls-royce.com/~/media/files/r/rolls-royce-careers-v3/rolls-royce%20uk%20apprenticeship%20assessment%20centre%20preparation%20guide%202026.pdf#page=19",
         "https://careers.rolls-royce.com/en/students-and-graduates/united-kingdom/work-experience",
         "https://app.the-trackr.com/programme/group/o0xv000rr9/engineering-and-technology-summer-internship-uk",
       ],
       process:
-        "The UK guide covers online test support and adjustments for internships and graduate jobs. Its separate work experience page sets age requirements. Check the programme before booking preparation time.",
+        "The 2026 UK guide specifies a seven-minute technical presentation for Engineering and Technology graduates, year placements and summer interns. Explain the idea to a non-specialist, relate it to the business and reflect on what you learnt. Check your own invitation for the brief.",
       task: "Present a design project with one failed iteration. Explain why the evidence justified changing your initial idea.",
       career: "aerospace",
     },

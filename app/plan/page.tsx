@@ -1,4 +1,5 @@
 import { paths as insurancePaths } from "@/lib/actuarialPaths";
+import { briefings } from "@/app/learn/sectors/index/rehearsal";
 import Link from "next/link";
 import { ArrowLeft, ChevronDown, ExternalLink } from "lucide-react";
 import { cleanCompany, findCareer, planQuery } from "@/lib/careerPaths";
@@ -77,6 +78,8 @@ export default async function Plan({
   const sector = law ? "law" : engineering ? "engineering" : null;
   const profile = sector && company ? guideFor(sector, company) : undefined;
   const listing = sector && company ? recordFor(sector, company) : undefined;
+  const employerKey = (profile?.name ?? guide?.name ?? "").toLowerCase();
+  const rehearsal = briefings[employerKey];
   const checkout = Boolean(
     storageReady &&
     process.env.INTERNITY_CHECKOUT === "enabled" &&
@@ -242,6 +245,38 @@ export default async function Plan({
           </div>
         </div>
       </details>
+      {!sector && guide && (
+        <details className={s.explain} open={params.guide === "1"}>
+          <summary>
+            {guide.name} recruitment process <ChevronDown size={18} />
+          </summary>
+          <div className={s.guide}>
+            <p>{guide.info}</p>
+            <a href={guide.url} className="link">
+              Check the employer guide ↗
+            </a>
+          </div>
+        </details>
+      )}
+      {rehearsal && (
+        <details className={s.explain}>
+          <summary>
+            {company} · Practise a case <ChevronDown size={18} />
+          </summary>
+          <div className={s.guide}>
+            <small>Original Internity exercise</small>
+            <p>{rehearsal[0]}</p>
+            <details>
+              <summary>Check your reasoning</summary>
+              <p>{rehearsal[1]}</p>
+              <p>
+                <strong>Change one assumption.</strong> {rehearsal[2]}
+              </p>
+              <p>How would this change your advice on {career.focus}?</p>
+            </details>
+          </div>
+        </details>
+      )}
       {profile && !selection && (
         <details className={s.explain} open={params.guide === "1"}>
           <summary>
@@ -300,7 +335,7 @@ export default async function Plan({
             {listing.name} programme listings <ChevronDown size={18} />
           </summary>
           <div className={s.guide}>
-            <Evidence tracks={listing.tracks} />
+            <Evidence tracks={listing.tracks} focus={career.focus} />
             <small>
               Trackr · December 2026. Check current eligibility, assessment
               stages and which materials are mandatory on the employer’s site.

@@ -441,7 +441,7 @@ export const guides = [
   {
     name: "Goldman Sachs",
     url: "https://www.goldmansachs.com/careers/students/prepare",
-    info: "The student guide describes a recorded interview and a technical assessment for software applicants.",
+    info: "Selected applicants record a HireVue interview. Candidates who advance to Superday meet representatives from the business areas considering them.",
   },
   {
     name: "Optiver",
