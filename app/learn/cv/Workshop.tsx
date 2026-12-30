@@ -257,6 +257,26 @@ export default function Workshop({
                   These writing prompts update as you edit. They cannot verify
                   facts or predict a recruiter’s decision.
                 </p>
+                <details>
+                  <summary>Preview your bullet on a CV</summary>
+                  <article className={s.sheet}>
+                    <b>Work experience</b>
+                    <header>
+                      <strong>Organisation</strong>
+                      <time>Start – End</time>
+                    </header>
+                    <footer>
+                      <em>Your role</em>
+                      <em>Location</em>
+                    </footer>
+                    <ul>
+                      <li>{draft.trim()}</li>
+                    </ul>
+                  </article>
+                  <a href="#template" className="link">
+                    View the full layout →
+                  </a>
+                </details>
                 {notes.map(({ topic, detail, kind }) => (
                   <div key={topic} data-kind={kind}>
                     <b>{topic}</b>

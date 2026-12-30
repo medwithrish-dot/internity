@@ -65,12 +65,12 @@ const outline = [
     "Start with your current degree, university and expected graduation year. Distinguish achieved results from predictions. Include school qualifications if requested.",
   ],
   [
-    "Experience",
-    "Put recent work first within the section. Give organisation, role and month/year dates. Use one to three bullets on decisions, tasks and evidence. Paid shifts and volunteering count.",
+    "Projects and competitions",
+    "Choose a project where you can explain your approach, your contribution and how you tested the result. Include your role and the scale of the competition if known.",
   ],
   [
-    "Projects and leadership",
-    "Choose work that fills a gap in the role requirements. Name the output, your contribution and the method. A relevant project can sit above unrelated employment.",
+    "Work experience",
+    "List the employer and dates on the first line, with the role and location underneath. Use short bullets to show what you did and what changed. Put this section above projects if your work is more relevant.",
   ],
   [
     "Skills and interests",
@@ -199,27 +199,69 @@ export default async function Page({
             </div>
           </div>
           <div className={s.template}>
-            <div className={s.sheet}>
+            <article className={s.sheet} aria-label="Illustrative student CV">
               <span>Your name</span>
-              <p>City · Phone · Email · Portfolio</p>
+              <p>City · Phone · Email · Profile link</p>
               <b>Education</b>
-              <strong>University · Degree</strong>
-              <p>Dates and result</p>
-              <b>Experience</b>
-              <strong>Organisation · Role</strong>
-              <p>Month year – Month year</p>
+              <header>
+                <strong>University name</strong>
+                <time>2024 – 2027</time>
+              </header>
+              <footer>
+                <em>Degree and subject</em>
+                <em>Town, UK</em>
+              </footer>
               <ul>
-                <li>Action, method and result</li>
-                <li>Evidence of responsibility</li>
+                <li>Relevant modules, results and expected graduation date</li>
               </ul>
-              <b>Projects and leadership</b>
-              <strong>Project · Contribution</strong>
+              <header>
+                <strong>School or college</strong>
+                <time>2022 – 2024</time>
+              </header>
               <ul>
-                <li>Output and how you tested it</li>
+                <li>Qualifications and achieved grades</li>
+              </ul>
+              <b>Projects and competitions</b>
+              <header>
+                <strong>Campus enterprise challenge</strong>
+                <time>Mar 2026</time>
+              </header>
+              <footer>
+                <em>Team coordinator</em>
+                <em>Remote</em>
+              </footer>
+              <ul>
+                <li>
+                  Compared supplier quotes and flagged a minimum order that
+                  would have doubled storage costs.
+                </li>
+                <li>Presented a smaller pilot to the judging panel.</li>
+              </ul>
+              <b>Work experience</b>
+              <header>
+                <strong>Community bookshop</strong>
+                <time>Sep 2025 – Present</time>
+              </header>
+              <footer>
+                <em>Weekend assistant</em>
+                <em>Town, UK</em>
+              </footer>
+              <ul>
+                <li>
+                  Reconciled online reservations against shelf stock before
+                  opening so colleagues could resolve missing orders.
+                </li>
               </ul>
               <b>Skills and interests</b>
-              <p>Tools in context · Languages · Interests</p>
-            </div>
+              <ul>
+                <li>
+                  <strong>Excel</strong> · Pivot tables for stock checks
+                </li>
+                <li>
+                  <strong>Interests</strong> · Organising a monthly film club
+                </li>
+              </ul>
+            </article>
             <div>
               <h3>What goes where?</h3>
               {outline.map(([name, detail], i) => (
@@ -240,6 +282,18 @@ export default async function Page({
                 RTF · Open in Word or LibreOffice. Replace the brackets, delete
                 unused lines and check print preview. Export in the format
                 requested by the employer.
+              </small>
+              <a
+                href="https://www.overleaf.com/latex/templates/jakes-resume/syzfjbzwjncs"
+                target="_blank"
+                rel="noreferrer"
+                className="link"
+              >
+                Use Jake’s Resume on Overleaf ↗
+              </a>
+              <small>
+                Prefer LaTeX? Open the template, replace the example entries and
+                check the compiled PDF.
               </small>
             </div>
           </div>
