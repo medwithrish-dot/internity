@@ -1,3 +1,4 @@
+import { seatTasks } from "./seatTasks.ts";
 import { writingExercises } from "./lawWriting.ts";
 import { firmTasks } from "./firmWriting.ts";
 import type { Career } from "./careerPaths.ts";
@@ -232,6 +233,7 @@ export function lawBriefs(
         "I lost a client over fees. Why should I fund your choice? If you chose alerts, explain why the larger number of complaints about updates did not decide it.",
     },
   ];
+  basic.push(...seatTasks(c.id));
   if (!premium) return basic;
   return [
     ...basic,

@@ -250,6 +250,12 @@ export default function Workshop({
           <>
             <section className={s.review}>
               <h3>Self-review</h3>
+              {b.checks.length === 5 && (
+                <p>
+                  Mark each point you can support with a sentence from your
+                  draft. Award two marks per point. This is a practice rubric.
+                </p>
+              )}
               <p>
                 {count > limit
                   ? "Tighten your opening and remove repeated examples."
@@ -278,6 +284,11 @@ export default function Workshop({
                 <strong>
                   {d.checks?.filter(Boolean).length ?? 0} of {b.checks.length}{" "}
                   covered
+                  {b.checks.length === 5 && count > 0
+                    ? " · " +
+                      2 * (d.checks?.filter(Boolean).length ?? 0) +
+                      "/10"
+                    : ""}
                 </strong>
               </p>
               <details>

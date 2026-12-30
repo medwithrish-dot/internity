@@ -41,6 +41,15 @@ export function PracticeLinks({
           Build a plan <ArrowRight size={15} />
         </Link>
         {sector === "law" && (
+          <Link
+            className="link"
+            prefetch={false}
+            href={"/plan/law" + query + "&task=seat-file"}
+          >
+            Practice area case
+          </Link>
+        )}
+        {sector === "law" && (
           <Link className="link" prefetch={false} href={"/plan/law" + query}>
             Written application practice
           </Link>

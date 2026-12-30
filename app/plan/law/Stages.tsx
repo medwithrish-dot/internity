@@ -44,6 +44,9 @@ export default function Stages({
       "Assessment centre",
       "Practise a client recommendation in writing. Expect to explain what you left out, then defend or revise your advice when the facts change.",
       [
+        ["CEO growth memo", workshop + "&task=growth"],
+        ["Plain-English advice", workshop + "&task=neighbour"],
+        ["Practice area task", workshop + "&task=seat-file"],
         ["Timed client case", workshop + "&task=service"],
         ["Assessment centre guide", "/guides/assessment-centres"],
       ],

@@ -24,11 +24,14 @@ test("Law writing exercises are separate from video quotas and track the chosen 
         "behaviour",
         "technical",
         "service",
+        "growth",
+        "neighbour",
+        "seat-file",
       ],
     );
     assert.ok(basic.find((t) => t.id === "why-firm").prompt.includes(company));
-    assert.equal(all.length, 16);
-    assert.equal(new Set(all.map((t) => t.id)).size, 16);
+    assert.equal(all.length, 19);
+    assert.equal(new Set(all.map((t) => t.id)).size, 19);
     assert.ok(
       all.every(
         (t) =>
@@ -47,11 +50,11 @@ test("Law writing exercises are separate from video quotas and track the chosen 
       const paid = lawBriefs(c, profile.name, true);
       assert.equal(
         new Set(paid.map((b) => b.id)).size,
-        20 + lawRoute(profile.name).route.exercises.length,
+        23 + lawRoute(profile.name).route.exercises.length,
       );
       assert.equal(
         lawBriefs(c, profile.name, false).length,
-        10 + lawRoute(profile.name).route.exercises.length,
+        13 + lawRoute(profile.name).route.exercises.length,
       );
       assert.ok(
         paid
