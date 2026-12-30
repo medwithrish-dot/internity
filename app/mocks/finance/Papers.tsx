@@ -10,9 +10,18 @@ import { accounts, markets, type Paper } from "./cases";
 import { reasoning } from "./reasoning";
 import { critical } from "./critical";
 import WorkStyle from "./WorkStyle";
-const papers: Paper[] = [accounts, markets, reasoning, critical];
-
-export default function Papers() {
+export default function Papers({ buySide }: { buySide: Paper["items"] }) {
+  const diligence: Paper = {
+    title: "Buy-side · What changed?",
+    summary:
+      "Test a seller’s explanation against the figures. Work out which gains a buyer can count on." +
+      (buySide.length === 4
+        ? " Try four cases here. Premium includes all 16."
+        : ""),
+    minutes: buySide.length * 1.5,
+    items: buySide,
+  };
+  const papers = [accounts, markets, reasoning, critical, diligence];
   const [timed, time] = useState(true);
   const [workplace, setWorkplace] = useState(false);
   const [paper, choose] = useState<Paper | null>(null);
@@ -117,7 +126,12 @@ export default function Papers() {
             </div>
           </div>
           {papers.map((p, i) => (
-            <button className={f.paper} key={p.title} onClick={() => open(p)}>
+            <button
+              id={p === diligence ? "buy-side" : undefined}
+              className={f.paper}
+              key={p.title}
+              onClick={() => open(p)}
+            >
               <span className={f.number}>{String(i + 1).padStart(2, "0")}</span>
               <span>
                 <b>{p.title}</b>

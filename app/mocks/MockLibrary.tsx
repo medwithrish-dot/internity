@@ -2,6 +2,7 @@
 
 import CareerInput from "@/components/CareerInput";
 import EmployerInput from "@/components/EmployerInput";
+import { buySideRole } from "@/lib/investingRoles";
 import Link from "next/link";
 import { useEffect, useState, useMemo } from "react";
 import {
@@ -580,6 +581,11 @@ export default function MockLibrary({
             </small>
           )}
           <Programme {...{ role, region, company, change, setRegion }} />
+          {buySideRole(role) && (
+            <Link href="/mocks/finance#buy-side">
+              Buy-side cases <ArrowRight size={16} />
+            </Link>
+          )}
           {sector === "Finance" && (
             <Link href="/mocks/finance">
               Specialist finance papers <ArrowRight size={16} />

@@ -1,3 +1,5 @@
+import { buySideCases, buySideQuestion } from "./buySide.ts";
+import { buySideRole } from "./investingRoles.ts";
 import { induction } from "./induction.ts";
 import { casePuzzle } from "./casePuzzles.ts";
 import { advancedCases, technicalCase } from "./advancedCases.ts";
@@ -52,6 +54,11 @@ export function launchAssessment(
     ...actuarialCases(path.id, r).map((item) => technicalCase(r, item)),
     ...samples.flatMap((p) => p.filter((q) => q.technical)),
   ];
+  if (buySideRole(role)) {
+    const item = order(shuffle(buySideCases, r))[0];
+    technical.push(buySideQuestion(item, r));
+    used.add(questionKey(item).split(".")[0]);
+  }
   for (const q of order(pool)) {
     const family = questionKey(q).split(".")[0];
     if (used.has(family)) continue;

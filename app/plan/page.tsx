@@ -1,6 +1,7 @@
 import { paths as insurancePaths } from "@/lib/actuarialPaths";
 import { briefings } from "@/app/learn/sectors/index/rehearsal";
 import Stages from "./law/Stages";
+import { buySideRole } from "@/lib/investingRoles";
 import Link from "next/link";
 import { ArrowLeft, ChevronDown, ExternalLink } from "lucide-react";
 import { cleanCompany, findCareer, planQuery } from "@/lib/careerPaths";
@@ -127,6 +128,17 @@ export default async function Plan({
             query={query}
             workshop={workshopUrl}
           />
+        )}
+        {buySideRole(career.role) && (
+          <div className={s.guide}>
+            <Link className="link" href="/mocks/finance#buy-side">
+              Buy-side cases · What changed? →
+            </Link>
+            <p>
+              A seller says a new process cut delays. Check how much would have
+              improved anyway before you value the business.
+            </p>
+          </div>
         )}
         {branch && (
           <details className={s.explain}>
