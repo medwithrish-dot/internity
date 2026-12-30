@@ -87,7 +87,15 @@ export default function FreeMockPreview({
               onChange={(e) => select(e.target.value)}
             >
               {groups.map((group) => (
-                <optgroup key={group} label={group}>
+                <optgroup
+                  key={group}
+                  disabled={group === "Technology"}
+                  label={
+                    group === "Technology"
+                      ? "Technology · Work in progress"
+                      : group
+                  }
+                >
                   {careers
                     .filter((c) => c.group === group)
                     .map((c) => (

@@ -375,6 +375,13 @@ export default function MockLibrary({
     top();
   }
   function select(target: Field) {
+    if (
+      sectorOf(target) === "Tech" &&
+      !["consulting", "tech-consulting"].includes(target as string)
+    ) {
+      window.location.assign("/technology");
+      return;
+    }
     if (sectorOf(target) !== sector) change("");
     setRole(target);
     changeFocus("");

@@ -4,7 +4,7 @@ import {
   ArrowRight,
   BookOpen,
   Gamepad2,
-  Code2,
+  LockKeyhole,
   CalendarDays,
   FileText,
   MessagesSquare,
@@ -18,7 +18,7 @@ import CareerPicker from "@/components/CareerPicker";
 import { careers, cleanCompany, findCareer } from "@/lib/careerPaths";
 import s from "./home.module.css";
 import { games } from "@/lib/games";
-import { practiceCount } from "@/lib/drillCount";
+import { availableCount as practiceCount } from "@/lib/drillCount";
 
 const tools = [
   ["Try a free mock", "/mocks", Timer],
@@ -27,7 +27,7 @@ const tools = [
   ["Cognitive games", "/games", Gamepad2],
   ["CV workshop", "/learn/cv", FileText],
   ["Compare roles", "/learn/roles", BookOpen],
-  ["Coding practice", "/coding", Code2],
+  ["Technology · Work in progress", "/technology", LockKeyhole],
   ["Crash courses", "/learn/courses", GraduationCap],
 ] as const;
 
@@ -51,17 +51,18 @@ export default async function Home({
           </Link>
           <div className={s.lead}>
             <div className={s.label}>
-              <GraduationCap size={19} aria-hidden /> Finance, consulting, tech,
-              law &amp; engineering
+              <GraduationCap size={19} aria-hidden /> Finance, consulting, law
+              &amp; engineering
             </div>
             <h1>
               Internships, spring weeks <br />
               and <em>graduate schemes.</em>
             </h1>
             <p>
-              Choose from {careers.length} career paths. Get personalised
-              feedback on online assessments, behavioural questions and video
-              interviews.
+              Choose from{" "}
+              {careers.filter((c) => c.group !== "Technology").length} career
+              paths. Get personalised feedback on online assessments,
+              behavioural questions and video interviews.
             </p>
             <CareerPicker
               key={career + ":" + company}

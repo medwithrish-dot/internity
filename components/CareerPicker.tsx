@@ -29,7 +29,15 @@ export default function CareerPicker({
             onChange={(e) => select(e.target.value)}
           >
             {groups.map((group) => (
-              <optgroup label={group} key={group}>
+              <optgroup
+                disabled={group === "Technology"}
+                label={
+                  group === "Technology"
+                    ? "Technology · Work in progress"
+                    : group
+                }
+                key={group}
+              >
                 {careers
                   .filter((c) => c.group === group)
                   .map((c) => (

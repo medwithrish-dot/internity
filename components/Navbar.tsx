@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import {
+  LockKeyhole,
   Menu,
   LayoutGrid,
   X,
@@ -138,6 +139,9 @@ export default function Navbar({ signedIn }: { signedIn: boolean }) {
               aria-current={active(slug) ? "page" : undefined}
               href={"/" + slug}
             >
+              {slug === "coding" && (
+                <LockKeyhole size={13} aria-label="Work in progress" />
+              )}{" "}
               {title}
             </Link>
           ))}

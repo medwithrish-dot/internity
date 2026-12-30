@@ -16,8 +16,9 @@ export default async function Page({
   const { course, lesson } = await searchParams;
   if (course === "javascript") redirect("/learn/courses?course=python");
   const active = courses.find((c) => c.id === course);
-  const catalogue = courses.map(
-    ({ id, title, level, summary, group, steps }) => ({
+  const catalogue = courses
+    .filter((c) => c.group !== "Technology")
+    .map(({ id, title, level, summary, group, steps }) => ({
       id,
       title,
       level,
@@ -25,8 +26,7 @@ export default async function Page({
       group,
       count: steps.length,
       topics: active ? [] : steps.map((step) => step.title),
-    }),
-  );
+    }));
   return (
     <Classroom
       key={(active?.id ?? "home") + ":" + lesson}

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { fields, isField } from "../../mocks/paths";
 import { logicSheet, logicSets, logicName } from "@/lib/logicBank";
 import { drillSheet } from "@/lib/drills";
-import { drillCount, sheetCount } from "@/lib/drillCount";
+import { availableTechnical as drillCount, sheetCount } from "@/lib/drillCount";
 import { storageReady, viewer, Issue } from "@/lib/store";
 import PracticeNav from "@/components/PracticeNav";
 import Sheet from "./Sheet";

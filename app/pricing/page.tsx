@@ -14,7 +14,7 @@ import { sessionLimitsEnabled } from "@/lib/sessionPolicy";
 import { viewer, local, storageReady } from "@/lib/store";
 import { games, freeGames } from "@/lib/games";
 import { monthlyPrice } from "@/lib/plans";
-import { practiceCount } from "@/lib/drillCount";
+import { availableCount as practiceCount } from "@/lib/drillCount";
 import { bank } from "@/lib/bank";
 import UpgradeButton from "@/components/UpgradeButton";
 import RedeemPremium from "@/components/RedeemPremium";

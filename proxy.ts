@@ -1,3 +1,4 @@
+import { pausedTechnology } from "./lib/techPause";
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { legacyPageRedirect } from "./lib/site";
@@ -17,6 +18,8 @@ export async function proxy(request: NextRequest) {
   );
   if (destination) return NextResponse.redirect(destination, 308);
   const path = request.nextUrl.pathname;
+  if (pausedTechnology(path, request.nextUrl.searchParams))
+    return NextResponse.redirect(new URL("/technology", request.url), 307);
   if (
     ["/api/cv/upload", "/api/stripe/cv-checkout"].includes(
       path.replace(/\/$/, ""),
