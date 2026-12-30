@@ -6,7 +6,7 @@ import { isField, regions } from "./paths";
 export const metadata = {
   title: "Career assessments and video interviews | Internity",
   description:
-    "Try a free 20-question assessment and a video interview. Premium includes 100 paired sets per track in finance, technology, law and engineering.",
+    "Try a free 20-question mock and two video questions. Premium includes 100 paired sets per track in finance, consulting, law and engineering.",
 };
 export default async function Page({
   searchParams,

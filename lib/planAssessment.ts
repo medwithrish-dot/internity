@@ -4,7 +4,7 @@ import { engineeringDraw } from "./engineeringDraw.ts";
 import { branchCases } from "./branchTasks.ts";
 import { subjectSkills } from "./subjectSkills.ts";
 import { puzzle } from "./logicPuzzles.ts";
-import { stretch } from "./stretch.ts";
+import { advancedCases, technicalCase } from "./advancedCases.ts";
 import { subjectFor } from "./specialisms.ts";
 import { subjectProblem } from "./subjectProblem.ts";
 import type { Career } from "./careerPaths.ts";
@@ -640,25 +640,11 @@ export function planAssessment(
   // Each aligned block of three papers has twelve distinct technical skills.
   const first = r(0, 32) * 3 + 1;
   const base = assessmentSet(career.role, first);
-  const special = careerCases(career.id, r).map((item) => {
-    const q = calc(r, item);
-    const choices = shuffle(q.choices, r);
-    return {
-      ...q,
-      choices,
-      answer: choices.indexOf(q.choices[q.answer]),
-      technical: true,
-    };
-  });
-  const technical: MockQuestion[] = [
-    ...special,
+  const makeCore = () => [
+    ...careerCases(career.id, r).map((item) => technicalCase(r, item)),
     ...subjectSkills(career.role, career.id, r, "Woodbank"),
   ];
-  for (let offset = 0; technical.length < 12; offset++) {
-    const paper =
-      offset === 0 ? base : assessmentSet(career.role, first + offset);
-    technical.push(...paper.filter((q) => q.technical));
-  }
+  const technical: MockQuestion[] = makeCore();
   const pools = [base];
   if (history.length) {
     const deck = shuffle(
@@ -667,6 +653,17 @@ export function planAssessment(
     );
     for (const n of deck.slice(0, 16))
       pools.push(assessmentSet(career.role, n));
+  }
+  if (history.length) {
+    // Generate replacement data for methods that occurred in an earlier paper.
+    technical.push(...makeCore(), ...makeCore());
+    if (career.role !== "engineering") {
+      for (const p of pools) technical.push(...p.filter((q) => q.technical));
+    }
+  }
+  for (let offset = 0; technical.length < 12; offset++) {
+    const p = offset === 0 ? base : assessmentSet(career.role, first + offset);
+    technical.push(...p.filter((q) => q.technical));
   }
   const mixed = freshMix(pools.map((p) => p.filter((q) => !q.technical))).map(
     (q) => {
@@ -697,18 +694,10 @@ export function planAssessment(
   // calculations towards multi-stage technical decisions. Bands are practice
   // guidance, not a percentile or psychometric calibration.
   const unique = new Map<string, MockQuestion>();
-  for (const q of technical) if (!unique.has(q.skill)) unique.set(q.skill, q);
-  const [lead, ...rest] = order([...unique.values()]).slice(0, 9);
-  const finish = stretch(career, r).map((item) => {
-    const q = calc(r, item),
-      choices = shuffle(q.choices, r);
-    return {
-      ...q,
-      technical: true,
-      choices,
-      answer: choices.indexOf(q.choices[q.answer]),
-    };
-  });
+  for (const q of order(technical))
+    if (!unique.has(q.skill)) unique.set(q.skill, q);
+  const [lead, ...rest] = [...unique.values()].slice(0, 9);
+  const finish = advancedCases(career, r, history);
   const complexity = (q: MockQuestion) =>
     (q.table ? 2 : 0) +
     (q.pattern ? 2 : 0) +
@@ -955,7 +944,7 @@ export function planAssessment(
     const opening = take(warm, 4, "Easy");
     const finals = take(finish, 2, "Very hard");
     const core = ranked(
-      technical.filter(
+      [...unique.values()].filter(
         (q) =>
           ![...opening, ...finals, ...mixed].some((t) => t.skill === q.skill),
       ),
@@ -999,7 +988,11 @@ export function planAssessment(
     ...reasoning.slice(5, 7),
     reasoning[7],
     ...ordered.slice(4),
-    ...finish,
+    ...finish
+      .filter(
+        (q) => ![lead, ...rest, ...mixed].some((t) => t.skill === q.skill),
+      )
+      .slice(0, 3),
   ].map((q, i) => ({
     ...q,
     difficulty:
