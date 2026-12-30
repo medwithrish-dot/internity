@@ -1,4 +1,4 @@
-// One-column A4 document in rich text, with editable placeholders only.
+// A4 CV with section rules and right-aligned tab stops for dates and locations.
 export const dynamic = "force-static";
 
 const template = String.raw`{\rtf1\ansi\deff0

@@ -70,7 +70,7 @@ const outline = [
   ],
   [
     "Work experience",
-    "List the employer and dates on the first line, with the role and location underneath. Use short bullets to show what you did and what changed. Put this section above projects if your work is more relevant.",
+    "Put the employer on the left and dates on the right. On the next line, pair your role with the location in italics. Use short bullets to show what you did and what changed. Put this section above projects if your work is more relevant.",
   ],
   [
     "Skills and interests",
@@ -191,10 +191,10 @@ export default async function Page({
             <div>
               <h2>Build a one-page CV</h2>
               <p>
-                Start with one A4 page, one column and a readable 11 or 12 point
-                font. Use consistent dates, 1.5 to 2 cm margins and the most
-                recent entry first in each section. Follow the employer’s
-                instructions if they differ.
+                Centre your name and contact details at the top of an A4 page.
+                Put a thin rule under each section heading. Keep titles on the
+                left, dates on the right and short evidence bullets underneath.
+                Follow any format the employer specifies.
               </p>
             </div>
           </div>
@@ -305,31 +305,54 @@ export default async function Page({
           <h2>Check the file before sending</h2>
         </div>
         <div className={s.aside}>
-          <h3>Check what the application system can read</h3>
+          <h3>Check the alignment in your exported CV</h3>
           <p>
-            An applicant tracking system (ATS) may extract details from your
-            file. A single column, ordinary headings and selectable text make
-            reading order easier to check. Keep essential information out of
-            images, decorative skill bars and headers or footers.
+            Scan the right edge. The dates should line up, with each location
+            directly below its dates. Here’s how one entry should look.
           </p>
+          <article
+            className={s.sheet}
+            aria-label="Example of an aligned CV entry"
+          >
+            <b>Work experience</b>
+            <header>
+              <strong>North Quay Books</strong>
+              <time>Sep 2025 – Jun 2026</time>
+            </header>
+            <footer>
+              <em>Sales assistant</em>
+              <em>Leeds, UK</em>
+            </footer>
+            <ul>
+              <li>
+                Checked <strong>80 weekly orders</strong> against shelf stock
+                and traced missing reservations to duplicate product codes.
+              </li>
+              <li>
+                Added a code check to the handover sheet. Missed collections
+                fell from <strong>six to two</strong> in the following month.
+              </li>
+            </ul>
+          </article>
           <ol>
             <li>
-              Follow the vacancy’s file type and size instructions. Keep an
-              editable master copy.
+              Use a right-aligned tab for dates and locations. In the{" "}
+              <a className="link" href="#template">
+                editable template
+              </a>
+              , replace the bracketed text and leave the tabs in place.
             </li>
             <li>
-              Copy the exported text into a blank plain-text document. Check the
-              order, dates, symbols and contact details.
+              Open the exported file at full size. Check that headings stay with
+              their entries, bullet text lines up and the last line fits on the
+              page.
             </li>
             <li>
-              Review any automatically filled fields in the portal. Fix errors
-              manually and open every link before submitting.
+              Follow the vacancy’s file requirements. Check that you can select
+              the text, open the links and correct any details the application
+              portal fills in incorrectly.
             </li>
           </ol>
-          <p>
-            This is a formatting check. Different employers use different
-            processes, and there is no universal ATS pass mark.
-          </p>
         </div>
       </section>
       <div className={s.links}>
