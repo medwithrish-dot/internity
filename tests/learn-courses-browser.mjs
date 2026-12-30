@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { chromium } from "playwright-core";
-import { courses } from "../app/learn/courses/lessons.ts";
+import { courses as allCourses } from "../app/learn/courses/lessons.ts";
 
+const courses = allCourses.filter((c) => c.group !== "Technology");
 const browser = await chromium.launch({ channel: "chrome", headless: true });
 try {
   const page = await browser.newPage({
@@ -20,16 +21,18 @@ try {
       page.url(),
     );
   await page.goto("/learn/courses?course=javascript");
-  await page.waitForURL("**/learn/courses?course=python");
-  await main.getByRole("button", { name: "Next lesson", exact: true }).click();
-  await main.getByRole("heading", { name: "Choose a branch" }).waitFor();
-  await main.getByRole("link", { name: "All crash courses" }).click();
+  await page.waitForURL("**/technology");
+  await main.getByRole("heading", { name: "Work in progress" }).waitFor();
+  await page.goto("/learn/courses");
   await main.getByText(new RegExp(courses.length + " free courses")).waitFor();
-  const search = main.getByRole("searchbox");
-  await search.fill("Choose a branch");
+  const target = courses[0].steps[1].title;
+  await main.getByRole("searchbox").fill(target);
   await fits();
-  await main.getByText("Open lesson · Choose a branch").click();
-  await main.getByRole("heading", { name: "Choose a branch" }).waitFor();
+  await main
+    .getByText("Open lesson · " + target)
+    .first()
+    .click();
+  await main.getByRole("heading", { name: target, exact: true }).waitFor();
   for (const c of courses) {
     await page.goto("/learn/courses?course=" + c.id);
     await main.getByRole("heading", { name: c.title, exact: true }).waitFor();
