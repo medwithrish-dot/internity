@@ -27,6 +27,11 @@ test("five starter mocks per active career rotate every final method even when t
         assert.equal(new Set(q.choices).size, 4);
         assert.ok(q.choices[q.answer] && q.explanation);
       }
+      for (const q of qs)
+        assert.ok(
+          !history.slice(-20).includes(questionKey(q)),
+          c.id + " " + q.skill,
+        );
       history.push(...qs.map(questionKey));
     }
     const extra = launchAssessment(c.role, 1, c.id, history, 77);

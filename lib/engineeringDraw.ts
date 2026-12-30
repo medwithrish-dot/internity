@@ -133,7 +133,9 @@ export function engineeringDraw(
   function take(pool: MockQuestion[], n: number, level: string) {
     const eligible = [
       ...new Map(
-        pool.filter((q) => !used.has(q.skill)).map((q) => [q.skill, q]),
+        order(pool.filter((q) => !used.has(q.skill)))
+          .reverse()
+          .map((q) => [q.skill, q]),
       ).values(),
     ];
     const candidates = shuffle(eligible, r);

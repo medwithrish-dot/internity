@@ -708,241 +708,250 @@ export function planAssessment(
   const ranked = (items: MockQuestion[]) =>
     shuffle(items, r).sort((a, b) => complexity(a) - complexity(b));
   if (career.role === "engineering") {
+    const { allowed, take } = engineeringDraw(career.id, company, r, history);
+    function warmups(x: number, y: number) {
+      const starters: Calculation[] = [
+        [
+          "Material yield",
+          "After machining removes 20% of a metal blank, the finished part weighs " +
+            4 * x +
+            " g. The metal has a density of 5 g/cm³. What was the original volume in cm³?",
+          x,
+          "The remaining mass represents four fifths. The original mass was " +
+            4 * x +
+            " × 5 ÷ 4 = " +
+            5 * x +
+            " g. Divide by the density. " +
+            5 * x +
+            " ÷ 5",
+          [(4 * x) / 5, 5 * x, (6 * x) / 5],
+        ],
+        [
+          "Return journey",
+          "A robot travels " +
+            2 * x * y +
+            " m at " +
+            y +
+            " m/s and returns the same distance at " +
+            2 * y +
+            " m/s. It stops for " +
+            x +
+            " seconds before returning. What is its average speed in m/s over the whole trip, including the stop?",
+          y,
+          "The two legs take " +
+            2 * x +
+            " s and " +
+            x +
+            " s. Including the stop gives " +
+            4 * x +
+            " s. Divide total distance by elapsed time. " +
+            4 * x * y +
+            " ÷ " +
+            4 * x,
+          [(4 * y) / 3, 1.5 * y, y / 2],
+        ],
+        [
+          "Bracing length",
+          "A rectangular frame is " +
+            3 * x +
+            " cm wide and " +
+            4 * x +
+            " cm high. A diagonal brace needs an extra " +
+            y +
+            " cm beyond each corner for fixing. How long should the brace be in cm?",
+          5 * x + 2 * y,
+          "The frame sides are 3 and 4 times " +
+            x +
+            ". By Pythagoras the diagonal is 5 × " +
+            x +
+            " = " +
+            5 * x +
+            " cm. Add both tabs. " +
+            5 * x +
+            " + 2 × " +
+            y,
+          [5 * x, 5 * x + y, 7 * x + 2 * y],
+        ],
+        [
+          "Gear train",
+          "A " +
+            2 * x +
+            "-tooth gear drives a " +
+            5 * x +
+            "-tooth gear. The driver turns at " +
+            30 * y +
+            " rpm. How many full turns does the driven gear make in 90 seconds?",
+          18 * y,
+          "Each driver turn moves " +
+            2 * x +
+            " teeth. The output speed is " +
+            30 * y +
+            " × 2/5 = " +
+            12 * y +
+            " rpm. Convert 90 seconds to 1.5 minutes. " +
+            12 * y +
+            " × 1.5",
+          [12 * y, 45 * y, 8 * y],
+        ],
+        [
+          "Load distribution",
+          "Two supports share a load in the ratio 3 to 5. The more heavily loaded support carries " +
+            2 * x +
+            " N more than the other. If the total load increases by 25%, what is the new total in N?",
+          10 * x,
+          "The difference of two shares is " +
+            2 * x +
+            " N, so each share is " +
+            x +
+            " N. Eight shares give " +
+            8 * x +
+            " N. Multiply by five quarters. " +
+            8 * x +
+            " × 5 ÷ 4",
+          [8 * x, 6 * x, 12 * x],
+        ],
+        [
+          "Battery endurance",
+          "A " +
+            5 * x +
+            " Wh battery keeps 20% in reserve. For how many minutes can it supply a constant 12 W before reaching the reserve?",
+          20 * x,
+          "Usable energy is " +
+            4 * x +
+            " Wh. Divide by 12 W for hours and multiply by 60 for minutes. " +
+            4 * x +
+            " × 5",
+        ],
+        [
+          "Sampling interval",
+          "A sensor records every " +
+            5 * y +
+            " ms. A test runs for " +
+            x * y +
+            " seconds, including a " +
+            y +
+            "00 ms pause. How many full recording intervals are active?",
+          200 * x - 20,
+          "Convert seconds to milliseconds and remove the pause. Divide " +
+            (1000 * x - 100) * y +
+            " by " +
+            5 * y,
+        ],
+        [
+          "Heat recovery",
+          "A heater supplies " +
+            5 * x +
+            " kJ. It loses 20% before the rest is shared equally by two tanks. How many joules reach each tank?",
+          2000 * x,
+          "Keep four fifths, divide by two and multiply by 1,000. " +
+            4 * x +
+            " × 500",
+        ],
+        [
+          "Scaled drawing",
+          "On a plan at scale 1:" +
+            10 * y +
+            ", a panel measures " +
+            x +
+            " cm by 10 cm. What is its real area in square metres?",
+          (x * y * y) / 10,
+          "The actual sides in metres are " +
+            (x * y) / 10 +
+            " and " +
+            y +
+            ". Multiply " +
+            (x * y) / 10 +
+            " × " +
+            y,
+        ],
+        [
+          "Process loss",
+          "A batch loses 25% of its mass in drying and 20% of the remaining mass in cutting. It ends at " +
+            3 * x +
+            " kg. Find its starting mass in kg.",
+          5 * x,
+          "The two retained fractions multiply to 3/5. Divide the final mass by three and multiply by five. " +
+            x +
+            " × 5",
+        ],
+        [
+          "Production target",
+          "A line completes " +
+            3 * x +
+            " units in 15 minutes. Speed rises by 25%. How many units can it now complete in 20 minutes at a steady rate?",
+          5 * x,
+          "At the old rate it would make " +
+            4 * x +
+            " units in 20 minutes. Multiply by 5/4. " +
+            4 * x +
+            " × 5 ÷ 4",
+        ],
+      ];
+
+      const warm = starters
+        .filter((item) => allowed.has(item[0]))
+        .map((c) => {
+          const q = calc(r, c),
+            choices = shuffle(q.choices, r);
+          return {
+            ...q,
+            technical: true,
+            choices,
+            answer: choices.indexOf(q.choices[q.answer]),
+          };
+        });
+
+      const low = 5 * x + 40,
+        span = 8 * y,
+        start = x + 2,
+        target = start + 3;
+      const reverse = r(0, 1) === 1;
+      const delta = reverse ? -span : span;
+      const reading = calc(
+        r,
+        [
+          "Reading a gauge",
+          "A pressure gauge has a linear scale. The table gives two calibration points. What pressure in kPa corresponds to a dial reading of " +
+            target +
+            "?",
+          low + (3 * delta) / 4,
+          "The dial moves 4 divisions between calibration points. The pressure " +
+            (reverse ? "falls" : "rises") +
+            " by " +
+            span +
+            " kPa, or " +
+            2 * y +
+            " kPa per division. The reading is 3 divisions above " +
+            start +
+            ". Calculate " +
+            low +
+            (reverse ? " − " : " + ") +
+            "3 × " +
+            2 * y,
+          [low + delta / 4, low + delta / 2, low + delta],
+        ],
+        [
+          ["Dial reading", "Pressure (kPa)"],
+          [String(start), String(low)],
+          [String(start + 4), String(low + delta)],
+        ],
+      );
+      const options = shuffle(reading.choices, r);
+      warm.push({
+        ...reading,
+        technical: true,
+        choices: options,
+        answer: options.indexOf(reading.choices[reading.answer]),
+      });
+      return warm;
+    }
     const x = r(3, 12),
       y = r(2, 6);
-    const starters: Calculation[] = [
-      [
-        "Material yield",
-        "After machining removes 20% of a metal blank, the finished part weighs " +
-          4 * x +
-          " g. The metal has a density of 5 g/cm³. What was the original volume in cm³?",
-        x,
-        "The remaining mass represents four fifths. The original mass was " +
-          4 * x +
-          " × 5 ÷ 4 = " +
-          5 * x +
-          " g. Divide by the density. " +
-          5 * x +
-          " ÷ 5",
-        [(4 * x) / 5, 5 * x, (6 * x) / 5],
-      ],
-      [
-        "Return journey",
-        "A robot travels " +
-          2 * x * y +
-          " m at " +
-          y +
-          " m/s and returns the same distance at " +
-          2 * y +
-          " m/s. It stops for " +
-          x +
-          " seconds before returning. What is its average speed in m/s over the whole trip, including the stop?",
-        y,
-        "The two legs take " +
-          2 * x +
-          " s and " +
-          x +
-          " s. Including the stop gives " +
-          4 * x +
-          " s. Divide total distance by elapsed time. " +
-          4 * x * y +
-          " ÷ " +
-          4 * x,
-        [(4 * y) / 3, 1.5 * y, y / 2],
-      ],
-      [
-        "Bracing length",
-        "A rectangular frame is " +
-          3 * x +
-          " cm wide and " +
-          4 * x +
-          " cm high. A diagonal brace needs an extra " +
-          y +
-          " cm beyond each corner for fixing. How long should the brace be in cm?",
-        5 * x + 2 * y,
-        "The frame sides are 3 and 4 times " +
-          x +
-          ". By Pythagoras the diagonal is 5 × " +
-          x +
-          " = " +
-          5 * x +
-          " cm. Add both tabs. " +
-          5 * x +
-          " + 2 × " +
-          y,
-        [5 * x, 5 * x + y, 7 * x + 2 * y],
-      ],
-      [
-        "Gear train",
-        "A " +
-          2 * x +
-          "-tooth gear drives a " +
-          5 * x +
-          "-tooth gear. The driver turns at " +
-          30 * y +
-          " rpm. How many full turns does the driven gear make in 90 seconds?",
-        18 * y,
-        "Each driver turn moves " +
-          2 * x +
-          " teeth. The output speed is " +
-          30 * y +
-          " × 2/5 = " +
-          12 * y +
-          " rpm. Convert 90 seconds to 1.5 minutes. " +
-          12 * y +
-          " × 1.5",
-        [12 * y, 45 * y, 8 * y],
-      ],
-      [
-        "Load distribution",
-        "Two supports share a load in the ratio 3 to 5. The more heavily loaded support carries " +
-          2 * x +
-          " N more than the other. If the total load increases by 25%, what is the new total in N?",
-        10 * x,
-        "The difference of two shares is " +
-          2 * x +
-          " N, so each share is " +
-          x +
-          " N. Eight shares give " +
-          8 * x +
-          " N. Multiply by five quarters. " +
-          8 * x +
-          " × 5 ÷ 4",
-        [8 * x, 6 * x, 12 * x],
-      ],
-      [
-        "Battery endurance",
-        "A " +
-          5 * x +
-          " Wh battery keeps 20% in reserve. For how many minutes can it supply a constant 12 W before reaching the reserve?",
-        20 * x,
-        "Usable energy is " +
-          4 * x +
-          " Wh. Divide by 12 W for hours and multiply by 60 for minutes. " +
-          4 * x +
-          " × 5",
-      ],
-      [
-        "Sampling interval",
-        "A sensor records every " +
-          5 * y +
-          " ms. A test runs for " +
-          x * y +
-          " seconds, including a " +
-          y +
-          "00 ms pause. How many full recording intervals are active?",
-        200 * x - 20,
-        "Convert seconds to milliseconds and remove the pause. Divide " +
-          (1000 * x - 100) * y +
-          " by " +
-          5 * y,
-      ],
-      [
-        "Heat recovery",
-        "A heater supplies " +
-          5 * x +
-          " kJ. It loses 20% before the rest is shared equally by two tanks. How many joules reach each tank?",
-        2000 * x,
-        "Keep four fifths, divide by two and multiply by 1,000. " +
-          4 * x +
-          " × 500",
-      ],
-      [
-        "Scaled drawing",
-        "On a plan at scale 1:" +
-          10 * y +
-          ", a panel measures " +
-          x +
-          " cm by 10 cm. What is its real area in square metres?",
-        (x * y * y) / 10,
-        "The actual sides in metres are " +
-          (x * y) / 10 +
-          " and " +
-          y +
-          ". Multiply " +
-          (x * y) / 10 +
-          " × " +
-          y,
-      ],
-      [
-        "Process loss",
-        "A batch loses 25% of its mass in drying and 20% of the remaining mass in cutting. It ends at " +
-          3 * x +
-          " kg. Find its starting mass in kg.",
-        5 * x,
-        "The two retained fractions multiply to 3/5. Divide the final mass by three and multiply by five. " +
-          x +
-          " × 5",
-      ],
-      [
-        "Production target",
-        "A line completes " +
-          3 * x +
-          " units in 15 minutes. Speed rises by 25%. How many units can it now complete in 20 minutes at a steady rate?",
-        5 * x,
-        "At the old rate it would make " +
-          4 * x +
-          " units in 20 minutes. Multiply by 5/4. " +
-          4 * x +
-          " × 5 ÷ 4",
-      ],
-    ];
-    const { allowed, take } = engineeringDraw(career.id, company, r, history);
-    const warm = starters
-      .filter((item) => allowed.has(item[0]))
-      .map((c) => {
-        const q = calc(r, c),
-          choices = shuffle(q.choices, r);
-        return {
-          ...q,
-          technical: true,
-          choices,
-          answer: choices.indexOf(q.choices[q.answer]),
-        };
-      });
-
-    const low = 5 * x + 40,
-      span = 8 * y,
-      start = x + 2,
-      target = start + 3;
-    const reverse = r(0, 1) === 1;
-    const delta = reverse ? -span : span;
-    const reading = calc(
-      r,
-      [
-        "Reading a gauge",
-        "A pressure gauge has a linear scale. The table gives two calibration points. What pressure in kPa corresponds to a dial reading of " +
-          target +
-          "?",
-        low + (3 * delta) / 4,
-        "The dial moves 4 divisions between calibration points. The pressure " +
-          (reverse ? "falls" : "rises") +
-          " by " +
-          span +
-          " kPa, or " +
-          2 * y +
-          " kPa per division. The reading is 3 divisions above " +
-          start +
-          ". Calculate " +
-          low +
-          (reverse ? " − " : " + ") +
-          "3 × " +
-          2 * y,
-        [low + delta / 4, low + delta / 2, low + delta],
-      ],
-      [
-        ["Dial reading", "Pressure (kPa)"],
-        [String(start), String(low)],
-        [String(start + 4), String(low + delta)],
-      ],
-    );
-    const options = shuffle(reading.choices, r);
-    warm.push({
-      ...reading,
-      technical: true,
-      choices: options,
-      answer: options.indexOf(reading.choices[reading.answer]),
-    });
+    const warm = warmups(x, y);
+    if (history.length) {
+      for (let j = 1; j <= 4; j++)
+        warm.push(...warmups(3 + ((x - 3 + j) % 10), 2 + ((y - 2 + j) % 5)));
+    }
     const opening = take(warm, 4, "Easy");
     const finals = finish
       .slice(0, 2)
