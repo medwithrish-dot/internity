@@ -191,11 +191,6 @@ export default async function Page() {
         )}
       </section>
       <section className="priceGuide">
-        <p style={{ textAlign: "center", marginBottom: 24 }}>
-          <Link href="/shortlist" className="link">
-            See how the Premium shortlist works <ArrowRight size={15} />
-          </Link>
-        </p>
         <h2>Make the most of one month</h2>
         <div className="studySteps">
           {(

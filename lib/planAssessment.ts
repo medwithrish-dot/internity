@@ -1,3 +1,4 @@
+import { actuarialCases } from "./actuarialCases.ts";
 import { rotation } from "./questionRotation.ts";
 import { networkPuzzle } from "./networkPuzzles.ts";
 import { engineeringDraw } from "./engineeringDraw.ts";
@@ -642,6 +643,7 @@ export function planAssessment(
   const base = assessmentSet(career.role, first);
   const makeCore = () => [
     ...careerCases(career.id, r).map((item) => technicalCase(r, item)),
+    ...actuarialCases(career.id,r).map(item=>technicalCase(r,item)),
     ...subjectSkills(career.role, career.id, r, "Woodbank"),
   ];
   const technical: MockQuestion[] = makeCore();
@@ -942,7 +944,7 @@ export function planAssessment(
       answer: options.indexOf(reading.choices[reading.answer]),
     });
     const opening = take(warm, 4, "Easy");
-    const finals = take(finish, 2, "Very hard");
+    const finals = finish.slice(0,2).map(q=>({...q,difficulty:"Very hard"}));
     const core = ranked(
       [...unique.values()].filter(
         (q) =>
