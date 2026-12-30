@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { ArrowLeft, ChevronDown, ExternalLink } from "lucide-react";
 import { cleanCompany, findCareer, planQuery } from "@/lib/careerPaths";
+import { lawRoute } from "@/lib/lawRoutes";
+import { lawBriefs } from "@/lib/lawBriefs";
 import { assignments } from "@/lib/planProgram";
 import { viewer, storageReady } from "@/lib/store";
 import { guides } from "@/app/mocks/paths";
@@ -20,7 +22,12 @@ export const metadata = {
 export default async function Plan({
   searchParams,
 }: {
-  searchParams: Promise<{ career?: string; company?: string; guide?: string }>;
+  searchParams: Promise<{
+    career?: string;
+    company?: string;
+    guide?: string;
+    route?: string;
+  }>;
 }) {
   const params = await searchParams;
   const career = findCareer(params.career),
@@ -57,7 +64,10 @@ export default async function Plan({
   const routes = employerRoutes(career.role, company);
   const { premium } = await viewer();
   // A server-side entitlement is the only way to load paid instructions.
-  const tasks = assignments(career, company, premium);
+  const selection = law ? lawRoute(company, params.route) : undefined;
+  const workshopUrl =
+    "/plan/law" + query + (selection ? "&route=" + selection.index : "");
+  const tasks = assignments(career, company, premium, params.route);
   const guide = guides.find(
     (g) =>
       (!g.region || g.region === "UK") &&
@@ -89,7 +99,7 @@ export default async function Plan({
         </Link>
         <p>
           {law ? (
-            "Start with the written application. Use your firm’s invitation to choose which tests, interviews and case exercises to practise next."
+            "Check your programme’s application requirements before choosing practice tasks."
           ) : (
             <>Start with {career.focus}. Choose either free activity first.</>
           )}
@@ -137,18 +147,42 @@ export default async function Plan({
         <section className={s.full}>
           <div className={s.row}>
             <h2>Written applications and client cases</h2>
-            <span>{premium ? "13 exercises" : "7 free exercises"}</span>
+            <span>
+              {lawBriefs(career, company, premium, params.route).length}{" "}
+              {premium ? "exercises" : "free exercises"}
+            </span>
           </div>
-          <p>
-            Draft answers on your motivation, firm, practice area and a recent
-            business story. Try a behavioural question, write a client email or
-            defend a recommendation.
-          </p>
+          {selection ? (
+            <>
+              <strong>{selection.route.label}</strong>
+              <p>{selection.route.application}</p>
+              <details>
+                <summary>Programme stages and sources</summary>
+                <ol>
+                  {selection.route.stages.map((stage, i) => (
+                    <li key={i}>{stage}</li>
+                  ))}
+                </ol>
+                {selection.route.sources.map((url) => (
+                  <p key={url}>
+                    <a className="link" href={url}>
+                      {new URL(url).hostname} ↗
+                    </a>
+                  </p>
+                ))}
+              </details>
+            </>
+          ) : (
+            <p>
+              Try an 800-word personal statement or 1,000-word commercial essay.
+              You can also set your own limit from the application form.
+            </p>
+          )}
           <div className="row">
-            <Link className="btn" href={"/plan/law" + query}>
+            <Link className="btn" href={workshopUrl}>
               Open law workshop
             </Link>
-            <Link className="link" href={"/plan/law" + query + "&task=service"}>
+            <Link className="link" href={workshopUrl + "&task=service"}>
               Try a 20-minute case →
             </Link>
           </div>
@@ -207,7 +241,7 @@ export default async function Plan({
           </div>
         </div>
       </details>
-      {profile && (
+      {profile && !selection && (
         <details className={s.explain} open={params.guide === "1"}>
           <summary>
             {profile.name} recruitment process <ChevronDown size={18} />

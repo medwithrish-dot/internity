@@ -1,3 +1,4 @@
+import { writingExercises } from "./lawWriting.ts";
 import { firmTasks } from "./firmWriting.ts";
 import type { Career } from "./careerPaths.ts";
 const letters: Record<string, [string, string]> = {
@@ -57,7 +58,18 @@ const letters: Record<string, [string, string]> = {
 
 export type Brief = {
   id: string;
-  group: "Application" | "Behavioural" | "Technical" | "Assessment centre";
+  unit?: "characters" | "words";
+  published?: boolean;
+  custom?: boolean;
+  outline?: [string, number][];
+  group:
+    | "Programme practice"
+    | "Long-form practice"
+    | "Your application"
+    | "Application"
+    | "Behavioural"
+    | "Technical"
+    | "Assessment centre";
   title: string;
   prompt: string;
   limit: number;
@@ -72,6 +84,7 @@ export function lawBriefs(
   c: Career,
   company: string,
   premium: boolean,
+  selection?: string,
 ): Brief[] {
   if (c.role !== "law") throw new Error("Select a law path");
   const firm = company || "your chosen firm";
@@ -79,6 +92,7 @@ export function lawBriefs(
   const [scenario, reference] = letters[c.id];
   const motivation: Brief["group"] = "Application";
   const basic: Brief[] = [
+    ...writingExercises(c, company, selection),
     {
       id: "why-law",
       group: motivation,

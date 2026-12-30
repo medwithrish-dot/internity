@@ -7,7 +7,7 @@ import s from "./roles.module.css";
 export const metadata = {
   title: "Compare careers and practise the work | Internity",
   description:
-    "Compare real tasks, maths and skills in finance, consulting, technology, law and engineering with worked examples for each role.",
+    "Compare real tasks, maths and skills in finance, consulting, law and engineering with worked examples for each role.",
 };
 
 export default async function Page({
@@ -16,10 +16,18 @@ export default async function Page({
   searchParams: Promise<{ career?: string; compare?: string }>;
 }) {
   const { career, compare } = await searchParams;
-  const selected = comparisonPair(career, compare);
+  const pair = comparisonPair(career, compare);
   const roles = careers
-    .filter((c) => Object.hasOwn(profiles, c.id))
+    .filter((c) => c.group !== "Technology" && Object.hasOwn(profiles, c.id))
     .map(({ id, name, group }) => ({ id, name, group }));
+  const selected: [string, string] = [
+    pair[0],
+    roles.some((r) => r.id === pair[1])
+      ? pair[1]
+      : pair[0] === "banking"
+        ? "markets"
+        : "banking",
+  ];
   return (
     <main className={"page stack " + s.shell}>
       <div className="row spread">

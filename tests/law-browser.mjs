@@ -16,7 +16,7 @@ try {
     const task = p.locator("#law-task"),
       answer = p.locator("#law-text");
     await p.waitForSelector("#law-text:enabled");
-    assert.equal(await task.locator("option").count(), 7);
+    assert.equal(await task.locator("option").count(), 11);
     assert.equal(new URL(p.url()).searchParams.get("company"), "CMS");
     await task.selectOption("why-firm");
     await p.getByText(/What makes CMS/).waitFor();
@@ -44,7 +44,7 @@ try {
     );
     await p.goto(base + "/plan/law" + query + "&task=board");
     await p.waitForSelector("#law-text:enabled");
-    assert.equal(await task.inputValue(), "why-law");
+    assert.equal(await task.inputValue(), "programme-0-0");
     assert.ok(!(await p.content()).includes("Pine proposal"));
     await p.evaluate(() => sessionStorage.clear());
     console.log("Law plan, workshop and free access passed", width);

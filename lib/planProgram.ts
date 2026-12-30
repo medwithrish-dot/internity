@@ -1,3 +1,4 @@
+import { lawRoute } from "./lawRoutes.ts";
 import { writingProfile } from "./firmWriting.ts";
 import { planQuery, type Career } from "./careerPaths.ts";
 import { coaching } from "./planCoaching.ts";
@@ -49,6 +50,7 @@ export function assignments(
   career: Career,
   company: string,
   premium: boolean,
+  selection?: string,
 ): Task[] | null {
   if (!premium) return null;
   const tips = coaching[career.id];
@@ -151,7 +153,12 @@ export function assignments(
     },
   ];
   if (career.role === "law") {
-    const workshop = "/plan/law" + planQuery(career.id, company) + "&task=";
+    const match = lawRoute(company, selection);
+    const workshop =
+      "/plan/law" +
+      planQuery(career.id, company) +
+      (match ? "&route=" + match.index : "") +
+      "&task=";
     const [writing, tests, interviews, centre, final] = tasks;
     writing.title = "Research the firm and draft your answers";
     writing.time = "Two sessions";
@@ -203,6 +210,27 @@ export function assignments(
         ["Revise your advice", workshop + "firm-update"],
         ["Hand over both matters", workshop + "firm-handover"],
       );
+    }
+    if (match) {
+      const { route, index } = match;
+      writing.title = route.label;
+      writing.instruction =
+        "Check the latest invitation from " + firm + ". " + route.application;
+      writing.activity =
+        "Prepare for " +
+        route.stages.join(" → ") +
+        ". Use the current invitation to confirm which steps apply.";
+      writing.links = [
+        ...route.exercises.map((e, i): [string, string] => [
+          e.title,
+          workshop + "programme-" + index + "-" + i,
+        ]),
+        ["Use my own form", workshop + "own-form"],
+      ];
+      centre.instruction =
+        "Optional practice. Check which activities your programme includes before choosing a case.";
+      tests.title = "Extra reasoning and judgement practice";
+      interviews.title = "Optional interview rehearsal";
     }
     final.title = "Prepare for HR, trainee and partner conversations";
     final.instruction =

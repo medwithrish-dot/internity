@@ -1,4 +1,6 @@
-import { writingProfile } from "@/lib/firmWriting";
+import { lawFirm, lawFirms, lawRoute } from "@/lib/lawRoutes";
+import Evidence from "@/app/learn/sectors/index/Evidence";
+import { listings, recordFor } from "@/app/learn/sectors/index/catalogue";
 import Link from "next/link";
 import { findCareer, cleanCompany, planQuery } from "@/lib/careerPaths";
 import { viewer } from "@/lib/store";
@@ -14,7 +16,12 @@ export const metadata = {
 export default async function LawPage({
   searchParams,
 }: {
-  searchParams: Promise<{ career?: string; company?: string; task?: string }>;
+  searchParams: Promise<{
+    career?: string;
+    company?: string;
+    task?: string;
+    route?: string;
+  }>;
 }) {
   const p = await searchParams,
     selected = findCareer(p.career);
@@ -23,13 +30,19 @@ export default async function LawPage({
     query = planQuery(career.id, company);
   const firm = company ? guideFor("law", company) : undefined;
   const { premium, user } = await viewer();
-  const profile = writingProfile(company);
-  const briefs = lawBriefs(career, company, premium);
+  const routeInfo = lawRoute(company, p.route);
+  const listing = recordFor("law", company);
+  const briefs = lawBriefs(career, company, premium, p.route);
   const start = briefs.find((b) => b.id === p.task)?.id ?? briefs[0].id;
   return (
     <main className={"page stack " + s.shell}>
       <div className="row spread">
-        <Link className="link" href={"/plan" + query}>
+        <Link
+          className="link"
+          href={
+            "/plan" + query + (routeInfo ? "&route=" + routeInfo.index : "")
+          }
+        >
           ← Back to your plan
         </Link>
         <Link className="link" href={"/" + query + "#career"}>
@@ -43,40 +56,97 @@ export default async function LawPage({
         </span>
         <h1>Law application workshop</h1>
         <p>
-          Practise for vacation schemes and training contracts. Draft a short
-          answer, check it against the brief, then defend it in a follow-up
-          question.
+          Choose a programme, draft your response and check it against the
+          brief. All prompts are original practice. Timers and practice targets
+          are optional. Your live form takes priority.
         </p>
       </div>
-      {profile && (
-        <section className="panel stack">
-          <h2>Preparing for {profile.name}</h2>
-          <p>
-            {profile.guide}{" "}
-            <a
-              className="link"
-              href={profile.url}
-              target="_blank"
-              rel="noopener noreferrer"
+      <section className={s.route}>
+        <form className={s.settings} action="/plan/law">
+          <input type="hidden" name="career" value={career.id} />
+          <label>
+            Firm or organisation
+            <select
+              key={company}
+              name="company"
+              defaultValue={routeInfo?.firm.name ?? company}
             >
-              Read the recruitment guidance ↗
-            </a>
-          </p>
-          <p>
-            Original Premium practice covers “{profile.title}”, a change of
-            facts and a two-client handover in {career.name.toLowerCase()}. The
-            cases and time limits are Internity’s own.
-          </p>
-          {premium && (
-            <Link
-              className="link"
-              href={"/plan/law" + query + "&task=firm-case"}
-            >
-              Open the case →
-            </Link>
-          )}
-        </section>
-      )}
+              <option value="">General law practice</option>
+              <optgroup label="Programme guides">
+                {!routeInfo &&
+                  company &&
+                  !listings.law.some((x) => x.name === company) && (
+                    <option>{company}</option>
+                  )}
+                {lawFirms.map((f) => (
+                  <option key={f.name}>{f.name}</option>
+                ))}
+              </optgroup>
+              <optgroup label="Other firms · check programme listings">
+                {listings.law
+                  .filter((x) => !lawFirm(x.name))
+                  .map((x) => (
+                    <option key={x.slug}>{x.name}</option>
+                  ))}
+              </optgroup>
+            </select>
+          </label>
+          <button className="btn alt">Load firm</button>
+        </form>
+        {routeInfo ? (
+          <>
+            <nav aria-label="Programmes">
+              {routeInfo.firm.routes.map((route, i) => (
+                <Link
+                  className="link"
+                  key={route.label}
+                  aria-current={routeInfo.index === i ? "page" : undefined}
+                  href={"/plan/law" + query + "&route=" + i}
+                >
+                  {route.label}
+                </Link>
+              ))}
+            </nav>
+            <p>{routeInfo.route.application}</p>
+            <details>
+              <summary>Recruitment stages and sources</summary>
+              <ol>
+                {routeInfo.route.stages.map((stage, i) => (
+                  <li key={i}>{stage}</li>
+                ))}
+              </ol>
+              {routeInfo.route.sources.map((url, i) => (
+                <p key={url}>
+                  <a
+                    className="link"
+                    href={url}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    {i + 1}. {new URL(url).hostname.replace(/^www\./, "")} ↗
+                  </a>
+                </p>
+              ))}
+            </details>
+          </>
+        ) : (
+          <>
+            <p>
+              {company
+                ? "No programme-specific word limit verified for this selection. "
+                : ""}
+              Use the 800-word statement, 1,000-word essay or set the limit from
+              your own form.
+            </p>
+            {listing && (
+              <details>
+                <summary>Programme listings · check the current advert</summary>
+                <Evidence tracks={listing.tracks} />
+              </details>
+            )}
+          </>
+        )}
+      </section>
       <details className={s.help}>
         <summary>What should I research before writing?</summary>
         <p>
@@ -86,7 +156,7 @@ export default async function LawPage({
           the team faced. Our prompts and timings are independent practice
           examples.
         </p>
-        {firm && (
+        {firm && !routeInfo && (
           <>
             <p>
               <b>{firm.name}</b> · {firm.process}
@@ -110,7 +180,7 @@ export default async function LawPage({
         </Link>
       </details>
       <Workshop
-        key={query + ":" + start + ":" + !!premium}
+        key={query + ":" + routeInfo?.index + ":" + start + ":" + !!premium}
         briefs={briefs}
         start={start}
         storageKey={"internity.written.v1." + (user?.id ?? "guest") + query}

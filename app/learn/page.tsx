@@ -68,8 +68,8 @@ export default async function Page({
           <span className="eyebrow">Free crash courses</span>
           <h3>Learn the technical basics</h3>
           <p>
-            Practise finance, Python, legal reasoning and engineering through
-            worked examples.
+            Practise finance, legal reasoning and engineering through worked
+            examples.
           </p>
         </Link>
         <Link className="panel tile" href="/learn/sectors/law">
@@ -179,12 +179,11 @@ export default async function Page({
           <h3>Build a STAR answer</h3>
           <p>Turn a university experience into a timed interview answer.</p>
         </Link>
-        <Link href="/coding/python" className="panel tile">
-          <span className="eyebrow">Code lab</span>
-          <h3>Learn Python</h3>
+        <Link href="/plan/law" className="panel tile">
+          <span className="eyebrow">Writing practice</span>
+          <h3>Law applications</h3>
           <p>
-            Start with your first function, then work up to interview
-            challenges.
+            Choose a programme and check your draft against its requirements.
           </p>
         </Link>
       </div>

@@ -1,3 +1,4 @@
+import { lawFirms, lawRoute } from "../lib/lawRoutes.ts";
 import { profiles, writingProfile } from "../lib/firmWriting.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -13,6 +14,9 @@ test("Law writing exercises are separate from video quotas and track the chosen 
     assert.deepEqual(
       basic.map((t) => t.id),
       [
+        "statement",
+        "essay",
+        "own-form",
         "why-law",
         "why-firm",
         "practice",
@@ -22,9 +26,9 @@ test("Law writing exercises are separate from video quotas and track the chosen 
         "service",
       ],
     );
-    assert.ok(basic[1].prompt.includes(company));
-    assert.equal(all.length, 13);
-    assert.equal(new Set(all.map((t) => t.id)).size, 13);
+    assert.ok(basic.find((t) => t.id === "why-firm").prompt.includes(company));
+    assert.equal(all.length, 16);
+    assert.equal(new Set(all.map((t) => t.id)).size, 16);
     assert.ok(
       all.every(
         (t) =>
@@ -36,11 +40,17 @@ test("Law writing exercises are separate from video quotas and track the chosen 
           t.minutes > 0,
       ),
     );
-    letters.add(basic[5].prompt);
+    letters.add(basic.find((t) => t.id === "technical").prompt);
     for (const profile of profiles) {
       const paid = lawBriefs(c, profile.name, true);
-      assert.equal(new Set(paid.map((b) => b.id)).size, 16);
-      assert.equal(lawBriefs(c, profile.name, false).length, 7);
+      assert.equal(
+        new Set(paid.map((b) => b.id)).size,
+        19 + lawRoute(profile.name).route.exercises.length,
+      );
+      assert.equal(
+        lawBriefs(c, profile.name, false).length,
+        10 + lawRoute(profile.name).route.exercises.length,
+      );
       assert.ok(
         paid
           .find((b) => b.id === "firm-case")
@@ -71,4 +81,26 @@ test("Law writing exercises are separate from video quotas and track the chosen 
       true,
     ),
   );
+});
+
+test("Every law route opens its sourced tasks and keeps published units separate", () => {
+  const c = careers.find((c) => c.id === "law");
+  for (const f of lawFirms)
+    for (const [i, r] of f.routes.entries()) {
+      assert.equal(lawRoute(f.name, String(i)).route, r);
+      assert.ok(r.stages.length && r.exercises.length && r.sources.length);
+      for (const s of r.sources) assert.equal(new URL(s).protocol, "https:");
+      const briefs = lawBriefs(c, f.name, false, String(i));
+      for (const [j, e] of r.exercises.entries()) {
+        assert.equal(
+          [e.words, e.characters, e.practiceWords].filter(Boolean).length,
+          1,
+        );
+        assert.equal(briefs[j].published, !!(e.words || e.characters));
+        assert.equal(briefs[j].unit, e.characters ? "characters" : "words");
+        assert.equal(briefs[j].prompt, e.prompt);
+        assert.ok(e.checks.length >= 3 && e.challenge && e.example);
+      }
+      assert.equal(new Set(briefs.map((q) => q.id)).size, briefs.length);
+    }
 });

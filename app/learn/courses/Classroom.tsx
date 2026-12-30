@@ -317,7 +317,7 @@ export default function Classroom({
             <p>
               {resume
                 ? "No courses in progress match these filters. Pass a lesson to save your place."
-                : "Try a broader topic, such as Python or engineering."}
+                : "Try a broader topic, such as finance or engineering."}
             </p>
           )}
           <nav aria-label="Jump to a subject" className={s.topics}>
@@ -400,8 +400,8 @@ export default function Classroom({
             <Link href="/learn/finance" className="link">
               Finance handbook <ArrowRight size={16} />
             </Link>
-            <Link href="/coding/python" className="link">
-              Python challenges <ArrowRight size={16} />
+            <Link href="/technology" className="link">
+              Technology · Work in progress
             </Link>
             {!active && (
               <>
@@ -412,11 +412,6 @@ export default function Classroom({
                   Engineering employer guide <ArrowRight size={16} />
                 </Link>
               </>
-            )}
-            {active?.id !== "python" && (
-              <Link href="/learn/courses?course=python" className="link">
-                First Python function <ArrowRight size={16} />
-              </Link>
             )}
           </div>
           <details>

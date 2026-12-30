@@ -4,6 +4,8 @@ import type { Brief } from "@/lib/lawBriefs";
 import s from "./law.module.css";
 type Draft = {
   text: string;
+  budget?: string;
+  unit?: "words" | "characters";
   original?: string;
   checks?: boolean[];
   reply?: string;
@@ -71,13 +73,22 @@ export default function Workshop({
     const next = { ...drafts, [id]: { ...d, ...changes } };
     setDrafts(next);
     try {
-      sessionStorage.setItem(storageKey, JSON.stringify(next));
+      sessionStorage.setItem(
+        storageKey,
+        JSON.stringify({
+          ...JSON.parse(sessionStorage.getItem(storageKey) || "{}"),
+          ...next,
+        }),
+      );
       setStorage("tab");
     } catch {
       setStorage("memory");
     }
   }
-  const count = words(d.text);
+  const unit = b.custom ? (d.unit ?? "words") : (b.unit ?? "words");
+  const limit = b.custom && Number(d.budget) > 0 ? Number(d.budget) : b.limit;
+  const count = unit === "words" ? words(d.text) : d.text.length;
+  const customLimit = b.custom && Number(d.budget) > 0;
   const reviewed = briefs.filter((q) => drafts[q.id]?.original).length;
   return (
     <section className={"panel stack " + s.work}>
@@ -104,7 +115,12 @@ export default function Workshop({
       <div key={id} className="stack">
         <div className="row spread">
           <span className="eyebrow">
-            {b.group} · {b.limit} words max
+            {b.published
+              ? "Published limit"
+              : customLimit
+                ? "Your limit"
+                : "Practice target"}{" "}
+            · {limit.toLocaleString("en-GB")} {unit}
           </span>
           <div className="row">
             {d.end && <Clock end={d.end} />}
@@ -123,6 +139,55 @@ export default function Workshop({
         </div>
         <h2>{b.title}</h2>
         <p>{b.prompt}</p>
+        {b.custom && (
+          <div className={s.settings}>
+            <label>
+              Limit on your form
+              <input
+                type="number"
+                min="1"
+                step="1"
+                placeholder="850"
+                value={d.budget ?? ""}
+                onChange={(e) =>
+                  update({
+                    budget: e.target.value.replace(/[^0-9]/g, "").slice(0, 6),
+                  })
+                }
+              />
+            </label>
+            <label>
+              Count by
+              <select
+                value={unit}
+                onChange={(e) =>
+                  update({
+                    unit: e.target.value === "words" ? "words" : "characters",
+                  })
+                }
+              >
+                <option value="words">Words</option>
+                <option value="characters">Characters</option>
+              </select>
+            </label>
+          </div>
+        )}
+        {unit === "characters" && (
+          <small>
+            Includes spaces and line breaks. Check the final count in the
+            portal.
+          </small>
+        )}
+        {b.outline && (
+          <details className={s.help}>
+            <summary>Plan your answer · suggested word split</summary>
+            {b.outline.map(([part, n]) => (
+              <p key={part}>
+                {part} · <b>{n} words</b>
+              </p>
+            ))}
+          </details>
+        )}
         {b.evidence && (
           <section className={s.bundle}>
             <h3>Case papers</h3>
@@ -136,14 +201,14 @@ export default function Workshop({
         )}
         <div className="row spread">
           <label htmlFor="law-text">Your answer</label>
-          <strong className={count > b.limit ? s.over : ""}>
-            {count} / {b.limit} words
-            {count > b.limit && " · Cut " + (count - b.limit)}
+          <strong className={count > limit ? s.over : ""}>
+            {count} / {limit} {unit}
+            {count > limit && " · Cut " + (count - limit)}
           </strong>
         </div>
         <textarea
           id="law-text"
-          rows={9}
+          rows={unit === "words" && limit >= 600 ? 18 : 9}
           disabled={storage === "loading"}
           value={d.text}
           onChange={(e) => update({ text: e.target.value, checks: [] })}
@@ -156,10 +221,27 @@ export default function Workshop({
               ? "Loading drafts…"
               : "Tab storage unavailable. Copy your work before leaving."}
         </small>
+        {d.text.trim() && (
+          <button
+            className="link"
+            onClick={() => {
+              const url = URL.createObjectURL(
+                new Blob([d.text], { type: "text/plain;charset=utf-8" }),
+              );
+              const link = document.createElement("a");
+              link.href = url;
+              link.download = "Internity-" + b.id + ".txt";
+              link.click();
+              setTimeout(() => URL.revokeObjectURL(url), 1000);
+            }}
+          >
+            Download draft
+          </button>
+        )}
         {!d.original ? (
           <button
             className="btn"
-            disabled={!count}
+            disabled={!d.text.trim()}
             onClick={() => update({ original: d.text, end: undefined })}
           >
             Review my draft
@@ -169,10 +251,10 @@ export default function Workshop({
             <section className={s.review}>
               <h3>Self-review</h3>
               <p>
-                {count > b.limit
+                {count > limit
                   ? "Tighten your opening and remove repeated examples."
                   : count
-                    ? "Within the limit. Check each point against your answer."
+                    ? "Check each point against your answer."
                     : "Add a revised answer above."}
               </p>
               {b.checks.map((point, i) => (
@@ -229,6 +311,8 @@ export default function Workshop({
               )
                 update({
                   text: "",
+                  budget: undefined,
+                  unit: undefined,
                   original: undefined,
                   reply: "",
                   checks: [],

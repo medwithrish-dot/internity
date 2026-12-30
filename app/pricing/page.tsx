@@ -98,9 +98,8 @@ export default async function Page() {
                 " games and scores in " +
                 freeGames,
               "Video mock interviews with self-review",
-              "All crash courses and the CV workshop for every career",
-              "All 8 Python lessons and 10 walkthroughs",
-              "8 Python challenges, a practice task and a mock test",
+              "Crash courses and CV guidance for available careers",
+              "Law applications with word and character counters",
               "Study planner and application tracker",
               ...(sessionLimitsEnabled()
                 ? ["2 hours of practice per day with a Free account"]
@@ -158,7 +157,7 @@ export default async function Page() {
                 " technical and logic questions, including number variations",
               "Guided applications and 100 mock sets per career track",
               "Interview coaching and a worked assessment centre case",
-              "All 45 Python challenges and 8 practice tasks with mock tests",
+              "Timed law cases and client handovers",
               "Unlimited practice time and daily questions",
               "Up to 40 questions per mock",
               "Focus mocks tailored to past mistakes",

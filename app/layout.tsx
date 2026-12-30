@@ -12,7 +12,7 @@ import SessionMeter from "@/components/SessionMeter";
 export const metadata = {
   title: "Internity | Internships, vacation schemes and graduate jobs",
   description:
-    "Prepare for UK spring weeks, internships, vacation schemes and graduate roles across finance, tech, law, consulting and engineering.",
+    "Prepare for UK spring weeks, internships, vacation schemes and graduate roles across finance, law, consulting and engineering.",
   icons: { icon: "/mark.svg" },
 };
 export default async function RootLayout({
