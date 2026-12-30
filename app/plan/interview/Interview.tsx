@@ -5,6 +5,7 @@ import VideoAnswer from "@/components/VideoAnswer";
 import v from "@/components/videoAnswer.module.css";
 import { markStep } from "@/lib/planProgress";
 import { findCareer, planQuery } from "@/lib/careerPaths";
+import { lawSeconds, lawVideo } from "./lawVideo";
 import { videoStep } from "./actions";
 import s from "./interview.module.css";
 
@@ -24,6 +25,11 @@ export default function Interview({
   name: string;
   premium: boolean;
 }) {
+  const law = findCareer(career).role === "law";
+  const [choice, pick] = useState(0);
+  const [seconds, time] = useState(law ? lawSeconds(company) : 120);
+  const bank = law ? lawVideo(name, company) : [];
+  const selected = bank[choice];
   const [step, setStep] = useState<Step>();
   const [pending, busy] = useState(false);
   const [error, setError] = useState(false);
@@ -79,12 +85,19 @@ export default function Interview({
                 "Explain why each step follows.",
                 "End with a practical check.",
               ][review.indexOf(false)]
-            : [
-                "Open with the decision you faced.",
-                "Explain one action you took and why.",
-                "Give a measurable result.",
-                "Say what you would change next time.",
-              ][review.indexOf(false)]}
+            : selected?.motivation
+              ? [
+                  "Start with your reason.",
+                  "Give a specific example you could defend.",
+                  "Explain the consequence for the client or trainee.",
+                  "Connect it to your own experience.",
+                ][review.indexOf(false)]
+              : [
+                  "Open with the decision you faced.",
+                  "Explain one action you took and why.",
+                  "Give a measurable result.",
+                  "Say what you would change next time.",
+                ][review.indexOf(false)]}
       </p>
     </div>
   );
@@ -120,7 +133,9 @@ export default function Interview({
                 : step.kind === "stale"
                   ? "Your session changed"
                   : step.stage === "Behavioural"
-                    ? "1 of 2 · Behavioural"
+                    ? selected?.motivation
+                      ? "1 of 2 · Motivation"
+                      : "1 of 2 · Behavioural"
                     : "2 of 2 · Technical"}
         </h1>
         {error && (
@@ -133,12 +148,58 @@ export default function Interview({
             <p className={s.lead}>
               Practise for {name}
               {company && " at " + company}. You have 30 seconds to prepare and
-              two minutes to answer each question.
+              {seconds} seconds to answer each question.
             </p>
+            {law && (
+              <div className={s.options}>
+                <label>
+                  First question
+                  <select
+                    value={choice}
+                    onChange={(e) => pick(Number(e.target.value))}
+                  >
+                    {bank.map((q, i) => (
+                      <option key={q.topic} value={i}>
+                        {q.motivation ? "Motivation" : "Competency"} · {q.topic}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <p>{selected.prompt}</p>
+                <small>
+                  {selected.motivation
+                    ? "Use one concrete example, explain its significance and connect it to your choice."
+                    : "Use STARR. Set the situation and task briefly. Spend most of your time on your action, result and reflection."}
+                </small>
+                <label>
+                  Time per answer
+                  <select
+                    value={seconds}
+                    onChange={(e) => time(Number(e.target.value))}
+                  >
+                    {[60, 90, 120].map((t) => (
+                      <option key={t} value={t}>
+                        {t} seconds
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <small>
+                  {lawSeconds(company) !== 120
+                    ? "A candidate reported " +
+                      lawSeconds(company) +
+                      " seconds for this firm in a previous round. "
+                    : "Two minutes is our practice default. "}
+                  Use the timing in your invitation.
+                </small>
+              </div>
+            )}
             <ol className={s.steps}>
               <li>
-                <b>Behavioural</b>Tell a story from work, a society or a
-                project.
+                <b>{selected?.motivation ? "Motivation" : "Behavioural"}</b>
+                {selected?.motivation
+                  ? "Explain the evidence behind your choice."
+                  : "Tell a story from work, a society or a project."}
               </li>
               <li>
                 <b>Technical</b>Talk through a problem from your field.
@@ -214,10 +275,20 @@ export default function Interview({
         ) : (
           <VideoAnswer
             key={step.stage}
-            prompt={step.prompt}
+            prompt={
+              selected && step.stage === "Behavioural"
+                ? {
+                    ...step.prompt,
+                    topic: selected.topic,
+                    prompt: selected.prompt,
+                    criteria: selected.criteria,
+                    kind: selected.motivation ? "Motivation" : "Behavioural",
+                  }
+                : step.prompt
+            }
             reference={step.reference}
             employerFeedback={employerFeedback}
-            seconds={120}
+            seconds={seconds}
             single
             finishing={pending}
             complete={move}

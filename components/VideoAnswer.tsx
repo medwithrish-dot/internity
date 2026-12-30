@@ -535,7 +535,8 @@ export default function VideoAnswer({
                 complete(answered ? checks : checks.map(() => false))
               }
             >
-              {single && prompt.kind === "Behavioural"
+              {single &&
+              (prompt.kind === "Behavioural" || prompt.kind === "Motivation")
                 ? "Finish question"
                 : single || index === 4
                   ? "Finish interview"
