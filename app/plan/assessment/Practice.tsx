@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { recentQuestions, rememberQuestions } from "@/lib/questionRotation";
 import { newPaper } from "./paper";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight } from "lucide-react";
@@ -236,25 +237,12 @@ export default function Practice({
             load(true);
             fail(false);
             try {
-              const key = "internity.lastOpener." + career;
-              let last =
-                (engineering ? items[0]?.skill : items[0]?.prompt) ?? "";
-              try {
-                last =
-                  (engineering ? localStorage : sessionStorage).getItem(key) ??
-                  last;
-              } catch {
-                /* Storage is optional. */
-              }
-              const fresh = await newPaper(career, company, last);
-              try {
-                (engineering ? localStorage : sessionStorage).setItem(
-                  key,
-                  engineering ? fresh[0].skill : fresh[0].prompt,
-                );
-              } catch {
-                /* Practice still works. */
-              }
+              const fresh = await newPaper(
+                career,
+                company,
+                recentQuestions(career),
+              );
+              rememberQuestions(career, fresh);
               setItems(fresh);
               setRunning(true);
             } catch {

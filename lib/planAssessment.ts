@@ -1,3 +1,4 @@
+import { rotation } from "./questionRotation.ts";
 import { networkPuzzle } from "./networkPuzzles.ts";
 import { engineeringDraw } from "./engineeringDraw.ts";
 import { branchCases } from "./branchTasks.ts";
@@ -632,7 +633,9 @@ export function planAssessment(
   career: Pick<Career, "id" | "role">,
   company: string,
   seed = 1,
+  history: readonly string[] = [],
 ): MockQuestion[] {
+  const { order, freshMix } = rotation(history);
   const r = randomFor(career.id + "/" + company.toLowerCase(), seed);
   // Each aligned block of three papers has twelve distinct technical skills.
   const first = r(0, 32) * 3 + 1;
@@ -656,9 +659,17 @@ export function planAssessment(
       offset === 0 ? base : assessmentSet(career.role, first + offset);
     technical.push(...paper.filter((q) => q.technical));
   }
-  const mixed = base
-    .filter((q) => !q.technical)
-    .map((q) => {
+  const pools = [base];
+  if (history.length) {
+    const deck = shuffle(
+      Array.from({ length: 100 }, (_, i) => i + 1),
+      r,
+    );
+    for (const n of deck.slice(0, 16))
+      pools.push(assessmentSet(career.role, n));
+  }
+  const mixed = freshMix(pools.map((p) => p.filter((q) => !q.technical))).map(
+    (q) => {
       if (
         !company ||
         !["Communication", "Workplace judgement"].includes(q.skill)
@@ -668,13 +679,26 @@ export function planAssessment(
         ...q,
         prompt: `Imagine you are on placement at ${company}. ${q.prompt}`,
       };
-    });
+    },
+  );
   const logicIndex = mixed.findIndex((q) => q.skill === "Deductive logic");
-  if (logicIndex >= 0) mixed[logicIndex] = puzzle(r(0, 19), r(15, 45));
+  const drawLogic = (count: number, make: (i: number) => MockQuestion) =>
+    order(
+      shuffle(
+        Array.from({ length: count }, (_, i) => i),
+        r,
+      )
+        .slice(0, history.length ? count : 1)
+        .map(make),
+    )[0];
+  if (logicIndex >= 0)
+    mixed[logicIndex] = drawLogic(20, (i) => puzzle(i, r(15, 145)));
   // Keep the introductory task, then move from short judgements and direct
   // calculations towards multi-stage technical decisions. Bands are practice
   // guidance, not a percentile or psychometric calibration.
-  const [lead, ...rest] = technical.slice(0, 9);
+  const unique = new Map<string, MockQuestion>();
+  for (const q of technical) if (!unique.has(q.skill)) unique.set(q.skill, q);
+  const [lead, ...rest] = order([...unique.values()]).slice(0, 9);
   const finish = stretch(career, r).map((item) => {
     const q = calc(r, item),
       choices = shuffle(q.choices, r);
@@ -872,7 +896,7 @@ export function planAssessment(
           " × 5 ÷ 4",
       ],
     ];
-    const { allowed, take } = engineeringDraw(career.id, company, r);
+    const { allowed, take } = engineeringDraw(career.id, company, r, history);
     const warm = starters
       .filter((item) => allowed.has(item[0]))
       .map((c) => {
@@ -939,7 +963,10 @@ export function planAssessment(
     const reasoning = ranked(
       mixed.filter((q) => q.skill !== "Inductive logic"),
     );
-    const extra = { ...networkPuzzle(r(0, 9), r(0, 499)), technical: false };
+    const extra = {
+      ...drawLogic(10, (i) => networkPuzzle(i, r(0, 499))),
+      technical: false,
+    };
     const hard = take(core.slice(-5), 2, "Hard");
     const medium = take(
       core.slice(0, Math.max(7, core.length - 3)),

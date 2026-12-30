@@ -19,6 +19,8 @@ import {
   focusedAssessment as assessmentSet,
   interviewSet,
 } from "@/lib/focusedSets";
+import { launchAssessment } from "@/lib/launchAssessment";
+import { recentQuestions, rememberQuestions } from "@/lib/questionRotation";
 import { branches } from "@/lib/branches";
 import { disciplines } from "@/lib/interviewDisciplines";
 import {
@@ -336,26 +338,19 @@ export default function MockLibrary({
       ),
     [role, video, focus],
   );
-  function launch(n: number | null) {
+  function launch(n: number | null, asVideo = video) {
     report(null);
-    if (n !== null && !video) {
-      // Keep the featured technical skills and redraw the reasoning section.
-      const base = assessmentSet(role, n, focus);
-      const sample = assessmentSet(
+    if (n !== null && !asVideo) {
+      const path = focus || role;
+      const questions = launchAssessment(
         role,
-        1 + (crypto.getRandomValues(new Uint32Array(1))[0] % 100),
+        n,
         focus,
+        recentQuestions(path),
+        crypto.getRandomValues(new Uint32Array(1))[0],
       );
-      const bank = sample.filter((q) => !q.technical);
-      const featured = base.filter((q) => q.technical).slice(0, 2);
-      const skills = new Set(featured.map((q) => q.skill));
-      const extra = sample.filter((q) => q.technical && !skills.has(q.skill));
-      const technical = [
-        ...featured,
-        ...extra,
-        ...base.filter((q) => q.technical).slice(2),
-      ];
-      draw(base.map((q) => (q.technical ? technical.shift()! : bank.shift()!)));
+      rememberQuestions(path, questions);
+      draw(questions);
     }
     start(n);
     top();
@@ -442,7 +437,7 @@ export default function MockLibrary({
                   className={s.action}
                   onClick={() => {
                     setVideo(!video);
-                    launch(active);
+                    launch(active, !video);
                   }}
                 >
                   {video ? "Take the paired test" : "Try the paired interview"}{" "}
@@ -492,8 +487,9 @@ export default function MockLibrary({
         <div>
           <h1>Mock library</h1>
           <p>
-            100 tests and 100 video interviews per role. Each test has 12
-            questions. Consecutive tests cover different technical skills.
+            Each role has 100 tests and 100 interview sets. Tests have 12
+            questions. The topics below are examples. We rotate the questions as
+            you practise.
           </p>
         </div>
         <Link href={related[1]}>

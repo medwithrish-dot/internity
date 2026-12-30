@@ -1,3 +1,4 @@
+import { rotation } from "./questionRotation.ts";
 import { shuffle, type MockQuestion, type Random } from "./mockItemsCore.ts";
 
 // Tags describe relevant practice, never a claim about a firm's test content.
@@ -114,7 +115,13 @@ const shared = [
   "Production target",
 ];
 const key = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
-export function engineeringDraw(role: string, company: string, r: Random) {
+export function engineeringDraw(
+  role: string,
+  company: string,
+  r: Random,
+  history: readonly string[] = [],
+) {
+  const { order } = rotation(history);
   const relevant = groups.filter((g) => g.roles.split(" ").includes(role));
   const preferred = new Set(
     relevant
@@ -129,17 +136,12 @@ export function engineeringDraw(role: string, company: string, r: Random) {
         pool.filter((q) => !used.has(q.skill)).map((q) => [q.skill, q]),
       ).values(),
     ];
-    const matched = eligible.filter((q) => preferred.has(q.skill));
-    const [first] = shuffle(matched.length ? matched : eligible, r);
-    const result = [
-      first,
-      ...shuffle(
-        eligible.filter((q) => q !== first),
-        r,
-      ),
-    ].slice(0, n);
-    if (!first || result.length !== n)
-      throw Error("Insufficient questions in " + level);
+    const candidates = shuffle(eligible, r);
+    const first = order(candidates.filter((q) => preferred.has(q.skill)))[0];
+    if (first)
+      candidates.unshift(...candidates.splice(candidates.indexOf(first), 1));
+    const result = order(candidates).slice(0, n);
+    if (result.length !== n) throw Error("Insufficient questions in " + level);
     for (const q of result) used.add(q.skill);
     return shuffle(result, r).map((q) => ({ ...q, difficulty: level }));
   }
