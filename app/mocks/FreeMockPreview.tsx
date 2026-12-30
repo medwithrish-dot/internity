@@ -1,4 +1,5 @@
 "use client";
+import CareerInput from "@/components/CareerInput";
 
 import EmployerInput from "@/components/EmployerInput";
 import dynamic from "next/dynamic";
@@ -18,7 +19,6 @@ export const PremiumMockLibrary = dynamic(() => import("./MockLibrary"), {
   ),
 });
 
-const groups = Array.from(new Set(careers.map((c) => c.group)));
 const assessment = {
   name: "Start assessment",
   detail: "20 questions · 20 minutes or untimed",
@@ -81,35 +81,12 @@ export default function FreeMockPreview({
       )}
       <form className={styles.form} method="get" action={activities[0].path}>
         <div className={styles.inputs}>
-          <div>
-            <label htmlFor="mock-career">Role</label>
-            <select
-              id="mock-career"
-              name="career"
-              value={selected}
-              onChange={(e) => select(e.target.value)}
-            >
-              {groups.map((group) => (
-                <optgroup
-                  key={group}
-                  disabled={group === "Technology"}
-                  label={
-                    group === "Technology"
-                      ? "Technology · Work in progress"
-                      : group
-                  }
-                >
-                  {careers
-                    .filter((c) => c.group === group)
-                    .map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.name}
-                      </option>
-                    ))}
-                </optgroup>
-              ))}
-            </select>
-          </div>
+          <CareerInput
+            options={careers}
+            label="Role"
+            value={selected}
+            change={select}
+          />
           <EmployerInput
             key={current.id}
             role={current.role}

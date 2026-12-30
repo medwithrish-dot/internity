@@ -62,3 +62,20 @@
   color: #4a6182;
   font-weight: 500;
 }
+
+.box .career {
+  padding-right: 32px;
+}
+.chevron {
+  position: absolute;
+  right: 12px;
+  bottom: 15px;
+  pointer-events: none;
+  color: #405779;
+}
+.menu .branch {
+  font-size: 12px;
+  color: #3557b6;
+  font-weight: 700;
+  margin-bottom: 4px;
+}

@@ -27,28 +27,26 @@ try {
       ),
       page.url(),
     );
-  await page.goto("/plan?career=software&company=Microsoft");
+  await page.goto("/plan?career=law");
   await page.getByText("Open the free CV workshop").click();
   const section = page.locator("#tailor");
-  await section.getByText("Seeing AI", { exact: true }).waitFor();
-  assert.ok(page.url().endsWith("#tailor"));
-  const selector = section.locator("select");
-  assert.equal(await selector.inputValue(), "software");
-  assert.equal(
-    await page.locator("#workshop select").inputValue(),
-    "Technology",
-  );
-  assert.equal(await selector.locator("option").count(), careers.length);
+  const selector = section.getByRole("combobox", { name: "Target role" });
+  await selector.waitFor();
+  assert.equal(await selector.inputValue(), "Commercial law");
+  const available = careers.filter((c) => c.group !== "Technology");
+  await selector.click();
+  assert.equal(await section.getByRole("option").count(), available.length);
   const draft = page.locator("#workshop textarea");
   await draft.fill("Worked on a sample team project");
-  for (const c of careers) {
-    await selector.selectOption(c.id);
+  for (const c of available) {
+    await selector.fill(c.name);
+    await section.getByRole("option", { name: c.name, exact: true }).click();
     await section
       .getByText(roleAdvice[c.id].example, { exact: true })
       .waitFor();
     await fit();
   }
-  const firm = section.locator("input");
+  const firm = section.locator("input[list]");
   for (const e of employers) {
     await firm.fill(e.name);
     await section.getByText(e.project, { exact: true }).waitFor();
@@ -57,7 +55,8 @@ try {
       e.values,
     );
   }
-  await selector.selectOption("law");
+  await selector.fill("Commercial law");
+  await selector.press("Enter");
   await firm.fill("Sample & Co");
   await section.getByText(/different employer/).waitFor();
   await section.locator("summary").click();
@@ -79,7 +78,7 @@ try {
   assert.ok(response.ok() && (await response.text()).startsWith("{\\rtf"));
   assert.deepEqual(errors, []);
   console.log(
-    careers.length +
+    available.length +
       " role examples, " +
       employers.length +
       " firms, starter plan, draft, template and screen widths passed.",

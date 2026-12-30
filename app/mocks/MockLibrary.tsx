@@ -1,5 +1,6 @@
 "use client";
 
+import CareerInput from "@/components/CareerInput";
 import EmployerInput from "@/components/EmployerInput";
 import Link from "next/link";
 import { useEffect, useState, useMemo } from "react";
@@ -29,7 +30,6 @@ import {
   guides,
   regions,
   sectorOf,
-  paths,
   type Field,
   type Region,
 } from "./paths";
@@ -62,6 +62,26 @@ const focuses = [
   ...disciplines,
   ...branches.map((b) => ({ id: b.id, name: b.name, sector: b.role })),
 ];
+const roleChoices = (Object.keys(fields) as Field[]).flatMap((role) => {
+  const group = sectorOf(role);
+  const children = focuses.filter((f) => f.sector === role);
+  return [
+    {
+      id: role,
+      name: fields[role] + (children.length ? " · Mixed practice" : ""),
+      group,
+      role,
+      focus: "",
+    },
+    ...children.map((f) => ({
+      id: role + "." + f.id,
+      name: f.name,
+      group,
+      role,
+      focus: f.id,
+    })),
+  ];
+});
 function Programme({
   region,
   role,
@@ -539,43 +559,25 @@ export default function MockLibrary({
                 ),
               )}
             </div>
-            <label>
-              Role
-              <select
-                aria-label="Role"
-                value={role}
-                onChange={(e) => select(e.target.value as Field)}
-              >
-                {Object.entries(paths[sector]).map(([k, v]) => (
-                  <option key={k} value={k}>
-                    {v}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <CareerInput
+              key={sector}
+              label="Role or specialism"
+              value={focus ? role + "." + focus : role}
+              options={roleChoices}
+              change={(id) => {
+                const selected = roleChoices.find((option) => option.id === id);
+                if (selected) {
+                  select(selected.role);
+                  changeFocus(selected.focus);
+                }
+              }}
+            />
           </div>
           {options.length > 0 && (
-            <label>
-              Specialism
-              <select
-                value={focus}
-                onChange={(e) => {
-                  changeFocus(e.target.value);
-                  page(0);
-                }}
-              >
-                <option value="">Mixed practice</option>
-                {options.map((d) => (
-                  <option value={d.id} key={d.id}>
-                    {d.name}
-                  </option>
-                ))}
-              </select>
-              <small>
-                Each paper includes a focused problem alongside shared sector
-                questions. Video sets add role-specific follow-ups.
-              </small>
-            </label>
+            <small>
+              Choose mixed practice or a specialism for focused problems and
+              interview follow-ups.
+            </small>
           )}
           <Programme {...{ role, region, company, change, setRegion }} />
           {sector === "Finance" && (

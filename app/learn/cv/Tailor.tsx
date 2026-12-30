@@ -1,4 +1,5 @@
 "use client";
+import CareerInput from "@/components/CareerInput";
 import Link from "next/link";
 import { useState } from "react";
 import { ArrowUp, ExternalLink } from "lucide-react";
@@ -58,22 +59,12 @@ export default function Tailor({
         </div>
       </div>
       <div className={s.fields}>
-        <label>
-          Target role
-          <select value={career.id} onChange={(e) => choose(e.target.value)}>
-            {[...new Set(paths.map((p) => p.group))].map((g) => (
-              <optgroup key={g} label={g}>
-                {paths
-                  .filter((p) => p.group === g)
-                  .map((p) => (
-                    <option value={p.id} key={p.id}>
-                      {p.name}
-                    </option>
-                  ))}
-              </optgroup>
-            ))}
-          </select>
-        </label>
+        <CareerInput
+          options={paths}
+          label="Target role"
+          value={career.id}
+          change={choose}
+        />
         <label>
           Target company <small>Optional</small>
           <input

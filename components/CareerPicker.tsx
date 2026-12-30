@@ -1,4 +1,5 @@
 "use client";
+import CareerInput from "@/components/CareerInput";
 import EmployerInput from "./EmployerInput";
 import Link from "next/link";
 import { useState } from "react";
@@ -6,7 +7,6 @@ import { ArrowRight, FileText, Video } from "lucide-react";
 import { careers, findCareer, planQuery } from "@/lib/careerPaths";
 import s from "@/app/home.module.css";
 
-const groups = [...new Set(careers.map((c) => c.group))];
 export default function CareerPicker({
   initialCareer,
   initialCompany,
@@ -21,34 +21,7 @@ export default function CareerPicker({
   return (
     <form action="/plan" className={s.picker} id="career">
       <div className={s.fields}>
-        <label>
-          Career
-          <select
-            name="career"
-            value={role}
-            onChange={(e) => select(e.target.value)}
-          >
-            {groups.map((group) => (
-              <optgroup
-                disabled={group === "Technology"}
-                label={
-                  group === "Technology"
-                    ? "Technology · Work in progress"
-                    : group
-                }
-                key={group}
-              >
-                {careers
-                  .filter((c) => c.group === group)
-                  .map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.name}
-                    </option>
-                  ))}
-              </optgroup>
-            ))}
-          </select>
-        </label>
+        <CareerInput options={careers} value={role} change={select} />
         <EmployerInput
           key={career.id}
           role={career.role}

@@ -99,3 +99,22 @@ test("Plans count only available activities, including a reviewed law draft", ()
   assert.equal(planCompletion(all, true, extra).percent, 100);
   assert.equal(planCompletion({ ...all, cv: false }, true, extra).percent, 88);
 });
+
+import { careerMatches } from "../lib/careerSearch.ts";
+test("Role searches include the whole branch and work with words in any order", () => {
+  const ids = (q) => careerMatches(careers, q).map((c) => c.id);
+  for (const group of ["Law", "Engineering"])
+    assert.deepEqual(
+      ids("  " + group.toUpperCase() + " "),
+      careers.filter((c) => c.group === group).map((c) => c.id),
+    );
+  assert.deepEqual(ids("law arbitration"), ["arbitration"]);
+  assert.deepEqual(ids("engineering mech"), ["mechanical"]);
+  for (const id of ["asset", "private", "banking", "markets", "pensions"])
+    assert.ok(ids("finance").includes(id));
+  assert.ok(ids("actuary").includes("gi-pricing"));
+  assert.ok(ids("buy side").includes("venture"));
+  assert.ok(ids("legal").includes("disputes"));
+  assert.ok(!ids("").includes("backend"));
+  assert.deepEqual(ids("zzz"), []);
+});
