@@ -25,5 +25,5 @@ test("decision sets include 50 objectives, feasible hearings and independently c
     );
   }
   assert.equal(skills.size, 50);
-  assert.equal(availableCount, 10130);
+  assert.equal(availableCount, 11130);
 });

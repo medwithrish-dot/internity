@@ -32,6 +32,9 @@ export default async function Page({
           ),
         )}
       </div>
+      <Link className="link" href="/practice/drills?role=law&set=51">
+        Premium · 1,000 client file exercises →
+      </Link>
       <Practice key={id} id={id} />
       <Link className="link" href={"/plan/assessment" + query}>
         Try a full mock →

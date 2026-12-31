@@ -55,6 +55,17 @@ export default async function Page({
           Reasoning under constraints · Sets 652–663 · Counting, conditional
           probability and production decisions →
         </Link>
+        <Link className="link" href="/practice/drills?role=law&set=51">
+          Law · Sets 51–150 · Evidence, drafting, deadlines and commercial
+          decisions →
+        </Link>
+        {role === "law" && sheet > 50 && (
+          <p>
+            These are fictional client files. Each question stands alone. Use
+            only its instructions and exhibits. No outside legal knowledge is
+            needed.
+          </p>
+        )}
         <form className={s.selectors} action="/practice/drills">
           <label>
             Practice track

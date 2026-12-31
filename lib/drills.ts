@@ -10,6 +10,7 @@ import { techCases } from "./mockItemsTech.ts";
 import { extensions } from "./mockExtensions.ts";
 import { sectorItems } from "./sectorItems.ts";
 import { assessmentSet } from "./mockQuestions.ts";
+import { matterSheet } from "./lawMatters.ts";
 import { drillSize, sheetCount } from "./drillCount.ts";
 import { challenge } from "./challenge.ts";
 import { careers } from "./careerPaths.ts";
@@ -24,7 +25,7 @@ function build(field: Field) {
   const pathsHere = sector ? careers.filter((c) => c.role === field) : [];
   for (let n = 1; n <= 100; n++)
     for (const q of assessmentSet(field, n)) seen.add(q.prompt);
-  for (let n = 0; n < sheetCount(field); n++) {
+  for (let n = 0; n < (field === "law" ? 50 : sheetCount(field)); n++) {
     const list: MockQuestion[] = [];
     const skills = new Set<string>();
     const r = randomFor("drills-v1/" + field, n);
@@ -135,6 +136,7 @@ function build(field: Field) {
 export function drillSheet(field: Field, sheet: number) {
   if (!Number.isInteger(sheet) || sheet < 1 || sheet > sheetCount(field))
     throw new RangeError("Unknown exercise set");
+  if (field === "law" && sheet > 50) return matterSheet(sheet);
   if (!decks.has(field)) decks.set(field, build(field));
   return decks.get(field)![sheet - 1];
 }
