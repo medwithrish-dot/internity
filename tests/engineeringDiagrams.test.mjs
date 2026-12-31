@@ -31,6 +31,19 @@ test("Engineering diagrams and process labels use the actual figures in each var
       ["civil", "2 m bed"],
       ["naval", 180 - 2 * k + " cm at t = 0"],
       ["systems", "Ready at " + (8 * k - 1) + " ms"],
+      ["robotics", 4 * k + " mm"],
+      ["electronics", 4 * k + " Hz away"],
+      ["environmental", "Limit · " + (10 + k) + " mg/L"],
+      [
+        "manufacturing",
+        "Available time · " + (14 * k + 3 * (1 + (k % 4)) + 1) + " min",
+      ],
+      ["materials", "Extend by " + k / 10 + " mm at 10 kN"],
+      ["energy", "Store up to " + 5 * k + " kWh"],
+      ["chemical", "Start · " + 6 * k + " g in 4 L"],
+      ["aerospace", "Original airspeed · " + 5 * k + " m/s"],
+      ["nuclear", 100 * k + " pulses in 1 s"],
+      ["automotive", "Moving right at " + (10 + k) + " m/s"],
     ]) {
       const [skill, prompt] = engineeringFinals(id, () => k)[4];
       const html = renderToStaticMarkup(

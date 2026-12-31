@@ -234,6 +234,414 @@ export default function Visual({ q }: { q: MockQuestion }) {
   const skill = q.skill.split(" · ").at(-1);
   const [a, b, c, d, e] = q.prompt.match(/\d+(?:\.\d+)?/g) ?? [];
   switch (skill) {
+    case "Tool frame offset":
+      return (
+        <svg
+          className={s.picture}
+          viewBox="0 0 340 207"
+          role="img"
+          aria-label={q.prompt}
+        >
+          <path
+            d="M48 159H200V45"
+            fill="none"
+            stroke="#8199ba"
+            strokeWidth="2"
+            strokeDasharray="5 4"
+          />
+          <path
+            d="M48 159V24m-5 8 5-8 5 8M48 159H308m-8 -5 8 5-8 5"
+            fill="none"
+            stroke="#233b61"
+            strokeWidth="2"
+          />
+          <text x="48" y="16">
+            N
+          </text>
+          <text x="320" y="164">
+            E
+          </text>
+          <text x="48" y="180">
+            Origin
+          </text>
+          <text x="133" y="180">
+            {a} mm
+          </text>
+          <text x="160" y="117">
+            {b} mm
+          </text>
+          <path
+            d="M200 45V159"
+            strokeDasharray="5 4"
+            stroke="#8199ba"
+            strokeWidth="2"
+          />
+          <path d="M200 45H238" stroke="#224cc6" strokeWidth="6" />
+          <circle cx="200" cy="45" r="6" />
+          <path
+            d="M234 42A34 34 0 0 0 201 11l8 -5m-8 5 7 6"
+            fill="none"
+            stroke="#007964"
+            strokeWidth="2.5"
+          />
+          <text x="173" y="47">
+            Wrist
+          </text>
+          <text x="269" y="25" fill="#007964">
+            90°
+          </text>
+          <text x="271" y="50">
+            {c} mm
+          </text>
+          <text x="263" y="72">
+            Initial tool
+          </text>
+        </svg>
+      );
+    case "Filter bypass ceiling":
+      return (
+        <svg
+          className={s.picture}
+          viewBox="0 0 340 167"
+          role="img"
+          aria-label={q.prompt}
+        >
+          <path
+            d="M170 31H87V51M170 31H253V51M87 87V104H253V87M170 104V122"
+            stroke="#2749bf"
+            fill="none"
+            strokeWidth="2"
+          />
+          <text x="170" y="22">
+            Inlet · {a} mg/L
+          </text>
+          <rect x="12" y="49" width="150" height="39" rx="8" fill="#dbe7ff" />
+          <rect x="178" y="49" width="150" height="39" rx="8" fill="#d5f4e9" />
+          <text x="87" y="73">
+            Remove {b}%
+          </text>
+          <text x="253" y="73">
+            Bypass filter
+          </text>
+          <path d="M164 117l6 7 6-7" fill="#2749bf" />
+          <text x="170" y="141">
+            Mix, then halve concentration
+          </text>
+          <text x="170" y="158">
+            Limit · {c} mg/L
+          </text>
+        </svg>
+      );
+    case "Traction envelope": {
+      const speed = q.prompt.match(/At (\d+) m\/s/)?.[1];
+      const drag = q.prompt.match(/force is (\d+) N/)?.[1];
+      return (
+        <svg
+          className={s.picture}
+          viewBox="0 0 340 135"
+          role="img"
+          aria-label={q.prompt}
+        >
+          <text x="170" y="23">
+            Wheel power 80 kW · Grip limit 4,000 N
+          </text>
+          <rect x="101" y="46" width="138" height="44" rx="12" fill="#dbe7ff" />
+          <text x="170" y="72">
+            1,200 kg
+          </text>
+          <path
+            d="M99 68H20m9-6-9 6 9 6"
+            fill="none"
+            stroke="#a25310"
+            strokeWidth="3"
+          />
+          <path
+            d="M241 68H320m-9-6 9 6-9 6"
+            fill="none"
+            stroke="#2256c6"
+            strokeWidth="3"
+          />
+          <text x="55" y="55">
+            {drag} N
+          </text>
+          <text x="281" y="55">
+            Drive
+          </text>
+          <text x="170" y="116">
+            Moving right at {speed} m/s
+          </text>
+        </svg>
+      );
+    }
+    case "Resolving a sampled tone": {
+      const report = q.prompt
+        .match(/is (\d+) Hz\./g)
+        ?.map((s) => s.split(" ")[1]);
+      return (
+        <svg
+          className={s.picture}
+          viewBox="0 0 340 151"
+          role="img"
+          aria-label={q.prompt}
+        >
+          <text x="170" y="21">
+            Possible tone range (Hz)
+          </text>
+          <path d="M48 44H292" stroke="#315de3" strokeWidth="5" />
+          {[a, b].map((n, i) => (
+            <g key={i}>
+              <circle
+                cx={48 + 244 * i}
+                cy="44"
+                r="6"
+                fill="white"
+                stroke="#315de3"
+                strokeWidth="2"
+              />
+              <text x={48 + 244 * i} y="69">
+                {n}
+              </text>
+            </g>
+          ))}
+          <text x="170" y="91">
+            Distance to nearest multiple
+          </text>
+          <text x="170" y="114">
+            {c} Hz sampling → {report?.[0]} Hz away
+          </text>
+          <text x="170" y="136">
+            {e} Hz sampling → {report?.[1]} Hz away
+          </text>
+        </svg>
+      );
+    }
+    case "Tool change boundary":
+      return (
+        <svg
+          className={s.picture}
+          viewBox="0 0 340 125"
+          role="img"
+          aria-label={q.prompt}
+        >
+          <text x="170" y="22">
+            Available time · {c} min
+          </text>
+          {[0, 1, 2, 3].map((i) => (
+            <g key={i}>
+              <rect
+                x={16 + i * 65}
+                y="39"
+                width="63"
+                height="35"
+                rx="5"
+                fill="#dbe7ff"
+              />
+              <text x={47 + i * 65} y="61">
+                {a} min
+              </text>
+            </g>
+          ))}
+          <rect x="276" y="39" width="44" height="35" rx="4" fill="#ffe5bf" />
+          <text x="298" y="61" fontSize="11">
+            {b} min
+          </text>
+          <text x="170" y="96">
+            Four parts, then a change
+          </text>
+          <text x="170" y="113">
+            only if another part follows
+          </text>
+        </svg>
+      );
+    case "Indicator pulse":
+      return (
+        <svg
+          className={s.picture}
+          viewBox="0 0 340 162"
+          role="img"
+          aria-label={q.prompt}
+        >
+          <path
+            d="M68 16V115H320"
+            stroke="#8199ba"
+            strokeWidth="2"
+            fill="none"
+          />
+          <path
+            d={`M68 115V38h${Number(b) * 24}V115H308V38`}
+            fill="none"
+            stroke="#2955c5"
+            strokeWidth="3"
+          />
+          <text x="33" y="43">
+            {a} mA
+          </text>
+          <text x="48" y="119">
+            0
+          </text>
+          <text x="68" y="137">
+            0
+          </text>
+          <text x={68 + Number(b) * 24} y="137">
+            {b}
+          </text>
+          <text x="308" y="137">
+            {c}
+          </text>
+          <text x="170" y="152">
+            Time (ms)
+          </text>
+        </svg>
+      );
+    case "Panel border": {
+      const width = 186,
+        height = (width * Number(b)) / Number(a),
+        inset = (width * Number(c)) / Number(a);
+      return (
+        <svg
+          className={s.picture}
+          viewBox={`0 0 340 ${height + 76}`}
+          role="img"
+          aria-label={q.prompt}
+        >
+          <text x="170" y="22">
+            {a} cm
+          </text>
+          <rect
+            x="77"
+            y="33"
+            width={width}
+            height={height}
+            fill="#b5cbfc"
+            stroke="#2850cc"
+          />
+          <rect
+            x={77 + inset}
+            y={33 + inset}
+            width={width - 2 * inset}
+            height={height - 2 * inset}
+            fill="white"
+            stroke="#2850cc"
+          />
+          <text x="38" y={37 + height / 2}>
+            {b} cm
+          </text>
+          <text x="170" y={height + 58}>
+            Border · {c} cm on every edge
+          </text>
+        </svg>
+      );
+    }
+    case "Tank drawdown":
+      return (
+        <svg
+          className={s.picture}
+          viewBox="0 0 340 168"
+          role="img"
+          aria-label={q.prompt}
+        >
+          <rect x="76" y="46" width="186" height="102" fill="#c9e5ff" />
+          <path
+            d="M76 38V148H262V38"
+            fill="none"
+            stroke="#22385c"
+            strokeWidth="3"
+          />
+          <path
+            d="M76 97H262"
+            stroke="#3454c6"
+            strokeDasharray="5 4"
+            strokeWidth="2"
+          />
+          <path
+            d="M104 10V39l-5-7m5 7 5-7M262 134H318l-7-5m7 5-7 5"
+            fill="none"
+            stroke="#007964"
+            strokeWidth="3"
+          />
+          <text x="175" y="26">
+            In · {c} L/min
+          </text>
+          <text x="169" y="74">
+            Full · {a} L
+          </text>
+          <text x="169" y="119">
+            Half full
+          </text>
+          <text x="299" y="98">
+            Out
+          </text>
+          <text x="299" y="118">
+            {b} L/min
+          </text>
+        </svg>
+      );
+    case "Sequential solvent extraction":
+      return (
+        <Flow
+          steps={[
+            `Start · ${b} g in ${a} L`,
+            `Wash with ${c} L`,
+            "Remove solvent",
+            `Wash with ${d} L`,
+            "Remove solvent",
+          ]}
+        />
+      );
+    case "Heat store tariff":
+      return (
+        <Flow
+          steps={[
+            `Night · ${b}p per kWh`,
+            `Store up to ${d} kWh of heat`,
+            `Lose ${e}%`,
+            `Top up to ${a} kWh by day`,
+          ]}
+        />
+      );
+    case "Detector live time":
+      return (
+        <Flow
+          steps={[
+            `${a} pulses in ${b} s`,
+            `Dead time · ${c} ms per pulse`,
+            "Find rate per live second",
+            `Remove background · ${d}/s`,
+          ]}
+        />
+      );
+    case "Permanent gauge extension":
+      return (
+        <Flow
+          steps={[
+            `Initial · ${a} mm`,
+            `Extend by ${c} mm at ${d} kN`,
+            `Unload · ${e} GPa`,
+            "Residual extension?",
+          ]}
+        />
+      );
+    case "Approach speed correction":
+      return (
+        <Flow
+          steps={[
+            `Original airspeed · ${a} m/s`,
+            `Weight × ${b}%`,
+            `Lift coefficient × ${c}/${d}`,
+            `Headwind · ${e} m/s`,
+          ]}
+        />
+      );
+    case "Gear train":
+      return (
+        <Flow
+          steps={[
+            `Driver · ${a} teeth at ${c} rpm`,
+            `Driven gear · ${b} teeth`,
+            `Count turns in ${d} s`,
+          ]}
+        />
+      );
     case "Unequal cable slopes":
       return (
         <svg

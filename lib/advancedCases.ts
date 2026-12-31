@@ -62,6 +62,7 @@ function drawCases(
       pool.map((c) => technicalCase(r, c)),
       r,
       history,
+      5,
     );
   }
   if (career.role === "law")

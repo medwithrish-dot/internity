@@ -717,8 +717,104 @@ export function planAssessment(
     shuffle(items, r).sort((a, b) => complexity(a) - complexity(b));
   if (career.role === "engineering") {
     const { allowed, take } = engineeringDraw(career.id, company, r, history);
+    // On retakes the extra copies of specialist tasks can fill the raw
+    // quota without adding any new methods. Reuse the existing paper draws
+    // for relevant alternatives and keep the best version of each skill.
+    if (history.length) {
+      const alternatives = pools.flatMap((p) =>
+        p.filter((q) => q.technical && allowed.has(q.skill)),
+      );
+      const candidates = order([...unique.values(), ...alternatives]);
+      unique.clear();
+      for (const q of candidates)
+        if (!unique.has(q.skill)) unique.set(q.skill, q);
+    }
     function warmups(x: number, y: number) {
       const starters: Calculation[] = [
+        [
+          "Reference error",
+          `A probe shows ${x + y} °C in a bath known to be ${x} °C. Its error is constant. It then reads ${5 * x + y} °C. What is the true temperature rise above the bath in °C?`,
+          4 * x,
+          `The probe reads ${y} degrees high. Correct the second reading to ${5 * x} °C and subtract the bath temperature. ${5 * x} − ${x}`,
+          [5 * x, 4 * x + y, 4 * x - y],
+        ],
+        [
+          "Missing trial",
+          `A test rig completed 4 runs with a mean duration of ${x + y} seconds. The first 3 runs took ${x}, ${x + y} and ${x + y - 1} seconds. How long did the last run take in seconds?`,
+          x + 2 * y + 1,
+          `The total time is ${4 * (x + y)} seconds. Remove the three recorded times. ${4 * (x + y)} − ${x} − ${x + y} − ${x + y - 1}`,
+          [x, x + 2 * y, 4 * (x + y)],
+        ],
+        [
+          "Inspection threshold",
+          `At least 95% of a lot of ${20 * (x + y)} parts must pass. Inspectors have already rejected ${x} parts. How many more can fail without missing the target?`,
+          y,
+          `At most 5% may fail. That permits ${x + y} failures. Subtract the rejects to date. ${x + y} − ${x}`,
+          [x + y, y - 1, y + 1],
+        ],
+        [
+          "Calibration mass",
+          `An empty tray weighs ${10 * y} g. With ${x} matching components it weighs ${10 * y + x * (x + y)} g. What is the mass of one component in grams?`,
+          x + y,
+          `Remove the tray before dividing by the number of components. (${10 * y + x * (x + y)} − ${10 * y}) ÷ ${x}`,
+          [x * (x + y), x, x + 2 * y],
+        ],
+        [
+          "Conveyor pitch",
+          `Carriers are spaced ${5 * y} cm apart on a moving belt. The line passes ${12 * x} carriers per minute at a steady rate. How fast does the belt move in cm/s?`,
+          x * y,
+          `Every passing carrier advances one pitch. Multiply the spacing by the rate and convert minutes to seconds. ${5 * y} × ${12 * x} ÷ 60`,
+          [60 * x * y, 5 * x * y, 2 * x * y],
+        ],
+        [
+          "Wheel slip",
+          `A wheel has a circumference of ${10 * x} cm. Over ${5 * y} turns the measured distance is 80% of the rolling distance without slip. How far did it travel in metres?`,
+          0.4 * x * y,
+          `Multiply turns by circumference, keep four fifths and convert centimetres to metres. ${5 * y} × ${10 * x} × 0.8 ÷ 100`,
+          [0.5 * x * y, 0.1 * x * y, 4 * x * y],
+        ],
+        [
+          "Panel border",
+          `A rectangular opening measures ${10 * x} cm by ${10 * y} cm. A frame extends ${y} cm inwards from each edge. What clear area remains in square centimetres?`,
+          (10 * x - 2 * y) * 8 * y,
+          `Both dimensions lose twice the border width. Multiply the remaining spans. ${10 * x - 2 * y} × ${8 * y}`,
+          [100 * x * y, (10 * x - y) * 9 * y, 80 * x * y],
+        ],
+        [
+          "Drain gradient",
+          `A drain falls 1 cm for every ${10 * y} cm of horizontal distance. It starts at a height of ${15 * x + y} cm and runs ${x * y} m horizontally. What is its end height in cm?`,
+          5 * x + y,
+          `Convert the run to ${100 * x * y} cm and divide by ${10 * y} to find the fall. Subtract ${10 * x} cm from the starting height. ${15 * x + y} − ${10 * x}`,
+          [5 * x, 10 * x + y, 15 * x + y],
+        ],
+        [
+          "Tank drawdown",
+          `A tank holds ${12 * x * y} L. Water drains at ${3 * y} L/min while an inlet supplies ${y} L/min. After how many minutes is the tank half full if it started full?`,
+          3 * x,
+          `Half the volume is ${6 * x * y} L. The net loss is ${2 * y} L/min. Divide ${6 * x * y} by ${2 * y}`,
+          [2 * x, 6 * x, 1.5 * x],
+        ],
+        [
+          "Dilution target",
+          `A tank contains ${x} L of a solution with ${5 * y} g of salt per litre. Only water is added. How many litres of water must be added to reach ${y} g/L?`,
+          4 * x,
+          `Salt mass stays at ${5 * x * y} g. The final volume must be ${5 * x} L. Subtract the starting volume. ${5 * x} − ${x}`,
+          [5 * x, 3 * x, x],
+        ],
+        [
+          "Indicator pulse",
+          `A sensor draws ${5 * x} mA for ${y} ms of every 10 ms cycle and zero current otherwise. What is its mean current in mA?`,
+          (x * y) / 2,
+          `The sensor draws current for ${y} tenths of each cycle. Weight the peak current by this fraction. ${5 * x} × ${y} ÷ 10`,
+          [5 * x, x * y, x * y * 5],
+        ],
+        [
+          "Data packets",
+          `A device sends ${x} packets per second. Each packet carries ${8 * y} bytes of measurements and 4 header bytes. How many bytes are sent in 5 seconds including headers?`,
+          5 * x * (8 * y + 4),
+          `Add the header once per packet. There are ${5 * x} packets, each containing ${8 * y + 4} bytes. Multiply ${5 * x} × ${8 * y + 4}`,
+          [40 * x * y, 5 * x * 8 * y + 4, x * (8 * y + 4)],
+        ],
         [
           "Material yield",
           "After machining removes 20% of a metal blank, the finished part weighs " +
@@ -977,9 +1073,10 @@ export function planAssessment(
       ...drawLogic(10, (i) => networkPuzzle(i, r(0, 499))),
       technical: false,
     };
-    const hard = take(core.slice(-5), 2, "Hard");
+    const challengeCount = Math.max(5, Math.ceil(core.length / 3));
+    const hard = take(core.slice(-challengeCount), 2, "Hard");
     const medium = take(
-      core.slice(0, Math.max(7, core.length - 3)),
+      core.slice(0, Math.max(7, core.length - challengeCount + 2)),
       4,
       "Medium",
     );

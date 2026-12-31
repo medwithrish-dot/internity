@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { careers, findCareer } from "../lib/careerPaths.ts";
+import { questionKey } from "../lib/questionRotation.ts";
 import { planAssessment } from "../lib/planAssessment.ts";
 
 test("engineering warm-ups require two steps and interpolate in both directions", () => {
@@ -13,6 +14,10 @@ test("engineering warm-ups require two steps and interpolate in both directions"
       opening.some((q) =>
         [
           "Battery endurance",
+          "Indicator pulse",
+          "Data packets",
+          "Conveyor pitch",
+          "Wheel slip",
           "Sampling interval",
           "Reading a gauge",
           "Gear train",
@@ -33,8 +38,20 @@ test("engineering warm-ups require two steps and interpolate in both directions"
         slopes.add(Math.sign(v - y));
         continue;
       }
-      const [a, b, c, d] = q.prompt.match(/\d+/g).map(Number);
+      const [a, b, c, d, e, f] = q.prompt.match(/\d+/g).map(Number);
       const answer = {
+        "Reference error": c - a,
+        "Missing trial": a * b - d - e - f,
+        "Inspection threshold": (b * (100 - a)) / 100 - c,
+        "Calibration mass": (c - a) / b,
+        "Conveyor pitch": (a * b) / 60,
+        "Wheel slip": (a * b * c) / 10000,
+        "Panel border": (a - 2 * c) * (b - 2 * c),
+        "Drain gradient": c - (a * d * 100) / b,
+        "Tank drawdown": a / 2 / (b - c),
+        "Dilution target": (a * b) / c - a,
+        "Indicator pulse": (a * b) / c,
+        "Data packets": a * (b + c) * d,
         "Battery endurance": (a * (1 - b / 100) * 60) / c,
         "Sampling interval": (b * 1000 - c) / a,
         "Heat recovery": a * (1 - b / 100) * 500,
@@ -53,7 +70,7 @@ test("engineering warm-ups require two steps and interpolate in both directions"
       );
     }
   }
-  assert.equal(skills.size, 12);
+  assert.equal(skills.size, 24);
   assert.equal(slopes.size, 2);
 });
 test("law and engineering starters include four independently checked specialist calculations", () => {
@@ -257,6 +274,28 @@ test("specialist cases distinguish paths with a shared library and key the shuff
       assert.equal(q.skill, skill);
       const values = q.prompt.match(/\d+/g).map(Number);
       assert.equal(Number(q.choices[q.answer]), calculate(values), q.prompt);
+    }
+  }
+});
+
+test("Engineering retakes rotate methods and data over twelve consecutive papers per discipline", () => {
+  for (const path of careers.filter((c) => c.role === "engineering")) {
+    const history = [];
+    let last = new Set();
+    for (let n = 1; n <= 12; n++) {
+      const paper = planAssessment(path, path.firms[0], 97 * n, history);
+      const technical = paper.filter((q) => q.technical);
+      assert.equal(technical.length, 12);
+      for (const q of technical) {
+        assert.ok(
+          !history.includes(questionKey(q)),
+          path.id + " repeated data for " + q.skill,
+        );
+        assert.ok(!last.has(q.skill), path.id + " consecutive " + q.skill);
+        assert.equal(new Set(q.choices).size, 4, q.skill);
+      }
+      last = new Set(technical.map((q) => q.skill));
+      history.push(...paper.map(questionKey));
     }
   }
 });

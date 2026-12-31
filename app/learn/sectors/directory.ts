@@ -707,6 +707,15 @@ export const directory: Record<Sector, Employer[]> = {
       career: "civil",
     },
     {
+      name: "AstraZeneca",
+      career: "chemical",
+      routes: ["graduate"],
+      sources: ["https://careers.astrazeneca.com/engineering-graduate"],
+      process:
+        "The engineering graduate programme may include an online assessment. Shortlisted candidates attend an interview day. Prepare a project where moving from a bench test to a larger run changed a decision.",
+      task: "A pilot batch takes twice as long to cool as predicted. Sketch the temperature readings you would want before recommending a change.",
+    },
+    {
       name: "AtkinsRéalis",
       routes: ["internship", "placement", "graduate"],
       sources: [
@@ -788,6 +797,15 @@ export const directory: Record<Sector, Employer[]> = {
       sources: [
         "https://www.gradcracker.com/hub/207/bmt/graduate-job/85831/graduate-marine-engineer-october-2027-start",
       ],
+    },
+    {
+      name: "BMW Group",
+      career: "automotive",
+      routes: ["placement"],
+      sources: ["https://www.bmwgroup.jobs/gb/en/future-talent/students.html"],
+      process:
+        "For UK student roles, screening leads to an online psychometric test. A recruiter may call or arrange a video interview before a manager interview or an assessment centre.",
+      task: "A vibration appears on one production line after a wheel supplier changes. Describe a comparison that separates the supplier effect from the line effect.",
     },
     {
       name: "Bosch",
@@ -889,6 +907,17 @@ export const directory: Record<Sector, Employer[]> = {
       career: "electrical",
     },
     {
+      name: "GSK",
+      career: "manufacturing",
+      routes: ["graduate", "placement", "internship"],
+      sources: [
+        "https://www.gsk.com/en-gb/careers/early-careers/application-process",
+      ],
+      process:
+        "GSK describes an interactive assessment with a timed section. Some roles add a video interview. A live assessment centre is the final stage, either online or at a site. Check the invitation for your route.",
+      task: "A packaging line rejects more cartons after a camera adjustment. Explain how you would measure false rejects and check for missed defects.",
+    },
+    {
       name: "Jacobs",
       routes: ["graduate"],
       career: "environmental",
@@ -920,6 +949,28 @@ export const directory: Record<Sector, Employer[]> = {
         "The undergraduate engineering route offers experience in industry. The wider selection guide describes online tests and an assessment centre combining a behavioural interview with a technical exercise. Check your invite for the exact format.",
       task: "Draw a target performance curve. Explain why the team might accept a slower prototype if its results vary less.",
       career: "mechanical",
+    },
+    {
+      name: "Johnson Matthey",
+      career: "chemical",
+      routes: ["graduate"],
+      sources: [
+        "https://matthey.com/careers/early-careers/uk-process-engineering-development-programme-pedp-",
+      ],
+      process:
+        "The UK Process Engineering Development Programme invites online applications from chemical engineering graduates and PhDs. The programme page describes technical work but leaves the selection stages open.",
+      task: "Two plants report the same output with different energy use. Normalise the data and give the client one reason the apparent saving may disappear.",
+    },
+    {
+      name: "Laing O'Rourke",
+      career: "civil",
+      routes: ["graduate"],
+      sources: [
+        "https://careers.laingorourke.com/jobs/2027-plant-and-lifting-engineering-assistant-engineer-united-kingdom-dartford-cambridgeshire",
+      ],
+      process:
+        "The 2027 plant and lifting graduate advert starts with a CV. Online exercises cover judgement, work preferences and numerical and critical reasoning. Two recorded answers precede an in-person centre with individual work, interviews and a group activity.",
+      task: "Two subcontractors need the same crane slot. Outline a revised sequence, identify the dependency that could delay both teams and brief the site manager in a minute.",
     },
     {
       name: "Leonardo",
@@ -979,6 +1030,15 @@ export const directory: Record<Sector, Employer[]> = {
         "The graduate guide describes an online assessment, an application form or CV depending on location, and an interview. The industrial placement is a separate listing.",
       task: "Give an example of a design constraint that came from the community using a project, and how you would measure its impact.",
       career: "civil",
+    },
+    {
+      name: "National Gas",
+      career: "energy",
+      routes: ["graduate", "placement"],
+      sources: ["https://jobs.nationalgas.com/content/Application-Process/"],
+      process:
+        "National Gas advises applicants to show achievements and technical training on their CV. A cover letter is optional in its general guidance. Prepare interview examples linked to its competencies and check your specific advert for assessment steps.",
+      task: "Two meters disagree about energy usage after a maintenance visit. Explain which units, timestamps and calibration records you would check before reporting a loss.",
     },
     {
       name: "National Grid",
@@ -1110,6 +1170,28 @@ export const directory: Record<Sector, Employer[]> = {
       career: "aerospace",
     },
     {
+      name: "RWE",
+      career: "energy",
+      routes: ["graduate"],
+      sources: [
+        "https://www.rwe.com/en/rwe-careers-portal/early-careers/graduate-programmes/",
+      ],
+      process:
+        "RWE lists an online test, a recorded interview and an assessment centre as the usual stages after a graduate application. Check the programme description for any differences.",
+      task: "A wind farm produced less power this quarter despite higher average wind speed. Give two explanations and name the data that would distinguish them.",
+    },
+    {
+      name: "ScottishPower",
+      career: "electrical",
+      routes: ["graduate"],
+      sources: [
+        "https://www.scottishpower.com/people_careers/careers/graduate_programmes",
+      ],
+      process:
+        "The graduate route starts with an online application and assessment. Candidates who progress attend an assessment centre with an interview and an exercise. Prepare to defend an engineering choice to a mixed audience.",
+      task: "A town expects more evening demand from vehicle charging. Compare shifting demand with upgrading capacity. Which hour of data would matter most?",
+    },
+    {
       name: "Seagate Technology",
       routes: ["placement"],
       sources: [
@@ -1131,6 +1213,17 @@ export const directory: Record<Sector, Employer[]> = {
       sources: [
         "https://careers.sellafieldsite.co.uk/early-careers/graduates/",
       ],
+    },
+    {
+      name: "Severn Trent",
+      career: "environmental",
+      routes: ["graduate"],
+      sources: [
+        "https://www.careers.severntrent.com/job/Coventry-Graduate-Engineering-Design-Process-Engl/1378136657/",
+      ],
+      process:
+        "The 2027 process design graduate advert specifies face-to-face assessment. Check the invitation for the format and any earlier tests. Practise explaining a process choice with a diagram a non-engineer could follow.",
+      task: "A treatment site records a lower discharge concentration after heavy rain. Use flow and concentration to explain why the total mass discharged could still rise.",
     },
     {
       name: "Shell",
@@ -1221,6 +1314,28 @@ export const directory: Record<Sector, Employer[]> = {
         "https://app.the-trackr.com/programme/tmrfh2qay1/placement-engineer-2027",
         "https://app.the-trackr.com/programme/lqv5nhhxw9/engineering-internship-2027",
       ],
+    },
+    {
+      name: "Unilever",
+      career: "manufacturing",
+      routes: ["graduate"],
+      sources: [
+        "https://careers.unilever.com/en/uk-and-ireland-early-career-UFLP-Research-and-Development",
+      ],
+      process:
+        "The UK and Ireland R&D graduate route includes profile assessments after the form. Its digital interview includes three short responses and a business case, followed for successful candidates by a day of simulated work.",
+      task: "A new refill pack uses 20% less material but fails more drop tests. Set out the evidence needed to compare waste per successful delivery.",
+    },
+    {
+      name: "Vodafone",
+      career: "systems",
+      routes: ["graduate"],
+      sources: [
+        "https://careers.vodafone.com/early-careers/application-process/",
+      ],
+      process:
+        "Vodafone’s early careers guidance includes a pattern reasoning task and recorded interview. The assessment centre combines a team problem and presentation, a stakeholder role play and an individual interview. Check your local invitation.",
+      task: "A rollout improves average connection speed while complaints increase. In a mock stakeholder meeting, explain which users could be worse off and how you would find them.",
     },
     {
       name: "WSP",
