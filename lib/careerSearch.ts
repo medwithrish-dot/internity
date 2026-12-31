@@ -24,6 +24,8 @@ const nicknames: Record<string, string> = {
   "ma-advisory": "ma m a",
   quant: "quantitative",
   law: "commercial solicitor",
+  disputes: "civil law dispute resolution litigation",
+  "corporate-law": "mergers acquisitions m a",
   accounting: "accountant finance",
   audit: "accounting finance",
   tax: "accounting finance",
@@ -53,4 +55,29 @@ export function careerMatches<T extends Option>(
         (t.length >= 4 && words.join("").includes(t)),
     );
   });
+}
+
+const lawRoots = ["law", "public-law", "disputes"];
+
+// Only the full career catalogue has this hierarchy. Mock focus IDs are separate.
+export function careerMenu<T extends Option>(
+  options: readonly T[],
+  query: string,
+) {
+  const matches = careerMatches(options, query);
+  const law = options.filter((c) => c.group === "Law");
+  const roots = lawRoots
+    .map((id) => law.find((c) => c.id === id))
+    .filter((c): c is T => !!c);
+  if (roots.length !== lawRoots.length) return { matches, areas: [] };
+  const areas = law.filter((c) => !lawRoots.includes(c.id));
+  const broad = matches.filter((c) => c.group === "Law").length === law.length;
+  return {
+    areas,
+    matches: broad
+      ? matches.flatMap((c) =>
+          c.group !== "Law" ? [c] : c.id === "law" ? roots : [],
+        )
+      : matches,
+  };
 }

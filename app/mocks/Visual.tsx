@@ -234,6 +234,203 @@ export default function Visual({ q }: { q: MockQuestion }) {
   const skill = q.skill.split(" · ").at(-1);
   const [a, b, c, d, e] = q.prompt.match(/\d+(?:\.\d+)?/g) ?? [];
   switch (skill) {
+    case "Unequal cable slopes":
+      return (
+        <svg
+          className={s.picture}
+          viewBox="0 0 340 200"
+          role="img"
+          aria-label={q.prompt}
+        >
+          <path
+            d="M66 60H170V34H248M66 60V138H248V34"
+            stroke="#8da8db"
+            strokeDasharray="4 4"
+            fill="none"
+          />
+          <path
+            d="M66 60L170 138L248 34"
+            stroke="#2954cc"
+            strokeWidth="3"
+            fill="none"
+          />
+          <path d="M170 138V165" stroke="currentColor" strokeWidth="2" />
+          <g fill="#163579">
+            <circle cx="66" cy="60" r="5" />
+            <circle cx="248" cy="34" r="5" />
+            <circle cx="170" cy="138" r="5" />
+          </g>
+          <text x="118" y="50">
+            4 m
+          </text>
+          <text x="41" y="103">
+            3 m
+          </text>
+          <text x="208" y="25">
+            3 m
+          </text>
+          <text x="274" y="90">
+            4 m
+          </text>
+          <rect x="126" y="160" width="88" height="28" rx="6" fill="#13695c" />
+          <text x="170" y="179" fill="white">
+            {a} N
+          </text>
+        </svg>
+      );
+    case "Trapezoidal channel":
+      return (
+        <svg
+          className={s.picture}
+          viewBox="0 0 340 184"
+          role="img"
+          aria-label={q.prompt}
+        >
+          <text x="170" y="23">
+            Channel cross-section · not to scale
+          </text>
+          <path d="M36 58H304L232 130H108Z" fill="#bce8ff" />
+          <path d="M36 58H304" stroke="#1e7db4" strokeWidth="2" />
+          <path
+            d="M20 42L108 130H232L320 42"
+            stroke="#1a427c"
+            strokeWidth="4"
+            fill="none"
+          />
+          <path
+            d="M108 58V130M232 58V130"
+            stroke="#487eaa"
+            strokeDasharray="4 4"
+          />
+          <path
+            d="M170 58V130M165 64L170 58L175 64M165 124L170 130L175 124M108 144V152M108 148H232M232 144V152"
+            stroke="currentColor"
+            fill="none"
+            strokeWidth="1.5"
+          />
+          <text x="192" y="99">
+            h
+          </text>
+          <text x="170" y="168">
+            2 m bed
+          </text>
+          <text x="55" y="112" transform="rotate(45 55 112)">
+            1 : 1
+          </text>
+          <text x="285" y="112" transform="rotate(-45 285 112)">
+            1 : 1
+          </text>
+        </svg>
+      );
+    case "Spring stop with friction":
+      return (
+        <svg
+          className={s.picture}
+          viewBox="0 0 340 162"
+          role="img"
+          aria-label={q.prompt}
+        >
+          <path
+            d="M18 104H318V50"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="3"
+          />
+          <rect x="35" y="63" width="57" height="26" rx="4" fill="#2752c7" />
+          <text x="63" y="81" fill="white">
+            {a} J
+          </text>
+          <circle cx="46" cy="96" r="7" />
+          <circle cx="80" cy="96" r="7" />
+          <path
+            d="M46 45H130L124 39M130 45L124 51"
+            fill="none"
+            stroke="#2752c7"
+            strokeWidth="2"
+          />
+          <text x="88" y="31">
+            Motion
+          </text>
+          <path
+            d="M201 57V98M201 77H217l6 -13 10 26 10 -26 10 26 10 -26 10 26 10 -26 10 26 6 -13H318"
+            fill="none"
+            stroke="#126658"
+            strokeWidth="2.5"
+          />
+          <text x="259" y="44">
+            100 N/m
+          </text>
+          <path
+            d="M92 112V125M92 119H201M201 112V125"
+            stroke="currentColor"
+            strokeWidth="1.5"
+          />
+          <text x="146" y="142">
+            0.8 m
+          </text>
+          <path
+            d="M176 77H119L125 71M119 77L125 83"
+            stroke="#a33d2c"
+            fill="none"
+            strokeWidth="2"
+          />
+          <text x="148" y="67" fill="#923628">
+            5 N
+          </text>
+        </svg>
+      );
+    case "Parallel load limit":
+      return (
+        <svg
+          className={s.picture}
+          viewBox="0 0 340 190"
+          role="img"
+          aria-label={q.prompt}
+        >
+          <g stroke="#2752c7" strokeWidth="2.5" fill="none">
+            <path d="M41 83V45H91M135 45H290V135H41V96M23 83H59M32 96H50M178 45V135" />
+            <rect x="91" y="37" width="44" height="16" fill="white" />
+            {[178, 290].map((x) => (
+              <g key={x} transform={`translate(${x} 90)`}>
+                <circle r="16" fill="white" />
+                <path d="M-11 -11L11 11M11 -11L-11 11" />
+              </g>
+            ))}
+          </g>
+          <text x="113" y="25">
+            Cable · 1 Ω
+          </text>
+          <text x="82" y="94">
+            12 V
+          </text>
+          <text x="234" y="93" fontSize="18">
+            ···
+          </text>
+          <text x="170" y="165">
+            n lamps in parallel · {b} Ω each
+          </text>
+        </svg>
+      );
+    case "Clocked handoff":
+      return (
+        <Flow
+          steps={[
+            "Ready at " + a + " ms",
+            "Link every 8 ms · takes 5 ms",
+            "Check every 6 ms · takes 2 ms",
+          ]}
+        />
+      );
+    case "Tidal departure window":
+      return (
+        <Flow
+          steps={[
+            "Quay · 160 cm at t = 0",
+            "Travel · " + a + " min",
+            "Shallows · " + e + " cm at t = 0",
+          ]}
+        />
+      );
     case "Two-stage suspension":
       return (
         <svg

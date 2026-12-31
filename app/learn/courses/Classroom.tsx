@@ -124,6 +124,11 @@ export default function Classroom({
                 Free course · {active.group} · {active.level}
               </span>
               <h1>{active.title}</h1>
+              {active.id === "quant" && (
+                <Link className="link" href="/learn/quant">
+                  Try the daily quant interview routine →
+                </Link>
+              )}
               {sector && <p>{active.summary}</p>}
               <p>
                 Open any lesson for free. Answer the checks to track your

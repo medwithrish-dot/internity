@@ -4,7 +4,13 @@ import Stages from "./law/Stages";
 import { buySideRole } from "@/lib/investingRoles";
 import Link from "next/link";
 import { ArrowLeft, ChevronDown, ExternalLink } from "lucide-react";
-import { cleanCompany, findCareer, planQuery } from "@/lib/careerPaths";
+import {
+  careers,
+  cleanCompany,
+  findCareer,
+  planQuery,
+} from "@/lib/careerPaths";
+import { careerMenu } from "@/lib/careerSearch";
 import { lawRoute } from "@/lib/lawRoutes";
 import { lawBriefs } from "@/lib/lawBriefs";
 import { assignments } from "@/lib/planProgram";
@@ -65,6 +71,7 @@ export default async function Plan({
           ? "consulting"
           : (courses[career.role] ?? "valuation"));
   const query = planQuery(career.id, company);
+  const areas = law ? careerMenu(careers, "").areas : [];
   const routes = employerRoutes(career.role, company);
   const { premium } = await viewer();
   // A server-side entitlement is the only way to load paid instructions.
@@ -111,6 +118,54 @@ export default async function Plan({
           )}
         </p>
       </div>
+      {(career.id === "law" || areas.some((a) => a.id === career.id)) && (
+        <details className={s.explain}>
+          <summary>
+            {career.id === "law"
+              ? "Explore commercial practice areas"
+              : "Change practice area"}{" "}
+            <ChevronDown size={18} />
+          </summary>
+          <div className={s.guide}>
+            <p>
+              Choose a focus for your practice. You can apply for a general
+              training contract without picking a specialism here.
+            </p>
+            {[findCareer("law"), ...areas].map((a) => (
+              <p key={a.id}>
+                {a.id === career.id ? (
+                  <strong>{a.name} · Current plan</strong>
+                ) : (
+                  <Link
+                    prefetch={false}
+                    className="link"
+                    href={
+                      "/plan" +
+                      planQuery(a.id, company) +
+                      (selection ? "&route=" + selection.index : "")
+                    }
+                  >
+                    {a.name} →
+                  </Link>
+                )}
+                <br />
+                Practise {a.focus}.
+              </p>
+            ))}
+          </div>
+        </details>
+      )}
+      {career.role === "quant" && (
+        <div className={s.guide}>
+          <Link className="link" href="/learn/quant">
+            Daily quant interview practice →
+          </Link>
+          <p>
+            Warm up with mental maths, solve a probability problem and defend
+            your quote in a mock market.
+          </p>
+        </div>
+      )}
       <Checklist
         law={law}
         key={query}

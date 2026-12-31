@@ -1,0 +1,141 @@
+.shell {
+  width: min(760px, 91%);
+  margin: 0 auto;
+  padding: 35px 0 58px;
+  font-size: 16px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.shell h1,
+.shell h2 {
+  margin: 0;
+}
+.shell h2 {
+  font-size: clamp(21px, 4vw, 25px);
+}
+.shell p {
+  margin: 13px 0;
+}
+.shell section,
+.shell aside,
+.progress {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: clamp(16px, 4vw, 28px);
+  margin-top: 16px;
+}
+.progress {
+  display: grid;
+  gap: 5px;
+  background: #edf3ff;
+  padding-block: 15px;
+}
+.progress progress {
+  width: 100%;
+  height: 12px;
+  accent-color: #3056ed;
+}
+.shell label {
+  display: block;
+  font-weight: 650;
+}
+.shell .tick {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  cursor: pointer;
+  min-height: 44px;
+  color: #314e76;
+}
+.shell select,
+.shell input[type="number"] {
+  display: block;
+  min-height: 46px;
+  font-size: 16px;
+  margin-top: 4px;
+  padding: 9px 12px;
+}
+.shell select {
+  margin-bottom: 12px;
+}
+.shell section > label {
+  margin-top: 12px;
+}
+.tabs,
+.inputs,
+.tickets {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.tabs button {
+  background: #f4f7fc;
+  color: #27407d;
+  border-radius: 10px;
+  border: 1px solid #cddaf2;
+  font-weight: 650;
+  min-height: 44px;
+}
+.tabs button[aria-pressed="true"] {
+  background: #244adc;
+  color: white;
+  border-color: #244adc;
+}
+.problem input[type="number"] {
+  max-width: 175px;
+  margin: 0;
+}
+.shell details {
+  margin-top: 12px;
+}
+.shell summary {
+  padding: 6px 0;
+  font-weight: 650;
+  color: #1d42ba;
+}
+.shell pre {
+  background: #12264c;
+  color: #eff6ff;
+  overflow: auto;
+  font-size: 14px;
+  line-height: 1.65;
+  border-radius: 12px;
+  padding: 15px;
+}
+.tickets {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.tickets strong {
+  color: #193679;
+  background: #edf4ff;
+  padding: 16px 0;
+  border: 1px dashed #85a4ec;
+  text-align: center;
+  border-radius: 10px;
+  font-variant-numeric: tabular-nums;
+}
+.work {
+  padding: 16px 18px;
+  margin-top: 15px;
+  border-radius: 12px;
+  background: #f0f8f8;
+  border-left: 4px solid #088470;
+}
+@media (max-width: 460px) {
+  .shell .problem input[type="number"] {
+    flex: 1;
+    max-width: none;
+    min-width: 130px;
+  }
+  .shell input[type="number"] {
+    padding: 7px;
+  }
+  .shell .tick {
+    font-size: 14px;
+  }
+  .tickets strong {
+    font-size: 14px;
+  }
+}

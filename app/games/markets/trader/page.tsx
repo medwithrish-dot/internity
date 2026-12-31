@@ -173,6 +173,9 @@ export default async function Trader({
       ) : (
         <>
           <h1>Quant trading practice</h1>
+          <Link className="link" href="/learn/quant">
+            Daily quant interview practice →
+          </Link>
           <p>
             Original practice for skills reported in Optiver assessments. The
             mix varies by role. Internity is independent of Optiver.

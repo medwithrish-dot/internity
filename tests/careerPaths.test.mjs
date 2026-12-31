@@ -100,7 +100,7 @@ test("Plans count only available activities, including a reviewed law draft", ()
   assert.equal(planCompletion({ ...all, cv: false }, true, extra).percent, 88);
 });
 
-import { careerMatches } from "../lib/careerSearch.ts";
+import { careerMenu, careerMatches } from "../lib/careerSearch.ts";
 test("Role searches include the whole branch and work with words in any order", () => {
   const ids = (q) => careerMatches(careers, q).map((c) => c.id);
   for (const group of ["Law", "Engineering"])
@@ -117,4 +117,42 @@ test("Role searches include the whole branch and work with words in any order", 
   assert.ok(ids("legal").includes("disputes"));
   assert.ok(!ids("").includes("backend"));
   assert.deepEqual(ids("zzz"), []);
+});
+
+test("Law starts with three choices and keeps every practice area searchable", () => {
+  for (const q of [
+    "",
+    "law",
+    "Law ",
+    "legal",
+    "solicitor",
+    "vacation scheme",
+  ]) {
+    const menu = careerMenu(careers, q);
+    const roots = menu.matches.filter((c) => c.group === "Law");
+    assert.deepEqual(
+      roots.map((c) => c.id),
+      ["law", "public-law", "disputes"],
+    );
+    assert.deepEqual(
+      new Set([...roots, ...menu.areas]),
+      new Set(careers.filter((c) => c.group === "Law")),
+    );
+    for (const area of menu.areas)
+      assert.ok(careerMenu(careers, area.name).matches.includes(area));
+  }
+  assert.deepEqual(
+    careerMenu(careers, "civil law").matches.map((c) => c.id),
+    ["disputes"],
+  );
+  assert.ok(careerMenu(careers, "civil").matches.some((c) => c.id === "civil"));
+  assert.ok(
+    careerMenu(careers, "dispute resolution").matches.some(
+      (c) => c.id === "disputes",
+    ),
+  );
+  assert.deepEqual(
+    careerMenu(careers, "law ip").matches.map((c) => c.id),
+    ["ip-law"],
+  );
 });

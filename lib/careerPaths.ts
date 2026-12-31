@@ -311,7 +311,7 @@ export const careers: Career[] = [
   track(
     "Law",
     "disputes",
-    "Dispute resolution",
+    "Civil disputes",
     "law",
     "weighing evidence and resolving conflicting accounts",
     employersFor("law", "disputes"),
