@@ -2,6 +2,7 @@ import {
   calc,
   randomFor,
   shuffle,
+  option,
   type MockQuestion,
 } from "./mockItemsCore.ts";
 import { mix } from "./logicPuzzles.ts";
@@ -19,8 +20,23 @@ export function networkPuzzle(kind: number, index: number): MockQuestion {
     why: string,
     table?: string[][],
     grid?: string[],
+    distractors?: number[],
   ) {
-    const q = calc(r, [skill, prompt, value, why], table);
+    const decimal = skill === "Route collision" || skill === "Moving support";
+    const format = (n: number) => (decimal ? n.toFixed(4) : String(n));
+    const correct = format(value);
+    const q = distractors
+      ? option(
+          skill,
+          prompt,
+          correct,
+          [...new Set(distractors.map(format))]
+            .filter((s) => s !== correct)
+            .slice(0, 3),
+          why + " = " + correct + ".",
+          table,
+        )
+      : calc(r, [skill, prompt, value, why], table);
     return mix(
       {
         ...q,
@@ -35,6 +51,11 @@ export function networkPuzzle(kind: number, index: number): MockQuestion {
   const show = (a: number[]) => a.join(" → ");
   const count = (n: number, fn: (i: number) => number) =>
     Array.from({ length: n }, (_, i) => fn(i));
+  // Choose nearby answers that obey the same bounds and granularity as the key.
+  const nearby = (value: number, min: number, max: number, step = 1) =>
+    shuffle([-4, -3, -2, -1, 1, 2, 3, 4], r)
+      .map((n) => value + n * step)
+      .filter((x) => x >= min && x <= max);
   const loads = () => count(6, (i) => 1 + 2 * bit(2 * i) + bit(2 * i + 1));
   const bits = count(12, bit);
   const alternate = r(0, 1) === 1;
@@ -74,38 +95,51 @@ export function networkPuzzle(kind: number, index: number): MockQuestion {
       const closed = rows.flatMap((row, y) =>
         [...row].flatMap((c, x) => (c === "×" ? ["ABCD"[y] + (x + 1)] : [])),
       );
-      if (alternate) {
+      // If a grid cuts every route, ask how many paths use the smallest
+      // feasible allowance instead of repeatedly giving zero as the answer.
+      let crossings = 0;
+      let current = ways;
+      while (
+        crossings < 6 &&
+        (!current[3][5] || (alternate && crossings === 0 && closed.length))
+      ) {
         const extra = rows.map(() => Array(6).fill(0));
         rows.forEach((row, y) =>
           [...row].forEach((c, x) => {
-            const m = c === "×" ? ways : extra;
+            const m = c === "×" ? current : extra;
             extra[y][x] = (m[y - 1]?.[x] ?? 0) + (m[y][x - 1] ?? 0);
           }),
         );
-        return finish(
-          "Single clearance",
-          "Move right or down one step at a time from S to T. How many routes cross exactly one restricted square (" +
-            (closed.join(", ") || "none") +
-            ")?",
-          extra[3][5],
-          "Keep two counts per cell for zero and one crossing. On a restricted square only paths with no earlier crossing may enter. Else add from above and left within each count. The last row with one crossing reads " +
-            extra[3].join(", ") +
-            ". The total",
-          undefined,
-          rows,
-        );
+        current = extra;
+        crossings++;
       }
+      const target =
+        crossings === 1
+          ? "exactly one restricted square"
+          : "exactly " + crossings + " restricted squares";
       return finish(
-        "Lattice routes",
-        "Start at S and reach T using only single steps right or down. How many paths avoid the closed cells (" +
+        crossings === 0
+          ? "Lattice routes"
+          : crossings === 1
+            ? "Single clearance"
+            : "Multiple clearances",
+        "Start at S. Each step moves one square right or down. The restricted squares (×) are " +
           (closed.join(", ") || "none") +
-          ")?",
-        ways[3][5],
-        "Start with one path at S. At every open cell add the counts from above and left. Put zero on a closure. The final row reads " +
-          ways[3].join(", ") +
-          " so the count at T",
+          ". How many paths to T visit " +
+          (crossings ? target : "no restricted squares") +
+          "?",
+        current[3][5],
+        (crossings
+          ? "Start with one path at S and zero crossings. Track separate totals for each possible number of crossings. At a dot or T, add paths from above and left with the same count. At ×, take paths with one fewer crossing from those two neighbours. "
+          : "Start with one path at S. At every open square add the counts from above and left. Write zero on each ×. ") +
+          "With " +
+          (crossings === 1 ? "one crossing" : crossings + " crossings") +
+          ", the last row reads " +
+          current[3].join(", ") +
+          ". Paths to T",
         undefined,
         rows,
+        nearby(current[3][5], 0, 56),
       );
     }
     case 1: {
@@ -159,13 +193,14 @@ export function networkPuzzle(kind: number, index: number): MockQuestion {
         "Switch cascade",
         "Twelve lamps read " +
           bits.join("") +
-          " from left to right (1 is lit). Pressing switch i toggles i, i+1 and i+3 where present. How many presses are needed at minimum to turn everything off?",
+          " from left to right (1 is lit). Number the lamps and their switches from 1 to 12. Switch i reverses the state of lamps i, i+1 and i+3 where present. For example, switch 10 affects only 10 and 11. What is the minimum number of presses needed to turn all lamps off?",
         actions.length,
         "Work left to right. Later switches cannot change earlier lamps, so press exactly when the current lamp is lit. Repeated presses cancel in pairs. Press " +
           (actions.join(", ") || "nothing") +
           ". The total",
         undefined,
         [bits.join("")],
+        nearby(actions.length, 1, 12),
       );
     }
     case 3: {
@@ -187,7 +222,7 @@ export function networkPuzzle(kind: number, index: number): MockQuestion {
             dp[s] += dp[s | (1 << i)];
       return finish(
         "Approval order",
-        "Six files A–F need one review each. The only rules are " +
+        "Review all six files A–F, one at a time. The only rules are " +
           (arrows.join(", ") || "none") +
           " (X→Y means X before Y). How many complete review orders work?",
         dp[0],
@@ -201,34 +236,44 @@ export function networkPuzzle(kind: number, index: number): MockQuestion {
             labels.filter((_, j) => req[i] & (1 << j)).join(", ") || "None",
           ]),
         ],
+        undefined,
+        nearby(dp[0], 1, 720),
       );
     }
     case 4: {
       const h = loads();
       const f = h.map((v, i) => v * (i + 1) * (i % 2 ? -1 : 1));
       const sum = f.reduce((a, b) => a + b);
+      const weight = h.reduce((a, b) => a + b);
       if (alternate)
         return finish(
           "Moving support",
           "Loads of " +
             h.join(", ") +
-            " N act down at −1, +2, −3, +4, −5 and +6 m respectively on a weightless beam. Where should a single support sit for balance? Give a signed coordinate in metres to four decimal places.",
-          -sum / h.reduce((a, b) => a + b),
-          "Take the force-weighted mean of positions. The signed products sum to " +
+            " N act down at −1, +2, −3, +4, −5 and +6 m respectively on a weightless beam. Where should a single support sit for balance? Right of zero is positive. Give the position in metres to four decimal places.",
+          -sum / weight,
+          "For balance, the support must cancel the moment of all the loads. Multiply each force by its signed position. These products sum to " +
             -sum +
-            " N·m. Divide by the total force " +
-            h.reduce((a, b) => a + b) +
-            " N",
+            " N·m. Divide by the total force of " +
+            weight +
+            " N. Position in metres",
           [
             ["Position (m)", "Force (N)"],
             ...h.map((v, i) => [String((i + 1) * (i % 2 ? 1 : -1)), String(v)]),
+          ],
+          undefined,
+          [
+            sum / weight,
+            ...shuffle([-2, -1, 1, 2], r).map(
+              (delta) => (-sum + delta) / weight,
+            ),
           ],
         );
       return finish(
         "Six-load balance",
         "A weightless beam carries downward loads of " +
           h.join(", ") +
-          " N at −1, +2, −3, +4, −5 and +6 m from the pivot respectively. What upward force in N at 2 m right of the pivot balances it? Enter a negative value for a downward force.",
+          " N at −1, +2, −3, +4, −5 and +6 m from the pivot respectively. Positive positions are to the right. What additional vertical force at +2 m balances the moments about the pivot? Give newtons, positive for up and negative for down.",
         -sum / 2,
         "Take anticlockwise moments as positive. The signed moments in N·m are " +
           f.join(", ") +
@@ -244,6 +289,8 @@ export function networkPuzzle(kind: number, index: number): MockQuestion {
             h[2 * i + 1] + " N at " + (2 * i + 2) + " m",
           ]),
         ],
+        undefined,
+        [sum / 2, ...nearby(-sum / 2, -12, 20, 0.5)],
       );
     }
     case 5: {
@@ -268,12 +315,19 @@ export function networkPuzzle(kind: number, index: number): MockQuestion {
       );
     }
     case 6: {
-      const rows = Array.from({ length: 3 }, (_, i) =>
-        bits
-          .slice(4 * i, 4 * i + 4)
-          .map((x) => (x ? "✓" : "·"))
-          .join(""),
-      );
+      // Each client gets two or more candidates. An empty row used to give
+      // away the answer before any of the shared advisers mattered.
+      const eligible = [3, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15];
+      const pattern = (index * 173 + 47) % eligible.length ** 3;
+      const rows = Array.from({ length: 3 }, (_, i) => {
+        const row =
+          eligible[
+            Math.floor(pattern / eligible.length ** i) % eligible.length
+          ];
+        return Array.from({ length: 4 }, (_, j) =>
+          row & (1 << j) ? "✓" : "·",
+        ).join("");
+      });
       const starts = [...rows[0]].map((c, i) =>
         c === "✓"
           ? [...rows[1]].reduce(
@@ -290,56 +344,79 @@ export function networkPuzzle(kind: number, index: number): MockQuestion {
       );
       return finish(
         "Conflict-free teams",
-        "Each row is a client. Each column is a different adviser. Only ticks are eligible (" +
+        "Each client (rows A–C) needs one adviser (columns 1–4). Nobody can serve two clients. The eligible advisers (✓) are " +
           rows
             .map(
-              (row) =>
+              (row, i) =>
+                "ABC"[i] +
+                " — " +
                 [...row]
                   .flatMap((c, i) => (c === "✓" ? [i + 1] : []))
-                  .join("") || "none",
+                  .join(", "),
             )
             .join(" / ") +
-          "). How many ways can each client get one adviser if nobody works twice?",
+          ". How many different assignments are possible?",
         starts.reduce((n, x) => n + x, 0),
         "Fix the first client’s adviser, exclude that column and try every allowed second choice. Count remaining ticks in the last row. Starting in columns 1–4 gives " +
           starts.join(", ") +
-          ". Add them",
+          ". Total assignments",
         undefined,
         rows,
+        nearby(
+          starts.reduce((n, x) => n + x, 0),
+          0,
+          24,
+        ),
       );
     }
     case 7: {
       const h = count(6, (i) => 1 + bit(2 * i) + 2 * bit(2 * i + 1));
-      const d = h.map((v) => v - 2);
+      const d = h.map((v) => v - (alternate ? 2 : 3));
       let pos = 0;
       const path = d.map((v) => (pos += v));
       const min = Math.min(0, ...path);
       if (alternate) {
         const vals = [0, ...path];
+        const capacity = Math.max(...vals) - Math.min(...vals);
         return finish(
           "Storage capacity",
           "A tank receives these changes in litres — " +
             show(d) +
             ". You choose the initial volume. What is the smallest capacity in litres that avoids both overflow and a negative balance?",
-          Math.max(...vals) - Math.min(...vals),
+          capacity,
           "Relative to the initial volume, the levels are " +
             vals.join(", ") +
-            ". Shift the lowest to zero. The required capacity is the peak minus the trough",
+            ". Start with " +
+            -min +
+            " litres to bring the lowest level to zero. The capacity in litres is " +
+            Math.max(...vals) +
+            " − (" +
+            min +
+            ")",
+          undefined,
+          undefined,
+          nearby(capacity, 0, 12),
         );
       }
+      const gaps = path.map((v, i) => (i % 2 ? 2 : 0) - v);
+      const required = Math.max(0, ...gaps);
       return finish(
         "Liquidity buffer",
         "A clearing account settles these net movements in order (millions) — " +
           show(d) +
-          ". Immediately after each even-numbered settlement it must hold at least 2 million. At all other times it cannot be negative. Minimum starting balance in millions?",
-        Math.max(-min, ...path.filter((_, i) => i % 2).map((v) => 2 - v)),
+          ". Immediately after settlements 2, 4 and 6 it must hold at least 2 million. At all other times it cannot be negative. What is the smallest starting balance in millions?",
+        required,
         "Start at zero. Cumulative balances are " +
           path.join(", ") +
-          ". At each checkpoint subtract that balance from the reserve required. Cover the largest gap, with a floor of zero",
+          ". Subtract each balance from the reserve for that row. The gaps are " +
+          gaps.join(", ") +
+          ". The starting balance must cover the largest gap, with a floor of zero. Minimum in millions",
         [
           ["Settlement", "Movement", "Reserve"],
           ...d.map((v, i) => [String(i + 1), String(v), i % 2 ? "2" : "0"]),
         ],
+        undefined,
+        nearby(required, 0, 14),
       );
     }
     case 8: {
@@ -349,33 +426,47 @@ export function networkPuzzle(kind: number, index: number): MockQuestion {
       const ways = a.map((x, i) => x * b[i]);
       if (alternate) {
         const total = ways.reduce((n, x) => n + x);
+        const squares = ways.reduce((n, x) => n + x * x, 0);
+        const different = 1 - squares / (total * total);
         return finish(
           "Route collision",
-          "Pick two complete routes independently and uniformly with replacement. Each goes S → one middle station → T. Link counts are " +
+          "A route uses one link from S to a middle station and one from there to T. Each link choice makes a distinct route. The six link counts are " +
             p.join(", ") +
-            " as shown. Give the probability of different middle stations as a decimal to four places.",
-          1 - ways.reduce((n, x) => n + x * x, 0) / (total * total),
+            " in table order. Pick two complete routes independently, with every route equally likely on each draw. What is the probability they use different middle stations? Round to four decimal places.",
+          different,
           "Through A, B and C there are " +
             ways.join(", ") +
-            " routes respectively. Divide each by " +
+            " routes. There are " +
             total +
-            ", square each probability and subtract their sum from one",
+            " × " +
+            total +
+            " ordered pairs including repeats. Pairs using the same station account for " +
+            ways.map((x) => x + "²").join(" + ") +
+            " = " +
+            squares +
+            ". Subtract their share from one. 1 − " +
+            squares +
+            "/" +
+            total ** 2,
           [
             ["Link", "A", "B", "C"],
             ["From S", ...a.map(String)],
             ["To T", ...b.map(String)],
           ],
+          undefined,
+          nearby(different, 0, 2 / 3, 2 / (total * total)),
         );
       }
       return finish(
         "Weighted paths",
-        "A token travels from S through one of A, B, C to T. The six link multiplicities in the table read " +
+        "A route uses one link from S to A, B or C and one from there to T. The six link counts in table order are " +
           p.join(", ") +
-          ". Two distinct complete routes are sampled uniformly without replacement. How many unordered pairs share the same middle station?",
+          ". Routes are distinct if either link differs. How many pairs of distinct routes share the same middle station? Count each pair only once.",
         ways.reduce((n, w) => n + (w * (w - 1)) / 2, 0),
         "Multiply the two counts through each station to get " +
           ways.join(", ") +
-          " routes. For each group of n routes, choose two in n(n−1)/2 ways. Add the three counts",
+          " routes. In a group of n routes, n(n−1) counts every pair twice. Halve each group’s count and add. " +
+          ways.map((w) => (w * (w - 1)) / 2).join(" + "),
         [
           ["Link", "A", "B", "C"],
           ["From S", ...a.map(String)],
@@ -419,6 +510,7 @@ export function networkPuzzle(kind: number, index: number): MockQuestion {
           joined,
         undefined,
         rows,
+        nearby(4 * covered - 2 * joined, 4, 24, 2),
       );
     }
   }

@@ -50,7 +50,7 @@ export function engineeringFinals(id: string, r: Random): Calculation[] {
   ]);
   add("automotive mechanical structural aerospace", (k) => [
     "Axle load transfer",
-    `A model car weighs ${5 * k} kN. Its centre of mass sits 1 m ahead of the rear axle and 0.5 m above the road. The wheelbase is 2.5 m. Under braking at 0.4g on level ground, what vertical force in kN acts on the front axle? Neglect pitch acceleration and drag.`,
+    `A vehicle weighs ${5 * k} kN. Its centre of mass sits 1 m ahead of the rear axle and 0.5 m above the road. The wheelbase is 2.5 m. Under braking at 0.4g on level ground, what is the total upward force on the two front wheels in kN? Neglect pitch acceleration and drag.`,
     2.4 * k,
     `The braking force is 0.4 × ${5 * k} kN. It increases the front load by its moment about the centre of mass divided by the wheelbase. Add the static contribution, (${5 * k} × 1 + ${2 * k} × 0.5) ÷ 2.5`,
     [2 * k, 1.6 * k, 2.6 * k],
@@ -134,9 +134,9 @@ export function engineeringFinals(id: string, r: Random): Calculation[] {
 
   add("electrical electronics systems robotics automotive", (k) => [
     "Loaded bridge",
-    `Two dividers share a ${6 * k} V supply. From positive to ground the first has 2 and 4 Ω, the second 4 and 2 Ω. A 2 Ω link joins the midpoints. What current flows through it in amperes?`,
+    `Two dividers share a ${6 * k} V supply. From positive to ground the first has 2 and 4 Ω, the second 4 and 2 Ω. A 2 Ω link joins the midpoints. How many amperes flow through the link from the first midpoint to the second?`,
     (3 * k) / 7,
-    `Without the link the midpoints sit at ${4 * k} and ${2 * k} V. Shorting the ideal supply gives 2 Ω in parallel with 4 Ω at each midpoint. The link therefore sees ${2 * k} V across 2 + 2 × 4/3 Ω. Divide ${2 * k} by (2 + 8/3)`,
+    `Without the link the midpoints sit at ${4 * k} and ${2 * k} V. In the equivalent circuit each divider contributes 2 Ω in parallel with 4 Ω, or 4/3 Ω. The difference in open-circuit voltages drives the two equivalent resistances and the link in series. Divide ${2 * k} by (2 + 8/3)`,
     [k, 0.6 * k, 0.25 * k],
   ]);
   add("electrical energy electronics automotive manufacturing", (k) => [
@@ -484,6 +484,143 @@ export function engineeringFinals(id: string, r: Random): Calculation[] {
     18.75 * k,
     `The net transfer is 0.02 m³/s. Both levels move towards each other, so the gap closes at 0.02 × (1/6 + 1/10) m/s. Time is ${k / 10} ÷ [0.02 × (1/6 + 1/10)]`,
     [15 * k, 30 * k, 50 * k],
+  ]);
+
+  add("mechanical automotive robotics manufacturing", (k) => {
+    const energy = (k * (k + 1)) / 2 + 4;
+    return [
+      "Spring stop with friction",
+      `A cart starts with ${energy} J of kinetic energy and rolls 0.8 m before touching an unloaded spring of stiffness 100 N/m. A steady 5 N opposes motion both before and during compression. On a level track with no other losses, what is the maximum compression in cm?`,
+      10 * k,
+      `Friction takes 5 × 0.8 = 4 J before contact. For compression x metres the remaining ${energy - 4} J equals 5x + 50x². The positive root is ${k / 10} m. Convert to centimetres, 100 × ${k / 10}`,
+      [
+        Math.sqrt(200 * energy),
+        Math.sqrt(200 * (energy - 4)),
+        Math.sqrt(100 * (energy - 4)),
+      ],
+    ];
+  });
+  add("automotive mechanical energy electrical", (k) => {
+    const speed = 10 + k;
+    const force = Math.min(4000, 80000 / speed);
+    return [
+      "Traction envelope",
+      `A 1,200 kg electric car has 80 kW available at the wheels but tyre grip limits the driving force to 4,000 N. At ${speed} m/s the opposing road force is ${10 * k} N. What is the maximum acceleration in m/s² at that instant? Use power = force × speed.`,
+      (force - 10 * k) / 1200,
+      `The two force limits coincide at 80,000 ÷ 4,000 = 20 m/s. At ${speed} m/s use the lower limit before subtracting resistance. Net force divided by mass gives (min(4,000, 80,000 ÷ ${speed}) − ${10 * k}) ÷ 1,200`,
+      [force / 1200, (force + 10 * k) / 1200, (force - 10 * k) / 1000],
+    ];
+  });
+  add("civil environmental chemical", (k) => {
+    const flow = k * (20 + k);
+    return [
+      "Trapezoidal channel",
+      `A rectangular inlet 2 m wide and 1 m deep carries water at ${flow / 200} m/s. The entire steady flow enters a channel with a 2 m bed. Each bank slopes out 1 m per metre of rise. If the mean speed there is 1 m/s, how deep is the water in cm?`,
+      10 * k,
+      `Flow is ${flow / 100} m³/s, so the new area is ${flow / 100} m². At depth h the cross-section consists of a 2h rectangle and two triangles of total area h². Solve (h + 1)² = ${(flow + 100) / 100} and convert to cm, 100 × (${(10 + k) / 10} − 1)`,
+      [flow / 2, Math.sqrt(100 * flow), 10 * k + 100],
+    ];
+  });
+  add("structural civil mechanical naval", (k) => [
+    "Unequal cable slopes",
+    `A ${25 * k} N sign hangs at a joint between two light cables. From the joint, the left cable rises 3 m in 4 m of horizontal travel and the right rises 4 m in 3 m. At rest, what tension in newtons does the steeper cable carry?`,
+    20 * k,
+    `Both slopes form 3–4–5 triangles. The horizontal components cancel, so 4L = 3R. Vertically, (3L + 4R)/5 = ${25 * k}. Substitute L = 3R/4 to obtain R = 4 × ${25 * k} ÷ 5`,
+    [15 * k, 12.5 * k, 25 * k],
+  ]);
+  add("electrical electronics energy", (k) => [
+    "Parallel load limit",
+    `A 12 V source feeds identical ${5 * k} Ω lamps in parallel. The supply and return cables together add 1 Ω in series with the whole group. Each lamp must receive at least 10 V. Treat the lamps as fixed resistors. What is the largest whole number that can run together?`,
+    k,
+    `At the 10 V boundary the cables drop 2 V and carry 2 A in total. Each lamp then draws 10/${5 * k} A. An extra lamp would increase the drop. Divide 2 by the current per lamp, 2 × ${5 * k} ÷ 10`,
+    [k - 1, k + 1, 2 * k],
+  ]);
+  add("electronics systems electrical", (k) => [
+    "Resolving a sampled tone",
+    `A tone lies strictly between ${10 * k} and ${20 * k} Hz. Each sampler reports the distance in Hz from the tone to the nearest integer multiple of its sampling rate. At a rate of ${10 * k} Hz the report is ${3 * k} Hz. At ${13 * k} Hz it is ${4 * k} Hz. What is the true frequency in Hz?`,
+    17 * k,
+    `The first report allows ${13 * k} or ${17 * k} Hz in the stated range. The lower value would coincide with a multiple of the second rate and report zero. The higher gives the required distance. Add ${13 * k} + ${4 * k}`,
+    [13 * k, 14 * k, 16 * k],
+  ]);
+  add("systems electronics robotics manufacturing", (k) => {
+    const sent = 8 * k;
+    const verified = 6 * Math.ceil((sent + 5) / 6);
+    return [
+      "Clocked handoff",
+      `A packet is ready at time ${sent - 1} ms. A link can start sending only at multiples of 8 ms and takes 5 ms per packet. A checker can start at any multiple of 6 ms at or after arrival and runs for 2 ms. Both clocks start at zero. What is the earliest completion time in ms from zero?`,
+      verified + 2,
+      `Round readiness up to the next sending slot at ${sent} ms. The packet arrives at ${sent + 5} ms, so the first available check begins at ${verified} ms. The checker still has to run. Add ${verified} + 2`,
+      [verified, sent + 7, verified + 8],
+    ];
+  });
+  add("robotics mechanical manufacturing aerospace", (k) => [
+    "Tool frame offset",
+    `A robot moves its wrist ${4 * k} mm east and ${3 * k} mm north from the origin. A tool points ${k} mm east from the wrist before the wrist rotates 90° anticlockwise, viewed from above with north up. The wrist centre stays fixed during rotation. What is the final distance of the tip from the origin in mm?`,
+    Math.sqrt(32) * k,
+    `Rotate the offset about the wrist, leaving its centre fixed. The offset now points north. The tip lies ${4 * k} mm east and ${4 * k} mm north. Its straight-line distance is √(${4 * k}² + ${4 * k}²)`,
+    [5 * k, Math.sqrt(34) * k, Math.sqrt(20) * k],
+  ]);
+
+  add("chemical environmental materials", (k) => [
+    "Sequential solvent extraction",
+    `A 4 L liquid phase contains ${6 * k} g of dye. It is mixed with 4 L of fresh solvent. The solvent is removed, then a second wash uses 2 L of fresh solvent. After each mixing the dye concentration in the solvent is twice that in the original phase. Phase volumes stay constant. How many grams of dye remain in the original phase after both washes?`,
+    k,
+    `For solvent volume V, the original phase retains 4/(4 + 2V) of the dye entering that wash by mass balance. Retain one third on the first wash and half of that on the second. The result is ${6 * k} × 1/3 × 1/2`,
+    [1.5 * k, 2 * k, 3 * k],
+  ]);
+  add("environmental chemical civil", (k) => [
+    "Filter bypass ceiling",
+    `Water containing 100 mg/L of a dye splits into two streams. A filter removes 80% of the dye from one stream and the other passes untreated. The streams recombine without water loss. A final stage halves the resulting concentration. To finish at or below ${10 + k} mg/L, what maximum percentage of the original flow can bypass the filter?`,
+    2.5 * k,
+    `Immediately before the final stage the limit is ${20 + 2 * k} mg/L. For bypass fraction b, the mixture contains 20(1 − b) + 100b mg/L. The available increase above 20 is ${2 * k} mg/L. Convert the fraction to a percentage, 100 × ${2 * k} ÷ 80`,
+    [2 * k, 1.25 * k, 2.5 * k + 10],
+  ]);
+  add("energy electrical systems environmental", (k) => [
+    "Heat store tariff",
+    `A site needs ${5 * k} kWh of heat each afternoon. Overnight electricity costs 12p per kWh and each electrical kWh gives 3 kWh of heat. The store holds at most ${5 * k} kWh of heat before losing 20% by afternoon. A daytime heat pump delivers 2 kWh of heat per electrical kWh at 30p per electrical kWh. Starting empty, what minimum electricity cost in pence meets demand?`,
+    35 * k,
+    `Stored heat costs 12 ÷ (3 × 0.8) = 5p per delivered kWh, against 30 ÷ 2 = 15p by day. Fill the store so it delivers ${4 * k} kWh, then top up ${k} kWh by day. Total pence = ${4 * k} × 5 + ${k} × 15`,
+    [20 * k, 25 * k, 75 * k],
+  ]);
+  add("nuclear electronics systems", (k) => [
+    "Detector live time",
+    `A detector records ${100 * k} pulses in 1 s, including background. Each recorded pulse makes the detector unavailable for exactly 0.2 ms. These intervals never overlap or cross the measurement boundary. A calibration gives 50 background counts per second of live time. What is the background-subtracted signal rate in counts per second of live time?`,
+    (5000 * k) / (50 - k) - 50,
+    `The unavailable time is ${20 * k} ms, leaving ${1000 - 20 * k} ms of live time. Express the total count per live second before subtracting the background rate. Calculate ${100 * k} × 1,000 ÷ ${1000 - 20 * k} − 50`,
+    [100 * k - 50, (5000 * k) / (50 - k), (5000 * k - 2500) / (50 - k)],
+  ]);
+  add("materials mechanical civil structural", (k) => [
+    "Permanent gauge extension",
+    `A specimen initially 200 mm long with cross-section 50 mm² is pulled to a total extension of ${k / 10} mm under 10 kN. It unloads linearly to zero force with modulus 100 GPa. Use the original dimensions for stress and strain. What permanent extension remains in mm?`,
+    (k - 4) / 10,
+    `The stress just before unloading is 10,000 ÷ 50 = 200 MPa. The strain recovered is 200 ÷ 100,000, so the recovered extension is 200 × 0.002 = 0.4 mm. Subtract it from the total, ${k / 10} − 0.4`,
+    [k / 10, (k + 4) / 10, (k - 2) / 10],
+  ]);
+  add("manufacturing systems mechanical", (k) => {
+    const extra = 1 + (k % 4);
+    const capacity = 4 * k + extra;
+    const minutes = 14 * k + 3 * extra + 1;
+    return [
+      "Tool change boundary",
+      `A cutter takes 3 minutes per part and needs a 2-minute tool change after every four parts before the next part may start. It starts with a fresh tool. With ${minutes} minutes available, how many whole parts can it complete? No change is required after the final part.`,
+      capacity,
+      `A block of four parts followed by a change uses 14 minutes. Use ${k} blocks, leaving ${minutes - 14 * k} minutes. The last group needs no tool change afterwards, so divide the remaining minutes by 3 and round down. The count is ${4 * k} + ${extra}`,
+      [capacity - 1, capacity + 1, Math.floor(minutes / 3)],
+    ];
+  });
+  add("aerospace mechanical energy", (k) => [
+    "Approach speed correction",
+    `An aircraft in steady level flight originally needed ${5 * k} m/s of airspeed. Its weight falls to 81% of the original and its lift coefficient falls to 9/16 of the original. Lift equals weight and scales as coefficient × airspeed². At unchanged density and wing area, what ground speed in m/s maintains level flight in a direct 4 m/s headwind?`,
+    6 * k - 4,
+    `Use airspeed for lift. Its ratio to the original speed is √(0.81 × 16/9) = 1.2. The headwind reduces speed over the ground. Calculate 1.2 × ${5 * k} − 4`,
+    [6 * k, 6 * k + 4, 4.5 * k - 4],
+  ]);
+  add("naval civil environmental", (k) => [
+    "Tidal departure window",
+    `A boat leaves a quay and takes ${k} minutes to reach a second shallow point. At both points the tide rises 2 cm per minute until minute 60, then falls at the same rate. At minute zero the depth is 160 cm at the quay and ${180 - 2 * k} cm at the second point. The boat needs at least 230 cm at each point. How many whole-minute departures from minute 0 to 120 inclusive work? Ignore all other restrictions.`,
+    61 - 2 * k,
+    `The quay has enough depth from minute 35 to 85. The second point has enough from minute ${25 + k} to ${95 - k}. Shift that window back by ${k} minutes, then intersect with the quay window. Count both endpoints, ${95 - 2 * k} − 35 + 1`,
+    [60 - 2 * k, 71 - 2 * k, 62 - 2 * k],
   ]);
 
   return [...direct, ...related];
