@@ -46,13 +46,16 @@ export default function Workshop({
 }) {
   const [id, pick] = useState(start);
   const [drafts, setDrafts] = useState<Book>({});
-  const [storage, setStorage] = useState<"loading" | "tab" | "memory">(
-    "loading",
-  );
+  const [storage, setStorage] = useState<
+    "loading" | "browser" | "tab" | "memory"
+  >("loading");
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
       try {
-        const saved = JSON.parse(sessionStorage.getItem(storageKey) || "{}");
+        const persistent = localStorage.getItem(storageKey);
+        const legacy =
+          persistent === null ? sessionStorage.getItem(storageKey) : null;
+        const saved = JSON.parse(persistent || legacy || "{}");
         const book: Book = {};
         for (const b of briefs) {
           const d = saved?.[b.id];
@@ -65,7 +68,7 @@ export default function Workshop({
             book[b.id] = d;
         }
         setDrafts(book);
-        setStorage("tab");
+        setStorage(legacy ? "tab" : "browser");
       } catch {
         setStorage("memory");
       }
@@ -78,14 +81,19 @@ export default function Workshop({
     const next = { ...drafts, [id]: { ...d, ...changes } };
     setDrafts(next);
     try {
-      sessionStorage.setItem(
-        storageKey,
-        JSON.stringify({
-          ...JSON.parse(sessionStorage.getItem(storageKey) || "{}"),
-          ...next,
-        }),
+      const latest = JSON.parse(
+        localStorage.getItem(storageKey) ||
+          sessionStorage.getItem(storageKey) ||
+          "{}",
       );
-      setStorage("tab");
+      latest[id] = next[id];
+      localStorage.setItem(storageKey, JSON.stringify(latest));
+      setStorage("browser");
+      try {
+        sessionStorage.removeItem(storageKey);
+      } catch {
+        /* Old tab storage may be blocked. */
+      }
     } catch {
       setStorage("memory");
     }
@@ -111,7 +119,11 @@ export default function Workshop({
               .map((t) => (
                 <option key={t.id} value={t.id}>
                   {t.title}
-                  {drafts[t.id]?.original ? " ✓" : ""}
+                  {drafts[t.id]?.original
+                    ? " ✓"
+                    : drafts[t.id]?.text
+                      ? " · Draft"
+                      : ""}
                 </option>
               ))}
           </optgroup>
@@ -220,11 +232,15 @@ export default function Workshop({
           placeholder="Write your own answer here. Leave out confidential details."
         />
         <small>
-          {storage === "tab"
-            ? "Drafts stay in this tab. Copy any work you want to keep before closing it."
-            : storage === "loading"
-              ? "Loading drafts…"
-              : "Tab storage unavailable. Copy your work before leaving."}
+          {storage === "loading"
+            ? "Loading drafts…"
+            : storage === "browser"
+              ? d.text || d.reply
+                ? "Autosaved in this browser. Clear this exercise before leaving a shared device."
+                : "Answers autosave in this browser, even after you close the tab. Avoid confidential details."
+              : storage === "tab"
+                ? "Draft restored from this tab. Your next edit will save it in this browser."
+                : "Autosave unavailable. Copy your work before leaving."}
         </small>
         {d.text.trim() && (
           <button

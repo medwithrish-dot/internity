@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import s from "../stages.module.css";
 const days = [
   [
@@ -45,10 +45,38 @@ const days = [
     "Could the interviewer identify your contribution, the effect of the feedback and a concrete reason you want to return?",
   ],
 ];
-export default function Scheme() {
+export default function Scheme({ storageKey }: { storageKey: string }) {
   const [i, go] = useState(0),
     [notes, set] = useState<Record<number, string>>({}),
     [done, mark] = useState<number[]>([]);
+  const [storage, status] = useState<"loading" | "saved" | "memory">("loading");
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      try {
+        const restored: Record<number, string> = {};
+        days.forEach((_, n) => {
+          const value = localStorage.getItem(storageKey + "." + n);
+          if (value) restored[n] = value;
+        });
+        set(restored);
+        status("saved");
+      } catch {
+        status("memory");
+      }
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [storageKey]);
+  function change(value: string) {
+    set({ ...notes, [i]: value });
+    try {
+      const key = storageKey + "." + i;
+      if (value) localStorage.setItem(key, value);
+      else localStorage.removeItem(key);
+      status("saved");
+    } catch {
+      status("memory");
+    }
+  }
   const [title, context, task, example, tip] = days[i];
   const next = days.findIndex((_, j) => !done.includes(j));
   return (
@@ -81,10 +109,29 @@ export default function Scheme() {
             marginTop: 10,
           }}
           rows={6}
-          onChange={(e) => set({ ...notes, [i]: e.target.value })}
+          disabled={storage === "loading"}
+          onChange={(e) => change(e.target.value)}
         />
       </label>
-      <small>Drafts stay on this page until you leave or refresh.</small>
+      <small>
+        {storage === "memory"
+          ? "Autosave unavailable. Copy your work before leaving."
+          : storage === "loading"
+            ? "Checking for a draft…"
+            : notes[i]
+              ? "Autosaved in this browser. Clear your answer on shared devices."
+              : "Answers autosave in this browser. Avoid confidential details."}
+      </small>
+      {notes[i] && (
+        <button
+          className="link"
+          onClick={() => {
+            if (window.confirm("Clear this saved answer?")) change("");
+          }}
+        >
+          Clear this answer
+        </button>
+      )}
       {done.includes(i) ? (
         <>
           <h3>One approach</h3>

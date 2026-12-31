@@ -69,8 +69,10 @@ export default async function Page() {
           remove entries on the relevant pages.
         </p>
         <p>
-          Interview recordings and drafts stay in your tab. If you switch on
-          live transcription, your browser may send speech to its recognition
+          Law workshop and vacation scheme answers autosave in this browser.
+          Clear each exercise on shared devices. Interview recordings and
+          interview drafts stay in your tab. If you switch on live
+          transcription, your browser may send speech to its recognition
           provider. You can leave it off and type instead. Only an explicit
           coaching request sends the typed answer, question, role and optional
           job context to OpenAI. Avoid personal or confidential details. AI

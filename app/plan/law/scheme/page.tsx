@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { findCareer, cleanCompany, planQuery } from "@/lib/careerPaths";
+import { viewer } from "@/lib/store";
 import Scheme from "./Scheme";
 import s from "../stages.module.css";
 export default async function Page({
@@ -12,6 +13,7 @@ export default async function Page({
     career = chosen.role === "law" ? chosen : findCareer("law"),
     company = cleanCompany(p.company),
     query = planQuery(career.id, company);
+  const { user } = await viewer();
   return (
     <main className={s.wrap}>
       <Link href={"/plan" + query} className="link">
@@ -37,7 +39,10 @@ export default async function Page({
           </p>
         </details>
       </section>
-      <Scheme />
+      <Scheme
+        key={query}
+        storageKey={"internity.placement.v1." + (user?.id ?? "guest") + query}
+      />
       <div className={s.links}>
         <Link href={"/plan/law" + query + "&task=seat-file"}>
           Try a {career.name.toLowerCase()} assignment

@@ -2,9 +2,7 @@ import Link from "next/link";
 import {
   ArrowUpRight,
   ArrowRight,
-  BookOpen,
   Gamepad2,
-  LockKeyhole,
   CalendarDays,
   FileText,
   MessagesSquare,
@@ -21,13 +19,9 @@ import { games } from "@/lib/games";
 import { availableCount as practiceCount } from "@/lib/drillCount";
 
 const tools = [
-  ["Try a free mock", "/mocks", Timer],
   ["Question bank", "/practice/library", Library],
-  ["Video interviews", "/interviews/video", MessagesSquare],
   ["Cognitive games", "/games", Gamepad2],
   ["CV workshop", "/learn/cv", FileText],
-  ["Compare roles", "/learn/roles", BookOpen],
-  ["Technology · Work in progress", "/technology", LockKeyhole],
   ["Crash courses", "/learn/courses", GraduationCap],
 ] as const;
 
@@ -60,9 +54,8 @@ export default async function Home({
             </h1>
             <p>
               Choose from{" "}
-              {careers.filter((c) => c.group !== "Technology").length} career
-              paths. Get personalised feedback on online assessments,
-              behavioural questions and video interviews.
+              {careers.filter((c) => c.group !== "Technology").length} careers.
+              Get a personal plan and feedback on your tests and interviews.
             </p>
             <CareerPicker
               key={career + ":" + company}
@@ -121,12 +114,7 @@ export default async function Home({
             <Link href="/learn/sectors/engineering">
               engineering placements
             </Link>
-            . Eligibility and deadlines vary by employer. Check the graduation
-            dates in each listing.{" "}
-            <a href="https://careers.db.com/students-graduates/your-application/">
-              See Deutsche Bank’s criteria as an example
-            </a>
-            .
+            . Check eligibility and dates with each employer.
           </p>
         </section>
         <section className={s.reason} aria-labelledby="why-internity">
@@ -134,29 +122,22 @@ export default async function Home({
             <span className="eyebrow">Why Internity?</span>
             <h2 id="why-internity">Know what to work on next</h2>
             <p>
-              Pick your role and target employer. Start with the free{" "}
-              <Link href="/learn/cv">CV workshop</Link>, then try a mock. Your
-              feedback report turns the answers you gave into a plan for your
-              next attempt. For selected employers, it also shows how to apply
-              their published guidance.
+              Your report highlights missed skills and draws on published
+              employer guidance where available.
             </p>
             <ul className={s.benefits}>
               <li>
                 <Timer size={21} aria-hidden />
                 <p>
-                  <strong>See where you lost marks.</strong> Get a breakdown of
-                  your online assessment, including the workplace decisions you
-                  made. Compare your choices with worked answers and practise
-                  the skills you missed.
+                  <strong>See where you lost marks.</strong> Review worked
+                  answers and feedback on workplace decisions.
                 </p>
               </li>
               <li>
                 <MessagesSquare size={21} aria-hidden />
                 <p>
-                  <strong>Make your interview answers stronger.</strong> Get
-                  feedback on your behavioural and technical transcripts. Spot a
-                  missing result or an assumption you left unexplained, then see
-                  how your score changes on a second attempt.
+                  <strong>Improve your interview answers.</strong> Find missing
+                  evidence in your transcript and compare two takes.
                 </p>
               </li>
               <li>
@@ -185,8 +166,7 @@ export default async function Home({
               track.
             </p>
             <p>
-              Work through five-question video interviews and assessment centre
-              cases. Use your scores to track improvement as you practise.
+              Rehearse five-question interviews and assessment centre cases.
             </p>
             <Link href="/pricing#premium" className="link">
               Compare Free and Premium <ArrowRight size={16} aria-hidden />
