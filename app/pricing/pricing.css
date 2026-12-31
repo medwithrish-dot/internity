@@ -227,3 +227,41 @@
     font-size: 11px;
   }
 }
+
+.billingChoices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 16px;
+}
+.billingChoices button {
+  cursor: pointer;
+  text-align: left;
+  font: inherit;
+  font-size: 14px;
+  color: #dae5ff;
+  background: #ffffff08;
+  border: 1px solid #ffffff60;
+  padding: 12px;
+  border-radius: 14px;
+}
+.billingChoices strong {
+  display: block;
+  font-size: clamp(21px, 6vw, 27px);
+  letter-spacing: -0.04em;
+}
+.billingChoices button[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 1px #92f4da;
+  border-color: #92f4da;
+  background: #92f4da18;
+  color: #92f4da;
+}
+.billingChoices button:focus-visible {
+  outline: 3px solid white;
+  outline-offset: 2px;
+}
+.premiumOffer p.billingSaving {
+  margin: 10px 0 16px;
+  color: #abf5e4;
+  font-size: 13px;
+}

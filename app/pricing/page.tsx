@@ -13,7 +13,8 @@ import {
 import { sessionLimitsEnabled } from "@/lib/sessionPolicy";
 import { viewer, local, storageReady } from "@/lib/store";
 import { games, freeGames } from "@/lib/games";
-import { monthlyPrice } from "@/lib/plans";
+import BillingChoice from "./BillingChoice";
+import { monthlyPrice, annualPrice } from "@/lib/plans";
 import { availableCount as practiceCount } from "@/lib/drillCount";
 import { bank } from "@/lib/bank";
 import UpgradeButton from "@/components/UpgradeButton";
@@ -32,7 +33,12 @@ function List({ items }: { items: string[] }) {
     </ul>
   );
 }
-export default async function Page() {
+export default async function Page({
+  searchParams,
+}: {
+  searchParams: Promise<{ billing?: string }>;
+}) {
+  const selected = (await searchParams).billing;
   const v = await viewer(),
     limit = Number(process.env.INTERNITY_AI_MONTHLY_LIMIT);
   const ai =
@@ -45,10 +51,11 @@ export default async function Page() {
     !local &&
     storageReady &&
     process.env.INTERNITY_CHECKOUT === "enabled" &&
-    process.env.STRIPE_PRICE_ID &&
     process.env.STRIPE_SECRET_KEY &&
     process.env.STRIPE_WEBHOOK_SECRET &&
     process.env.NEXT_PUBLIC_SITE_URL;
+  const monthly = Boolean(open && process.env.STRIPE_PRICE_ID),
+    annual = Boolean(open && process.env.STRIPE_ANNUAL_PRICE_ID);
   return (
     <main className="pricePage">
       <section className="priceIntro">
@@ -64,7 +71,7 @@ export default async function Page() {
           five-step plan for your chosen career.
         </p>
         <a className="mobileOffer link" href="#premium">
-          See Premium · {monthlyPrice}/month <ArrowRight size={14} />
+          See Premium plans <ArrowRight size={14} />
         </a>
       </section>
       <div className="cards offers">
@@ -114,7 +121,7 @@ export default async function Page() {
               Premium
             </h2>
             <span className="planTag">
-              {v.premium ? "Current plan" : "For assessment week"}
+              {v.premium ? "Current plan" : "Monthly or yearly"}
             </span>
           </div>
           <p>
@@ -123,33 +130,32 @@ export default async function Page() {
               Explore technical sets →
             </Link>
           </p>
-          <div className="amount">
-            <strong>{monthlyPrice}</strong> / month
-          </div>
           {v.complimentary ? (
-            <Link className="btn" href="/assessments">
-              Start a mock
-            </Link>
+            <>
+              <Link className="btn" href="/assessments">
+                Start a mock
+              </Link>
+              <small>Complimentary access · No renewal</small>
+            </>
           ) : v.premium ? (
-            <UpgradeButton portal />
-          ) : !open ? (
-            <Link className="btn" href="/assessments">
-              Try a free mini mock <ArrowRight size={16} />
-            </Link>
-          ) : v.user ? (
-            <UpgradeButton label="Get Premium" />
+            <>
+              <UpgradeButton portal />
+              <small>
+                Check your billing period and next payment in your account.
+              </small>
+            </>
           ) : (
-            <Link className="btn" href="/login?next=/pricing">
-              Log in to upgrade <ArrowRight size={16} />
-            </Link>
+            <BillingChoice
+              initial={
+                selected === "year" || (!selected && annual && !monthly)
+                  ? "year"
+                  : "month"
+              }
+              monthly={monthly}
+              annual={annual}
+              signedIn={Boolean(v.user)}
+            />
           )}
-          <small>
-            {v.complimentary
-              ? "Complimentary access · No renewal"
-              : !open && !v.premium
-                ? "Preview price · Paid signups are closed"
-                : "Monthly subscription · Renews until cancelled"}
-          </small>
           <List
             items={[
               "Everything in Free, plus",
@@ -191,7 +197,7 @@ export default async function Page() {
         )}
       </section>
       <section className="priceGuide">
-        <h2>Make the most of one month</h2>
+        <h2>Make the most of Premium</h2>
         <div className="studySteps">
           {(
             [
@@ -246,10 +252,12 @@ export default async function Page() {
             "Premium has no daily time or mock limit. Each test can include up to 40 different questions depending on your filters. Free and guest plans reserve your question allowance when you start. Resume unfinished sessions from your dashboard.",
           ],
           [
-            "What happens after a month?",
-            "A paid subscription renews monthly at " +
+            "How does Premium renew?",
+            "Both options include the same features. Monthly renews at " +
               monthlyPrice +
-              " until cancelled. Use Manage subscription in your account to open the billing portal. Check your renewal date and cancellation details there.",
+              " every month. Yearly renews at " +
+              annualPrice +
+              " every year, paid in full. Both renew automatically until cancelled. Use Manage subscription in your account to check your renewal date or cancel.",
           ],
           [
             "Does interview practice cost extra?",

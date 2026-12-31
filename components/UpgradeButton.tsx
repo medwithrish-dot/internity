@@ -3,9 +3,11 @@ import { post } from "@/lib/post";
 import { useState } from "react";
 export default function UpgradeButton({
   portal = false,
+  period = "month",
   label = "Continue to Stripe",
 }: {
   portal?: boolean;
+  period?: import("@/lib/plans").BillingPeriod;
   label?: string;
 }) {
   const [error, err] = useState(""),
@@ -19,7 +21,7 @@ export default function UpgradeButton({
           wait(true);
           try {
             const s = await post(
-              {},
+              portal ? {} : { period },
               "/api/stripe/" + (portal ? "portal" : "checkout"),
             );
             location.assign(s.url);

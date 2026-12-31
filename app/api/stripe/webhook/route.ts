@@ -1,11 +1,12 @@
-import { stripe } from "@/lib/billing";
+import { stripe, priceIds } from "@/lib/billing";
 import { admin } from "@/lib/supabase/admin";
 import { failure } from "@/lib/store";
 export async function POST(req: Request) {
   const sig = req.headers.get("stripe-signature"),
     secret = process.env.STRIPE_WEBHOOK_SECRET,
-    price = process.env.STRIPE_PRICE_ID;
-  if (!sig || !secret || !price) return new Response(null, { status: 400 });
+    prices = Object.values(priceIds()).filter(Boolean);
+  if (!sig || !secret || !prices.length)
+    return new Response(null, { status: 400 });
   try {
     const client = stripe();
     let event;
@@ -30,15 +31,20 @@ export async function POST(req: Request) {
       ) {
         const customer = item.customer;
         // Read the current state so delayed and duplicate events converge.
-        const subs = await client.subscriptions.list({
+        let active;
+        for await (const sub of client.subscriptions.list({
           customer,
-          price,
           status: "all",
           limit: 100,
-        });
-        const active = subs.data.find((s) =>
-          ["active", "trialing"].includes(s.status),
-        );
+        })) {
+          if (
+            ["active", "trialing"].includes(sub.status) &&
+            sub.items.data.some((item) => prices.includes(item.price.id))
+          ) {
+            active = sub;
+            break;
+          }
+        }
         const { error } = await admin()
           .from("profiles")
           .update({

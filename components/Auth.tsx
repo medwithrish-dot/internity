@@ -91,12 +91,15 @@ export default function Auth({
       location.assign(
         mode === 0
           ? "/onboarding"
-          : next &&
-              /^\/(practice|dashboard|interviews|games|assessments|account|pricing|coding|onboarding|applications)(\/[-a-z0-9]+)*$/.test(
-                next,
-              )
+          : next === "/pricing?billing=year#premium" ||
+              next === "/pricing?billing=month#premium"
             ? next
-            : "/dashboard",
+            : next &&
+                /^\/(practice|dashboard|interviews|games|assessments|account|pricing|coding|onboarding|applications)(\/[-a-z0-9]+)*$/.test(
+                  next,
+                )
+              ? next
+              : "/dashboard",
       );
     } catch (e) {
       set((e as Error).message);

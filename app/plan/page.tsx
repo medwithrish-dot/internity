@@ -85,7 +85,7 @@ export default async function Plan({
   const checkout = Boolean(
     storageReady &&
     process.env.INTERNITY_CHECKOUT === "enabled" &&
-    process.env.STRIPE_PRICE_ID &&
+    (process.env.STRIPE_PRICE_ID || process.env.STRIPE_ANNUAL_PRICE_ID) &&
     process.env.STRIPE_SECRET_KEY &&
     process.env.STRIPE_WEBHOOK_SECRET &&
     process.env.NEXT_PUBLIC_SITE_URL,
