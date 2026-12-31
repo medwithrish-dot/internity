@@ -19,6 +19,7 @@ export type Calculation = [
   value: number,
   working: string,
   commonErrors?: number[],
+  exhibit?: string[][],
 ];
 
 export type Random = (min: number, max: number) => number;
@@ -65,8 +66,8 @@ export const fmt = (value: number) => Number(value.toFixed(4)).toString();
 
 export function calc(
   r: Random,
-  [skill, prompt, value, working, errors = []]: Calculation,
-  table?: string[][],
+  [skill, prompt, value, working, errors = [], exhibit]: Calculation,
+  table: string[][] | undefined = exhibit,
 ): MockQuestion {
   const answer = fmt(value);
   const increment =

@@ -65,7 +65,7 @@ function drawCases(
     );
   }
   if (career.role === "law")
-    return rotateCases(lawFinals(career.id, r), r, history);
+    return rotateCases(lawFinals(career.id, r), r, history, 5);
   const financial = financeFinals(career.id, r);
   if (financial.length)
     return rotateCases(
@@ -76,14 +76,19 @@ function drawCases(
   return stretch(career, r).map((c) => technicalCase(r, c));
 }
 
-// Each bank starts with four questions specific to the path. Lead with
+// Each bank starts with questions specific to the path. Lead with
 // one of those while fresh, then sample transferable methods from the rest.
 function rotateCases(
   pool: MockQuestion[],
   r: Random,
   history: readonly string[],
+  directCount = 4,
 ) {
   const { order } = rotation(history);
-  const direct = order(shuffle(pool.slice(0, 4), r));
-  return order([direct[0], ...shuffle(pool.slice(4), r), ...direct.slice(1)]);
+  const direct = order(shuffle(pool.slice(0, directCount), r));
+  return order([
+    direct[0],
+    ...shuffle(pool.slice(directCount), r),
+    ...direct.slice(1),
+  ]);
 }

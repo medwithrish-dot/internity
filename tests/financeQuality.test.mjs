@@ -61,3 +61,35 @@ test("Financing, execution and allocation cases hold across all scenario inputs"
   }
   assert.equal(seen.size, 72);
 });
+
+test("Financial exhibits stay narrow and match their seeded cases", () => {
+  for (let x = 4; x <= 9; x++) {
+    const qs = ["banking", "markets"]
+      .flatMap((id) => financeFinals(id, () => x))
+      .filter((row) => row[5])
+      .map((row) => calc(randomFor(row[0], x), row));
+    const exhibits = new Map(qs.map((q) => [q.skill, q.table]));
+    for (const table of exhibits.values()) {
+      assert.ok(table[0].length <= 3);
+      for (const row of table) {
+        assert.equal(row.length, table[0].length);
+        assert.ok(row.every((t) => t.length > 0 && t.length <= 20));
+      }
+    }
+    assert.deepEqual(exhibits.get("Allocation versus selection")[3], [
+      "Benchmark return",
+      String(x + 3) + "%",
+      "3%",
+    ]);
+    assert.deepEqual(exhibits.get("Crossing two spreads")[2], [
+      "£1",
+      "$1.24",
+      "$1.25",
+    ]);
+    assert.deepEqual(exhibits.get("Competing debt limits")[1], [
+      "Debt",
+      "£50m",
+    ]);
+    assert.equal(exhibits.get("Share exchange collar")[3][1], "1.25 shares");
+  }
+});

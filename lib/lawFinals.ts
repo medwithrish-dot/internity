@@ -1,9 +1,10 @@
+import * as exhibits from "./lawExhibits.ts";
 import { shuffle, type MockQuestion, type Random } from "./mockItemsCore.ts";
 
 // These are fictional clauses, procedural orders and client instructions.
 // Each case supplies its own decision rule. No knowledge of a jurisdiction is assumed.
 type Four<T> = [T, T, T, T];
-type Brief = [
+export type Brief = [
   skill: string,
   prompt: string,
   answers: Four<string>,
@@ -11,12 +12,13 @@ type Brief = [
   reasoning: string,
   exhibit?: string[][],
 ];
-type Case = (r: Random) => Brief;
+export type Case = (r: Random) => Brief;
 
 const money = (values: Four<number>) =>
   values.map((v) => `£${v}k`) as Four<string>;
 
 const commercial: Case[] = [
+  exhibits.serviceCredits,
   (r) => {
     const x = r(14, 22),
       y = r(8, 12);
@@ -60,17 +62,25 @@ const commercial: Case[] = [
     ];
   },
   (r) => {
-    const n = r(11, 18);
+    const n = r(11, 18),
+      overlap = r(1, 4),
+      duration = r(10, 16);
     return [
       "Idle-time exclusions",
-      `A port charges £1k per hour after ${n} chargeable hours. Loading lasts ${n + 11} hours. A storm stops work for six hours and a crane fault for four. They overlap for two hours. Storm time is free unless the crane was also down. Crane faults always count. What is the charge?`,
-      money([7, 5, 3, 1]),
+      `A port charges £1k per hour after ${n} chargeable hours. Loading lasts ${n + duration} hours including stoppages. A storm stops work for six hours and a crane fault for four. The stops overlap for ${overlap} h. Storm time is free unless the crane was also down. Crane faults always count. What is the charge?`,
+      money([
+        duration - 6 + overlap,
+        duration - 6,
+        duration - 10,
+        duration,
+      ]),
       0,
-      `Only the four storm-only hours are free. The two overlapping hours count once. That leaves ${n + 7} chargeable hours, seven above the allowance.`,
+      `Only the ${6 - overlap} hours of storm without a crane fault are free. Subtract those hours from ${n + duration}, then remove the ${n}-hour allowance. The remaining ${duration - 6 + overlap} hours cost £${duration - 6 + overlap}k.`,
     ];
   },
 ];
 const employment: Case[] = [
+  exhibits.rota,
   (r) => {
     const prior = r(0, 1);
     return [
@@ -127,6 +137,7 @@ const employment: Case[] = [
 ];
 
 const property: Case[] = [
+  exhibits.rent,
   (r) => {
     const notice = r(0, 1);
     return [
@@ -182,6 +193,7 @@ const property: Case[] = [
 ];
 
 const privacy: Case[] = [
+  exhibits.deletion,
   (r) => {
     const end = r(32, 45),
       cleared = r(0, 1);
@@ -238,6 +250,7 @@ const privacy: Case[] = [
 ];
 
 const restructuring: Case[] = [
+  exhibits.creditor,
   (r) => {
     const x = r(16, 24);
     return [
@@ -289,6 +302,7 @@ const restructuring: Case[] = [
 ];
 
 const arbitration: Case[] = [
+  exhibits.arbitrator,
   (r) => {
     const offset = r(3, 7);
     return [
@@ -320,13 +334,30 @@ const arbitration: Case[] = [
     ];
   },
   (r) => {
-    const window = r(4, 8);
+    const window = r(4, 8),
+      service = r(2, 12),
+      due = service + window,
+      closure = r(1, 2),
+      rolled = due + closure,
+      reply = rolled + 3;
     return [
       "Document production order",
-      `An order gives ${window} days after service to object, then three days after the objection deadline to reply. If a deadline lands on a closed day, move it to the next open day before counting the next period. An objection is filed immediately on service, day ${10 - window}. Days 10, 11 and 15 are closed. When is the reply due?`,
-      ["Day 12", "Day 13", "Day 15", "Day 16"],
+      `An order gives ${window} calendar days after service to object, then three calendar days after the objection deadline to reply. Move each deadline that falls on a closed day to the next open day before starting the next period. The objection was filed on the day of service. When is the reply due?`,
+      [rolled, due + 3, reply, reply + 1].map(
+        (d) => "Day " + d,
+      ) as Four<string>,
       3,
-      "The original objection date is day 10. The closure moves it to day 12. Three days from that deadline lands on closed day 15, so the reply is due on day 16. Early filing does not start the clock.",
+      `Count from day ${service + 1}. The objection deadline falls on day ${due} and moves to day ${rolled}. Adding three days takes you to day ${reply}, also closed. File the reply by day ${reply + 1}. Early filing does not start the clock.`,
+      [
+        ["Event", "Project day"],
+        ["Service", String(service)],
+        [
+          "Closed days",
+          [...Array.from({ length: closure }, (_, i) => due + i), reply].join(
+            ", ",
+          ),
+        ],
+      ],
     ];
   },
   (r) => {
@@ -347,6 +378,7 @@ const arbitration: Case[] = [
 ];
 
 const disputes: Case[] = [
+  exhibits.evidence,
   (r) => {
     const linked = r(0, 1);
     return [
@@ -406,6 +438,7 @@ const disputes: Case[] = [
 ];
 
 const corporate: Case[] = [
+  exhibits.corporateVote,
   (r) => {
     const shift = r(0, 2),
       yes = 56 + shift;
@@ -460,6 +493,7 @@ const corporate: Case[] = [
 ];
 
 const publicLaw: Case[] = [
+  exhibits.tender,
   (r) => {
     const evidence = r(0, 1);
     return [
@@ -520,6 +554,7 @@ const publicLaw: Case[] = [
 ];
 
 const banking: Case[] = [
+  exhibits.collateral,
   (r) => {
     const debt = r(65, 75),
       earnings = r(25, 32);
@@ -575,6 +610,7 @@ const banking: Case[] = [
 ];
 
 const privateEquity: Case[] = [
+  exhibits.equityBridge,
   (r) => {
     const price = r(90, 110),
       loan = r(36, 44),
@@ -627,6 +663,7 @@ const privateEquity: Case[] = [
 ];
 
 const competition: Case[] = [
+  exhibits.cleanRoom,
   (r) => {
     const local = r(12, 18),
       unknown = r(5, 9);
@@ -690,6 +727,7 @@ const competition: Case[] = [
 ];
 
 const intellectualProperty: Case[] = [
+  exhibits.imageRights,
   (r) => {
     const channel = r(0, 1);
     return [
@@ -748,7 +786,7 @@ const intellectualProperty: Case[] = [
   },
 ];
 
-// Keep the four specialist tasks first so callers can prioritise them.
+// Keep the five specialist tasks first so callers can prioritise them.
 // The other three groups cover adjacent work in the same kinds of matters.
 const tracks: Record<string, Four<Case[]>> = {
   law: [commercial, corporate, intellectualProperty, disputes],

@@ -829,14 +829,21 @@ const financing: Desk = (x) => {
   return [
     [
       "Competing debt limits",
-      `A buyer has £50m of debt and £5m of cash. Net debt may not exceed three times operating earnings of £${20 + x}m. A separate test requires £20m of annual cash flow to cover annual interest at least 2.5 times. All borrowing costs 10%. If new borrowing is spent immediately, how much extra debt can the buyer take on in £m?`,
+      `A buyer earns £${20 + x}m in annual operating profit. Net debt cannot exceed three times this profit, and cash flow must cover interest at least 2.5 times. How much extra debt can it take on in £m if it spends the proceeds immediately?`,
       Math.min(capacity, 30),
       `Net debt starts at £45m, giving £${capacity}m of leverage headroom. Interest cannot exceed £8m, of which £5m is already committed. The remaining £3m supports £30m of new debt. Use the lower limit. min(${capacity}, 30)`,
       [Math.max(capacity, 30), capacity - 5, 80, 3 * (20 + x), 35],
+      [
+        ["Buyer", "Before the loan"],
+        ["Debt", "£50m"],
+        ["Cash", "£5m"],
+        ["Annual cash flow", "£20m"],
+        ["Rate on all debt", "10% a year"],
+      ],
     ],
     [
       "Share exchange collar",
-      `For each of ${x + 5}m target shares a bidder offers £2 cash plus £18 in its own shares. The share component is fixed at £18 only if that requires between 1.25 and 1.50 bidder shares. Outside that range use the nearest limit. With bidder shares at £${price}, what is the entire offer worth in £m? Allow fractional shares.`,
+      `A bidder pays cash and shares for each of ${x + 5}m target shares. Its own shares trade at £${price}. Convert the share component at that price and apply the exchange limits, allowing fractional shares. What is the whole offer worth in £m?`,
       (x + 5) * (2 + price * ratio),
       `Compare 18 ÷ ${price} with both limits before adding cash. ${ratio === 1.5 ? "Use 1.50 shares." : ratio === 1.25 ? "Use 1.25 shares." : "The share component stays at £18."} Multiply by the number of target shares. ${x + 5} × (2 + ${Number((ratio * price).toFixed(2))})`,
       [
@@ -845,6 +852,13 @@ const financing: Desk = (x) => {
         (x + 5) * (2 + 1.25 * price),
         (x + 5) * (2 + 1.5 * price),
         (x + 5) * price * ratio,
+      ],
+      [
+        ["Per target share", "Offer terms"],
+        ["Cash", "£2"],
+        ["Shares before limits", "£18 in value"],
+        ["Minimum", "1.25 shares"],
+        ["Maximum", "1.50 shares"],
       ],
     ],
     [
@@ -872,13 +886,18 @@ const execution: Desk = (x) => {
   return [
     [
       "Crossing two spreads",
-      `Buy 10,000 euros in London at the dealer’s ask of £${ask.toFixed(3)} per euro and sell them for dollars at $1.10 per euro. The final dealer buys pounds at $1.24 and sells them at $1.25. With £20 total fees, what is the round-trip profit in pounds?`,
+      `Buy 10,000 euros at £${ask.toFixed(3)} per euro. Sell all the euros for dollars and convert the dollars back to pounds. The dealer quotes both sides for the last two trades. With £20 total fees, what is the round-trip profit in pounds?`,
       8800 - (860 + x) * 10 - 20,
-      `Selling the euros gives $11,000. You buy pounds, so pay the final dealer’s $1.25 ask and receive £8,800. Subtract the initial cost and the fee. 8800 − ${(860 + x) * 10} − 20`,
+      `The dealer buys euros at $1.10, giving you $11,000. You buy pounds, so pay the final dealer’s $1.25 ask and receive £8,800. Subtract the initial cost and the fee. 8800 − ${(860 + x) * 10} − 20`,
       [
         8800 - (860 + x) * 10,
         11000 / 1.24 - (860 + x) * 10 - 20,
         8800 - (860 + x) * 10 + 20,
+      ],
+      [
+        ["Currency", "Dealer buys", "Dealer sells"],
+        ["€1", "$1.10", "$1.11"],
+        ["£1", "$1.24", "$1.25"],
       ],
     ],
     [
@@ -930,10 +949,17 @@ const allocation: Desk = (x) => {
     ],
     [
       "Allocation versus selection",
-      `A benchmark holds 60% in industrials and 40% in utilities. The fund holds 40% and 60% respectively. Benchmark sector returns are ${x + 3}% and 3%. The fund’s sector returns are ${x + 5}% and 2%. Using benchmark returns for both portfolios, how many basis points does the fund’s sector allocation add to or subtract from the benchmark return? Use a negative sign for a shortfall.`,
+      `The fund earned ${x + 5}% on industrials. To isolate allocation, apply benchmark sector returns to both portfolios. How many basis points does the fund’s choice of weights add to or subtract from the benchmark return? Use a negative sign for a shortfall.`,
       -20 * x,
       `The fund shifted 20 percentage points from the higher-return sector to the lower-return one. Ignore the fund’s own stock choices. 100 × (−0.2 × ${x + 3} + 0.2 × 3)`,
       [20 * x, 20 - 20 * x, -20 * (x + 3)],
+      [
+        ["Measure", "Industrials", "Utilities"],
+        ["Benchmark weight", "60%", "40%"],
+        ["Fund weight", "40%", "60%"],
+        ["Benchmark return", String(x + 3) + "%", "3%"],
+        ["Fund return", String(x + 5) + "%", "2%"],
+      ],
     ],
     [
       "Fund distribution priority",

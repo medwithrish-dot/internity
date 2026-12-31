@@ -71,7 +71,7 @@ test("Case retries retain the client but refresh calculations and preserve answe
       answers.add(paper[11].skill);
     }
     assert.equal(changes.size, 2);
-    assert.equal(answers.size, 16);
+    assert.equal(answers.size, 20);
   }
 });
 
@@ -101,7 +101,7 @@ test("Law retakes rotate separate files and closing methods for each specialism"
     const methods = new Set(lawFinals(id, (a) => a).map((q) => q.skill));
     const history = [],
       seen = new Set();
-    for (let i = 0; i < 16; i++) {
+    for (let i = 0; i < methods.size; i++) {
       const paper = launchAssessment("law", 101, id, history, 42);
       const final = paper.at(-1);
       assert.ok(methods.has(final.skill), id);
@@ -112,4 +112,109 @@ test("Law retakes rotate separate files and closing methods for each specialism"
       history.push(...paper.map(questionKey));
     }
   }
+});
+
+import { randomFor } from "../lib/mockItemsCore.ts";
+test("Law file exhibits yield one supported answer across all 13 specialisms", () => {
+  const num = (text) => Number(text.match(/\d+/)?.[0]);
+  const exhibitSkills = new Set();
+  for (const { id } of disciplines.filter((d) => d.sector === "law")) {
+    for (let seed = 0; seed < 120; seed++) {
+      const paper = lawFinals(id, randomFor(id, seed));
+      assert.equal(paper.length, 20);
+      for (const q of paper) assert.equal(new Set(q.choices).size, 4, q.skill);
+      const { skill, prompt, table, choices, answer } = paper[0];
+      exhibitSkills.add(skill);
+      const rows = table.slice(1),
+        values = rows.map((row) => num(row[1])),
+        [a, b, c] = prompt.match(/\d+/g)?.map(Number) ?? [];
+      const choose = (fn) => {
+        const ok = rows.filter(fn);
+        assert.equal(ok.length, 1, skill);
+        return ok[0][0];
+      };
+      const [x, y, z, w] = values;
+      let expected;
+      switch (skill) {
+        case "Source tracing":
+          expected = choose(
+            ([, first, second]) =>
+              first.includes("Gate scan") && second.includes("Driver"),
+          );
+          break;
+        case "Information controls":
+          expected = choose(
+            ([, age, count, share]) =>
+              +age >= a && +count >= b && num(share) <= c,
+          );
+          break;
+        case "Retention exceptions":
+          expected = choose(
+            ([, , days, hold]) => +days > a && hold !== "Active",
+          );
+          break;
+        case "Panel appointment":
+          expected = choose(
+            ([, day, role, clear]) =>
+              +day <= a &&
+              role !== "Sitting adviser" &&
+              (role === "None" || clear === "Both sides"),
+          );
+          break;
+        case "Overnight rest":
+          expected = choose(
+            ([, days, start]) => +days < b && 24 - c + num(start) >= a,
+          );
+          break;
+        case "Tender clarification":
+          expected = choose(
+            ([, score, quote]) =>
+              +score >= a &&
+              !quote.includes("unknown") &&
+              quote
+                .match(/\d+/g)
+                .reduce((total, value) => total + Number(value), 0) <= b,
+          );
+          break;
+        case "Overlapping licences":
+          expected = choose(
+            ([, photo, caption, rights]) =>
+              +photo >= a && +caption >= a && !rights.includes("Editorial"),
+          );
+          break;
+        case "Equity cheque":
+          expected = "£" + (a - x + y - z - (15 - w)) + "m";
+          break;
+        case "Excluded voting rights":
+          expected = String((y + z + w) * 0.75 - y);
+          break;
+        case "Outage credits":
+          expected =
+            "£" +
+            rows.reduce(
+              (sum, [, all, planned]) =>
+                sum + Math.min(c, Math.max(0, all - planned - b)),
+              0,
+            ) +
+            "k";
+          break;
+        case "Borrowing base exclusions":
+          expected =
+            "£" +
+            ((x * a + z * b) / 100 - num(prompt.split("subtracting ")[1])) +
+            "k";
+          break;
+        case "Rent review sequence":
+          expected = "£" + (Math.min(z, Math.max(y, x)) - w) + "k";
+          break;
+        case "Equal ranking claims":
+          expected = "£" + ((x - y) * z) / (z + w) + "k";
+          break;
+        default:
+          assert.fail(skill);
+      }
+      assert.equal(choices[answer], expected, skill);
+    }
+  }
+  assert.equal(exhibitSkills.size, 13);
 });

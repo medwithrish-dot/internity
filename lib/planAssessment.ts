@@ -104,10 +104,10 @@ export function careerCases(id: string, r: Random): Calculation[] {
         ],
         [
           "Share subscription",
-          `A founder holds ${x * 8} of ${x * 20} shares. A new investor receives ${x * 5} newly issued shares. The founder buys none. What percentage of the enlarged share capital does the founder hold?`,
-          32,
-          `Keep the founder’s numerator unchanged and increase the denominator. 100 × ${x * 8} ÷ (${x * 20} + ${x * 5})`,
-          [40, 20, 25],
+          `A founder holds ${x * y} of ${x * 20} shares. A new investor receives ${x * 5} newly issued shares. The founder buys none. What percentage of the enlarged share capital does the founder hold?`,
+          4 * y,
+          `Keep the founder’s numerator unchanged and increase the denominator. 100 × ${x * y} ÷ (${x * 20} + ${x * 5})`,
+          [5 * y, 20, 100 - 4 * y],
         ],
         [
           "Completion documents",
