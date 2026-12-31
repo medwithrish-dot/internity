@@ -1,4 +1,4 @@
-import { lawPaper } from "./lawMocks.ts";
+import { lawPaper, lawRotation } from "./lawMocks.ts";
 import { buySideCases, buySideQuestion } from "./buySide.ts";
 import { buySideRole } from "./investingRoles.ts";
 import { induction } from "./induction.ts";
@@ -19,7 +19,7 @@ export function launchAssessment(
   history: readonly string[],
   seed: number,
 ) {
-  if (role === "law" && set > 100) return lawPaper(set, seed);
+  if (role === "law" && set > 100) return lawPaper(set, seed, focus, history);
   const r = randomFor(role + "/" + focus, seed);
   const { order, freshMix } = rotation(history);
   const base = focusedAssessment(role, set, focus);
@@ -43,6 +43,24 @@ export function launchAssessment(
           : casePuzzle((i + set) % 10, r(0, 124)),
       ),
     )[0];
+  }
+  if (role === "law") {
+    const files = lawRotation(r, history);
+    for (const [i, q] of reasoning.entries()) {
+      if (!files.length) break;
+      if (
+        !q.pattern &&
+        ![
+          "Communication",
+          "Workplace judgement",
+          "Verbal inference",
+          "Inductive logic",
+          "Deductive logic",
+        ].includes(q.skill)
+      ) {
+        reasoning[i] = { ...files.pop()!, difficulty: q.difficulty };
+      }
+    }
   }
   const routes = careers.filter((c) => c.role === role);
   const path =

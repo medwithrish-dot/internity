@@ -168,6 +168,17 @@ test("Extra law sets respect track limits and Premium access", async () => {
     Mocks({ searchParams: Promise.resolve({ role, set }) });
   setup({ premium: true, user: {} });
   assert.equal((await open("law", "120")).props.first, 120);
+  const fromLaw = await Mocks({
+    searchParams: Promise.resolve({
+      role: "law",
+      set: "101",
+      fromPlan: "disputes",
+      company: "Test LLP",
+    }),
+  });
+  assert.equal(fromLaw.props.initialCareer, "disputes");
+  assert.equal(fromLaw.props.first, 101);
+  assert.match(fromLaw.props.backToPlan, /career=disputes&company=Test\+LLP/);
   assert.equal((await open("law", "121")).props.first, 1);
   assert.equal((await open("banking", "101")).props.first, 1);
   setup({ premium: false, user: {} });

@@ -32,7 +32,8 @@ test("Twenty paired law files sit alongside the established sets", () => {
 });
 test("Case retries retain the client but refresh calculations and preserve answer keys", () => {
   for (let n = 101; n <= 120; n++) {
-    const answers = new Set();
+    const answers = new Set(),
+      changes = new Set();
     for (let seed = 0; seed < 30; seed++) {
       const paper = launchAssessment("law", n, "disputes", [], seed);
       for (const q of paper) {
@@ -41,24 +42,36 @@ test("Case retries retain the client but refresh calculations and preserve answe
         assert.ok(!/undefined|NaN|Infinity/.test(JSON.stringify(q)));
       }
       const key = (i) => paper[i].choices[paper[i].answer];
-      assert.ok(key(0).includes(n % 2 ? "falls short" : "meets"));
-      assert.ok(key(5).includes(n % 2 ? "meets" : "falls short"));
+      const incomplete = paper[0].table
+        .at(-1)[1]
+        .includes("no supporting facts");
+      assert.ok(
+        key(0).includes(
+          incomplete ? "does not establish" : n % 2 ? "falls short" : "meets",
+        ),
+      );
+      const changed = paper[5].prompt.includes("Replace the relevant evidence");
+      changes.add(changed);
+      assert.ok(
+        key(5).includes(Boolean(n % 2) === changed ? "meets" : "falls short"),
+      );
       const [total, a, b, c] = [
         Number(paper[4].prompt.match(/(\d+) records/)[1]),
         ...paper[4].table.slice(1).map((row) => +row[1]),
       ];
       assert.equal(+key(4), total - a - b + c);
-      const [bad, all] = paper[10].prompt.match(/\d+/g).slice(0, 2).map(Number);
-      assert.equal(
-        +key(10),
-        +(
-          100 *
-          (1 - ((all - bad) * (all - bad - 1)) / (all * (all - 1)))
-        ).toFixed(1),
-      );
-      answers.add(paper[10].prompt);
+      const account = paper[8];
+      const [recorded, cap] = account.table
+        .slice(1)
+        .map((row) => Number(row[1].slice(1)));
+      const [cost, advance] = account.prompt
+        .match(/£(\d+)/g)
+        .map((v) => Number(v.slice(1)));
+      assert.equal(+key(8), Math.min(recorded, cap) + cost - advance);
+      answers.add(paper[11].skill);
     }
-    assert.ok(answers.size > 5);
+    assert.equal(changes.size, 2);
+    assert.equal(answers.size, 16);
   }
 });
 
@@ -77,4 +90,26 @@ test("Only three final questions invite a critique of the firm", () => {
     ).length,
     3,
   );
+});
+
+import { questionKey } from "../lib/questionRotation.ts";
+import { disciplines } from "../lib/interviewDisciplines.ts";
+import { lawFinals } from "../lib/lawFinals.ts";
+
+test("Law retakes rotate separate files and closing methods for each specialism", () => {
+  for (const { id } of disciplines.filter((d) => d.sector === "law")) {
+    const methods = new Set(lawFinals(id, (a) => a).map((q) => q.skill));
+    const history = [],
+      seen = new Set();
+    for (let i = 0; i < 16; i++) {
+      const paper = launchAssessment("law", 101, id, history, 42);
+      const final = paper.at(-1);
+      assert.ok(methods.has(final.skill), id);
+      assert.ok(!seen.has(final.skill), final.skill);
+      seen.add(final.skill);
+      for (const j of [2, 6, 10])
+        assert.ok(!history.slice(-12).includes(questionKey(paper[j])));
+      history.push(...paper.map(questionKey));
+    }
+  }
 });

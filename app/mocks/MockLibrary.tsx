@@ -675,9 +675,9 @@ export default function MockLibrary({
                 Client file mocks · Sets 101–120 →
               </button>
               <p className={s.info}>
-                Mixed law practice across specialisms. Use the fictional rule in
-                each question. On a retry the file stays the same and the
-                figures and answer order change.
+                {video
+                  ? "Each interview follows one client file. Explain your reasoning to the client and respond to a follow-up."
+                  : "Use only the rules supplied. Retakes keep the main client, rotate the other files and finish with a challenge drawn from your practice area or a related field."}
               </p>
             </div>
           )}

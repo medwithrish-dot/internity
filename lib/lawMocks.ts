@@ -1,3 +1,7 @@
+import { lawFinals } from "./lawFinals.ts";
+import { matterQuestion } from "./lawMatters.ts";
+import { rotation } from "./questionRotation.ts";
+import type { Random } from "./mockItemsCore.ts";
 import {
   randomFor,
   shuffle,
@@ -222,10 +226,219 @@ function brief(set: number) {
     pass: set % 2 === 0,
   };
 }
-export function lawPaper(set: number, seed = 0) {
-  const { title, client, rule, facts, reason, proof, change, pass } =
+const decisions = [
+  [
+    "A replacement logger records 9°C at 09:00 and 09:40 with no readings in between. What can you report?",
+    "Two high readings. Continuity remains unproven.",
+    "A confirmed 40-minute excursion.",
+    "Two separate excursions of 20 minutes.",
+    "A maximum excursion of 30 minutes.",
+    "A fall and recovery between samples would produce the same readings. Ask for the continuous trace.",
+  ],
+  [
+    "The inspector signed a report after handover. A dated inspection log records the safety defect before handover. Which date matters under the rule?",
+    "The date of the log entry",
+    "The date the report was signed",
+    "The date the operator received the report",
+    "The date repairs began",
+    "The log itself records the defect. The rule imposes no separate deadline for signing or delivery.",
+  ],
+  [
+    "The narrator and producer consent to a podcast in the UK only. The platform can restrict playback by country but advertises worldwide. Which launch stays within those territorial limits?",
+    "UK playback with worldwide text adverts and no clips",
+    "Worldwide playback with a UK billing address",
+    "UK downloads plus worldwide streaming",
+    "Worldwide previews with UK-only full episodes",
+    "The territory limits access to the audio. Text adverts contain none of the licensed material.",
+  ],
+  [
+    "A shareholder signs for 20% of all votes. A proxy signs for 60%, including 10 percentage points already counted. How much more support is needed for the exemption?",
+    "5 percentage points",
+    "None",
+    "10 percentage points",
+    "15 percentage points",
+    "The two signatures represent 20 + 60 − 10 = 70% of distinct votes. The threshold is 75%.",
+  ],
+  [
+    "The port closes until 16:00. A fault is fixed at 14:00. Sailings at 13:00 and 15:00 are cancelled. The fault would independently have stopped the first sailing. No other issues arose. Which claims qualify?",
+    "15:00 only",
+    "13:00 only",
+    "Both crossings",
+    "Neither crossing",
+    "Test each sailing separately. After 14:00 the fault no longer offers an independent reason to cancel.",
+  ],
+  [
+    "A side letter signed today adds a new cleaning condition only to breaks exercised from July. Notice was given in June for an August departure. What do you need to resolve before advising on cleaning?",
+    "Whether exercise means giving notice or leaving",
+    "Whether the cleaning estimate includes tax",
+    "Whether the next tenant wants a clean site",
+    "Whether the final service charge has been agreed",
+    "June and August fall on different sides of the cut-off. Find the definition of exercise before applying the new condition.",
+  ],
+  [
+    "A second report gives a single average across 12 players. The sponsor also has the total for 11 of them. What risk survives removing names?",
+    "The missing score can be recovered from the average and total.",
+    "The sponsor can recover all 12 scores individually.",
+    "The average now covers only 11 players.",
+    "Removing names makes the missing score unknowable.",
+    "Multiply the mean by 12 and subtract the known total. Check what other data the recipient holds.",
+  ],
+  [
+    "The primary goes offline at 11:00 and comes back at 13:00. A backup must stay within the permitted window for the whole installation. Which slot works?",
+    "11:10–12:55",
+    "10:55–11:15",
+    "12:40–13:05",
+    "13:05–13:15",
+    "Both endpoints and the interval between them must fall inside the outage.",
+  ],
+  [
+    "The panel allows a witness statement but expressly reserves its decision on exhibits. What should the filing index say?",
+    "Statement admitted, exhibits pending",
+    "Statement and exhibits admitted",
+    "Exhibits admitted, statement pending",
+    "Statement admitted, exhibits refused",
+    "A reserved decision leaves the exhibits unresolved. Keep them separately indexed until the panel rules.",
+  ],
+  [
+    "Cover ends at noon. Warehouse intake is logged at 11:30 and dispatch at 14:00. When could the lender count the stock under the rule, assuming continuous insurance until noon?",
+    "11:30 until noon",
+    "11:30 until 14:00",
+    "Noon until 14:00",
+    "From midnight until noon",
+    "Only the overlap between insurance and warehouse custody counts.",
+  ],
+  [
+    "Written approval names the print category only. The client has launched both print and digital work. Which submission fits the permission?",
+    "Print entry alone",
+    "Digital entry alone",
+    "A joint entry led by print",
+    "Neither until a second launch",
+    "The launch requirement is met for both, but the approval covers one category.",
+  ],
+  [
+    "A rota changes on 20 May. Ignore the notice day and the change day. What is the last day to notify without collecting signatures?",
+    "5 May",
+    "6 May",
+    "7 May",
+    "4 May",
+    "The 14 complete days are 6 to 19 May inclusive. Serve notice before that interval starts.",
+  ],
+  [
+    "After 504 deliveries and six returns from those deliveries, which additional activity first earns the rebate?",
+    "Four deliveries with one returned",
+    "Three deliveries with one returned",
+    "Two deliveries with no returns",
+    "Five deliveries with three returned",
+    "Start at 498. Only a net gain of three takes the count above 500.",
+  ],
+  [
+    "The supplier offers an extra six months at a lower unit rate. No extension has been used. Which response follows the tender terms?",
+    "Request six months at the existing price under the extension clause.",
+    "Accept because the total cost falls.",
+    "Accept because the term is under a year.",
+    "Use two three-month extensions at the reduced rate.",
+    "Even a reduction changes the price. Splitting the term would also consume two extensions.",
+  ],
+  [
+    "The hall lists five stalls. Two sell soup, one sells soup and bread, and two sell only bread. A soup exclusivity deal needs whose approval?",
+    "All three stalls selling soup",
+    "Only the two soup-only stalls",
+    "All five stalls",
+    "Only the mixed stall",
+    "The mixed stall competes in soup too. Bread-only sellers fall outside the category.",
+  ],
+  [
+    "Two bids each meet the net floor before fees. A offers £191k less 6% of its bid. B offers £183k less £2k. At a £180k net floor, which bids qualify?",
+    "B only",
+    "A only",
+    "Both",
+    "Neither",
+    "A nets £179,540 after £11,460 in fees. B nets £181,000. Compare net proceeds with the floor.",
+  ],
+  [
+    "The venue proposes a specific date on day five. The promoter declines on day eight. The clause requires an offer only. How does the refusal affect the deadline?",
+    "The timely offer still counts.",
+    "The refusal restarts the seven days.",
+    "The refusal cancels the offer retrospectively.",
+    "Time runs from the promoter’s reply.",
+    "The venue had to make an offer. Acceptance was never a condition of a timely offer.",
+  ],
+  [
+    "Three eligible trustees open the meeting. One leaves before the vote and returns afterwards. The minimum must hold throughout the vote. What belongs in the minutes?",
+    "Two eligible voters present, threshold missed",
+    "Three eligible voters throughout, threshold met",
+    "Threshold met on return, earlier vote validated",
+    "Threshold met because the chair stayed",
+    "Record attendance at the decision itself. The later return cannot change who was there during the vote.",
+  ],
+  [
+    "A draft was initialled on Tuesday, approval arrived Wednesday, and the final agreement was signed Thursday. Initials record review only. What is the correct sequence for the approval test?",
+    "Approval before signature",
+    "Signature before approval",
+    "Two signatures with approval between them",
+    "No signature until the licence starts",
+    "The initials record review. Compare Wednesday’s decision with Thursday’s execution.",
+  ],
+  [
+    "The emergency ends at 09:00. At 10:00 the owner gives written consent for berth C only. Which move is supported at 11:00?",
+    "Move to C under the consent",
+    "Move to D under the earlier emergency",
+    "Move to D because the owner accepted a move",
+    "No move until another emergency",
+    "The emergency has ended. Consent provides an independent route but is limited to C.",
+  ],
+];
+
+// Draw from distinct files and skills, preferring methods absent from recent papers.
+export function lawRotation(r: Random, history: readonly string[], offset = 0) {
+  const { order } = rotation(history);
+  const files = shuffle(
+    Array.from({ length: 50 }, (_, i) => i),
+    r,
+  );
+  const skills = shuffle([0, 2, 3, 4, 5, 6, 7, 9, 11, 13, 14, 15, 17, 19], r);
+  const pool = files.map((_, i) =>
+    matterQuestion(
+      files[(i + offset) % files.length],
+      skills[(i + offset) % skills.length],
+    ),
+  );
+  const chosen: MockQuestion[] = [];
+  for (const q of order(pool)) {
+    if (!chosen.some((t) => t.skill === q.skill))
+      chosen.push({ ...q, technical: false });
+    if (chosen.length === 3) break;
+  }
+  return chosen;
+}
+
+export function lawPaper(
+  set: number,
+  seed = 0,
+  focus = "law",
+  history: readonly string[] = [],
+) {
+  const { title, client, rule, facts, reason, proof, change, pass, noise } =
     brief(set);
   const r = randomFor("law-file-" + set, seed);
+  const extras = lawRotation(
+    randomFor("law-deck", seed),
+    history,
+    (set - 101) * 3,
+  );
+  const finals = lawFinals(focus, r);
+  const pool = finals.length ? finals : lawFinals("law", r);
+  // Distribute first attempts across the track. On retakes prefer unseen methods.
+  const start = (set - 101 + seed) % pool.length;
+  const [final] = rotation(history).order([
+    ...pool.slice(start),
+    ...pool.slice(0, start),
+  ]);
+  const [scenario, best, x, y, z, why] = decisions[set - 101];
+  const revised = r(0, 1) === 1;
+  const incomplete = r(0, 2) === 0;
+  const unknown = "The file does not establish whether the condition is met.";
+
   const record = [
     ["File", "Instructions"],
     ["Request", client],
@@ -236,10 +449,7 @@ export function lawPaper(set: number, seed = 0) {
     m = r(2, 5),
     d = r(1, m),
     u = r(4, 8);
-  const cut = r(12, 17),
-    delay = r(2, 4);
-  const total = 4 * n,
-    missing = n - m;
+  const total = 4 * n;
   const effect = pass
     ? "The request meets the stated condition."
     : "The request falls short of the stated condition.";
@@ -263,20 +473,29 @@ export function lawPaper(set: number, seed = 0) {
   const [reviewRule, breach] = reviewRules[ruleIndex];
   const fee = n * 100,
     cap = fee + 100,
-    spend = fee + 50 * m;
+    spend = fee + 50 * (m - 1);
   const tasks: MockQuestion[] = [
     option(
       "Reading the brief",
       "On these facts alone, which conclusion belongs in the opening line of your note?",
-      effect,
+      incomplete ? unknown : effect,
       [
         inverse,
+        incomplete ? effect : unknown,
         "The rule makes the proposed action compulsory.",
-        "The client can change the rule by acting first.",
       ],
-      reason +
-        " Apply only the supplied test. Meeting a condition does not compel a client to act.",
-      record,
+      incomplete
+        ? "The client’s aim tells you what they want, but leaves the decisive facts open. Request " +
+            proof +
+            " before advising."
+        : reason +
+            " Apply only the supplied test. Meeting a condition does not compel a client to act.",
+      incomplete
+        ? [
+            ...record.slice(0, 3),
+            ["Evidence", "The client has supplied no supporting facts yet."],
+          ]
+        : record,
     ),
     option(
       "Evidence quality",
@@ -290,28 +509,9 @@ export function lawPaper(set: number, seed = 0) {
         "an unsigned draft of the instructions",
         "a billing record for the verification work",
       ],
-      "Check " +
-        proof +
-        " against the condition. The key point to verify is whether the file supports this statement. " +
-        facts,
+      "Check " + proof + " against the condition. " + rule,
     ),
-    calc(r, [
-      "Notice cutoff",
-      "The response must reach the client by " +
-        cut +
-        ":00. Review takes " +
-        delay +
-        " hours and delivery takes another 30 minutes. Work can start only on the hour. What is the latest start hour on the same day, using the 24-hour clock?",
-      cut - delay - 1,
-      "Count back " +
-        delay +
-        " hours and another half hour, then round down to the previous whole hour. " +
-        cut +
-        " − " +
-        delay +
-        " − 1",
-      [cut - delay, cut - 1, cut + delay],
-    ]),
+    extras[0],
     option("Client task", question, key, [a, b, c], working),
     calc(
       r,
@@ -340,61 +540,29 @@ export function lawPaper(set: number, seed = 0) {
     ),
     option(
       "Change of facts",
-      "Assume the client now reports " +
-        change +
-        ". All unrelated facts stay the same. What follows under the supplied rule?",
-      inverse,
+      (revised
+        ? "Replace the relevant evidence with this new fact. Assume " +
+          change +
+          "."
+        : "The client adds a detail. " + noise) +
+        " Keep all other facts fixed. What follows under the rule?",
+      revised ? inverse : effect,
       [
-        effect,
-        "The original evidence must take priority over the hypothetical facts.",
-        "The rule has been withdrawn.",
+        revised ? effect : inverse,
+        "The client must now proceed.",
+        "The rule no longer applies to the request.",
       ],
-      "Originally, " +
-        reason.charAt(0).toLowerCase() +
-        reason.slice(1) +
-        " With " +
-        change +
-        ", the decisive condition changes. " +
-        inverse,
+      revised
+        ? reason + " Now assume " + change + ". " + inverse
+        : reason + " The added detail does not change the test. " + effect,
       record,
     ),
-    calc(
-      r,
-      [
-        "Critical path",
-        "A review starts at hour zero. The client can be called only after both checks and a final sign-off. When is the earliest call, in elapsed hours?",
-        Math.max(n, m + u) + d,
-        "The second check ends at hour " +
-          (m + u) +
-          ". Add sign-off time to the slower path. max(" +
-          n +
-          ", " +
-          (m + u) +
-          ") + " +
-          d,
-        [n + u + d, Math.min(n, m + u) + d, Math.max(n, m + u)],
-      ],
-      [
-        ["Work", "Start hour", "Hours needed"],
-        ["Check instructions", "0", String(n)],
-        ["Verify records", String(m), String(u)],
-        ["Sign off", "After both", String(d)],
-      ],
-    ),
-    option(
-      "Conflicting accounts",
-      "The client disputes an entry in " +
-        proof +
-        ". Your supervisor needs an update before a meeting. Which message best preserves the distinction between fact and instruction?",
-      "Identify the disputed entry, explain which conclusion depends on it and request the underlying record.",
-      [
-        "Replace the record with the client’s account and describe it as confirmed.",
-        "Send the earlier conclusion and leave the dispute for the meeting.",
-        "Treat the disagreement as proof the client is mistaken.",
-      ],
-      "The decision depends on evidence that is now contested. Flag the uncertainty before anyone relies on it. " +
-        rule,
-    ),
+    extras[1],
+    option("Client advice", scenario, best, [x, y, z], why, [
+      ["File", "Agreed position"],
+      ["Client", client],
+      ["Rule", rule],
+    ]),
     calc(
       r,
       [
@@ -411,7 +579,7 @@ export function lawPaper(set: number, seed = 0) {
           u * 10 +
           " − " +
           m * 30,
-        [spend + u * 10, cap - m * 30, cap + u * 10],
+        [spend + u * 10, Math.min(spend, cap) - m * 30, cap + u * 10],
       ],
       [
         ["Account", "Amount"],
@@ -435,59 +603,14 @@ export function lawPaper(set: number, seed = 0) {
         "Either condition suffices, so the only breach occurs when both are absent.",
       ][ruleIndex],
     ),
-    calc(r, [
-      "Sampling risk",
-      "Exactly " +
-        missing +
-        " of " +
-        n +
-        " archived copies contain an error. Two distinct copies are selected uniformly without replacement. What is the chance of finding at least one error, as a percentage to one decimal place?",
-      Number((100 * (1 - (m * (m - 1)) / (n * (n - 1)))).toFixed(1)),
-      "There are " +
-        m +
-        " clean copies. Subtract the probability of drawing two clean copies from one, then round. 100 × (1 − " +
-        m +
-        "/" +
-        n +
-        " × " +
-        (m - 1) +
-        "/" +
-        (n - 1) +
-        ")",
-    ]),
-    calc(
-      r,
-      [
-        "Settlement threshold",
-        "The client can accept a certain £" +
-          fee +
-          " now or pursue a disputed recovery. After success, the client pays " +
-          m * 5 +
-          "% of the award as a fee. A fixed £" +
-          u * 10 +
-          " applies only if the client pursues recovery, whether it wins or loses. What win probability makes the two options equal, as a percentage to one decimal place?",
-        Number(
-          ((100 * (fee + u * 10)) / (fee * 2 * (1 - m * 0.05))).toFixed(1),
-        ),
-        "At break-even, expected receipts before the fixed cost must be £" +
-          (fee + u * 10) +
-          ". Divide by the after-fee success receipt. 100 × " +
-          (fee + u * 10) +
-          " ÷ " +
-          (fee * (40 - m * 2)) / 20,
-      ],
-      [
-        ["Outcome", "Gross award"],
-        ["Win", "£" + fee * 2],
-        ["Lose", "£0"],
-      ],
-    ),
+    extras[2],
+    final,
   ];
   return tasks.map((q, i) => {
     const choices = shuffle(q.choices, r);
     return {
       ...q,
-      prompt: title + ". " + q.prompt,
+      prompt: [2, 6, 10, 11].includes(i) ? q.prompt : title + ". " + q.prompt,
       choices,
       answer: choices.indexOf(q.choices[q.answer]),
       technical: [0, 5, 8, 11].includes(i),
@@ -528,6 +651,35 @@ export function lawInterview(
     experience,
     pass,
   } = brief(set);
+  const pressures = [
+    [
+      "A colleague has only an undated screenshot. You have ten minutes before a call. What would you do?",
+      "What could you safely tell the client if the original never arrives?",
+      "Explained what a screenshot cannot establish.",
+    ],
+    [
+      "The client corrects the record by phone after your team has sent its advice. What do you do first?",
+      "How would you flag a possible change without claiming the earlier advice was wrong?",
+      "Separated the reported correction from the verified record.",
+    ],
+    [
+      "Two offices send conflicting versions, each marked final. The deal team is about to sign. How do you respond?",
+      "What would you check before treating either version as authoritative?",
+      "Compared provenance and approval history before relying on a version.",
+    ],
+    [
+      "An adviser asks for the full file on a personal email account to save time. What would you do?",
+      "What could you offer if the approved channel is temporarily unavailable?",
+      "Checked authority and proposed a secure way to share the minimum necessary information.",
+    ],
+    [
+      "A partner asks for a summary in five minutes, but the record runs to 80 pages. How would you prioritise?",
+      "What would you mark as provisional in your first update?",
+      "Identified the decisive section and made the limits of the review clear.",
+    ],
+  ];
+  const [pressure, followUp, criterion] =
+    pressures[(set - 101) % pressures.length];
   const area = focus || "commercial law",
     firm = company.trim() || "your chosen firm";
   return [
@@ -568,16 +720,13 @@ export function lawInterview(
     {
       kind: "Judgement",
       prompt:
-        "You need to check " +
-        proof +
-        ". A colleague wants to rely on an undated screenshot instead. How would you handle the next ten minutes?",
-      followUp:
-        "The client is already on the call. What can you safely tell them?",
+        client + " " + rule + " You need to check " + proof + ". " + pressure,
+      followUp,
       criteria: [
-        "Explained what the screenshot cannot verify.",
-        "Named the original record I would request.",
-        "Flagged the timing issue to the supervising lawyer.",
-        "Gave the client a realistic update without guessing.",
+        criterion,
+        "Linked the record to the decision the client needs.",
+        "Explained when to involve the supervising lawyer.",
+        "Gave a practical next step and a time for an update.",
       ],
     },
     {

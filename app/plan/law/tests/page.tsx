@@ -35,7 +35,15 @@ export default async function Page({
       <Link className="link" href="/practice/drills?role=law&set=51">
         Premium · 1,000 client file exercises →
       </Link>
-      <Link href={"/mocks" + query + "&role=law&set=101"} className="link">
+      <Link
+        href={
+          "/mocks" +
+          query +
+          "&role=law&set=101&fromPlan=" +
+          (c.role === "law" ? c.id : "law")
+        }
+        className="link"
+      >
         Premium · 20 client file mocks and interviews →
       </Link>
       <Practice key={id} id={id} />
