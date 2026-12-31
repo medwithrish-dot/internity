@@ -87,6 +87,14 @@ export default function Tailor({
           <span className={s.kicker}>{career.name}</span>
           <h3>What to put first</h3>
           <p>{lead}</p>
+          {["Law", "Engineering", "Finance"].includes(career.area) && (
+            <Link
+              className="link"
+              href={"/learn/cv/examples?field=" + career.area.toLowerCase()}
+            >
+              Compare two {career.area.toLowerCase()} CVs →
+            </Link>
+          )}
         </div>
         <div className={s.sample}>
           <span className={s.kicker}>Illustrative bullet</span>

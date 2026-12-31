@@ -1,0 +1,202 @@
+.main {
+  max-width: 1160px;
+  width: 92%;
+  margin: 32px auto 72px;
+  color: #102348;
+}
+.main h1 {
+  font-size: clamp(32px, 4.8vw, 54px);
+  line-height: 1.07;
+  letter-spacing: -0.045em;
+  margin: 20px 0 14px;
+}
+.main > p {
+  max-width: 68ch;
+  font-size: 17px;
+  line-height: 1.55;
+}
+.controls,
+.controls nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.controls {
+  justify-content: space-between;
+  margin: 26px 0 16px;
+  scroll-margin-top: 88px;
+}
+.controls nav {
+  gap: 2px;
+  padding: 4px;
+  border-radius: 12px;
+  background: #e8eef9;
+}
+.controls a {
+  padding: 10px 14px;
+  border-radius: 9px;
+  color: #40567b;
+  font-weight: 650;
+  font-size: 15px;
+}
+.controls a:hover {
+  color: #1838ae;
+}
+.controls a[aria-current] {
+  color: #fff;
+  background: #1b3362;
+}
+.controls nav:last-child a[aria-current] {
+  background: #2c50cf;
+}
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(290px, 1fr);
+  gap: clamp(22px, 3vw, 46px);
+  align-items: start;
+}
+.cv {
+  font:
+    15px/1.23 "Times New Roman",
+    Times,
+    serif;
+  background: white;
+  color: #101010;
+  box-shadow: 0 8px 26px #17274d0d;
+  border: 1px solid #d0daea;
+  padding: 5% 5.5%;
+  min-height: 0;
+  overflow-wrap: anywhere;
+}
+.cv h2,
+.cv h3 {
+  font-family: inherit;
+  letter-spacing: normal;
+  line-height: 1.05;
+  color: inherit;
+}
+.cv h2 {
+  margin: 0;
+  font-size: 2em;
+  text-align: center;
+}
+.contact {
+  text-align: center;
+  margin: 4px auto 11px;
+  font-size: 0.92em;
+}
+.cv h3 {
+  font-size: 1.18em;
+  font-weight: 400;
+  font-variant: small-caps;
+  border-bottom: 1px solid;
+  padding-bottom: 2px;
+  margin: 13px 0 6px;
+}
+.row,
+.sub {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 1.4%;
+  align-items: baseline;
+}
+.sub {
+  font-style: italic;
+  font-size: 0.95em;
+  margin-top: 2px;
+}
+.row span:last-child,
+.sub span:last-child {
+  text-align: right;
+  flex: none;
+  max-width: 45%;
+}
+.cv ul {
+  margin: 3px 0 9px;
+  padding: 0 1.4% 0 calc(1.4% + 1.45em);
+  list-style: disc;
+}
+.cv li {
+  margin: 2px 0;
+  font: inherit;
+  color: inherit;
+}
+.notes {
+  padding: 4px 0;
+}
+.notes > span {
+  font-size: 13px;
+  font-weight: 700;
+  color: #264bb6;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+}
+.notes h2 {
+  font-size: 26px;
+  line-height: 1.13;
+  margin: 9px 0 22px;
+  letter-spacing: -0.03em;
+}
+.notes h3 {
+  font-size: 17px;
+  margin: 18px 0 4px;
+}
+.notes p,
+.practice p {
+  font-size: 16px;
+  line-height: 1.55;
+  color: #364b6b;
+  margin: 0 0 14px;
+}
+.notes a {
+  display: flex;
+  width: fit-content;
+  margin: 20px 0;
+}
+.practice {
+  background: #ecf3ff;
+  border-radius: 15px;
+  margin-top: 26px;
+  padding: 24px;
+}
+.practice b {
+  display: block;
+  font-size: 20px;
+  margin-bottom: 6px;
+}
+@media (max-width: 900px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+  .cv {
+    font-size: clamp(14px, 2.2vw, 17px);
+  }
+  .notes h2 {
+    font-size: 23px;
+  }
+  .controls {
+    gap: 12px;
+  }
+}
+@media (max-width: 480px) {
+  .controls a {
+    font-size: 14px;
+    padding: 10px 8px;
+  }
+  .cv {
+    padding: 17px 12px;
+  }
+  .row span,
+  .sub span:last-child {
+    max-width: 39%;
+    font-size: 0.92em;
+  }
+  .cv li {
+    margin: 5px 0;
+  }
+  .cv h3 {
+    font-size: 16px;
+  }
+}

@@ -146,6 +146,7 @@ export default async function Page({
             </a>
           </div>
           <div className={s.jumps}>
+            <Link href="/learn/cv/examples">Strong and weak CV examples</Link>
             <a href="#starting">No experience yet?</a>
             <a href="#tailor">Tailor by role and company</a>
           </div>
@@ -263,6 +264,9 @@ export default async function Page({
               </ul>
             </article>
             <div>
+              <Link className="link" href="/learn/cv/examples">
+                Compare six example CVs <ArrowRight size={16} />
+              </Link>
               <h3>What goes where?</h3>
               {outline.map(([name, detail], i) => (
                 <details key={name} open={i === 0}>
