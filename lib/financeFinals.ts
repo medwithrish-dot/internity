@@ -9,7 +9,7 @@ const valuation: Desk = (x) => [
     "Cash flow at maturity",
     "A business earns £" +
       (80 + x) +
-      "m before interest and tax next year. It pays 25% tax on this profit, charges £8m depreciation, spends £14m on equipment and adds £4m to working capital. Free cash flow then grows at 2% forever. At a 10% discount rate, what are the shares worth today in £m after £65m net debt?",
+      "m after depreciation but before interest and tax next year. It pays 25% tax on this profit. Depreciation is £8m. It spends £14m on equipment and adds £4m to working capital. Free cash flow then grows at 2% forever. At a 10% discount rate, what is the total equity value today in £m after subtracting £65m net debt?",
     ((80 + x) * 0.75 - 10) / 0.08 - 65,
     "Next year’s cash flow is " +
       (80 + x) +
@@ -18,6 +18,11 @@ const valuation: Desk = (x) => [
       ". Capitalise at the spread between discount and growth rates, then subtract net debt. " +
       ((80 + x) * 0.75 - 10) +
       " ÷ 0.08 − 65",
+    [
+      ((80 + x) * 0.75 - 10) / 0.08,
+      ((80 + x) * 0.75 - 18) / 0.08 - 65,
+      ((80 + x) * 0.75 - 10) / 0.1 - 65,
+    ],
   ],
   [
     "Exit cash waterfall",
@@ -28,6 +33,7 @@ const valuation: Desk = (x) => [
     "Equity at entry covers price and fees less borrowing. Exit proceeds to equity are 7 × 22 − 28 = 126. Include the distribution. (126 + 5) ÷ (" +
       (100 + x) +
       " + 3 − 60)",
+    [126 / (43 + x), 131 / (40 + x), 159 / (43 + x)],
   ],
   [
     "Value of delaying launch",
@@ -49,6 +55,7 @@ const valuation: Desk = (x) => [
     "The multiple captures the entire subsidiary. Remove the outside 30% stake and add assets outside operations. 8 × " +
       (24 + x) +
       " − 45 + 8 + 9 − 0.3 × 60",
+    [8 * (24 + x) - 28, 8 * (24 + x) - 70, 8 * (24 + x) - 55],
   ],
 ];
 
@@ -64,6 +71,7 @@ const credit: Desk = (x) => [
       "m. Each £1 borrowed uses £0.16 of service and needs 1.5 times that in cash. " +
       (27 + x) +
       " ÷ (1.5 × 0.16)",
+    [(27 + x) / 0.16, (30 + x) / 0.24, (27 + x) / 0.09],
   ],
   [
     "Revolver availability",
@@ -76,6 +84,7 @@ const credit: Desk = (x) => [
       "m × 0.8. The inventory cap binds, and total collateral supports less than the facility limit. 0.8 × " +
       (48 + x) +
       " + 10 − 34",
+    [0.8 * (48 + x) - 19, 0.8 * (60 + x) - 24, 31],
   ],
   [
     "Recovery after enforcement",
@@ -111,20 +120,22 @@ const deals: Desk = (x) => [
     "Each new share needs £2 of earnings. The target supplies £5m, leaving a gap funded by savings net of interest and tax. 4 + (2 × " +
       x +
       " − 5) ÷ 0.75",
+    [4 + 2 * x - 5, (2 * x - 5) / 0.75, (2 * x + 4 - 5) / 0.75],
   ],
   [
     "Completion accounts",
     "A seller agrees a debt-free, cash-free price of £190m with normal working capital of £28m. At completion there is £" +
       (32 + x) +
-      "m debt, £9m cash including £4m trapped and excluded, and £24m working capital. The seller also leaves £3m of unpaid fees treated as debt. What does the seller receive in £m?",
+      "m debt, £9m cash including £4m trapped and excluded, and £24m working capital. Unpaid seller fees of £3m count as additional debt and are excluded from working capital. What does the seller receive in £m?",
     156 - x,
     "Use available cash only and reduce the price for the working capital shortfall. 190 − " +
       (32 + x) +
       " + (9 − 4) + (24 − 28) − 3",
+    [160 - x, 159 - x, 164 - x, 163 - x],
   ],
   [
     "Earn-out ceiling",
-    "A buyer pays £80m now and promises 40% of year-two revenue above £100m, capped at £16m. Year-two revenue will be £160m with probability 60% and £" +
+    "A buyer pays £80m now and promises an end-of-year-two payment of 40% of year-two revenue above £100m, capped at £16m. Year-two revenue will be £160m with probability 60% and £" +
       (100 + x) +
       "m otherwise. Discount the expected payment at 10% a year. What is the total present cost in £m?",
     80 + (9.6 + 0.16 * x) / 1.21,
@@ -163,11 +174,12 @@ const equity: Desk = (x) => [
     "Option dilution",
     "A company earns £" +
       (30 + x) +
-      "m on 12m shares. There are 4m employee options exercisable at £6 and 2m at £14. The average share price is £10. Assume only profitable options are exercised and the proceeds buy back shares at £10. What is diluted earnings per share in pounds?",
+      "m on 12m shares. There are 4m employee options exercisable at £6 and 2m at £14. The average share price is £10. Assume only in-the-money options are exercised and the proceeds buy back shares at £10. What is diluted earnings per share in pounds?",
     (30 + x) / 13.6,
     "Only the £6 options are in the money. Their proceeds buy back 2.4m shares. " +
       (30 + x) +
       " ÷ (12 + 4 − 4 × 6 ÷ 10)",
+    [(30 + x) / 16, (30 + x) / 12, (30 + x) / 18],
   ],
   [
     "Preference conversion",
@@ -205,6 +217,7 @@ const bonds: Desk = (x) => [
     "Match the cost of receiving £1 in year one with repaying £1 plus interest in year two. 100 × (0.95 ÷ 0." +
       (90 - x) +
       " − 1)",
+    [5 + x, 100 * (100 / (90 - x) - 1), (100 * (5 + x)) / 95],
   ],
   [
     "Refinancing after fees",
@@ -233,7 +246,7 @@ const bonds: Desk = (x) => [
     "Bond settlement",
     "A buyer pays a clean price of £98 per £100 face plus accrued interest on a " +
       x +
-      "% annual coupon bond. Settlement is 90 days into a 180-day half-year coupon period. Immediately after the next coupon the buyer sells at £99 clean. What is the holding period return as a percentage of the amount paid?",
+      "% annual coupon bond paying twice a year. Settlement is 90 days into a 180-day half-year coupon period. Immediately after the next coupon the buyer sells at £99 clean. What is the return over this holding period as a percentage of the amount paid, without annualising?",
     (100 * (1 + x / 4)) / (98 + x / 4),
     "Buy at 98 plus half the semiannual coupon. Collect the whole coupon and sell with zero accrual. 100 × (99 + " +
       x +
@@ -267,6 +280,7 @@ const trading: Desk = (x) => [
       " × 20) ÷ " +
       (x + 6) +
       " + 1",
+    [(20 * x) / (x + 6), 25 / 3 + 1, 1 + (20 + 20 * x) / (x + 6)],
   ],
   [
     "Currency overlay",
@@ -304,6 +318,11 @@ const portfolio: Desk = (x) => [
       ")² − 12 × 0.4 × " +
       x +
       ")",
+    [
+      12 + 0.4 * x,
+      Math.sqrt(144 + (0.4 * x) ** 2),
+      Math.sqrt(144 + (0.4 * x) ** 2 - 2.4 * x),
+    ],
   ],
   [
     "Cash flow timing",
@@ -316,6 +335,12 @@ const portfolio: Desk = (x) => [
       " ÷ 100 × 119 ÷ " +
       (120 + x) +
       " − 1)",
+    [
+      (119 / 120) * 100 - 100,
+      x - (100 * (1 + x)) / (120 + x),
+      19,
+      100 * ((119 - 20) / 100 - 1),
+    ],
   ],
   [
     "Inflation-adjusted draw",
@@ -336,6 +361,7 @@ const portfolio: Desk = (x) => [
     "Investing everything short gives 300 duration units. Each £1m switched to long adds 10. (" +
       (95 + x) +
       " × 8 − 300) ÷ (13 − 3)",
+    [(95 + x) * 0.5, 50, ((95 + x) * 8) / 13, 100 - ((95 + x) * 8 - 300) / 10],
   ],
 ];
 
@@ -792,26 +818,157 @@ const taxPlanning: Desk = (x) => [
   ],
 ];
 
+// Each case uses the decision rule in its prompt and supplies plausible wrong
+// choices (for example, the cost of crossing the spread in the wrong direction).
+const financing: Desk = (x) => {
+  const capacity = 3 * (20 + x) - 45;
+  const price = 7 + x;
+  const ratio = Math.max(1.25, Math.min(1.5, 18 / price));
+  const earnings = 30 + x;
+  const loss = Math.min(8, Math.max(0, 2 * x - 5));
+  return [
+    [
+      "Competing debt limits",
+      `A buyer has £50m of debt and £5m of cash. Net debt may not exceed three times operating earnings of £${20 + x}m. A separate test requires £20m of annual cash flow to cover annual interest at least 2.5 times. All borrowing costs 10%. If new borrowing is spent immediately, how much extra debt can the buyer take on in £m?`,
+      Math.min(capacity, 30),
+      `Net debt starts at £45m, giving £${capacity}m of leverage headroom. Interest cannot exceed £8m, of which £5m is already committed. The remaining £3m supports £30m of new debt. Use the lower limit. min(${capacity}, 30)`,
+      [Math.max(capacity, 30), capacity - 5, 80, 3 * (20 + x), 35],
+    ],
+    [
+      "Share exchange collar",
+      `For each of ${x + 5}m target shares a bidder offers £2 cash plus £18 in its own shares. The share component is fixed at £18 only if that requires between 1.25 and 1.50 bidder shares. Outside that range use the nearest limit. With bidder shares at £${price}, what is the entire offer worth in £m? Allow fractional shares.`,
+      (x + 5) * (2 + price * ratio),
+      `Compare 18 ÷ ${price} with both limits before adding cash. ${ratio === 1.5 ? "Use 1.50 shares." : ratio === 1.25 ? "Use 1.25 shares." : "The share component stays at £18."} Multiply by the number of target shares. ${x + 5} × (2 + ${Number((ratio * price).toFixed(2))})`,
+      [
+        (x + 5) * 20,
+        (x + 5) * 18,
+        (x + 5) * (2 + 1.25 * price),
+        (x + 5) * (2 + 1.5 * price),
+        (x + 5) * price * ratio,
+      ],
+    ],
+    [
+      "Buyback and lost interest",
+      `Forecast annual earnings of £${earnings}m after tax include interest on surplus cash. At the start of the year, £40m of that cash buys back shares at £8. Cash would have earned 5% before 25% tax. With 20m shares before the buyback, what is the percentage rise in earnings per share?`,
+      100 * (((earnings - 1.5) * 20) / (15 * earnings) - 1),
+      `Retiring 5m shares leaves 15m. The lost £2m interest would have contributed only £1.5m after tax. Compare the new earnings per share with the original. 100 × ((${earnings} − 1.5) ÷ 15 ÷ (${earnings} ÷ 20) − 1)`,
+      [100 / 3, 100 * (((earnings - 2) * 20) / (15 * earnings) - 1), 25],
+    ],
+    [
+      "Escrow release",
+      `Of a £60m sale price, £10m stays in escrow for one year. Only the part of total claims above £5m is deducted, subject to an £8m maximum deduction. Claims total £${2 * x}m. At an annual discount rate of 5%, what are the seller’s receipts worth today in £m?`,
+      50 + (10 - loss) / 1.05,
+      `The first £5m of claims is absorbed by the buyer. The capped deduction is £${loss}m. Only the balance of the escrow is delayed. 50 + (10 − ${loss}) ÷ 1.05`,
+      [60 - loss, (60 - loss) / 1.05, 50 + 10 / 1.05],
+    ],
+  ];
+};
+
+const execution: Desk = (x) => {
+  const ask = (860 + x) / 1000;
+  const fund = 44 + x;
+  const carry = 100 + x;
+  const chance = x / 10;
+  return [
+    [
+      "Crossing two spreads",
+      `Buy 10,000 euros in London at the dealer’s ask of £${ask.toFixed(3)} per euro and sell them for dollars at $1.10 per euro. The final dealer buys pounds at $1.24 and sells them at $1.25. With £20 total fees, what is the round-trip profit in pounds?`,
+      8800 - (860 + x) * 10 - 20,
+      `Selling the euros gives $11,000. You buy pounds, so pay the final dealer’s $1.25 ask and receive £8,800. Subtract the initial cost and the fee. 8800 − ${(860 + x) * 10} − 20`,
+      [
+        8800 - (860 + x) * 10,
+        11000 / 1.24 - (860 + x) * 10 - 20,
+        8800 - (860 + x) * 10 + 20,
+      ],
+    ],
+    [
+      "Partial beta hedge",
+      `A £${fund}m portfolio has a market beta of 1.15. The desk wants beta 0.75 without selling shares. An index future has beta 1 and trades at 5,000 points with a £10 multiplier. Assuming linear exposures, how many contracts should the desk sell?`,
+      8 * fund,
+      `The exposure to remove is (1.15 − 0.75) times the portfolio value. Each contract offsets £50,000, so each £1m of exposure takes 20 contracts. ${fund} × 0.4 × 20`,
+      [23 * fund, 15 * fund, 4 * fund],
+    ],
+    [
+      "Forward carry",
+      `A share trades at £${carry}. A dealer borrows the full share price at 6% simple annual interest and holds the share for a year. A £4 dividend received after six months earns 4% simple annual interest until delivery. What one-year forward sale price in pounds exactly covers the trade?`,
+      1.06 * carry - 4.08,
+      `The loan grows for twelve months, but the dividend is reinvested for only six. The sale proceeds plus the reinvested dividend must clear the loan. ${carry} × 1.06 − 4 × 1.02`,
+      [1.06 * carry - 4, 1.06 * carry - 4.16, 1.06 * carry],
+    ],
+    [
+      "Barrier path dependence",
+      `A share starts at £100. On each of two independent days it rises £10 with probability ${10 * x}% or falls £10 otherwise. A contract pays the amount by which the final price exceeds £85, floored at zero, but pays nothing if the price ever reaches £110. What is its expected payout in pounds?`,
+      15 * (1 - chance) * chance,
+      `An up move on day one cancels the contract, even if the price later falls. Two falls finish below £85. Only a fall then a rise pays £15. 15 × ${10 - x}/10 × ${x}/10`,
+      [
+        30 * chance * (1 - chance),
+        35 * chance ** 2 + 30 * chance * (1 - chance),
+        15 * chance,
+      ],
+    ],
+  ];
+};
+
+const allocation: Desk = (x) => {
+  const nav = 110 + x;
+  const feeBase = nav - 2;
+  const proceeds = 90 + 2 * x;
+  return [
+    [
+      "Performance fee hurdle",
+      `A fund opens at £100 per unit and ends at £${nav} before fees. It first takes £2 per unit. It then charges 20% of any remaining gain above the higher of last year’s £112 high-water mark and the opening value grown by 10%. What is the closing value per unit in pounds?`,
+      feeBase - (feeBase - 112) * 0.2,
+      `The hurdle is £110, below the previous £112 peak. Subtract the fixed fee first. Only £${feeBase - 112} per unit attracts the performance fee. ${feeBase} − 0.2 × (${feeBase} − 112)`,
+      [feeBase - (nav - 112) * 0.2, feeBase - (feeBase - 100) * 0.2, feeBase],
+    ],
+    [
+      "Redemption cash buffer",
+      `A fund holds £10m cash and £90m of shares. A client redeems £${x}m today. Selling shares costs 1% of the gross amount sold. The fund must finish with £8m cash. What is the gross sale in £m needed to leave exactly £8m, to four decimal places?`,
+      (x - 2) / 0.99,
+      `Only £2m of existing cash can be used. The remaining £${x - 2}m must arrive after the dealing charge. Divide by the fraction retained. (${x} − 2) ÷ 0.99`,
+      [x - 2, (x - 2) * 1.01, x / 0.99],
+    ],
+    [
+      "Allocation versus selection",
+      `A benchmark holds 60% in industrials and 40% in utilities. The fund holds 40% and 60% respectively. Benchmark sector returns are ${x + 3}% and 3%. The fund’s sector returns are ${x + 5}% and 2%. Using benchmark returns for both portfolios, how many basis points does the fund’s sector allocation add to or subtract from the benchmark return? Use a negative sign for a shortfall.`,
+      -20 * x,
+      `The fund shifted 20 percentage points from the higher-return sector to the lower-return one. Ignore the fund’s own stock choices. 100 × (−0.2 × ${x + 3} + 0.2 × 3)`,
+      [20 * x, 20 - 20 * x, -20 * (x + 3)],
+    ],
+    [
+      "Fund distribution priority",
+      `Investors put £80m into a fund. At exit it distributes £${proceeds}m. Investors recover capital, then receive the next £12m in full. The manager receives 20% of any surplus above those two amounts. What multiple of invested capital do investors receive after this split?`,
+      (proceeds - 0.2 * (proceeds - 92)) / 80,
+      `The manager shares only in the £${proceeds - 92}m above £92m. Deduct that fee from total proceeds, then divide by capital invested. (${proceeds} − 0.2 × ${proceeds - 92}) ÷ 80`,
+      [
+        proceeds / 80,
+        (proceeds - 0.2 * (proceeds - 80)) / 80,
+        (proceeds * 0.8) / 80,
+      ],
+    ],
+  ];
+};
+
 const desks: Record<string, Desk[]> = {
-  banking: [valuation, credit, deals, equity, bonds],
-  "corporate-banking": [credit, bonds, capital, accounts],
-  "corporate-finance": [valuation, credit, deals, accounts, equity],
-  markets: [trading, bonds, portfolio, capital],
-  quant: [trading, portfolio, capital, bonds],
-  research: [valuation, accounts, equity, portfolio],
-  asset: [portfolio, trading, bonds, valuation, capital],
-  private: [valuation, deals, credit, equity, accounts],
-  wealth: [portfolio, bonds, trading, life],
+  banking: [valuation, credit, deals, equity, bonds, financing],
+  "corporate-banking": [credit, bonds, capital, accounts, financing],
+  "corporate-finance": [valuation, credit, deals, accounts, equity, financing],
+  markets: [trading, bonds, portfolio, capital, execution, allocation],
+  quant: [trading, portfolio, capital, bonds, execution],
+  research: [valuation, accounts, equity, portfolio, allocation],
+  asset: [portfolio, trading, bonds, valuation, capital, execution, allocation],
+  private: [valuation, deals, credit, equity, accounts, financing, allocation],
+  wealth: [portfolio, bonds, trading, life, allocation],
   consulting: [operations, valuation, deals, accounts],
   "tech-consulting": [operations, valuation, accounts, assurance],
   accounting: [accounts, tax, assurance, taxPlanning, credit],
   audit: [assurance, accounts, tax, credit, deals],
   tax: [tax, taxPlanning, accounts, assurance],
-  deals: [deals, accounts, valuation, credit],
+  deals: [deals, accounts, valuation, credit, financing],
   actuarial: [pricing, life, capital, reserves, layers],
   insurance: [pricing, layers, reserves, capital],
-  risk: [capital, credit, trading, portfolio],
-  pensions: [life, portfolio, capital, bonds],
+  risk: [capital, credit, trading, portfolio, execution],
+  pensions: [life, portfolio, capital, bonds, allocation],
   "life-actuarial": [life, pricing, capital, portfolio],
   "gi-pricing": [pricing, layers, reserves, capital],
   "gi-reserving": [reserves, layers, pricing, capital],
@@ -819,11 +976,11 @@ const desks: Record<string, Desk[]> = {
   reinsurance: [layers, capital, reserves, pricing],
   "health-actuarial": [pricing, reserves, layers, capital],
   "capital-actuarial": [capital, layers, portfolio, reserves],
-  "ma-advisory": [deals, valuation, equity, accounts],
-  ecm: [equity, valuation, deals, portfolio],
-  dcm: [bonds, credit, capital, portfolio],
-  "project-finance": [credit, bonds, valuation, capital],
-  venture: [equity, valuation, operations, deals],
+  "ma-advisory": [deals, valuation, equity, accounts, financing],
+  ecm: [equity, valuation, deals, portfolio, financing],
+  dcm: [bonds, credit, capital, portfolio, financing],
+  "project-finance": [credit, bonds, valuation, capital, financing],
+  venture: [equity, valuation, operations, deals, financing, allocation],
 };
 
 export function financeFinals(id: string, r: Random): Calculation[] {
