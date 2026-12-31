@@ -1,12 +1,12 @@
 import { cleanCompany, findCareer, planQuery } from "@/lib/careerPaths";
 import { Issue, storageReady, viewer } from "@/lib/store";
 import FreeMockPreview, { PremiumMockLibrary } from "./FreeMockPreview";
-import { isField, regions } from "./paths";
+import { isField, regions, mockCount } from "./paths";
 
 export const metadata = {
   title: "Career assessments and video interviews | Internity",
   description:
-    "Try a free 20-question mock and two video questions. Premium includes 100 paired sets per track in finance, consulting, law and engineering.",
+    "Try a free 20-question mock and two video questions. Premium includes 120 paired law sets and 100 per track in finance, consulting and engineering.",
 };
 export default async function Page({
   searchParams,
@@ -42,7 +42,8 @@ export default async function Page({
   const role = isField(params.role) ? params.role : "banking";
   const region = regions.find((r) => r === params.region) ?? "UK";
   const set = Number(params.set);
-  const first = Number.isInteger(set) && set >= 1 && set <= 100 ? set : 1;
+  const first =
+    Number.isInteger(set) && set >= 1 && set <= mockCount(role) ? set : 1;
   const career = findCareer(params.fromPlan);
   const backToPlan =
     career.id === params.fromPlan && role === career.role

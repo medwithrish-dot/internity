@@ -26,6 +26,7 @@ import { recentQuestions, rememberQuestions } from "@/lib/questionRotation";
 import { branches } from "@/lib/branches";
 import { disciplines } from "@/lib/interviewDisciplines";
 import {
+  mockCount,
   fields,
   programmes,
   guides,
@@ -44,7 +45,7 @@ import s from "./mocks.module.css";
 
 type Scores = Record<string, number>;
 const storageKey = "internity.mock.scores.v1";
-const numbers = Array.from({ length: 100 }, (_, i) => i + 1);
+
 function readScores(): Scores {
   const saved = JSON.parse(localStorage.getItem(storageKey) ?? "{}");
   if (!saved || typeof saved !== "object" || Array.isArray(saved)) return {};
@@ -330,9 +331,14 @@ export default function MockLibrary({
       window.removeEventListener("storage", update);
     };
   }, []);
+  const count = mockCount(role);
+  const numbers = useMemo(
+    () => Array.from({ length: count }, (_, i) => i + 1),
+    [count],
+  );
   const remaining = useMemo(
     () => numbers.filter((n) => scores[prefix + n] === undefined),
-    [scores, prefix],
+    [scores, prefix, numbers],
   );
   const choices = incomplete ? remaining : numbers;
   const index =
@@ -346,23 +352,25 @@ export default function MockLibrary({
   const subjects = useMemo(
     () =>
       rows.map((n) =>
-        video
-          ? interviewSet(role, n, "", focus)
-              .flatMap((q) =>
-                q.topic
-                  ? [
-                      q.topic
-                        .replace(/^(an? |the )/i, "")
-                        .replace(/^./, (c) => c.toUpperCase()),
-                    ]
-                  : [],
-              )
-              .join(" · ")
-          : assessmentSet(role, n, focus)
-              .filter((q) => q.technical)
-              .slice(0, 2)
-              .map((q) => q.skill)
-              .join(" · "),
+        role === "law" && n > 100
+          ? interviewSet(role, n, "", focus)[0].topic
+          : video
+            ? interviewSet(role, n, "", focus)
+                .flatMap((q) =>
+                  q.topic
+                    ? [
+                        q.topic
+                          .replace(/^(an? |the )/i, "")
+                          .replace(/^./, (c) => c.toUpperCase()),
+                      ]
+                    : [],
+                )
+                .join(" · ")
+            : assessmentSet(role, n, focus)
+                .filter((q) => q.technical)
+                .slice(0, 2)
+                .map((q) => q.skill)
+                .join(" · "),
       ),
     [role, video, focus, rows],
   );
@@ -515,9 +523,8 @@ export default function MockLibrary({
         <div>
           <h1>Mock library</h1>
           <p>
-            Each role has 100 tests and 100 interview sets. Tests have 12
-            questions. The topics below are examples. We rotate the questions as
-            you practise.
+            Each test has 12 questions and a matching five-question interview.
+            Law has 120 sets and other tracks have 100.
           </p>
         </div>
         <Link href={related[1]}>
@@ -620,11 +627,15 @@ export default function MockLibrary({
           <div className={s.spread}>
             <h2>{fields[role]}</h2>
             <span className={s.count}>
-              {100 - remaining.length} of 100 complete
+              {count - remaining.length} of {count} complete
             </span>
           </div>
           <div className={s.line}>
-            <div style={{ width: 100 - remaining.length + "%" }} />
+            <div
+              style={{
+                width: ((count - remaining.length) * 100) / count + "%",
+              }}
+            />
           </div>
           <div className={s.spread}>
             {video ? (
@@ -652,6 +663,24 @@ export default function MockLibrary({
               </>
             )}
           </div>
+          {role === "law" && (
+            <div>
+              <button
+                className={s.action}
+                onClick={() => {
+                  filter(false);
+                  page(100);
+                }}
+              >
+                Client file mocks · Sets 101–120 →
+              </button>
+              <p className={s.info}>
+                Mixed law practice across specialisms. Use the fictional rule in
+                each question. On a retry the file stays the same and the
+                figures and answer order change.
+              </p>
+            </div>
+          )}
           <div className={s.controls}>
             <label>
               <input
@@ -717,7 +746,8 @@ export default function MockLibrary({
           </ol>
           {!rows.length && (
             <p>
-              All 100 sets complete. Turn off “Untried only” to practise again.
+              All {count} sets complete. Turn off “Untried only” to practise
+              again.
             </p>
           )}
           <div className={s.pager}>

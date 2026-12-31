@@ -1,3 +1,4 @@
+import { lawPaper } from "./lawMocks.ts";
 import { buySideCases, buySideQuestion } from "./buySide.ts";
 import { buySideRole } from "./investingRoles.ts";
 import { induction } from "./induction.ts";
@@ -18,6 +19,7 @@ export function launchAssessment(
   history: readonly string[],
   seed: number,
 ) {
+  if (role === "law" && set > 100) return lawPaper(set, seed);
   const r = randomFor(role + "/" + focus, seed);
   const { order, freshMix } = rotation(history);
   const base = focusedAssessment(role, set, focus);

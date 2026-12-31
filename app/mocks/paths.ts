@@ -450,3 +450,5 @@ export const guides = [
     info: "Optiver confirms online assessments. Check your invitation for the exact modules.",
   },
 ];
+
+export const mockCount = (role: string) => (role === "law" ? 120 : 100);

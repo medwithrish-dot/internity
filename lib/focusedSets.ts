@@ -1,3 +1,4 @@
+import { lawPaper, lawInterview } from "./lawMocks.ts";
 import { branchCases } from "./branchTasks.ts";
 import { branchFor } from "./branches.ts";
 import { subjectSkills } from "./subjectSkills.ts";
@@ -29,6 +30,7 @@ function task(id: string, set: number, video = false) {
 }
 
 export function focusedAssessment(role: string, set: number, focus?: string) {
+  if (role === "law" && set > 100) return lawPaper(set);
   const base = assessmentSet(role, set),
     d = subject(role, focus);
   const slot = base.findIndex(
@@ -84,6 +86,8 @@ export function interviewSet(
   company: string,
   focus?: string,
 ): MockPrompt[] {
+  if (role === "law" && set > 100)
+    return lawInterview(set, company, subject(role, focus)?.name);
   const base = genericInterview(role, set, company),
     d = subject(role, focus);
   const branch = branchFor(focus);

@@ -162,3 +162,14 @@ test("the custom builder keeps guest, free and paid allowances", async () => {
     assert.equal(page.props.remaining, left);
   }
 });
+
+test("Extra law sets respect track limits and Premium access", async () => {
+  const open = (role, set) =>
+    Mocks({ searchParams: Promise.resolve({ role, set }) });
+  setup({ premium: true, user: {} });
+  assert.equal((await open("law", "120")).props.first, 120);
+  assert.equal((await open("law", "121")).props.first, 1);
+  assert.equal((await open("banking", "101")).props.first, 1);
+  setup({ premium: false, user: {} });
+  assert.equal((await open("law", "101")).type, Free);
+});
