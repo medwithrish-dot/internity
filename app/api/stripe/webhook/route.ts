@@ -38,7 +38,7 @@ export async function POST(req: Request) {
           limit: 100,
         })) {
           if (
-            ["active", "trialing"].includes(sub.status) &&
+            sub.status === "active" &&
             sub.items.data.some((item) => prices.includes(item.price.id))
           ) {
             active = sub;

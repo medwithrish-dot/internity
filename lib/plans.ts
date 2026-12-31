@@ -19,6 +19,7 @@ export function matchesPlan(
       interval: string;
       interval_count: number;
       usage_type: string;
+      trial_period_days?: number | null;
     } | null;
     transform_quantity?: unknown;
   },
@@ -32,6 +33,7 @@ export function matchesPlan(
     !price.transform_quantity &&
     price.recurring?.interval === period &&
     price.recurring.interval_count === 1 &&
+    !price.recurring.trial_period_days &&
     price.recurring.usage_type === "licensed"
   );
 }

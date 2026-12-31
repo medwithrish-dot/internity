@@ -21,6 +21,7 @@ test("Yearly price and period match the advertised terms", () => {
     { active: false },
     { recurring: { ...price.recurring, interval: "month" } },
     { recurring: { ...price.recurring, interval_count: 2 } },
+    { recurring: { ...price.recurring, trial_period_days: 7 } },
   ])
     assert.ok(!plans.matchesPlan({ ...price, ...patch }, "year"));
 });
@@ -160,6 +161,8 @@ test("Checkout and signed event reconciliation handle both periods with a simula
   assert.equal((await checkout({ period: "weekly" })).status, 400);
   assert.equal((await checkout({})).status, 200);
   assert.equal(created.line_items[0].price, "monthly");
+  assert.equal(created.subscription_data?.trial_period_days, undefined);
+  assert.equal(created.subscription_data?.trial_end, undefined);
   pending = [
     {
       id: "old",
@@ -176,13 +179,22 @@ test("Checkout and signed event reconciliation handle both periods with a simula
   assert.equal((await checkout({ period: "year" })).status, 200);
   assert.equal(expired, "old");
   assert.equal(created.line_items[0].price, "annual");
+  assert.equal(created.subscription_data?.trial_period_days, undefined);
+  assert.equal(created.subscription_data?.trial_end, undefined);
   assert.ok(created.cancel_url.includes("billing=year"));
   const sub = (id, status) => ({
     id,
     status,
     items: { data: [{ price: { id } }] },
   });
+  for (const id of ["monthly", "annual"]) {
+    subscriptions = [sub(id, "trialing")];
+    await sync();
+    assert.deepEqual(update, { plan: "free", stripe_subscription_id: null });
+  }
   subscriptions = [sub("monthly", "active")];
+  await sync();
+  assert.equal(update.plan, "premium");
   assert.equal((await checkout({ period: "year" })).status, 409);
   subscriptions = [sub("monthly", "canceled"), sub("annual", "active")];
   assert.equal((await checkout({ period: "month" })).status, 409);
