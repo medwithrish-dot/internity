@@ -11,8 +11,7 @@ const price = {
   billing_scheme: "per_unit",
   recurring: { interval: "year", interval_count: 1, usage_type: "licensed" },
 };
-test("Yearly pricing, period and savings match the advertised terms", () => {
-  assert.equal(plans.annualSaving, "£15.89");
+test("Yearly price and period match the advertised terms", () => {
   assert.equal(plans.annualPrice, "£79.99");
   assert.ok(plans.matchesPlan(price, "year"));
   assert.ok(!plans.matchesPlan(price));

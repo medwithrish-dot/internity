@@ -2,8 +2,6 @@ export const monthlyPence = 799;
 export const monthlyPrice = "£" + (monthlyPence / 100).toFixed(2);
 export const annualPence = 7999;
 export const annualPrice = "£" + (annualPence / 100).toFixed(2);
-export const annualSaving =
-  "£" + ((monthlyPence * 12 - annualPence) / 100).toFixed(2);
 export type BillingPeriod = "month" | "year";
 export function billingPeriod(body: unknown): BillingPeriod | null {
   if (!body || typeof body !== "object" || Array.isArray(body)) return null;

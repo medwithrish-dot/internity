@@ -2,12 +2,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import UpgradeButton from "@/components/UpgradeButton";
-import {
-  monthlyPrice,
-  annualPrice,
-  annualSaving,
-  type BillingPeriod,
-} from "@/lib/plans";
+import { monthlyPrice, annualPrice, type BillingPeriod } from "@/lib/plans";
 
 export default function BillingChoice({
   initial,
@@ -45,9 +40,6 @@ export default function BillingChoice({
           </button>
         ))}
       </div>
-      <p className="billingSaving">
-        Save {annualSaving} a year compared with 12 monthly payments.
-      </p>
       {available ? (
         signedIn ? (
           <UpgradeButton
