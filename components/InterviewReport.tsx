@@ -1,4 +1,6 @@
 "use client";
+import { revisionNotes } from "@/lib/reasoningCues";
+import { reasoningInterview } from "@/lib/reasoningInterview";
 import { useState, useRef } from "react";
 import type { InterviewPrompt } from "@/lib/studio";
 import { criteria, delivery, type SessionReview } from "@/lib/interviewReport";
@@ -99,27 +101,46 @@ export default function InterviewReport({
       <h2>Interview feedback</h2>
       <DeliveryNotes entries={entries} />
       {reasoning.length > 0 && (
-        <details>
-          <summary>Check your reasoning · {reasoning.length} answers</summary>
-          {reasoning.map(({ q, answer }) => (
-            <div key={q.id} className="stack">
-              <strong>{q.prompt}</strong>
-              <p>
-                {/\b(assum\w*|suppose|given|if|estimate|roughly)\b/i.test(
-                  answer,
-                )
-                  ? "You used language that can signal an assumption. Did you explain why it was reasonable?"
-                  : "Try naming one assumption and explaining why you chose it."}{" "}
-                {/\b(check|range|test|limit|sensitive|double|boundary|compare|verify)\b/i.test(
-                  answer,
-                )
-                  ? "Explain what your check would rule out."
-                  : "Finish with a check. Change one input or test the worst case."}
-              </p>
-              <p>{q.reference}</p>
-            </div>
-          ))}
-        </details>
+        <section className="stack">
+          <h3>Reasoning practice</h3>
+          <small>
+            These prompts use wording in your answer. They can miss other valid
+            methods and don’t grade accuracy.
+          </small>
+          {reasoning.map(({ q, answer }, index) => {
+            const notes = revisionNotes(q.id, answer);
+            const follow = reasoningInterview[Number(q.id.split("-")[1])][2];
+            return (
+              <div key={q.id}>
+                <p>
+                  <strong>
+                    Reasoning answer {index + 1} ·{" "}
+                    {notes[0]?.label ?? "Follow-up"}
+                  </strong>
+                </p>
+                <p>{notes[0]?.tip ?? follow}</p>
+                <details>
+                  <summary>Compare your method</summary>
+                  <strong>{q.prompt}</strong>
+                  <p className="answerCopy">{answer}</p>
+                  {notes.slice(1).map((n) => (
+                    <p key={n.label}>
+                      <b>{n.label}</b> · {n.tip}
+                    </p>
+                  ))}
+                  <p>
+                    <b>One approach</b> · {q.reference}
+                  </p>
+                  {!!notes.length && (
+                    <p>
+                      <b>Try aloud</b> · {follow}
+                    </p>
+                  )}
+                </details>
+              </div>
+            );
+          })}
+        </section>
       )}
       {result ? (
         <>

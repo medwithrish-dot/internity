@@ -1,3 +1,4 @@
+import { revisionNotes } from "../lib/reasoningCues.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { menuView } from "../lib/careerSearch.ts";
@@ -147,4 +148,26 @@ test("Delivery checks recognise whole words, ignore still frames and detect repe
   for (let i = 0; i < 5; i++)
     for (const x of [2, 4, 6, 8, 6, 4, 2, 0]) sample(x);
   assert.ok(tracker.result() >= 3);
+});
+
+test("Local coaching is question-specific and avoids calling a keyword match correct", () => {
+  const cases = bank.filter((q) => q.topic === "Reasoning");
+  assert.equal(cases.length, 16);
+  const tips = cases.flatMap((q) => revisionNotes(q.id, "I need a minute."));
+  assert.equal(tips.length, 4 * cases.length);
+  assert.equal(
+    new Set(tips.filter((x) => x.label === "Reasoning").map((x) => x.tip)).size,
+    16,
+  );
+  const egg = revisionNotes(
+    "reasoning-2",
+    "I aim to minimise the worst case, so I would start at 14 and then reduce the gap by one.",
+  );
+  assert.equal(egg.length, 1);
+  assert.match(egg[0].tip, /one fewer/);
+  const netflix = revisionNotes(
+    "reasoning-0",
+    "I count paying accounts and multiply the monthly fee by twelve so I have an annual estimate.",
+  );
+  assert.equal(netflix[0].label, "Check");
 });
