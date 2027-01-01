@@ -74,8 +74,10 @@ export default async function Page() {
           interview drafts stay in your tab. If you switch on live
           transcription, your browser may send speech to its recognition
           provider. You can leave it off and type instead. Only an explicit
-          coaching request sends the typed answer, question, role and optional
-          job context to OpenAI. Avoid personal or confidential details. AI
+          coaching request sends your answer text, including any transcripts,
+          questions, role and optional job context to OpenAI. Session reviews
+          include all eligible written answers. Optional video movement checks
+          run on your device. Avoid personal or confidential details. AI
           feedback can be wrong. The app retains request counts and token usage.
           Provider retention policies may apply.
         </p>

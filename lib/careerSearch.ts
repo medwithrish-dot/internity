@@ -31,6 +31,7 @@ const nicknames: Record<string, string> = {
   tax: "accounting finance",
   deals: "finance",
   actuarial: "actuary",
+  insurance: "actuary actuarial",
 };
 export function careerMatches<T extends Option>(
   options: readonly T[],
@@ -80,4 +81,148 @@ export function careerMenu<T extends Option>(
         )
       : matches,
   };
+}
+
+// A family uses a real starting path. Selecting a specialist always retains
+// its own ID in the form, progress key and plan links.
+const families: [string, string, string][] = [
+  [
+    "Banking & corporate finance",
+    "Finance",
+    "banking corporate-banking corporate-finance ma-advisory ecm dcm project-finance deals",
+  ],
+  ["Markets & trading", "Finance", "markets quant"],
+  ["Investing & wealth", "Finance", "asset research private venture wealth"],
+  [
+    "Actuarial & insurance",
+    "Finance",
+    "actuarial insurance pensions life-actuarial gi-pricing gi-reserving specialty-insurance reinsurance health-actuarial capital-actuarial",
+  ],
+  ["Risk management", "Finance", "risk"],
+  ["Accounting, audit & tax", "Finance", "accounting audit tax"],
+  ["Consulting", "Professional services", "consulting tech-consulting"],
+  ["Civil & environmental", "Engineering", "civil structural environmental"],
+  [
+    "Mechanical & manufacturing",
+    "Engineering",
+    "mechanical materials manufacturing automotive",
+  ],
+  [
+    "Electrical & systems",
+    "Engineering",
+    "electrical electronics systems robotics",
+  ],
+  ["Energy & process", "Engineering", "energy nuclear chemical"],
+  ["Aerospace & marine", "Engineering", "aerospace naval"],
+];
+export function familyFor<T extends Option>(
+  options: readonly T[],
+  value: string,
+) {
+  const family = families.find(([, , ids]) => ids.split(" ").includes(value));
+  if (!family || options.some((c) => c.id.includes("."))) return;
+  const [name, group, ids] = family;
+  const paths = ids
+    .split(" ")
+    .map((id) => options.find((c) => c.id === id))
+    .filter((c): c is T => !!c);
+  if (paths.length > 1) return { name, group, paths };
+}
+// Mock builders have a single mixed paper and a different set of focus IDs.
+export function menuView<T extends Option>(
+  options: readonly T[],
+  value: string,
+  query: string,
+) {
+  const { matches, areas } = careerMenu(options, query);
+  const q = normalise(query);
+  const mock = options.some((c) => c.id.includes("."));
+  const base = options.find((c) => c.id === value);
+  let label = base?.name;
+  let paths: T[] = [];
+  if (mock) {
+    const root = value.split(".")[0];
+    const groupOf = (id: string) =>
+      families.find(
+        ([, sector, ids]) =>
+          sector === "Finance" && ids.split(" ").includes(id),
+      );
+    const group = groupOf(root);
+    const roots = group ? group[2].split(" ") : [root];
+    paths = options.filter((c) => roots.includes(c.id.split(".")[0]));
+    if (paths.length > 1)
+      label = group?.[0] ?? paths[0].name.replace(" · Mixed practice", "");
+    const broad =
+      !q ||
+      [
+        "engineering",
+        "engineer",
+        "eng",
+        "finance",
+        "financial",
+        "law",
+        "legal",
+        "insurance",
+        "actuary",
+        "actuarial",
+      ].includes(q);
+    return {
+      label,
+      paths,
+      items: matches.flatMap((c): Option[] => {
+        if (!broad) return [c];
+        if (c.id.includes(".")) return [];
+        const family = groupOf(c.id);
+        if (!family)
+          return [{ ...c, name: c.name.replace(" · Mixed practice", "") }];
+        const head = family[2]
+          .split(" ")
+          .find((id) => matches.some((m) => m.id === id));
+        return head === c.id ? [{ ...c, name: family[0] }] : [];
+      }),
+    };
+  }
+  const family = familyFor(options, value);
+  if (family) {
+    label = family.name;
+    paths = family.paths;
+  }
+  const law = options.find((c) => c.id === "law");
+  if (
+    law &&
+    areas.length &&
+    (value === "law" || areas.some((c) => c.id === value))
+  ) {
+    label = law.name;
+    paths = [law, ...areas];
+  }
+  const broad =
+    !q ||
+    [
+      "engineering",
+      "engineer",
+      "eng",
+      "finance",
+      "financial",
+      "banking",
+      "investing",
+      "insurance",
+      "actuary",
+      "actuarial",
+      "actuarial science",
+      "accounting",
+      "consulting",
+    ].includes(q);
+  const items: Option[] = [];
+  const included = new Set<string>();
+  for (const c of matches) {
+    const branch = familyFor(options, c.id);
+    if (branch && broad) {
+      const id = branch.paths[0].id;
+      if (!included.has(id))
+        items.push({ id, name: branch.name, group: branch.group });
+      included.add(id);
+    } else items.push(c.id === "risk" ? { ...c, group: "Finance" } : c);
+  }
+  return { label, paths, items };
 }

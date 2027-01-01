@@ -39,7 +39,10 @@ import { post } from "@/lib/post";
 import { goalOf, type Notebook } from "@/lib/notebook";
 import { useNotebook } from "@/lib/useNotebook";
 import InterviewRecorder from "./InterviewRecorder";
+import { reasoningInterview } from "@/lib/reasoningInterview";
+import InterviewReport, { DeliveryNotes } from "./InterviewReport";
 type Entry = {
+  motion?: number;
   take?: number;
   spoken?: boolean;
   q: InterviewPrompt;
@@ -92,7 +95,11 @@ export default function Interview({
       ? ["motivation-0", "behavioural-0", "strengths-0"].map((id) => byId(id)!)
       : [];
   const [type, select] = useState(
-      pack >= 0 ? "Pack" : (topics.find((t) => t === params.topic) ?? "Mixed"),
+      params.topic === "Reasoning"
+        ? "Reasoning"
+        : pack >= 0
+          ? "Pack"
+          : (topics.find((t) => t === params.topic) ?? "Mixed"),
     ),
     [path, sector] = useState(pack >= 0 ? pack : goal.role);
   const [focusTopic, setFocusTopic] = useState(
@@ -241,13 +248,31 @@ export default function Interview({
     const sample =
       type === "Mixed"
         ? byId("motivation-0")
-        : (bank.find((q) => q.topic === type && q.field === roles[path]) ??
-          bank.find((q) => q.topic === type));
+        : type === "Reasoning"
+          ? choose("Reasoning", 1, 41, path)[0]
+          : (bank.find((q) => q.topic === type && q.field === roles[path]) ??
+            bank.find((q) => q.topic === type));
     return (
       <main className="wrap workspace stack mockSetup">
         <div className="interviewIntro">
           <h1>Set up a mock interview</h1>
           <p>Type or record your answers, then try a follow-up.</p>
+          {type !== "Reasoning" ? (
+            <button
+              className="link"
+              onClick={() => {
+                select("Reasoning");
+                setFocusTopic("Reasoning");
+              }}
+            >
+              Practise reasoning aloud <ArrowRight size={15} />
+            </button>
+          ) : (
+            <p>
+              Talk through estimates, probability and puzzles. State your
+              assumptions and check your conclusion.
+            </p>
+          )}
         </div>
         <div className="panel setupSheet">
           <section>
@@ -312,7 +337,7 @@ export default function Interview({
                   </select>
                 </label>
               )}
-              {(!single || type === "Technical") && (
+              {(!single || type === "Technical" || type === "Reasoning") && (
                 <label>
                   Career path
                   <select
@@ -477,6 +502,19 @@ export default function Interview({
           {title} · {format(elapsed)}
         </span>
         <h1>Rehearsal complete</h1>
+        {completed.length > 0 && (
+          <InterviewReport
+            entries={completed}
+            role={role}
+            brief={brief}
+            remaining={remaining}
+            cooldown={cooldown}
+            reserve={() => {
+              setRemaining((n) => Math.max(0, n - 1));
+              setCooldown(15);
+            }}
+          />
+        )}
         <div className="panel stack">
           <h3>
             {completed.length} of {list.length} answered
@@ -586,7 +624,12 @@ export default function Interview({
         ],
         probe: probeFor(q.card, checks.length),
       }
-    : coaching[q.topic];
+    : q.topic === "Reasoning"
+      ? {
+          ...coaching.Reasoning,
+          probe: reasoningInterview[Number(q.id.split("-")[1])][2],
+        }
+      : coaching[q.topic];
   const checkable = Boolean(answer.trim() || current.spoken);
   return (
     <main className="mockScene">
@@ -678,7 +721,30 @@ export default function Interview({
               <label htmlFor="mock-answer">Your answer</label>
               <InterviewRecorder
                 key={i + "-" + current.take}
-                onTake={(spoken) => edit({ spoken })}
+                allowTranscript={!answer}
+                onTake={(spoken, transcript, motion) => {
+                  set((old) =>
+                    old.map((x, j) =>
+                      j !== i
+                        ? x
+                        : {
+                            ...x,
+                            spoken,
+                            motion,
+                            ...(transcript && !x.answer
+                              ? {
+                                  answer: transcript,
+                                  feedback: undefined,
+                                  checks: [],
+                                  probe: "",
+                                }
+                              : {}),
+                          },
+                    ),
+                  );
+                  mark(false);
+                  agree(false);
+                }}
               />
             </div>
             {current.previous && (
@@ -690,7 +756,13 @@ export default function Interview({
               </details>
             )}
             {current.spoken && (
-              <small className="good">Spoken answer counted.</small>
+              <>
+                <small className="good">
+                  Spoken answer counted. Review any transcript before sending
+                  it.
+                </small>
+                <DeliveryNotes entries={[current]} />
+              </>
             )}
             <div className="mockEditor">
               <textarea
@@ -729,6 +801,7 @@ export default function Interview({
                       edit({
                         take: (current.take ?? 0) + 1,
                         spoken: false,
+                        motion: undefined,
                         previous: answer,
                         answer: "",
                         checks: [],

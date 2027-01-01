@@ -154,14 +154,11 @@ test("law and engineering starters include four independently checked specialist
       : "engineering";
     for (let seed = 0; seed < 8; seed++) {
       const paper = planAssessment({ id, role }, "Example " + seed);
-      const bank =
-        role === "law"
-          ? paper
-          : Array.from({ length: 60 }, (_, i) =>
-              planAssessment({ id, role }, "Example " + seed, i + 1),
-            ).flat();
+      const bank = Array.from({ length: 60 }, (_, i) =>
+        planAssessment({ id, role }, "Example " + seed, i + 1),
+      ).flat();
       assert.equal(paper.length, 20);
-      assert.equal(paper.filter((q) => q.technical).length, 12);
+      assert.equal(paper.filter((q) => q.technical).length, 6);
       if (role === "law") assert.equal(paper[0].skill, Object.keys(answers)[0]);
       for (const [skill, calc] of Object.entries(answers)) {
         const q = bank.find((item) => item.skill === skill);
@@ -180,8 +177,8 @@ test("each career and company gives a reproducible 20-question paper with worked
       assert.deepEqual(paper, planAssessment(career, company));
       assert.equal(paper.length, 20);
       assert.equal(new Set(paper.map((q) => q.prompt)).size, 20);
-      assert.equal(paper.filter((q) => q.technical).length, 12);
-      assert.ok(paper[0].technical);
+      assert.equal(paper.filter((q) => q.technical).length, 6);
+      assert.equal(paper[0].technical, career.role !== "engineering");
       assert.equal(
         paper[0].difficulty,
         career.role === "engineering" ? "Easy" : "Very easy",
@@ -285,8 +282,8 @@ test("Engineering retakes rotate methods and data over twelve consecutive papers
     for (let n = 1; n <= 12; n++) {
       const paper = planAssessment(path, path.firms[0], 97 * n, history);
       const technical = paper.filter((q) => q.technical);
-      assert.equal(technical.length, 12);
-      for (const q of technical) {
+      assert.equal(technical.length, 6);
+      for (const q of [...technical, ...paper.slice(0, 4)]) {
         assert.ok(
           !history.includes(questionKey(q)),
           path.id + " repeated data for " + q.skill,
@@ -294,7 +291,7 @@ test("Engineering retakes rotate methods and data over twelve consecutive papers
         assert.ok(!last.has(q.skill), path.id + " consecutive " + q.skill);
         assert.equal(new Set(q.choices).size, 4, q.skill);
       }
-      last = new Set(technical.map((q) => q.skill));
+      last = new Set([...technical, ...paper.slice(0, 4)].map((q) => q.skill));
       history.push(...paper.map(questionKey));
     }
   }

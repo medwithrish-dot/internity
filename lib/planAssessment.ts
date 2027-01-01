@@ -1,6 +1,8 @@
+import { reasoningDraw } from "./reasoningMix.ts";
 import { induction } from "./induction.ts";
 import { casePuzzle } from "./casePuzzles.ts";
 import { actuarialCases } from "./actuarialCases.ts";
+import { branchFor } from "./branches.ts";
 import { rotation } from "./questionRotation.ts";
 import { networkPuzzle } from "./networkPuzzles.ts";
 import { engineeringDraw } from "./engineeringDraw.ts";
@@ -1056,7 +1058,11 @@ export function planAssessment(
       for (let j = 1; j <= 4; j++)
         warm.push(...warmups(3 + ((x - 3 + j) % 10), 2 + ((y - 2 + j) % 5)));
     }
-    const opening = take(warm, 4, "Easy");
+    // The opening measures transferable numeracy in an engineering setting.
+    const opening = take(warm, 4, "Easy").map((q) => ({
+      ...q,
+      technical: false,
+    }));
     const finals = finish
       .slice(0, 2)
       .map((q) => ({ ...q, difficulty: "Very hard" }));
@@ -1075,9 +1081,12 @@ export function planAssessment(
     };
     const challengeCount = Math.max(5, Math.ceil(core.length / 3));
     const hard = take(core.slice(-challengeCount), 2, "Hard");
+    const shared = reasoningDraw(career.role, r, history, false)
+      .filter((q) => !q.skill.startsWith("Probability"))
+      .slice(-2);
     const medium = take(
       core.slice(0, Math.max(7, core.length - challengeCount + 2)),
-      4,
+      2,
       "Medium",
     );
     const band = (tech: MockQuestion[], items: MockQuestion[]) =>
@@ -1090,22 +1099,35 @@ export function planAssessment(
       );
     return [
       ...opening,
-      ...band(medium, reasoning.slice(0, 6)),
-      ...band(hard, [...reasoning.slice(6), extra]),
+      ...band(medium, [...reasoning, shared[0]]),
+      ...band(hard, [extra, shared[1]]),
       ...finals,
     ];
   }
-  const ordered = ranked(rest),
+  const broad = reasoningDraw(career.role, r, history);
+  // Reserve the paired introductory exercise for a new specialist path.
+  const paired = !history.length && branchFor(career.id);
+  const ordered = ranked(
+      (paired
+        ? [rest[0], ...shuffle(rest.slice(1), r)]
+        : order(shuffle(rest, r))
+      ).slice(0, 2),
+    ),
     reasoning = ranked(mixed);
   return [
     lead,
     ...reasoning.slice(0, 3),
-    ...ordered.slice(0, 2),
+    broad[0],
+    ordered[0],
     ...reasoning.slice(3, 5),
-    ...ordered.slice(2, 4),
+    broad[1],
+    broad[2],
     ...reasoning.slice(5, 7),
     reasoning[7],
-    ...ordered.slice(4),
+    broad[3],
+    ordered[ordered.length - 1],
+    broad[4],
+    broad[5],
     ...finish
       .filter(
         (q) => ![lead, ...rest, ...mixed].some((t) => t.skill === q.skill),

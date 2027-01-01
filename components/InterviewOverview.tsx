@@ -67,8 +67,8 @@ export default function InterviewOverview({
           <span className="kicker">Interview practice</span>
           <h1>Practise your interview</h1>
           <p>
-            Record a video answer, replay it and compare two takes of the same
-            question. Or try a three-question mock interview.
+            Practise a recorded answer or work through a mock interview with
+            follow-up questions.
           </p>
           <div className="row">
             <Link href="/interviews/video" className="btn">
@@ -80,6 +80,14 @@ export default function InterviewOverview({
             </Link>
             <Link className="ghost" href="/interviews/studio">
               Build your own <ArrowRight size={16} />
+            </Link>
+            <Link
+              className="link"
+              href={
+                "/interviews/studio?topic=Reasoning&pack=" + packs[goal.role][0]
+              }
+            >
+              Estimates and brain teasers <ArrowRight size={16} />
             </Link>
             <Link className="link" href="/mocks?mode=video">
               Browse 100 interviews per role <ArrowRight size={16} />

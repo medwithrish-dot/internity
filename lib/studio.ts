@@ -1,3 +1,4 @@
+import { reasoningInterview, casesByPack } from "./reasoningInterview.ts";
 import { disciplines } from "./interviewDisciplines.ts";
 import { questions, references, caseNotes } from "./interview.ts";
 import { roles, shuffle } from "./types.ts";
@@ -195,11 +196,13 @@ export const bank: InterviewPrompt[] = topics.flatMap((topic) =>
     topic,
     prompt,
     reference:
-      topic === "Technical"
-        ? references[i]
-        : topic === "Case"
-          ? caseNotes[i]
-          : undefined,
+      topic === "Reasoning"
+        ? reasoningInterview[i][1]
+        : topic === "Technical"
+          ? references[i]
+          : topic === "Case"
+            ? caseNotes[i]
+            : undefined,
   })),
 );
 specialist.forEach((list, i) =>
@@ -239,10 +242,36 @@ export function rolePool(index: number) {
   return [
     ...bank.filter((q) => q.field === roles[index]),
     ...ids.map((id) => byId(id)!),
+    ...reasoningPool(index),
   ];
 }
+function reasoningPool(role: number) {
+  return (casesByPack[packs[role][0]] ?? []).map((i) =>
+    byId("reasoning-" + i)!,
+  );
+}
 export function choose(type: string, n: number, seed: number, role: number) {
-  if (type === "Pack") return shuffle(rolePool(role), seed).slice(0, n);
+  const focus = shuffle(reasoningPool(role), seed);
+  if (type === "Reasoning") {
+    return [
+      ...focus,
+      ...shuffle(
+        bank.filter((q) => q.topic === "Reasoning" && !focus.includes(q)),
+        seed,
+      ),
+    ].slice(0, n);
+  }
+  if (type === "Pack") {
+    const pack = rolePool(role);
+    const regular = shuffle(
+      pack.filter((q) => q.topic !== "Reasoning"),
+      seed,
+    );
+    const result = regular.slice();
+    for (let i = 0; i < focus.length; i++)
+      result.splice((role === 2 || role === 3 ? 1 : 2) + 3 * i, 0, focus[i]);
+    return result.slice(0, n);
+  }
   if (type !== "Mixed") {
     const relevant = bank.filter(
       (q) => q.topic === type && q.field === roles[role],
@@ -251,12 +280,13 @@ export function choose(type: string, n: number, seed: number, role: number) {
     return [...shuffle(relevant, seed), ...shuffle(shared, seed)].slice(0, n);
   }
   const pool = bank.filter((q) => !q.field || q.field === roles[role]);
-  const first = topics.map(
-    (t) =>
-      shuffle(
-        pool.filter((q) => q.topic === t),
-        seed,
-      )[0],
+  const first = topics.map((t) =>
+    t === "Reasoning" && focus.length
+      ? focus[0]
+      : shuffle(
+          pool.filter((q) => q.topic === t),
+          seed,
+        )[0],
   );
   return Array.from(
     new Set([...shuffle(first, seed), ...shuffle(pool, seed)]),
@@ -266,6 +296,16 @@ export const coaching: Record<
   Topic,
   { tip: string; points: string[]; probe: string }
 > = {
+  Reasoning: {
+    tip: "State what you are estimating or proving. Say why each assumption is reasonable, show the calculation and check an extreme case.",
+    points: [
+      "I defined the quantity or constraint",
+      "I justified the assumptions I used",
+      "I explained the links between steps",
+      "I tested a boundary or alternative",
+    ],
+    probe: "Which assumption matters most, and what happens if it fails?",
+  },
   Behavioural: {
     tip: "Use STAR. Briefly describe the situation and your task. Spend most of the answer on your actions, the result and what you learnt.",
     points: [

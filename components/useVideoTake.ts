@@ -18,7 +18,7 @@ type Recogniser = {
   onend: (() => void) | null;
 };
 type SpeechAPI = new () => Recogniser;
-function speechAPI() {
+export function speechAPI() {
   const browser = window as Window & {
     SpeechRecognition?: SpeechAPI;
     webkitSpeechRecognition?: SpeechAPI;

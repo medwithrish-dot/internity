@@ -1,4 +1,5 @@
 "use client";
+import AfterMock from "@/app/behavioural/AfterMock";
 
 import CareerInput from "@/components/CareerInput";
 import EmployerInput from "@/components/EmployerInput";
@@ -489,7 +490,10 @@ export default function MockLibrary({
                   checks={result.checks}
                 />
               ) : (
-                <AnswerReview questions={paper} attempt={result} />
+                <>
+                  <AfterMock />
+                  <AnswerReview questions={paper} attempt={result} />
+                </>
               )}
             </div>
           </section>

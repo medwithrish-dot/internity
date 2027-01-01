@@ -1,4 +1,6 @@
+import { reasoningInterview } from "./reasoningInterview.ts";
 export const questions = {
+  Reasoning: reasoningInterview.map(([prompt]) => prompt),
   Behavioural: [
     "Tell me about a time you took the lead without a formal title.",
     "When have you set a higher standard for yourself than the brief required?",

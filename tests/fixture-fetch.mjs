@@ -12,6 +12,35 @@ globalThis.fetch = async (resource, options) => {
   assert.equal(body.store, false);
   assert.equal(body.text.format.strict, true);
   const input = JSON.parse(body.input);
+  if (input.answers) {
+    assert.equal(input.answers.length, 3);
+    assert.ok(
+      input.answers.every(
+        (row) =>
+          row.reference && row.prompt && row.answer.includes("constant fee"),
+      ),
+    );
+    const marks = Object.fromEntries(
+      ["Assumptions", "Reasoning", "Clarity"].map((key) => [
+        key,
+        {
+          rating: 4,
+          quote: "constant fee",
+          comment: "You set a fixed price.",
+          improvement: "Vary the price to test sensitivity.",
+        },
+      ]),
+    );
+    return Response.json({
+      output: [
+        {
+          type: "message",
+          content: [{ type: "output_text", text: JSON.stringify(marks) }],
+        },
+      ],
+      usage: { total_tokens: 300 },
+    });
+  }
   assert.equal(input.focus.length, 4);
   assert.ok(input.answer.includes("sign-up list"));
   const text = JSON.stringify({

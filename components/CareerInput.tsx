@@ -1,7 +1,7 @@
 "use client";
 import { useId, useState } from "react";
 import { ChevronDown } from "lucide-react";
-import { careerMenu } from "@/lib/careerSearch";
+import { menuView } from "@/lib/careerSearch";
 import { useMenuPosition } from "./useMenuPosition";
 import s from "./employerInput.module.css";
 
@@ -23,10 +23,11 @@ export default function CareerInput({
   const [open, show] = useState(false),
     [text, type] = useState<string | null>(null),
     [active, set] = useState(-1);
-  const { matches, areas } = careerMenu(options, open ? (text ?? "") : "");
-  const commercial =
-    areas.length > 0 && (value === "law" || areas.some((c) => c.id === value));
-  const selected = options.find((c) => c.id === (commercial ? "law" : value));
+  const {
+    items: matches,
+    paths,
+    label: current,
+  } = menuView(options, value, open ? (text ?? "") : "");
   const items = !open
     ? []
     : [...new Set(matches.map((c) => c.group))].flatMap((group) =>
@@ -64,7 +65,7 @@ export default function CareerInput({
           aria-activedescendant={
             open && items[active] ? list + active : undefined
           }
-          value={text ?? selected?.name ?? ""}
+          value={text ?? current ?? ""}
           placeholder="Search roles or fields"
           className={s.career}
           onFocus={start}
@@ -146,14 +147,16 @@ export default function CareerInput({
           </div>
         )}
       </div>
-      {commercial && (
+      {paths.length > 1 && (
         <label className={s.area}>
-          Practice area <span>(optional)</span>
+          {paths[0].id === "law" ? "Practice area" : "Specialism"}{" "}
+          <span>(optional)</span>
           <select value={value} onChange={(e) => change(e.target.value)}>
-            <option value="law">General commercial law</option>
-            {areas.map((c) => (
+            {paths.map((c) => (
               <option key={c.id} value={c.id}>
-                {c.name}
+                {c.id === "law" && c.name === "Commercial law"
+                  ? "General commercial law"
+                  : c.name}
               </option>
             ))}
           </select>

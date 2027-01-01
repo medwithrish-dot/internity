@@ -1,4 +1,5 @@
 "use client";
+import AfterMock from "@/app/behavioural/AfterMock";
 
 import { useState } from "react";
 import { recentQuestions, rememberQuestions } from "@/lib/questionRotation";
@@ -99,10 +100,10 @@ export default function Practice({
           </h1>
           <div className={s.breakdown}>
             <div>
-              Role skills <b>{careerHits} / 12</b>
+              Role skills <b>{careerHits} / 6</b>
             </div>
             <div>
-              Reasoning &amp; judgement <b>{mixedHits} / 8</b>
+              Reasoning &amp; judgement <b>{mixedHits} / 14</b>
             </div>
           </div>
           <p>
@@ -121,6 +122,7 @@ export default function Practice({
               </>
             )}
           </p>
+          <AfterMock />
           {skipped > 0 && (
             <p>
               {skipped} unanswered. Skipped questions count towards the total.
@@ -189,8 +191,9 @@ export default function Practice({
       <section className={s.panel}>
         <h1>20 practice questions</h1>
         <p>
-          12 questions on {name.toLowerCase()} and 8 on reasoning and workplace
-          judgement. You’ll get a worked solution for every question when you
+          14 questions on reasoning, data and workplace judgement, plus 6 on{" "}
+          {name.toLowerCase()}. Try a separate work-preference exercise
+          afterwards. You’ll get a worked solution for every question when you
           finish.
         </p>
         <p className={s.note}>

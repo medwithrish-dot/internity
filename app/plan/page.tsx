@@ -10,7 +10,7 @@ import {
   findCareer,
   planQuery,
 } from "@/lib/careerPaths";
-import { careerMenu } from "@/lib/careerSearch";
+import { familyFor, careerMenu } from "@/lib/careerSearch";
 import { lawRoute } from "@/lib/lawRoutes";
 import { lawBriefs } from "@/lib/lawBriefs";
 import { assignments } from "@/lib/planProgram";
@@ -71,6 +71,18 @@ export default async function Plan({
           ? "consulting"
           : (courses[career.role] ?? "valuation"));
   const query = planQuery(career.id, company);
+  const family = familyFor(careers, career.id);
+  const odds = ["insurance", "risk", "quant", "markets"].includes(career.role);
+  const pack =
+    career.role === "insurance"
+      ? "insurance"
+      : odds
+        ? "quant"
+        : career.role === "accounting"
+          ? "accounting"
+          : career.id.includes("consulting")
+            ? "consulting"
+            : "banking";
   const areas = law ? careerMenu(careers, "").areas : [];
   const routes = employerRoutes(career.role, company);
   const { premium } = await viewer();
@@ -152,6 +164,108 @@ export default async function Plan({
                 Practise {a.focus}.
               </p>
             ))}
+          </div>
+        </details>
+      )}
+      {family && (
+        <details className={s.explain}>
+          <summary>
+            Explore {family.name.toLowerCase()} roles <ChevronDown size={18} />
+          </summary>
+          <div className={s.guide}>
+            {family.paths.map((path) => (
+              <p key={path.id}>
+                {career.id === path.id ? (
+                  <strong>{path.name} · Current plan</strong>
+                ) : (
+                  <Link
+                    className="link"
+                    prefetch={false}
+                    href={"/plan" + planQuery(path.id, company)}
+                  >
+                    {path.name} →
+                  </Link>
+                )}
+                <br />
+                Practise {path.focus}.
+              </p>
+            ))}
+          </div>
+        </details>
+      )}
+      {!law && (
+        <details className={s.explain}>
+          <summary>
+            Practise by application stage <ChevronDown size={18} />
+          </summary>
+          <div className={s.guide}>
+            <small>
+              Choose the stages in your invitation. The order varies by
+              programme.
+            </small>
+            <p>
+              <Link className="link" href={"/learn/cv" + query + "#tailor"}>
+                Application and CV →
+              </Link>
+              <br />
+              {engineering
+                ? "Show a design constraint, a measurement and the change you made after testing."
+                : "Use one decision you made with incomplete data. Explain the evidence you trusted and the result."}
+            </p>
+            <p>
+              <Link className="link" href={"/plan/assessment" + query}>
+                Online assessment →
+              </Link>
+              <br />
+              {engineering
+                ? "Read scales and compare rates before tackling a technical problem. Check units at each step."
+                : odds
+                  ? "Practise conditional probability and expected values. Decide which outcomes belong in your denominator."
+                  : "Compare tables and test what must follow from a short brief."}
+            </p>
+            <p>
+              <Link className="link" href="/behavioural">
+                Work preferences →
+              </Link>
+              <br />
+              Weigh two useful habits. Think of a situation where you would
+              switch between them.
+            </p>
+            <p>
+              <Link className="link" href={"/plan/interview" + query}>
+                Recorded interview →
+              </Link>
+              <br />
+              Give a short example of your own contribution. Practise a
+              technical follow-up on {career.focus}.
+            </p>
+            <p>
+              <Link
+                className="link"
+                href={
+                  engineering
+                    ? "/interviews/studio?pack=engineering"
+                    : "/interviews/studio?topic=Reasoning&pack=" + pack
+                }
+              >
+                Interview studio →
+              </Link>
+              <br />
+              {engineering
+                ? "Defend your model. Which measurement would make you rethink your design?"
+                : "Estimate a market or solve a puzzle aloud. Give your assumptions and a way to check the answer."}
+            </p>
+            <p>
+              <Link className="link" href="/guides/assessment-centres">
+                Assessment centre →
+              </Link>
+              <br />
+              {engineering
+                ? "Compare two designs on cost and performance. Prepare a short handover explaining the test still needed."
+                : odds
+                  ? "Explain one downside scenario to a client. Show how the recommendation changes if your probability estimate doubles."
+                  : "Present a recommendation to a client. Be ready to defend the most uncertain input."}
+            </p>
           </div>
         </details>
       )}

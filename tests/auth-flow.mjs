@@ -133,7 +133,7 @@ const btn = (name) => page.getByRole("button", { name, exact: true });
 const password = "test-only-fictional-01";
 const email = () => page.locator("[name=email]").fill(user.email);
 const fillPw = () => page.locator("#password").fill(password);
-try {
+async function runChecks() {
   for (let i = 0; i < 40; i++) {
     if (app.exitCode !== null) throw Error("Start failed");
     if (await fetch(baseURL + "/signup").catch(() => null)) break;
@@ -196,6 +196,111 @@ try {
   await page.getByText(/What did you check first/).waitFor();
   assert.equal(events.filter((e) => e.path === "reserve_coaching").length, 1);
   await page.getByText(/2 AI reviews left/).waitFor();
+  await page.goto("/interviews/studio?topic=Reasoning&pack=insurance");
+  await btn("Start interview").click();
+  for (let index = 0; index < 3; index++) {
+    await page
+      .getByLabel("Answer or transcript")
+      .fill("Um, I assumed a constant fee and checked the upper bound.");
+    await btn(index === 2 ? "Finish mock" : "Next").click();
+  }
+  const session = btn("Review interview · 3 left");
+  assert.ok(await session.isDisabled());
+  assert.equal(events.filter((e) => e.path === "reserve_coaching").length, 1);
+  await page.getByRole("checkbox").check();
+  await session.click();
+  await page.getByText("Assumptions · 4 / 5").waitFor();
+  assert.equal(
+    await page.getByText("constant fee", { exact: true }).count(),
+    3,
+  );
+  assert.equal(events.filter((e) => e.path === "reserve_coaching").length, 2);
+  console.log(
+    "Session consent, three answers, one reservation and verified feedback passed.",
+  );
+  if (process.argv.includes("--interview")) {
+    await page.setViewportSize({ width: 375, height: 812 });
+    const p = page;
+    const fit = async () =>
+      assert.ok(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth + 1,
+        ),
+        page.url(),
+      );
+    await page.goto("/plan?career=actuarial");
+    await fit();
+    await p
+      .locator('summary:has-text("Practise by application stage")')
+      .click();
+    assert.ok(
+      (
+        await p
+          .getByRole("link", { name: /Interview studio/ })
+          .first()
+          .getAttribute("href")
+      ).includes("pack=insurance"),
+    );
+    await fit();
+    await p.goto("/");
+    await p.waitForTimeout(1200);
+    const box = p
+      .getByRole("combobox", { name: "Career", exact: true })
+      .first();
+    for (const [term, n] of [
+      ["engineering", 5],
+      ["finance", 6],
+      ["law", 3],
+    ]) {
+      await box.fill(term);
+      await p.waitForTimeout(150);
+      assert.equal(
+        await p.locator('ul[aria-label="Career paths"] li').count(),
+        n,
+      );
+      await fit();
+    }
+    await box.fill("actuary");
+    await p.locator('ul[aria-label="Career paths"] li').first().click();
+    await p
+      .locator('select:has(option[value="pensions"])')
+      .first()
+      .selectOption("pensions");
+    await fit();
+    console.log("Career families, pensions and plan verified");
+    await p.goto("/interviews/studio?topic=Reasoning&pack=insurance");
+
+    await p.waitForTimeout(900);
+    await btn("Start interview").click();
+    for (let j = 0; j < 3; j++) {
+      await p
+        .getByLabel("Answer or transcript")
+        .fill("Um, I assumed identical rates and checked the total.");
+      await fit();
+      await btn(j === 2 ? "Finish mock" : "Next").click();
+    }
+    await p.getByText("Interview feedback", { exact: true }).waitFor();
+    await fit();
+    console.log("Reasoning interview checked");
+    await p.goto("/plan/assessment?career=actuarial");
+    await p.waitForTimeout(900);
+    await btn("Start assessment").click();
+    await p.getByRole("radio").first().check({ force: true });
+    await btn("Finish set").click();
+    await btn("Submit now").click();
+    await p.locator("summary:has-text('Work preferences')").click();
+    await fit();
+    for (let i = 0; i < 12; i++) {
+      await p
+        .getByRole("radio", { name: "Mostly left" })
+        .check({ force: true });
+      await btn(i === 11 ? "See preferences" : "Next pair").click();
+    }
+    await p.getByText("Your work preferences", { exact: true }).waitFor();
+    await fit();
+    console.log("Mock, scales and profile verified");
+    return;
+  }
   await page.goto("/coding/python/ticket-budget");
   await page.locator(".cm-content").waitFor();
   await btn("Run tests").click();
@@ -286,6 +391,9 @@ try {
   console.log(
     "Supabase SDK with loopback fixtures passed signup, PKCE, logout, login, recovery, password update and expired callback.",
   );
+}
+try {
+  await runChecks();
 } catch (e) {
   console.log(
     page.url(),

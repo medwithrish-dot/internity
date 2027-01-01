@@ -1,3 +1,4 @@
+import { reasoningDraw } from "./reasoningMix.ts";
 import { lawPaper, lawRotation } from "./lawMocks.ts";
 import { buySideCases, buySideQuestion } from "./buySide.ts";
 import { buySideRole } from "./investingRoles.ts";
@@ -60,6 +61,24 @@ export function launchAssessment(
       ) {
         reasoning[i] = { ...files.pop()!, difficulty: q.difficulty };
       }
+    }
+  }
+  if (role !== "law") {
+    const replacements = reasoningDraw(role, r, history, true);
+    for (let i = 0; i < reasoning.length && replacements.length; i++) {
+      const q = reasoning[i];
+      if (
+        q.pattern ||
+        i === logicSlot ||
+        [
+          "Communication",
+          "Workplace judgement",
+          "Verbal inference",
+          "Reading rules",
+        ].includes(q.skill)
+      )
+        continue;
+      reasoning[i] = { ...replacements.shift()!, difficulty: q.difficulty };
     }
   }
   const routes = careers.filter((c) => c.role === role);

@@ -125,3 +125,48 @@
   cursor: pointer;
   color: #244cc6;
 }
+
+.after {
+  margin-block: 18px;
+  background: #f0f5ff;
+  color: #193264;
+  border-radius: 14px;
+  text-align: left;
+}
+.after > summary {
+  padding: 16px;
+  font-weight: 700;
+}
+.after summary small {
+  display: block;
+  font-weight: 500;
+}
+.after .scale input {
+  margin: 0;
+  min-width: 0;
+}
+.after .paper {
+  padding: clamp(12px, 3vw, 24px);
+}
+.after p {
+  margin: 10px 0;
+}
+.after .result {
+  padding: 10px;
+  margin: 8px 0;
+}
+.after .result summary {
+  font-weight: 650;
+}
+@media (max-width: 490px) {
+  .after .ends strong {
+    font-size: 14px;
+  }
+  .after .scale label input {
+    width: 20px;
+    height: 20px;
+  }
+  .after .caps {
+    font-size: 13px;
+  }
+}
