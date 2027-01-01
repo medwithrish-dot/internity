@@ -15,15 +15,18 @@ export default async function Page({
 }) {
   const { course, lesson } = await searchParams;
   if (course === "javascript") redirect("/learn/courses?course=python");
-  const active = courses.find((c) => c.id === course);
+  const active = courses.find(
+    (c) => c.id === course && c.group !== "Technology",
+  );
   const catalogue = courses
     .filter((c) => c.group !== "Technology")
-    .map(({ id, title, level, summary, group, steps }) => ({
+    .map(({ id, title, level, summary, group, steps, hasIntroduction }) => ({
       id,
       title,
       level,
       summary,
-      group,
+      group: id === "consulting" ? ("Consulting" as const) : group,
+      hasIntroduction: Boolean(hasIntroduction),
       count: steps.length,
       topics: active ? [] : steps.map((step) => step.title),
     }));

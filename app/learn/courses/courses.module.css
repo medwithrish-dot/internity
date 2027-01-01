@@ -323,3 +323,145 @@
     margin-top: 20px;
   }
 }
+
+.shell .branch {
+  margin: 10px 0;
+  background: #fff;
+  border: 1px solid #dae3f4;
+  border-radius: 16px;
+  overflow: hidden;
+}
+.branch > summary,
+.sheet .reveal > summary,
+.meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.branch > summary,
+.sheet .reveal > summary {
+  list-style: none;
+  cursor: pointer;
+  justify-content: space-between;
+  color: #163469;
+  font-size: 17px;
+  padding: 18px 22px;
+}
+.branch > summary::-webkit-details-marker,
+.reveal > summary::-webkit-details-marker {
+  display: none;
+}
+.branch > summary:hover,
+.branch[open] > summary {
+  background: #f2f6ff;
+}
+.meta {
+  flex-shrink: 0;
+  color: #2651c2;
+  font-size: 14px;
+  font-weight: 650;
+}
+.branch[open] > summary svg,
+.reveal[open] > summary svg {
+  transform: rotate(180deg);
+}
+.branch small {
+  display: block;
+  font-size: 14px;
+  font-weight: 450;
+  margin-top: 3px;
+}
+.branch .grid {
+  padding: 14px;
+  background: #f8faff;
+}
+.shell .branch .card {
+  text-decoration: none;
+  font-size: 16px;
+  box-shadow: none;
+  padding: 17px;
+  border-radius: 12px;
+}
+.branch .card p {
+  margin-bottom: 16px;
+}
+.shell .sheet .reveal {
+  font-size: 16px;
+}
+.sheet .reveal > summary {
+  color: #1b47bd;
+  background: #eff4ff;
+  padding: 14px 16px;
+  font-size: 16px;
+  font-weight: 700;
+  border-radius: 12px;
+}
+.reveal fieldset {
+  margin: 20px 0 0;
+  padding: 0;
+  border: 0;
+}
+.sheet .reveal p {
+  color: inherit;
+}
+.sheet pre {
+  font-family: inherit;
+  font-size: 16px;
+  line-height: 1.65;
+}
+.sheet pre code {
+  font-family: inherit;
+}
+.sheet pre[data-table="true"] code {
+  font-family: ui-monospace, monospace;
+  font-size: clamp(12px, 1.1vw, 15px);
+}
+.reader aside button {
+  font-size: 15px;
+}
+.chapter {
+  display: none;
+}
+@media (max-width: 850px) {
+  .reader aside {
+    display: none;
+  }
+  .chapter {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    min-height: 48px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    border: 1px solid #b8cdf8;
+    color: #2049b1;
+    font: inherit;
+    font-size: 16px;
+    font-weight: 620;
+    background: white;
+    text-overflow: ellipsis;
+  }
+}
+@media (max-width: 580px) {
+  .branch > summary {
+    align-items: flex-start;
+    padding: 15px;
+    gap: 8px;
+    font-size: 16px;
+  }
+  .meta {
+    font-size: 12px;
+    gap: 4px;
+    max-width: 85px;
+    text-align: right;
+  }
+  .meta svg {
+    flex-shrink: 0;
+  }
+  .branch .grid {
+    padding: 10px;
+  }
+  .sheet .reveal > summary {
+    font-size: 15px;
+  }
+}

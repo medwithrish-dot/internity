@@ -8,15 +8,19 @@ import {
   CheckCircle2,
   Circle,
   ChevronRight,
-  Code2,
+  BriefcaseBusiness,
+  ChevronDown,
   ChartColumn,
   Scale,
   Cog,
 } from "lucide-react";
 import type { Course } from "./lessons";
 import s from "./courses.module.css";
+import { branches, summaries } from "./branches";
 
-type Listing = Pick<Course, "id" | "title" | "group" | "level" | "summary"> & {
+type Listing = Pick<Course, "id" | "title" | "level" | "summary"> & {
+  group: Course["group"] | "Consulting";
+  hasIntroduction: boolean;
   count: number;
   topics: string[];
 };
@@ -36,7 +40,7 @@ const server = () => "";
 const url = (id: string) => "/learn/courses?course=" + id;
 const groups = [
   { name: "Finance", Icon: ChartColumn },
-  { name: "Technology", Icon: Code2 },
+  { name: "Consulting", Icon: BriefcaseBusiness },
   { name: "Law", Icon: Scale },
   { name: "Engineering", Icon: Cog },
 ] as const;
@@ -58,7 +62,13 @@ export default function Classroom({
   const [resume, filter] = useState(false);
   const [choice, choose] = useState<number | null>(null);
   const passed = new Set([...memory.split(","), ...session]);
-  const done = (id: string, i: number) => passed.has(id + "-" + i);
+  // Existing learners keep the original lesson stamps.
+  const withIntro = new Set(
+    catalogue.filter((c) => c.hasIntroduction).map((c) => c.id),
+  );
+  const stampFor = (id: string, i: number) =>
+    id + "-" + (withIntro.has(id) ? (i === 0 ? "intro" : i - 1) : i);
+  const done = (id: string, i: number) => passed.has(stampFor(id, i));
   function count(c: Listing) {
     return Array.from({ length: c.count }, (_, i) => done(c.id, i)).filter(
       Boolean,
@@ -71,7 +81,16 @@ export default function Classroom({
   const visible = catalogue.filter(
     (c) =>
       (!resume || (count(c) > 0 && count(c) < c.count)) &&
-      (matches([c.title, c.group, c.summary, c.level].join(" ")) ||
+      (matches(
+        [
+          c.title,
+          c.group,
+          c.summary,
+          c.level,
+          c.id.replaceAll("-", " "),
+          branches.find((b) => b.ids.includes(c.id))?.name,
+        ].join(" "),
+      ) ||
         c.topics.some(matches)),
   );
   const index =
@@ -80,7 +99,9 @@ export default function Classroom({
   const lesson = active?.steps[index];
   const sector =
     active?.group === "Law" || active?.group === "Engineering"
-      ? active.group.toLowerCase()
+      ? active.id === "consulting"
+        ? "consulting"
+        : active.group.toLowerCase()
       : undefined;
   const career = active?.id === "systems-engineering" ? "systems" : active?.id;
   function check(n: number) {
@@ -88,7 +109,7 @@ export default function Classroom({
     move(index);
     choose(n);
     if (n !== lesson.answer || done(active.id, index)) return;
-    const stamp = active.id + "-" + index;
+    const stamp = stampFor(active.id, index);
     setSession([...session, stamp]);
     try {
       localStorage.setItem(
@@ -121,7 +142,8 @@ export default function Classroom({
           <div className={s.intro}>
             <div>
               <span>
-                Free course · {active.group} · {active.level}
+                Free course ·{" "}
+                {active.id === "consulting" ? "Consulting" : active.group}
               </span>
               <h1>{active.title}</h1>
               {active.id === "quant" && (
@@ -129,11 +151,7 @@ export default function Classroom({
                   Try the daily quant interview routine →
                 </Link>
               )}
-              {sector && <p>{active.summary}</p>}
-              <p>
-                Open any lesson for free. Answer the checks to track your
-                progress in this browser.
-              </p>
+              <p>{active.summary}</p>
               {sector && (
                 <small>
                   Use the fictional brief and assumptions in each exercise.{" "}
@@ -149,6 +167,19 @@ export default function Classroom({
             </small>
           </div>
           <div className={s.reader}>
+            <select
+              className={s.chapter}
+              aria-label="Choose a lesson"
+              value={index}
+              onChange={(e) => jump(Number(e.target.value))}
+            >
+              {active.steps.map((step, i) => (
+                <option key={step.title} value={i}>
+                  {i + 1}. {step.title}
+                  {done(active.id, i) ? " ✓" : ""}
+                </option>
+              ))}
+            </select>
             <aside aria-label="Course chapters">
               {active.steps.map((l, i) => {
                 const Icon = done(active.id, i) ? CheckCircle2 : Circle;
@@ -170,7 +201,12 @@ export default function Classroom({
             </aside>
             <article className={s.sheet} key={index}>
               <span>
-                Lesson {index + 1} of {active.steps.length}
+                Lesson {index + 1} of {active.steps.length} ·{" "}
+                {index === 0
+                  ? "Start here"
+                  : index === active.steps.length - 1
+                    ? "Challenge"
+                    : "Build your skills"}
               </span>
               <h2>{lesson.title}</h2>
               <p>{lesson.idea}</p>
@@ -180,7 +216,11 @@ export default function Classroom({
                     ? "Python · Predict the output"
                     : "Worked example"}
                 </figcaption>
-                <pre>
+                <pre
+                  data-table={Boolean(
+                    lesson.trace || / {3}/.test(lesson.worked),
+                  )}
+                >
                   <code>{lesson.worked}</code>
                 </pre>
                 {lesson.trace && (
@@ -193,44 +233,59 @@ export default function Classroom({
                   </details>
                 )}
               </figure>
-              <fieldset>
-                <legend>{lesson.question}</legend>
-                {lesson.options.map((o, i) => (
-                  <button
-                    key={o}
-                    type="button"
-                    onClick={() => check(i)}
-                    disabled={choice === lesson.answer}
-                    data-mark={
-                      choice !== i
-                        ? ""
-                        : choice === lesson.answer
-                          ? "yes"
-                          : "no"
-                    }
+              <details className={s.reveal}>
+                <summary>
+                  {index === 0
+                    ? "Try a quick check"
+                    : index === active.steps.length - 1
+                      ? "Try the challenge"
+                      : "Check your understanding"}
+                  <ChevronDown size={17} aria-hidden />
+                </summary>
+                <fieldset>
+                  <legend>{lesson.question}</legend>
+                  {lesson.options.map((o, i) => (
+                    <button
+                      key={o}
+                      type="button"
+                      onClick={() => check(i)}
+                      disabled={choice === lesson.answer}
+                      data-mark={
+                        choice !== i
+                          ? ""
+                          : choice === lesson.answer
+                            ? "yes"
+                            : "no"
+                      }
+                    >
+                      <b>{String.fromCharCode(65 + i)}</b>
+                      {o}
+                    </button>
+                  ))}
+                </fieldset>
+                {choice !== null && (
+                  <div
+                    className={s.answer}
+                    role="status"
+                    data-correct={choice === lesson.answer}
                   >
-                    <b>{String.fromCharCode(65 + i)}</b>
-                    {o}
-                  </button>
-                ))}
-              </fieldset>
-              {choice !== null && (
-                <div
-                  className={s.answer}
-                  role="status"
-                  data-correct={choice === lesson.answer}
-                >
-                  <b>
-                    {choice === lesson.answer ? "Correct" : "Take another look"}
-                  </b>
-                  <p>{lesson.why}</p>
-                  {choice !== lesson.answer && (
-                    <small>
-                      Choose another option to check your reasoning.
-                    </small>
-                  )}
-                </div>
-              )}
+                    <b>
+                      {choice === lesson.answer
+                        ? "Correct"
+                        : "Take another look"}
+                    </b>
+                    <p>
+                      <strong>{lesson.options[lesson.answer]}</strong> ·{" "}
+                      {lesson.why}
+                    </p>
+                    {choice !== lesson.answer && (
+                      <small>
+                        Choose another option to check your reasoning.
+                      </small>
+                    )}
+                  </div>
+                )}
+              </details>
               {offline && (
                 <small>
                   This browser couldn’t save your progress. Your checks remain
@@ -256,9 +311,11 @@ export default function Classroom({
                   </button>
                 ) : null}
                 {missing < 0 && <strong>Course complete</strong>}
-                <Link className="link" href={active.practice[1]}>
-                  {active.practice[0]} <ArrowRight size={17} aria-hidden />
-                </Link>
+                {index === active.steps.length - 1 && (
+                  <Link className="link" href={active.practice[1]}>
+                    {active.practice[0]} <ArrowRight size={17} aria-hidden />
+                  </Link>
+                )}
               </div>
             </article>
           </div>
@@ -270,8 +327,9 @@ export default function Classroom({
               <span>Independent study · {catalogue.length} free courses</span>
               <h1>Career crash courses</h1>
               <p>
-                Every lesson, worked example and knowledge check is free. Choose
-                a topic and start anywhere.
+                Start with the basics, follow a worked example and try a
+                question when you’re ready. Passed checks are saved in this
+                browser.
               </p>
             </div>
             <div className={s.score}>
@@ -348,40 +406,75 @@ export default function Classroom({
                     <Icon size={23} aria-hidden />
                     {group}
                   </h2>
-                  <div className={s.grid}>
-                    {visible
-                      .filter((c) => c.group === group)
-                      .map((c) => (
-                        <Link
-                          prefetch={false}
-                          className={s.card}
-                          key={c.id}
-                          href={
-                            url(c.id) +
-                            (term && c.topics.some(matches)
-                              ? "&lesson=" + (1 + c.topics.findIndex(matches))
-                              : "")
-                          }
+                  {branches
+                    .filter((b) => b.sector === group)
+                    .map((branch) => {
+                      const list = branch.ids.flatMap((id) =>
+                        visible.filter((c) => c.id === id),
+                      );
+                      if (!list.length) return null;
+                      const expanded = Boolean(
+                        resume || (term && term !== group.toLowerCase()),
+                      );
+                      const started = list.filter((c) => count(c) > 0).length;
+                      return (
+                        <details
+                          key={branch.name + String(expanded)}
+                          open={expanded}
+                          className={s.branch}
                         >
-                          <span>{c.level}</span>
-                          <h3>{c.title}</h3>
-                          <p>{c.summary}</p>
-                          {term && c.topics.some(matches) && (
-                            <strong>
-                              Open lesson · {c.topics.find(matches)}
-                            </strong>
-                          )}
-                          <div>
-                            {count(c) === c.count
-                              ? "Review course"
-                              : count(c)
-                                ? `Resume · ${count(c)} of ${c.count} passed`
-                                : `Start · ${c.count} lessons`}
-                            <ChevronRight size={17} aria-hidden />
+                          <summary>
+                            <span>
+                              <b>{branch.name}</b>
+                              <small>{summaries[branch.name]}</small>
+                            </span>
+                            <span className={s.meta}>
+                              {started > 0 ? started + " started · " : ""}
+                              {list.length}{" "}
+                              {list.length === 1 ? "course" : "courses"}
+                              <ChevronDown size={18} aria-hidden />
+                            </span>
+                          </summary>
+                          <div className={s.grid}>
+                            {list.map((c) => (
+                              <Link
+                                prefetch={false}
+                                className={s.card}
+                                key={c.id}
+                                href={
+                                  url(c.id) +
+                                  (term && c.topics.some(matches)
+                                    ? "&lesson=" +
+                                      (1 + c.topics.findIndex(matches))
+                                    : "")
+                                }
+                              >
+                                <span>
+                                  {count(c)
+                                    ? "Your progress"
+                                    : "From the basics"}
+                                </span>
+                                <h3>{c.title}</h3>
+                                <p>{c.summary}</p>
+                                {term && c.topics.some(matches) && (
+                                  <strong>
+                                    Open lesson · {c.topics.find(matches)}
+                                  </strong>
+                                )}
+                                <div>
+                                  {count(c) === c.count
+                                    ? "Review course"
+                                    : count(c)
+                                      ? `Resume · ${count(c)} of ${c.count} passed`
+                                      : `Start · ${c.count} lessons`}
+                                  <ChevronRight size={17} aria-hidden />
+                                </div>
+                              </Link>
+                            ))}
                           </div>
-                        </Link>
-                      ))}
-                  </div>
+                        </details>
+                      );
+                    })}
                 </section>
               );
             })}

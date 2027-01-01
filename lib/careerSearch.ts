@@ -85,7 +85,7 @@ export function careerMenu<T extends Option>(
 
 // A family uses a real starting path. Selecting a specialist always retains
 // its own ID in the form, progress key and plan links.
-const families: [string, string, string][] = [
+export const families: [string, string, string][] = [
   [
     "Banking & corporate finance",
     "Finance",

@@ -1,4 +1,4 @@
-import { paths as insurancePaths } from "@/lib/actuarialPaths";
+import { courseFor } from "@/app/learn/courses/branches";
 import { briefings } from "@/app/learn/sectors/index/rehearsal";
 import Stages from "./law/Stages";
 import { buySideRole } from "@/lib/investingRoles";
@@ -63,13 +63,10 @@ export default async function Plan({
     insurance: "quant",
   };
   const lesson =
-    law || engineering || insurancePaths.some((p) => p.id === career.id)
-      ? "/learn/courses?course=" +
-        (career.id === "systems" ? "systems-engineering" : career.id)
-      : "/learn/courses?course=" +
-        (career.id === "consulting"
-          ? "consulting"
-          : (courses[career.role] ?? "valuation"));
+    "/learn/courses?course=" +
+    (career.group === "Technology"
+      ? (courses[career.role] ?? "python")
+      : courseFor(career.id));
   const query = planQuery(career.id, company);
   const family = familyFor(careers, career.id);
   const odds = ["insurance", "risk", "quant", "markets"].includes(career.role);

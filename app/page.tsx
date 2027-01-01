@@ -10,6 +10,7 @@ import {
   Library,
   GraduationCap,
 } from "lucide-react";
+import { local, storageReady } from "@/lib/store";
 import London from "@/components/London";
 import Sampler from "@/components/Sampler";
 import CareerPicker from "@/components/CareerPicker";
@@ -30,6 +31,15 @@ export default async function Home({
 }: {
   searchParams: Promise<{ career?: string; company?: string }>;
 }) {
+  const limit = Number(process.env.INTERNITY_AI_MONTHLY_LIMIT);
+  const ai = Boolean(
+    !local &&
+    storageReady &&
+    process.env.OPENAI_API_KEY &&
+    process.env.INTERNITY_AI_MODEL &&
+    Number.isSafeInteger(limit) &&
+    limit > 0,
+  );
   const p = await searchParams;
   const career = findCareer(p.career).id,
     company = cleanCompany(p.company);
@@ -55,8 +65,18 @@ export default async function Home({
             <p>
               Choose from{" "}
               {careers.filter((c) => c.group !== "Technology").length} careers.
-              Get a personal plan and feedback on your tests and interviews.
+              Get a personal plan for your tests and interviews.
             </p>
+            <Link href="/interviews/studio" className={s.interviewer}>
+              <MessagesSquare size={19} aria-hidden />
+              <strong>AI interviewer</strong>
+              <span>
+                {ai
+                  ? "Practise with Premium feedback"
+                  : "Practice mode · AI feedback offline"}
+              </span>
+              <ArrowRight size={16} aria-hidden />
+            </Link>
             <CareerPicker
               key={career + ":" + company}
               initialCareer={career}
@@ -136,8 +156,12 @@ export default async function Home({
               <li>
                 <MessagesSquare size={21} aria-hidden />
                 <p>
-                  <strong>Improve your interview answers.</strong> Find missing
-                  evidence in your transcript and compare two takes.
+                  <strong>Practise thinking aloud.</strong> Explain an estimate,
+                  tackle a follow-up and compare your approach with a worked
+                  answer.{" "}
+                  {ai
+                    ? "Request a Premium AI review of your assumptions, reasoning and clarity."
+                    : "You can use the interview studio while AI reviews are unavailable."}
                 </p>
               </li>
               <li>

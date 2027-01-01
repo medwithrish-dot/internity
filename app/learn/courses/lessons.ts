@@ -1,3 +1,5 @@
+import { foundations } from "./foundations.ts";
+import { challenges, financeCourses } from "./financeCourses.ts";
 import { actuarialCourses } from "./actuarial.ts";
 import { challenge } from "../../../lib/challenge.ts";
 import { specialisms } from "../../../lib/specialisms.ts";
@@ -50,9 +52,10 @@ export type Course = {
   summary: string;
   practice: [string, string];
   steps: Step[];
+  hasIntroduction?: boolean;
 };
 
-export const courses: Course[] = [
+const original: Course[] = [
   {
     id: "accounting",
     title: "Reading a set of accounts",
@@ -552,6 +555,7 @@ export const courses: Course[] = [
       ),
     ],
   },
+  ...financeCourses,
   ...actuarialCourses,
   ...lawCourses,
   ...engineeringCourses,
@@ -609,3 +613,17 @@ export const courses: Course[] = [
     };
   }),
 ];
+
+export const courses: Course[] = original.map((course) => {
+  const intro = foundations[course.id];
+  if (!intro) return course;
+  return {
+    ...course,
+    hasIntroduction: true,
+    steps: [
+      intro,
+      ...course.steps,
+      ...(challenges[course.id] ? [challenges[course.id]] : []),
+    ],
+  };
+});

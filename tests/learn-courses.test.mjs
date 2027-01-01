@@ -47,3 +47,30 @@ test("Actuarial lessons provide a second example with a new answer", () => {
       assert.ok(step.why.endsWith(" = " + step.options[step.answer] + "."));
     }
 });
+
+import {
+  branches,
+  courseFor,
+  summaries,
+} from "../app/learn/courses/branches.ts";
+import { careers } from "../lib/careerPaths.ts";
+test("Every public career has a beginner opening, a worked demonstration and a branch", () => {
+  const available = courses.filter((c) => c.group !== "Technology");
+  const ids = branches.flatMap((b) => b.ids);
+  assert.equal(branches.filter((b) => b.sector === "Finance").length, 6);
+  assert.deepEqual(ids.slice().sort(), available.map((c) => c.id).sort());
+  for (const b of branches) assert.ok(summaries[b.name]);
+  for (const c of careers.filter((c) => c.group !== "Technology"))
+    assert.ok(ids.includes(courseFor(c.id)), c.name);
+  for (const c of available) {
+    const intro = c.steps[0];
+    assert.ok(c.steps.length >= 3 && intro.idea.length > 80, c.id);
+    assert.doesNotMatch(intro.idea + intro.worked, /\?/);
+    assert.ok(intro.worked.length > 45, c.id);
+    assert.equal(
+      c.steps.length,
+      new Set(c.steps.map((s) => s.title)).size,
+      c.id,
+    );
+  }
+});

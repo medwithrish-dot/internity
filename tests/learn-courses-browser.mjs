@@ -25,6 +25,16 @@ try {
   await main.getByRole("heading", { name: "Work in progress" }).waitFor();
   await page.goto("/learn/courses");
   await main.getByText(new RegExp(courses.length + " free courses")).waitFor();
+  page.setDefaultTimeout(7000);
+  const branches = main.locator("#finance > details");
+  assert.equal(await branches.count(), 6);
+  assert.equal(await main.locator("#finance > details[open]").count(), 0);
+  await branches
+    .filter({ hasText: "Actuarial & insurance" })
+    .locator("summary")
+    .click();
+  await main.getByRole("heading", { name: "How insurance works" }).waitFor();
+  await fits();
   const target = courses[0].steps[1].title;
   await main.getByRole("searchbox").fill(target);
   await fits();
@@ -39,10 +49,22 @@ try {
     await main.getByText(/Free course ·/).waitFor();
     const jump = main.locator("aside button");
     assert.equal(await jump.count(), c.steps.length);
-    await jump.last().click();
+    assert.equal(await main.locator("fieldset").isVisible(), false);
+    const selector = main.getByLabel("Choose a lesson");
+    await selector.selectOption(String(c.steps.length - 1));
+    await main
+      .getByRole("heading", { name: c.steps.at(-1).title, exact: true })
+      .waitFor();
+    await main.locator("article > details > summary").click();
     await main.getByText(c.steps.at(-1).question, { exact: true }).waitFor();
-    await jump.first().click();
+    await selector.selectOption("0");
     for (const [i, step] of c.steps.entries()) {
+      await main
+        .getByRole("heading", { name: step.title, exact: true })
+        .waitFor();
+      assert.equal(await main.locator("fieldset").isVisible(), false);
+      assert.ok(await main.locator("figure").isVisible());
+      await main.locator("article > details > summary").click();
       await main.getByText(step.question, { exact: true }).waitFor();
       if (step.trace) {
         await main
@@ -60,6 +82,11 @@ try {
       const choices = main.locator("fieldset button");
       await choices.nth((step.answer + 1) % step.options.length).click();
       await main.getByText("Take another look", { exact: true }).waitFor();
+      assert.ok(
+        (await main.locator("article [role=status]").innerText()).includes(
+          step.why,
+        ),
+      );
       await choices.nth(step.answer).click();
       await main.getByText("Correct", { exact: true }).waitFor();
       await fits();
